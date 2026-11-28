@@ -297,7 +297,7 @@
   <h3>La table de multiplication</h3>
   <pre><code><span class="kw">POUR</span> TABLE <span class="var">:N</span>
   <span class="kw">REPETEPOUR</span> [ I <span class="num">1</span> <span class="num">10</span> ] [
-    ( <span class="kw">ECRIS</span> <span class="var">:N</span> <span class="str">"x</span> <span class="var">:I</span> <span class="str">"=</span> <span class="var">:N</span> * <span class="var">:I</span> )
+    ( <span class="kw">ECRIS</span> <span class="var">:N</span> <span class="str">"X</span> <span class="var">:I</span> <span class="str">"=</span> <span class="var">:N</span> * <span class="var">:I</span> )
   ]
 <span class="kw">FIN</span></code></pre>
 
@@ -341,11 +341,11 @@
 <span class="kw">ECRIS</span> <span class="kw">SP</span> <span class="str">"CHAT</span>
 <span class="kw">ECRIS</span> <span class="kw">COMPTE</span> <span class="str">"CHAT</span>
 <span class="kw">ECRIS</span> <span class="kw">MOT</span> <span class="str">"BON</span> <span class="str">"JOUR</span>
-<span class="kw">ECRIS</span> <span class="kw">MAJUSCULE</span> <span class="str">"chat</span></code></pre>
+<span class="kw">ECRIS</span> <span class="kw">MINUSCULE</span> <span class="str">"CHAT</span></code></pre>
 
   <p>Affiche tour à tour <code>C</code> (premier caractère), <code>T</code>
   (dernier), <code>HAT</code> (sauf‑premier), <code>4</code> (le nombre de
-  caractères), <code>BONJOUR</code> (les deux mots collés) et <code>CHAT</code>.</p>
+  caractères), <code>BONJOUR</code> (les deux mots collés) et <code>chat</code>, en minuscules.</p>
 
   <h3>Inverser un mot</h3>
   <p>En décomposant le mot caractère par caractère, on l'inverse par
@@ -395,8 +395,10 @@
   <span class="kw">RENDS</span> <span class="kw">EGAL?</span> <span class="kw">MAJUSCULE</span> <span class="var">:MOT</span> <span class="kw">ENVERS</span> <span class="kw">MAJUSCULE</span> <span class="var">:MOT</span>
 <span class="kw">FIN</span></code></pre>
 
-  <p><code>SI PALINDROME? "Radar [ ECRIS [RADAR est un palindrome] ]</code>
-  affiche bien le message.</p>
+  <p><code>SI PALINDROME? "RADAR [ ECRIS [RADAR EST UN PALINDROME] ]</code>
+  affiche bien le message. <code>MAJUSCULE</code> sert pour un mot lu dans un
+  fichier, qui peut contenir des minuscules&nbsp;: au clavier, tout se tape en
+  majuscules.</p>
 
   <!-- ============================================================ -->
   <h2 id="tableaux">Tableaux &amp; tranches</h2>
@@ -458,11 +460,11 @@
   des positions <em>début</em> à <em>fin</em> incluses (la 1re position est&nbsp;1).
   Avec un seul nombre entre parenthèses, on va jusqu'au bout.</p>
 
-  <pre><code><span class="kw">ECRIS</span> <span class="kw">TRANCHE</span> <span class="str">"bonjour</span> <span class="num">1</span> <span class="num">3</span>
+  <pre><code><span class="kw">ECRIS</span> <span class="kw">TRANCHE</span> <span class="str">"BONJOUR</span> <span class="num">1</span> <span class="num">3</span>
 <span class="kw">MONTRE</span> <span class="kw">TRANCHE</span> [ A B C D E ] <span class="num">2</span> <span class="num">4</span>
-<span class="kw">ECRIS</span> ( <span class="kw">TRANCHE</span> <span class="str">"bonjour</span> <span class="num">4</span> )</code></pre>
+<span class="kw">ECRIS</span> ( <span class="kw">TRANCHE</span> <span class="str">"BONJOUR</span> <span class="num">4</span> )</code></pre>
 
-  <p>Affiche <code>bon</code>, puis <code>[B C D]</code>, puis <code>jour</code>.</p>
+  <p>Affiche <code>BON</code>, puis <code>[B C D]</code>, puis <code>JOUR</code>.</p>
 
   <!-- ============================================================ -->
   <h2 id="fichiers">Fichiers</h2>
@@ -482,8 +484,8 @@
   <pre><code><span class="kw">POUR</span> SAUVE_SCORES
   <span class="kw">OUVREECRITURE</span> <span class="str">"SCORES.TXT</span>
   <span class="kw">FIXEECRITURE</span> <span class="str">"SCORES.TXT</span>
-  <span class="kw">ECRIS</span> [ Alice 100 ]
-  <span class="kw">ECRIS</span> [ Bob 80 ]
+  <span class="kw">ECRIS</span> [ ALICE 100 ]
+  <span class="kw">ECRIS</span> [ BOB 80 ]
   <span class="kw">FIXEECRITURE</span> [ ]
   <span class="kw">FERME</span> <span class="str">"SCORES.TXT</span>
 <span class="kw">FIN</span></code></pre>

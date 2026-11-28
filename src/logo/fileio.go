@@ -496,27 +496,11 @@ func (i *Interp) registerFileIO() {
 	// un tableau dont chaque case est une ligne (1re ligne -> case 1). COMPTE donne
 	// le nombre de lignes, pratique pour iterer. refuse un fichier binaire
 	op(1, func(in *Interp, a []Value) (Value, error) {
-		name, err := toWord(a[0])
+		text, err := in.readTextFile(a[0])
 		if err != nil {
 			return Value{}, err
 		}
-		rel, err := dataName(name)
-		if err != nil {
-			return Value{}, err
-		}
-		root, err := in.openWorkRoot()
-		if err != nil {
-			return Value{}, err
-		}
-		defer root.Close()
-		data, err := readRegular(root, rel, maxDataBytes)
-		if err != nil {
-			return Value{}, err
-		}
-		if !isTextData(data) {
-			return Value{}, errBinaire // un binaire ferait n'importe quoi en "lignes"
-		}
-		lines := splitLines(string(data))
+		lines := splitLines(text)
 		if len(lines) > maxArrayCells {
 			return Value{}, fmt.Errorf("TABLEAU TROP GRAND")
 		}

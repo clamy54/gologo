@@ -335,14 +335,14 @@
   <pre><code><span class="kw">ECRIS</span> <span class="kw">COMPTE</span> [ <span class="str">A</span> <span class="str">B</span> <span class="str">C</span> ]         <span class="cmt">; → 3</span>
 <span class="kw">ECRIS</span> <span class="kw">PREM</span> [ <span class="str">A</span> <span class="str">B</span> <span class="str">C</span> ]           <span class="cmt">; → A</span>
 <span class="kw">ECRIS</span> <span class="kw">DER</span> [ <span class="str">A</span> <span class="str">B</span> <span class="str">C</span> ]            <span class="cmt">; → C</span>
-<span class="kw">ECRIS</span> <span class="kw">SP</span> [ <span class="str">A</span> <span class="str">B</span> <span class="str">C</span> ]             <span class="cmt">; → [B C]</span>
+<span class="kw">MONTRE</span> <span class="kw">SP</span> [ <span class="str">A</span> <span class="str">B</span> <span class="str">C</span> ]            <span class="cmt">; → [B C]</span>
 <span class="kw">ECRIS</span> <span class="kw">ITEM</span> <span class="num">2</span> [ <span class="str">A</span> <span class="str">B</span> <span class="str">C</span> ]        <span class="cmt">; → B</span>
-<span class="kw">ECRIS</span> <span class="kw">MP</span> <span class="str">"X</span> [ <span class="str">A</span> <span class="str">B</span> ]           <span class="cmt">; ajoute en tête → [X A B]</span>
-<span class="kw">ECRIS</span> <span class="kw">MD</span> <span class="str">"Z</span> [ <span class="str">A</span> <span class="str">B</span> ]           <span class="cmt">; ajoute en queue → [A B Z]</span>
-<span class="kw">ECRIS</span> <span class="kw">PH</span> [ <span class="str">A</span> <span class="str">B</span> ] [ <span class="str">C</span> <span class="str">D</span> ]     <span class="cmt">; phrase (aplatit) → [A B C D]</span>
-<span class="kw">ECRIS</span> <span class="kw">LISTE</span> <span class="str">"A</span> <span class="str">"B</span>             <span class="cmt">; construit [A B]</span>
-<span class="kw">ECRIS</span> <span class="kw">INVERSE</span> [ <span class="str">A</span> <span class="str">B</span> <span class="str">C</span> ]       <span class="cmt">; → [C B A]</span>
-<span class="kw">ECRIS</span> <span class="kw">TRIE</span> [ <span class="num">3</span> <span class="num">1</span> <span class="num">2</span> ]          <span class="cmt">; → [1 2 3]</span></code></pre>
+<span class="kw">MONTRE</span> <span class="kw">MP</span> <span class="str">"X</span> [ <span class="str">A</span> <span class="str">B</span> ]          <span class="cmt">; ajoute en tête → [X A B]</span>
+<span class="kw">MONTRE</span> <span class="kw">MD</span> <span class="str">"Z</span> [ <span class="str">A</span> <span class="str">B</span> ]          <span class="cmt">; ajoute en queue → [A B Z]</span>
+<span class="kw">MONTRE</span> <span class="kw">PH</span> [ <span class="str">A</span> <span class="str">B</span> ] [ <span class="str">C</span> <span class="str">D</span> ]    <span class="cmt">; phrase (aplatit) → [A B C D]</span>
+<span class="kw">MONTRE</span> <span class="kw">LISTE</span> <span class="str">"A</span> <span class="str">"B</span>            <span class="cmt">; construit [A B]</span>
+<span class="kw">MONTRE</span> <span class="kw">INVERSE</span> [ <span class="str">A</span> <span class="str">B</span> <span class="str">C</span> ]      <span class="cmt">; → [C B A]</span>
+<span class="kw">MONTRE</span> <span class="kw">TRIE</span> [ <span class="num">3</span> <span class="num">1</span> <span class="num">2</span> ]         <span class="cmt">; → [1 2 3]</span></code></pre>
 
   <h3>Les tableaux</h3>
 
@@ -442,6 +442,13 @@
 
   <pre><code><span class="kw">DONNE</span> <span class="str">"COMPTEUR</span> <span class="num">0</span>
 <span class="kw">DONNE</span> <span class="str">"COMPTEUR</span> <span class="var">:COMPTEUR</span> + <span class="num">1</span>   <span class="cmt">; incrémente de 1</span></code></pre>
+
+  <p>On peut aussi remplir plusieurs variables d'un coup, en donnant une liste de
+  noms&nbsp;: chaque élément de la liste va dans la variable de même rang. Il faut
+  autant de noms que d'éléments.</p>
+
+  <pre><code><span class="kw">DONNE</span> [ <span class="str">X</span> <span class="str">Y</span> ] [ <span class="num">3</span> <span class="num">4</span> ]       <span class="cmt">; X vaut 3, Y vaut 4</span>
+<span class="kw">ECRIS</span> <span class="var">:X</span> + <span class="var">:Y</span>          <span class="cmt">; → 7</span></code></pre>
 
   <!-- ============================================================ -->
   <h2 id="procedures">4. Les procédures</h2>
@@ -679,13 +686,13 @@
   <p>Les opérateurs <code>ET</code>, <code>OU</code> et <code>NON</code> combinent
   les prédicats&nbsp;:</p>
 
-  <pre><code><span class="kw">SI</span> <span class="kw">ET</span> <span class="kw">PLP?</span> <span class="var">:N</span> <span class="num">0</span> <span class="kw">PLG?</span> <span class="var">:N</span> <span class="num">100</span> [ <span class="kw">ECRIS</span> <span class="str">"ENTRE_0_ET_100</span> ]
+  <pre><code><span class="kw">SI</span> <span class="kw">ET</span> <span class="kw">PLG?</span> <span class="var">:N</span> <span class="num">0</span> <span class="kw">PLP?</span> <span class="var">:N</span> <span class="num">100</span> [ <span class="kw">ECRIS</span> <span class="str">"ENTRE_0_ET_100</span> ]
 <span class="kw">SI</span> <span class="kw">NON</span> <span class="kw">VIDE?</span> <span class="var">:LISTE</span> [ <span class="kw">ECRIS</span> <span class="kw">PREM</span> <span class="var">:LISTE</span> ]</code></pre>
 
   <h3>Comparaisons et casse</h3>
 
   <p>Les comparaisons de mots <strong>ignorent la casse</strong>&nbsp;:
-  <code>EGAL? "a "A</code> rend <code>VRAI</code>. Il en va de même pour
+  <code>EGAL? MINUSCULE "A "A</code> rend <code>VRAI</code>. Il en va de même pour
   <code>=</code>, <code>AVANT?</code>, <code>SOUSCHAINE?</code> et
   <code>MEMBRE?</code>. C'est commode d'ordinaire, mais gênant lorsque la casse
   porte un sens, par exemple pour distinguer une case <code>a</code> d'une
@@ -695,7 +702,7 @@
     <strong>Quand la casse compte&nbsp;:</strong> comparez les <em>codes</em> des
     caractères avec <code>ASCII</code> plutôt que les caractères eux-mêmes.
     <code>EGAL? ASCII :C1 ASCII :C2</code> n'est vrai que pour deux caractères
-    rigoureusement identiques (<code>ASCII "a</code> vaut 97, <code>ASCII "A</code>
+    rigoureusement identiques (<code>ASCII MINUSCULE "A</code> vaut 97, <code>ASCII "A</code>
     vaut 65).
   </div>
 
@@ -708,13 +715,13 @@
 
   <p>L'exemple le plus simple est un compte à rebours&nbsp;:</p>
 
-  <pre><code><span class="kw">POUR</span> COMPTE <span class="var">:N</span>
+  <pre><code><span class="kw">POUR</span> REBOURS <span class="var">:N</span>
   <span class="kw">SI</span> <span class="var">:N</span> = <span class="num">0</span> [ <span class="kw">ECRIS</span> <span class="str">"DECOLLAGE</span> <span class="kw">STOP</span> ]
   <span class="kw">ECRIS</span> <span class="var">:N</span>
-  <span class="kw">COMPTE</span> <span class="var">:N</span> - <span class="num">1</span>
+  <span class="kw">REBOURS</span> <span class="var">:N</span> - <span class="num">1</span>
 <span class="kw">FIN</span>
 
-<span class="kw">COMPTE</span> <span class="num">5</span></code></pre>
+<span class="kw">REBOURS</span> <span class="num">5</span></code></pre>
 
   <p>La récursion est aussi la façon naturelle de parcourir une liste&nbsp;:</p>
 
@@ -943,10 +950,10 @@
 
   <p><code>DEVELOPPE</code> développe et réduit&nbsp;:</p>
 
-  <pre><code><span class="kw">ECRIS</span> <span class="kw">DEVELOPPE</span> [ (3x+5y)(3x-5y) ]
+  <pre><code><span class="kw">ECRIS</span> <span class="kw">DEVELOPPE</span> [ (3X+5Y)(3X-5Y) ]
 <span class="cmt">9X^2 - 25Y^2</span>
 
-<span class="kw">ECRIS</span> <span class="kw">DEVELOPPE</span> [ (x+2)^2 ]
+<span class="kw">ECRIS</span> <span class="kw">DEVELOPPE</span> [ (X+2)^2 ]
 <span class="cmt">X^2 + 4X + 4</span></code></pre>
 
   <p>La division par une expression marche aussi. Si elle <strong>tombe juste</strong>, on
@@ -955,18 +962,18 @@
   quand il n'y a qu'une variable&nbsp;; avec plusieurs, le quotient suit l'ordre des monômes de
   gologo)&nbsp;:</p>
 
-  <pre><code><span class="kw">ECRIS</span> <span class="kw">DEVELOPPE</span> [ (x^2 - 1) / (x + 1) ]
+  <pre><code><span class="kw">ECRIS</span> <span class="kw">DEVELOPPE</span> [ (X^2 - 1) / (X + 1) ]
 <span class="cmt">X - 1</span>
 
-<span class="kw">ECRIS</span> <span class="kw">DEVELOPPE</span> [ (x^2 + 1) / (x - 1) ]
+<span class="kw">ECRIS</span> <span class="kw">DEVELOPPE</span> [ (X^2 + 1) / (X - 1) ]
 <span class="cmt">X + 1 + 2/(X - 1)</span></code></pre>
 
   <p>À une variable, on peut même <strong>additionner et simplifier des fractions</strong>&nbsp;:</p>
 
-  <pre><code><span class="kw">ECRIS</span> <span class="kw">DEVELOPPE</span> [ 1/(x-1) + 1/(x+1) ]
+  <pre><code><span class="kw">ECRIS</span> <span class="kw">DEVELOPPE</span> [ 1/(X-1) + 1/(X+1) ]
 <span class="cmt">2X/(X^2 - 1)</span>
 
-<span class="kw">ECRIS</span> <span class="kw">DEVELOPPE</span> [ (x+1)/(x^2-1) ]
+<span class="kw">ECRIS</span> <span class="kw">DEVELOPPE</span> [ (X+1)/(X^2-1) ]
 <span class="cmt">1/(X - 1)</span></code></pre>
 
   <p><code>FACTORISE</code> fait le chemin inverse. Il connaît le facteur commun et les
@@ -974,36 +981,36 @@
   variable, il va plus loin et factorise par <strong>toutes les racines rationnelles</strong>,
   quel que soit le degré&nbsp;:</p>
 
-  <pre><code><span class="kw">ECRIS</span> <span class="kw">FACTORISE</span> [ 9x^2 - 25y^2 ]
+  <pre><code><span class="kw">ECRIS</span> <span class="kw">FACTORISE</span> [ 9X^2 - 25Y^2 ]
 <span class="cmt">(3X + 5Y)(3X - 5Y)</span>
 
-<span class="kw">ECRIS</span> <span class="kw">FACTORISE</span> [ x^3 - 6x^2 + 11x - 6 ]
+<span class="kw">ECRIS</span> <span class="kw">FACTORISE</span> [ X^3 - 6X^2 + 11X - 6 ]
 <span class="cmt">(X - 1)(X - 2)(X - 3)</span></code></pre>
 
   <p><code>RESOUS</code> résout une équation à une inconnue, du premier ou du second degré
   (avec un signe <code>=</code>)&nbsp;:</p>
 
-  <pre><code><span class="kw">ECRIS</span> <span class="kw">RESOUS</span> [ 2x + 3 = 7 ]
+  <pre><code><span class="kw">ECRIS</span> <span class="kw">RESOUS</span> [ 2X + 3 = 7 ]
 <span class="cmt">X = 2</span>
 
-<span class="kw">ECRIS</span> <span class="kw">RESOUS</span> [ x^2 - 5x + 6 = 0 ]
+<span class="kw">ECRIS</span> <span class="kw">RESOUS</span> [ X^2 - 5X + 6 = 0 ]
 <span class="cmt">X = 2 ou X = 3</span>
 
-<span class="kw">ECRIS</span> <span class="kw">RESOUS</span> [ x^2 - 2 = 0 ]
+<span class="kw">ECRIS</span> <span class="kw">RESOUS</span> [ X^2 - 2 = 0 ]
 <span class="cmt">X = -√2 ou X = √2</span></code></pre>
 
   <p><code>EVALUE</code> remplace les variables par des valeurs&nbsp;: pratique pour vérifier
   qu'une lettre n'est au fond qu'un nombre. On peut n'en remplacer qu'une partie&nbsp;:</p>
 
-  <pre><code><span class="kw">ECRIS</span> <span class="kw">EVALUE</span> [ x^2 + 1 ] [ x 3 ]
+  <pre><code><span class="kw">ECRIS</span> <span class="kw">EVALUE</span> [ X^2 + 1 ] [ X 3 ]
 <span class="cmt">10</span>
 
-<span class="kw">ECRIS</span> <span class="kw">EVALUE</span> [ x^2 + y ] [ x 2 ]
+<span class="kw">ECRIS</span> <span class="kw">EVALUE</span> [ X^2 + Y ] [ X 2 ]
 <span class="cmt">Y + 4</span></code></pre>
 
   <div class="note">
     <strong>Calcul exact.</strong> Tout passe par des fractions exactes, jamais par des
-    arrondis&nbsp;: <code>RESOUS [ 2x = 1 ]</code> rend <code>X = 1/2</code>, pas
+    arrondis&nbsp;: <code>RESOUS [ 2X = 1 ]</code> rend <code>X = 1/2</code>, pas
     <code>0.5</code>.
   </div>
 
@@ -1083,7 +1090,297 @@
   </div>
 
   <!-- ============================================================ -->
-  <h2 id="espacedetravail">17. Espace de travail</h2>
+  <h2 id="traitement">17. Traiter des données</h2>
+
+  <p>GoLogo sait lire un fichier de données d'un coup, en extraire les nombres, trier,
+  compter, garder des résultats en mémoire et chercher un chemin, dans une grille ou
+  entre des lieux. Ces commandes font le gros du travail&nbsp;: il ne reste à écrire en
+  Logo que la règle propre à votre problème.</p>
+
+  <h3>Lire un fichier de données</h3>
+
+  <p>Un fichier de données est un simple fichier texte (écrit avec le Bloc-notes, par
+  exemple) rangé dans le dossier de travail de GoLogo. <code>LISFICHIER</code> le lit en
+  entier, d'un seul coup&nbsp;: pas besoin de l'ouvrir, de le lire ligne par ligne puis de
+  le fermer. Le second mot dit comment découper ce qu'il contient. Prenons ce fichier
+  <code>SCORES.TXT</code> de 4 lignes, dont une vide&nbsp;:</p>
+
+  <pre><code>LEA 12 15
+TOM 9
+
+ZOE 14 11</code></pre>
+
+  <p>Voici ce que donne chaque format&nbsp;:</p>
+
+  <table>
+    <tr><th>Format</th><th>Ce qu'on obtient avec SCORES.TXT</th></tr>
+    <tr><td><code>"LIGNES</code></td><td>une liste, avec une ligne par élément&nbsp;: 4 éléments, la ligne vide compte aussi</td></tr>
+    <tr><td><code>"NOMBRES</code></td><td>pour chaque ligne, la liste de ses nombres entiers&nbsp;: <code>[[12 15] [9] [] [14 11]]</code></td></tr>
+    <tr><td><code>"ENTIERS</code></td><td>tous les nombres entiers du fichier, à la suite&nbsp;: <code>[12 15 9 14 11]</code></td></tr>
+    <tr><td><code>"BLOCS</code></td><td>les paquets de lignes séparés par une ligne vide (ou faite seulement d'espaces)&nbsp;: ici 2 paquets, (LEA 12 15, TOM 9) puis (ZOE 14 11)</td></tr>
+    <tr><td><code>"GRILLE</code></td><td>un tableau avec un caractère par case, les lignes courtes complétées par des espaces (voir plus bas, «&nbsp;Les grilles&nbsp;»)</td></tr>
+    <tr><td><code>"TEXTE</code></td><td>tout le fichier en un seul mot, sans le dernier saut de ligne</td></tr>
+  </table>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">"L</span> <span class="kw">LISFICHIER</span> <span class="str">"SCORES.TXT</span> <span class="str">"LIGNES</span>
+<span class="kw">ECRIS</span> <span class="kw">COMPTE</span> <span class="var">:L</span>                     <span class="cmt">; → 4</span>
+<span class="kw">ECRIS</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:L</span>                     <span class="cmt">; → LEA 12 15</span>
+<span class="kw">MONTRE</span> <span class="kw">LISFICHIER</span> <span class="str">"SCORES.TXT</span> <span class="str">"NOMBRES</span>   <span class="cmt">; → [[12 15] [9] [] [14 11]]</span>
+<span class="kw">DONNE</span> <span class="str">"B</span> <span class="kw">LISFICHIER</span> <span class="str">"SCORES.TXT</span> <span class="str">"BLOCS</span>
+<span class="kw">ECRIS</span> <span class="kw">COMPTE</span> <span class="var">:B</span>                     <span class="cmt">; → 2 paquets</span>
+<span class="kw">ECRIS</span> <span class="kw">COMPTE</span> <span class="kw">PREM</span> <span class="var">:B</span>                <span class="cmt">; → 2 lignes dans le premier paquet</span></code></pre>
+
+  <p>Pour faire le total de tous les nombres du fichier, on les additionne deux à deux
+  avec <code>REDUIS</code>. Dans ses crochets, <code>:?1</code> est le total déjà calculé
+  et <code>:?2</code> le nombre suivant&nbsp;:</p>
+
+  <pre><code><span class="kw">ECRIS</span> <span class="kw">REDUIS</span> <span class="kw">LISFICHIER</span> <span class="str">"SCORES.TXT</span> <span class="str">"ENTIERS</span> <span class="str">[:?1</span> + <span class="var">:?2]</span>   <span class="cmt">; → 61</span></code></pre>
+
+  <p><code>ENTIERS</code> fait la même chose sur un mot&nbsp;: il ramasse les nombres entiers
+  qu'il contient. Un signe <code>-</code> collé devant les chiffres rend le nombre négatif,
+  sauf s'il suit immédiatement une lettre ou un chiffre&nbsp;: <code>12-34</code> se lit
+  comme «&nbsp;de 12 à 34&nbsp;».</p>
+
+  <pre><code><span class="kw">MONTRE</span> <span class="kw">ENTIERS</span> <span class="str">"X=3,Y=-4</span>      <span class="cmt">; → [3 -4]</span>
+<span class="kw">MONTRE</span> <span class="kw">ENTIERS</span> <span class="str">"12-34</span>         <span class="cmt">; → [12 34]</span></code></pre>
+
+  <p>Pour couper une ligne en mots, on écrit <code>DECOUPE</code> entre parenthèses, avec
+  la ligne seule. Avec une liste de positions, <code>DECOUPE</code> coupe juste avant
+  chacune&nbsp;: pratique quand chaque information a une place fixe dans la ligne.</p>
+
+  <pre><code><span class="kw">MONTRE</span> <span class="str">(DECOUPE</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:L)</span>                  <span class="cmt">; → [LEA 12 15]</span>
+<span class="kw">POURCHAQUE</span> <span class="str">(DECOUPE</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:L)</span> <span class="str">[ECRIS</span> <span class="var">:?]</span>   <span class="cmt">; → LEA, 12 puis 15, un par ligne</span>
+<span class="kw">MONTRE</span> <span class="kw">DECOUPE</span> <span class="str">"R48</span> <span class="str">[2]</span>                     <span class="cmt">; → [R 48] (coupé avant le 2e caractère)</span></code></pre>
+
+  <p>Avec une liste de noms, <code>DONNE</code> range chaque morceau dans sa propre
+  variable, en une seule ligne&nbsp;:</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">[SENS</span> <span class="str">CRANS]</span> <span class="kw">DECOUPE</span> <span class="str">"R48</span> <span class="str">[2]</span>   <span class="cmt">; SENS vaut R, CRANS vaut 48</span>
+<span class="kw">ECRIS</span> <span class="var">:CRANS</span> + <span class="num">2</span>                      <span class="cmt">; → 50</span></code></pre>
+
+  <h3>Trier, chercher le plus grand</h3>
+
+  <p>Il y a deux façons de trier. <code>TRIE</code> prend une <strong>liste</strong> et
+  retourne une <strong>copie</strong> triée&nbsp;: la liste de départ ne change pas, il faut
+  donc ranger le résultat dans une variable. <code>ORDONNE</code> prend un
+  <strong>tableau</strong> et le trie <strong>sur place</strong>&nbsp;: c'est le tableau
+  lui-même qui change, et rien n'est retourné.</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">"L</span> <span class="str">[3</span> <span class="num">1</span> <span class="str">2]</span>
+<span class="kw">DONNE</span> <span class="str">"M</span> <span class="kw">TRIE</span> <span class="var">:L</span>
+<span class="kw">MONTRE</span> <span class="var">:L</span>      <span class="cmt">; → [3 1 2]  (la liste de départ n'a pas changé)</span>
+<span class="kw">MONTRE</span> <span class="var">:M</span>      <span class="cmt">; → [1 2 3]  (la copie triée)</span>
+<span class="kw">DONNE</span> <span class="str">"T</span> <span class="str">{3</span> <span class="num">1</span> <span class="str">2}</span>
+<span class="kw">ORDONNE</span> <span class="var">:T</span>
+<span class="kw">MONTRE</span> <span class="var">:T</span>      <span class="cmt">; → {1 2 3}  (le tableau lui-même est trié)</span></code></pre>
+
+  <p>Entre parenthèses, <code>TRIE</code>, <code>ORDONNE</code>, <code>MAXIMUM</code> et
+  <code>MINIMUM</code> acceptent une <em>clé</em>&nbsp;: une expression calculée pour
+  chaque élément <code>:?</code>. On trie ou on compare alors les clés au lieu des
+  éléments eux-mêmes.</p>
+
+  <pre><code><span class="kw">ECRIS</span> <span class="str">(TRIE</span> <span class="str">[POMME</span> <span class="str">KIWI</span> <span class="str">ANANAS]</span> <span class="str">[COMPTE</span> <span class="var">:?])</span>    <span class="cmt">; → KIWI POMME ANANAS (par longueur)</span>
+<span class="kw">ECRIS</span> <span class="str">(TRIE</span> <span class="str">[3</span> <span class="num">1</span> <span class="str">2]</span> <span class="str">[0</span> - <span class="var">:?])</span>                   <span class="cmt">; → 3 2 1 (du plus grand au plus petit)</span>
+<span class="kw">ECRIS</span> <span class="kw">MAXIMUM</span> <span class="str">[3</span> <span class="num">9</span> <span class="str">2]</span>                           <span class="cmt">; → 9</span>
+<span class="kw">MONTRE</span> <span class="str">(MAXIMUM</span> <span class="str">[[ALICE</span> <span class="str">12]</span> <span class="str">[BOB</span> <span class="str">18]]</span> <span class="str">[DER</span> <span class="var">:?])</span>  <span class="cmt">; → [BOB 18] (la meilleure note)</span></code></pre>
+
+  <h3>Compter et regrouper</h3>
+
+  <pre><code><span class="kw">MONTRE</span> <span class="kw">FREQUENCES</span> <span class="str">"BANANE</span>          <span class="cmt">; → [[B 1] [A 2] [N 2] [E 1]]</span>
+<span class="kw">MONTRE</span> <span class="kw">REGROUPE</span> <span class="str">[POMME</span> <span class="str">KIWI</span> <span class="str">FIGUE]</span> <span class="str">[COMPTE</span> <span class="var">:?]</span>   <span class="cmt">; → [[5 [POMME FIGUE]] [4 [KIWI]]]</span></code></pre>
+
+  <p>Pour tenir des compteurs au fil d'une boucle, une liste de propriétés sert de
+  dictionnaire&nbsp;: <code>ACTUALISE</code> recalcule une propriété à partir de sa
+  valeur actuelle (<code>:?</code>), ou d'une valeur de départ si elle n'existe pas
+  encore. Attention aux deux <code>:?</code> de l'exemple&nbsp;: celui de
+  <code>POURCHAQUE</code> est la couleur (ROUGE ou VERT) ; dans <code>[:? + 1]</code>,
+  <code>:?</code> devient la valeur du compteur. La propriété peut aussi être une liste,
+  comme des coordonnées.</p>
+
+  <pre><code><span class="kw">POURCHAQUE</span> <span class="str">[ROUGE</span> <span class="str">VERT</span> <span class="str">ROUGE]</span> <span class="str">[ACTUALISE</span> <span class="str">"COMPTES</span> <span class="var">:?</span> <span class="num">0</span> <span class="str">[:?</span> + <span class="str">1]]</span>
+<span class="kw">ECRIS</span> <span class="kw">PROP</span> <span class="str">"COMPTES</span> <span class="str">"ROUGE</span>          <span class="cmt">; → 2</span>
+<span class="kw">DONNEPROP</span> <span class="str">"CARTE</span> <span class="str">[3</span> <span class="str">4]</span> <span class="str">"#</span>
+<span class="kw">ECRIS</span> <span class="kw">PROP</span> <span class="str">"CARTE</span> <span class="str">[3</span> <span class="str">4]</span>             <span class="cmt">; → #</span></code></pre>
+
+  <h3>Garder des résultats en mémoire</h3>
+
+  <p>Un cache est une réserve de résultats déjà calculés. <code>MEMORISE</code> lui donne
+  un nom et range chaque résultat sous une clé&nbsp;: la première fois, il calcule et
+  garde le résultat ; les fois suivantes, il le reprend sans recalculer.</p>
+
+  <pre><code><span class="kw">ECRIS</span> <span class="kw">MEMORISE</span> <span class="str">"CARRES</span> <span class="num">12</span> <span class="str">[12</span> * <span class="str">12]</span>   <span class="cmt">; → 144 (calculé, puis gardé sous la clé 12)</span>
+<span class="kw">ECRIS</span> <span class="kw">MEMORISE</span> <span class="str">"CARRES</span> <span class="num">12</span> <span class="str">[12</span> * <span class="str">12]</span>   <span class="cmt">; → 144 (repris dans le cache)</span></code></pre>
+
+  <p>C'est très utile dans une procédure récursive, qui recalcule souvent les mêmes
+  cas. Pour mémoriser selon deux valeurs, la clé se construit avec
+  <code>(LISTE :X :Y)</code>. Pensez à vider le cache si les données changent.</p>
+
+  <pre><code><span class="kw">POUR</span> FIB <span class="var">:N</span>
+  <span class="kw">SI</span> <span class="var">:N</span> &lt; <span class="num">2</span> <span class="str">[RENDS</span> <span class="var">:N]</span>
+  <span class="kw">RENDS</span> <span class="kw">MEMORISE</span> <span class="str">"FIB</span> <span class="var">:N</span> <span class="str">[(FIB</span> <span class="var">:N</span> - <span class="str">1)</span> + <span class="str">(FIB</span> <span class="var">:N</span> - <span class="str">2)]</span>
+<span class="kw">FIN</span>
+<span class="kw">ECRIS</span> <span class="kw">FIB</span> <span class="num">90</span>       <span class="cmt">; → 2880067194370816120, en un instant</span>
+<span class="kw">VIDEMEMO</span> <span class="str">"FIB</span>      <span class="cmt">; oublie le cache (avant d'autres données)</span></code></pre>
+
+  <h3>Les grilles</h3>
+
+  <p>Une grille est un quadrillage de cases, comme un plateau de jeu ou une carte.
+  Chaque case est repérée par sa <em>position</em> <code>[ligne colonne]</code>&nbsp;:
+  <code>[1 1]</code> est la case en haut à gauche, <code>[2 3]</code> la 3<sup>e</sup>
+  case de la 2<sup>e</sup> ligne. Avec le format <code>"GRILLE</code>,
+  <code>LISFICHIER</code> transforme un fichier en grille&nbsp;: chaque caractère devient
+  une case. Voici le labyrinthe <code>LABY.TXT</code>, où <code>#</code> est un mur,
+  <code>S</code> le départ et <code>E</code> la sortie&nbsp;:</p>
+
+  <pre><code>#####
+#S..#
+#.#.#
+#..E#
+#####</code></pre>
+
+  <p>On lit une case avec <code>ITEMMD</code> et sa position&nbsp;:</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">"G</span> <span class="kw">LISFICHIER</span> <span class="str">"LABY.TXT</span> <span class="str">"GRILLE</span>
+<span class="kw">ECRIS</span> <span class="kw">ITEMMD</span> <span class="str">[2</span> <span class="str">2]</span> <span class="var">:G</span>      <span class="cmt">; → S  (ligne 2, colonne 2)</span>
+<span class="kw">ECRIS</span> <span class="kw">ITEMMD</span> <span class="str">[4</span> <span class="str">4]</span> <span class="var">:G</span>      <span class="cmt">; → E</span>
+<span class="kw">ECRIS</span> <span class="kw">ITEMMD</span> <span class="str">[1</span> <span class="str">1]</span> <span class="var">:G</span>      <span class="cmt">; → #</span></code></pre>
+
+  <p>Pour savoir où se trouve un caractère, <code>POSITIONS</code> donne toutes ses
+  positions&nbsp;; <code>PREM</code> garde la première et <code>COMPTE</code> les compte.
+  Plus besoin d'une boucle pour chercher le départ&nbsp;:</p>
+
+  <pre><code><span class="kw">MONTRE</span> <span class="kw">POSITIONS</span> <span class="str">"S</span> <span class="var">:G</span>          <span class="cmt">; → [[2 2]]</span>
+<span class="kw">MONTRE</span> <span class="kw">PREM</span> <span class="kw">POSITIONS</span> <span class="str">"E</span> <span class="var">:G</span>     <span class="cmt">; → [4 4]</span>
+<span class="kw">ECRIS</span> <span class="kw">COMPTE</span> <span class="kw">POSITIONS</span> <span class="str">"#</span> <span class="var">:G</span>    <span class="cmt">; → 17 murs</span></code></pre>
+
+  <p><code>VOISINS</code> donne les positions des cases qui touchent une case&nbsp;:
+  au-dessus, à droite, en dessous, à gauche, dans cet ordre. Les cases hors de la
+  grille sont oubliées&nbsp;: un coin n'a que 2 voisines. Avec 8 en plus, les
+  diagonales comptent aussi. <code>VOISINS</code> donne seulement des positions&nbsp;: un
+  mur est une voisine comme une autre.</p>
+
+  <pre><code><span class="kw">MONTRE</span> <span class="kw">VOISINS</span> <span class="str">[2</span> <span class="str">2]</span> <span class="var">:G</span>        <span class="cmt">; → [[1 2] [2 3] [3 2] [2 1]]</span>
+<span class="kw">MONTRE</span> <span class="kw">VOISINS</span> <span class="str">[1</span> <span class="str">1]</span> <span class="var">:G</span>        <span class="cmt">; → [[1 2] [2 1]]  (un coin)</span>
+<span class="kw">ECRIS</span> <span class="kw">COMPTE</span> <span class="str">(VOISINS</span> <span class="str">[2</span> <span class="str">2]</span> <span class="var">:G</span> <span class="str">8)</span>   <span class="cmt">; → 8  (avec les diagonales)</span>
+<span class="kw">POURCHAQUE</span> <span class="kw">VOISINS</span> <span class="str">[2</span> <span class="str">2]</span> <span class="var">:G</span> <span class="str">[TAPE</span> <span class="kw">ITEMMD</span> <span class="var">:?</span> <span class="var">:G]</span> <span class="kw">ECRIS</span> []   <span class="cmt">; → #..#</span></code></pre>
+
+  <p>La dernière ligne affiche ce qu'il y a autour du départ&nbsp;: un mur au-dessus, un
+  passage à droite, un passage en dessous, un mur à gauche.</p>
+
+  <p><code>VOISINAGE</code>, lui, travaille sur les valeurs&nbsp;: il fabrique une nouvelle
+  grille en recalculant chaque case d'après ses voisines (8 par défaut). Dans
+  l'expression, <code>:?</code> est la valeur de la case, <code>:?1</code> la liste des
+  valeurs de ses voisines et <code>:?2</code> sa position. L'ancienne grille ne change
+  pas. Commençons tout simplement&nbsp;:</p>
+
+  <pre><code><span class="kw">MONTRE</span> <span class="kw">VOISINAGE</span> <span class="str">{{1</span> <span class="str">2}</span> <span class="str">{3</span> <span class="str">4}}</span> <span class="str">[:?</span> * <span class="str">10]</span>      <span class="cmt">; → {{10 20} {30 40}}  (chaque case fois 10)</span>
+<span class="kw">MONTRE</span> <span class="kw">VOISINAGE</span> <span class="str">{{1</span> <span class="str">2}</span> <span class="str">{3</span> <span class="str">4}}</span> <span class="str">[COMPTE</span> <span class="var">:?1]</span>   <span class="cmt">; → {{3 3} {3 3}}  (chaque case a 3 voisines)</span></code></pre>
+
+  <p>Pour compter, autour de chaque case, les voisines qui valent 1 (dans le
+  <code>FILTRE</code> intérieur, <code>:?</code> désigne tour à tour chaque valeur
+  voisine)&nbsp;:</p>
+
+  <pre><code><span class="kw">MONTRE</span> <span class="kw">VOISINAGE</span> <span class="str">{{1</span> <span class="num">0</span> <span class="str">0}</span> <span class="str">{0</span> <span class="num">1</span> <span class="str">0}}</span> <span class="str">[COMPTE</span> <span class="kw">FILTRE</span> <span class="var">:?1</span> <span class="str">[:?</span> = <span class="str">1]]</span>   <span class="cmt">; → {{1 2 1} {2 1 1}}</span></code></pre>
+
+  <p><code>VOISINAGE</code> peut servir à programmer le jeu de la vie&nbsp;: compter les
+  voisines vivantes comme ci-dessus, puis appliquer les règles du jeu (naissance,
+  survie) pour calculer la génération suivante.</p>
+
+  <h3>Chercher un chemin</h3>
+
+  <p><code>CHEMIN</code> trouve le plus court chemin d'un départ jusqu'à un but. On ne lui
+  donne pas la carte entière&nbsp;: on lui dit seulement, entre crochets, où l'on peut
+  aller depuis l'endroit où l'on est (<code>:?</code>), et à quoi on reconnaît
+  l'arrivée. Il s'occupe du reste. Prenons le plan d'une maison&nbsp;: chaque trait est
+  une porte entre deux pièces.</p>
+
+  <svg class="schema" viewBox="0 0 680 165" width="680" height="165" role="img" aria-label="Plan de la maison : chambre, couloir, cuisine, salon et jardin à la suite, cellier relié à la cuisine ; le chemin de la chambre au jardin est en orange"><line x1="70" y1="45" x2="205" y2="45" stroke="#e08030" stroke-width="5"/><line x1="205" y1="45" x2="340" y2="45" stroke="#e08030" stroke-width="5"/><line x1="340" y1="45" x2="475" y2="45" stroke="#e08030" stroke-width="5"/><line x1="475" y1="45" x2="610" y2="45" stroke="#e08030" stroke-width="5"/><line x1="340" y1="45" x2="340" y2="128" stroke="#9aa6bf" stroke-width="2"/><rect x="10" y="27" width="120" height="36" rx="8" fill="#1a2744" stroke="#e08030" stroke-width="3"/><text x="70" y="45" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="normal" fill="#ffffff">CHAMBRE</text><rect x="145" y="27" width="120" height="36" rx="8" fill="#1a2744" stroke="#e08030" stroke-width="3"/><text x="205" y="45" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="normal" fill="#ffffff">COULOIR</text><rect x="280" y="27" width="120" height="36" rx="8" fill="#1a2744" stroke="#e08030" stroke-width="3"/><text x="340" y="45" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="normal" fill="#ffffff">CUISINE</text><rect x="415" y="27" width="120" height="36" rx="8" fill="#1a2744" stroke="#e08030" stroke-width="3"/><text x="475" y="45" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="normal" fill="#ffffff">SALON</text><rect x="550" y="27" width="120" height="36" rx="8" fill="#1a2744" stroke="#e08030" stroke-width="3"/><text x="610" y="45" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="normal" fill="#ffffff">JARDIN</text><rect x="280" y="110" width="120" height="36" rx="8" fill="#1a2744" stroke="#1a2744" stroke-width="3"/><text x="340" y="128" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="normal" fill="#ffffff">CELLIER</text></svg>
+
+  <p>On remplit un carnet, l'objet <code>PORTES</code>&nbsp;: chaque nom de pièce y est une
+  propriété dont la valeur donne les pièces où l'on peut aller. Puis on demande le
+  chemin de la chambre au jardin. <code>CHEMIN</code> rend la liste des pièces
+  traversées, départ et arrivée compris&nbsp;: 5 pièces, donc 4 portes franchies.</p>
+
+  <pre><code><span class="kw">DONNEPROP</span> <span class="str">"PORTES</span> <span class="str">"CHAMBRE</span> <span class="str">[COULOIR]</span>
+<span class="kw">DONNEPROP</span> <span class="str">"PORTES</span> <span class="str">"COULOIR</span> <span class="str">[CHAMBRE</span> <span class="str">CUISINE]</span>
+<span class="kw">DONNEPROP</span> <span class="str">"PORTES</span> <span class="str">"CUISINE</span> <span class="str">[COULOIR</span> <span class="str">SALON</span> <span class="str">CELLIER]</span>
+<span class="kw">DONNEPROP</span> <span class="str">"PORTES</span> <span class="str">"CELLIER</span> <span class="str">[CUISINE]</span>
+<span class="kw">DONNEPROP</span> <span class="str">"PORTES</span> <span class="str">"SALON</span> <span class="str">[CUISINE</span> <span class="str">JARDIN]</span>
+<span class="kw">DONNEPROP</span> <span class="str">"PORTES</span> <span class="str">"JARDIN</span> <span class="str">[SALON]</span>
+<span class="kw">ECRIS</span> <span class="kw">CHEMIN</span> <span class="str">"CHAMBRE</span> <span class="str">[PROP</span> <span class="str">"PORTES</span> <span class="var">:?]</span> <span class="str">[:?</span> = <span class="str">"JARDIN]</span>
+<span class="cmt">; → CHAMBRE COULOIR CUISINE SALON JARDIN  (le chemin orange)</span>
+<span class="kw">ECRIS</span> <span class="str">(COMPTE</span> <span class="kw">CHEMIN</span> <span class="str">"CHAMBRE</span> <span class="str">[PROP</span> <span class="str">"PORTES</span> <span class="var">:?]</span> <span class="str">[:?</span> = <span class="str">"JARDIN])</span> - <span class="num">1</span>   <span class="cmt">; → 4 portes</span>
+<span class="kw">MONTRE</span> <span class="kw">CHEMIN</span> <span class="str">"CHAMBRE</span> <span class="str">[PROP</span> <span class="str">"PORTES</span> <span class="var">:?]</span> <span class="str">[:?</span> = <span class="str">"GRENIER]</span>   <span class="cmt">; → [] (pas de grenier)</span></code></pre>
+
+  <p><code>CHEMIN</code> essaie d'abord toutes les pièces à 1 porte du départ, puis toutes
+  celles à 2 portes, et ainsi de suite, comme une tache qui s'étend&nbsp;: le premier
+  chemin trouvé est donc le plus court. <code>ACCESSIBLES</code> fait le même parcours,
+  mais retourne toutes les pièces atteintes avec leur distance (le nombre de portes à
+  franchir&nbsp;; 0 pour le départ)&nbsp;:</p>
+
+  <pre><code><span class="kw">MONTRE</span> <span class="kw">ACCESSIBLES</span> <span class="str">"CHAMBRE</span> <span class="str">[PROP</span> <span class="str">"PORTES</span> <span class="var">:?]</span>
+<span class="cmt">; → [[CHAMBRE 0] [COULOIR 1] [CUISINE 2] [SALON 3] [CELLIER 3] [JARDIN 4]]</span></code></pre>
+
+  <p>Dans une grille, une étape est une position, et les endroits où l'on peut aller
+  sont les cases voisines qui ne sont pas des murs. La procédure <code>LIBRES</code> les
+  calcule&nbsp;; <code>CHEMIN</code> trouve alors la sortie du labyrinthe. Sur le schéma,
+  S est le départ (pas 0), les nombres donnent l'ordre des pas et E est la sortie,
+  atteinte au pas 4&nbsp;:</p>
+
+  <svg class="schema" viewBox="0 0 212 212" width="212" height="212" role="img" aria-label="Labyrinthe de 5 sur 5 ; le chemin de S à E passe par les cases numérotées 1, 2 et 3"><text x="46" y="14" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="normal" fill="#333">1</text><text x="14" y="46" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="normal" fill="#333">1</text><text x="82" y="14" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="normal" fill="#333">2</text><text x="14" y="82" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="normal" fill="#333">2</text><text x="118" y="14" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="normal" fill="#333">3</text><text x="14" y="118" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="normal" fill="#333">3</text><text x="154" y="14" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="normal" fill="#333">4</text><text x="14" y="154" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="normal" fill="#333">4</text><text x="190" y="14" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="normal" fill="#333">5</text><text x="14" y="190" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="normal" fill="#333">5</text><rect x="28" y="28" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="64" y="28" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="100" y="28" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="136" y="28" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="172" y="28" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="28" y="64" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="64" y="64" width="36" height="36" fill="#f6d2b0" stroke="#d0d8e8"/><text x="82" y="82" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="15" font-weight="bold" fill="#e08030">S</text><rect x="100" y="64" width="36" height="36" fill="#f6d2b0" stroke="#d0d8e8"/><text x="118" y="82" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="15" font-weight="bold" fill="#e08030">1</text><rect x="136" y="64" width="36" height="36" fill="#f6d2b0" stroke="#d0d8e8"/><text x="154" y="82" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="15" font-weight="bold" fill="#e08030">2</text><rect x="172" y="64" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="28" y="100" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="64" y="100" width="36" height="36" fill="#ffffff" stroke="#d0d8e8"/><rect x="100" y="100" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="136" y="100" width="36" height="36" fill="#f6d2b0" stroke="#d0d8e8"/><text x="154" y="118" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="15" font-weight="bold" fill="#e08030">3</text><rect x="172" y="100" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="28" y="136" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="64" y="136" width="36" height="36" fill="#ffffff" stroke="#d0d8e8"/><rect x="100" y="136" width="36" height="36" fill="#ffffff" stroke="#d0d8e8"/><rect x="136" y="136" width="36" height="36" fill="#f6d2b0" stroke="#d0d8e8"/><text x="154" y="154" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="15" font-weight="bold" fill="#e08030">E</text><rect x="172" y="136" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="28" y="172" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="64" y="172" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="100" y="172" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="136" y="172" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="172" y="172" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/></svg>
+
+  <pre><code><span class="kw">POUR</span> LIBRES <span class="var">:P</span>
+  <span class="kw">RENDS</span> <span class="kw">FILTRE</span> <span class="kw">VOISINS</span> <span class="var">:P</span> <span class="var">:G</span> <span class="str">[(ITEMMD</span> <span class="var">:?</span> <span class="var">:G)</span> &lt;&gt; <span class="str">"#]</span>
+<span class="kw">FIN</span>
+<span class="kw">DONNE</span> <span class="str">"C</span> <span class="kw">CHEMIN</span> <span class="str">[2</span> <span class="str">2]</span> <span class="str">[LIBRES</span> <span class="var">:?]</span> <span class="str">[(ITEMMD</span> <span class="var">:?</span> <span class="var">:G)</span> = <span class="str">"E]</span>
+<span class="kw">MONTRE</span> <span class="var">:C</span>                  <span class="cmt">; → [[2 2] [2 3] [2 4] [3 4] [4 4]]</span>
+<span class="kw">ECRIS</span> <span class="str">(COMPTE</span> <span class="var">:C)</span> - <span class="num">1</span>      <span class="cmt">; → 4 pas</span>
+<span class="kw">ECRIS</span> <span class="kw">COMPTE</span> <span class="kw">ACCESSIBLES</span> <span class="str">[2</span> <span class="str">2]</span> <span class="str">[LIBRES</span> <span class="var">:?]</span>   <span class="cmt">; → 8 cases où l'on peut aller</span></code></pre>
+
+  <h3>Quand les étapes ont un coût&nbsp;: CHEMINCOUT</h3>
+
+  <p>Parfois, les étapes n'ont pas toutes la même longueur&nbsp;: une route est plus
+  lente qu'une autre, un passage plus cher. <code>CHEMINCOUT</code> cherche alors le
+  chemin qui coûte le moins en tout. Pour chaque étape, on lui donne des paires
+  <code>[étape coût]</code>, le coût étant un entier positif ou nul. Il rend
+  <code>[coût-total [étapes...]]</code>. Voici des routes à sens unique entre quatre
+  villes, avec leur durée&nbsp;:</p>
+
+  <svg class="schema" viewBox="0 0 500 200" width="500" height="200" role="img" aria-label="Routes à sens unique : A vers B 5 min, A vers C 2 min, C vers B 1 min, C vers D 7 min, B vers D 3 min ; le trajet le plus rapide A, C, B, D est en orange"><defs><marker id="fl-gris" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9aa6bf"/></marker><marker id="fl-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e08030"/></marker></defs><line x1="80.8" y1="92.9" x2="227.3" y2="42.8" stroke="#9aa6bf" stroke-width="2" marker-end="url(#fl-gris)"/><text x="160.826" y="84.531" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="normal" fill="#333">5 min</text><line x1="80.8" y1="107.1" x2="227.3" y2="157.2" stroke="#e08030" stroke-width="4" marker-end="url(#fl-orange)"/><text x="149.174" y="149.531" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="bold" fill="#e08030">2 min</text><line x1="250.0" y1="143.0" x2="250.0" y2="59.0" stroke="#e08030" stroke-width="4" marker-end="url(#fl-orange)"/><text x="278" y="100" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="bold" fill="#e08030">1 min</text><line x1="270.8" y1="157.9" x2="417.3" y2="107.8" stroke="#9aa6bf" stroke-width="2" marker-end="url(#fl-gris)"/><text x="350.826" y="149.531" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="normal" fill="#333">7 min</text><line x1="270.8" y1="42.1" x2="417.3" y2="92.2" stroke="#e08030" stroke-width="4" marker-end="url(#fl-orange)"/><text x="339.174" y="84.531" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="bold" fill="#e08030">3 min</text><circle cx="60" cy="100" r="22" fill="#1a2744"/><text x="60" y="100" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="16" font-weight="bold" fill="#ffffff">A</text><circle cx="250" cy="35" r="22" fill="#1a2744"/><text x="250" y="35" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="16" font-weight="bold" fill="#ffffff">B</text><circle cx="250" cy="165" r="22" fill="#1a2744"/><text x="250" y="165" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="16" font-weight="bold" fill="#ffffff">C</text><circle cx="440" cy="100" r="22" fill="#1a2744"/><text x="440" y="100" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="16" font-weight="bold" fill="#ffffff">D</text></svg>
+
+  <pre><code><span class="kw">DONNEPROP</span> <span class="str">"ROUTES</span> <span class="str">"A</span> <span class="str">[[B</span> <span class="str">5]</span> <span class="str">[C</span> <span class="str">2]]</span>
+<span class="kw">DONNEPROP</span> <span class="str">"ROUTES</span> <span class="str">"C</span> <span class="str">[[B</span> <span class="str">1]</span> <span class="str">[D</span> <span class="str">7]]</span>
+<span class="kw">DONNEPROP</span> <span class="str">"ROUTES</span> <span class="str">"B</span> <span class="str">[[D</span> <span class="str">3]]</span>
+<span class="kw">MONTRE</span> <span class="kw">CHEMINCOUT</span> <span class="str">"A</span> <span class="str">[PROP</span> <span class="str">"ROUTES</span> <span class="var">:?]</span> <span class="str">[:?</span> = <span class="str">"D]</span>
+<span class="cmt">; → [6 [A C B D]]  (6 minutes, par C puis B : le trajet orange)</span></code></pre>
+
+  <p><code>CHEMIN</code>, lui, ne compte que les étapes&nbsp;: il choisit A&nbsp;B&nbsp;D,
+  qui n'a que 2 étapes mais dure 8 minutes. Pour l'appeler avec les mêmes routes, on
+  ne garde que le nom des villes, sans les durées&nbsp;:</p>
+
+  <pre><code><span class="kw">ECRIS</span> <span class="kw">CHEMIN</span> <span class="str">"A</span> <span class="str">[APPLIQUE</span> <span class="kw">PROP</span> <span class="str">"ROUTES</span> <span class="var">:?</span> <span class="str">[PREM</span> <span class="var">:?]]</span> <span class="str">[:?</span> = <span class="str">"D]</span>   <span class="cmt">; → A B D</span></code></pre>
+
+  <p>Une étape n'est pas forcément un lieu. Ici, on part de 1 pour arriver à 10&nbsp;:
+  ajouter 1 coûte 1, doubler coûte 3.</p>
+
+  <pre><code><span class="kw">MONTRE</span> <span class="kw">CHEMINCOUT</span> <span class="num">1</span> <span class="str">[LISTE</span> <span class="str">(LISTE</span> <span class="var">:?</span> + <span class="num">1</span> <span class="str">1)</span> <span class="str">(LISTE</span> <span class="var">:?</span> * <span class="num">2</span> <span class="str">3)]</span> <span class="str">[:?</span> = <span class="str">10]</span>
+<span class="cmt">; → [7 [1 2 3 4 5 10]]</span></code></pre>
+
+  <h3>Entiers et bits</h3>
+
+  <p>Le PGCD de 12 et 18 est 6&nbsp;: le plus grand entier qui divise les deux sans reste.
+  Deux signaux qui reviennent toutes les 4 et toutes les 6 secondes, partis ensemble, se
+  retrouvent après <code>PPCM 4 6</code>, soit 12 secondes. Un bit est un chiffre 0 ou 1
+  de l'écriture binaire&nbsp;: <code>ETBIT</code> garde un 1 seulement là où les deux
+  nombres en ont un.</p>
+
+  <pre><code><span class="kw">ECRIS</span> <span class="kw">PGCD</span> <span class="num">12</span> <span class="num">18</span>        <span class="cmt">; → 6</span>
+<span class="kw">ECRIS</span> <span class="str">(PPCM</span> <span class="str">[4</span> <span class="num">6</span> <span class="str">10])</span>   <span class="cmt">; → 60 : quand trois cycles se retrouvent</span>
+<span class="kw">ECRIS</span> <span class="kw">ETBIT</span> <span class="num">12</span> <span class="num">10</span>       <span class="cmt">; → 8</span>
+<span class="kw">ECRIS</span> <span class="kw">DECALE</span> <span class="num">1</span> <span class="num">10</span>       <span class="cmt">; → 1024</span></code></pre>
+
+  <!-- ============================================================ -->
+  <h2 id="espacedetravail">18. Espace de travail</h2>
 
   <p>GoLogo conserve en mémoire toutes les procédures et variables définies pendant
   la session. On peut les consulter et les gérer&nbsp;:</p>
@@ -1097,7 +1394,7 @@
 <span class="kw">RAZ</span>                <span class="cmt">; remet tout à zéro (demande confirmation)</span></code></pre>
 
   <!-- ============================================================ -->
-  <h2 id="messages">18. Messages d'erreur courants</h2>
+  <h2 id="messages">19. Messages d'erreur courants</h2>
 
   <p>Quand GoLogo ne comprend pas ce qu'on lui demande, il répond avec un
   message d'erreur explicite&nbsp;:</p>

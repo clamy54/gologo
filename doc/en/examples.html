@@ -295,7 +295,7 @@
   <h3>The times table</h3>
   <pre><code><span class="kw">TO</span> TIMESTABLE <span class="var">:N</span>
   <span class="kw">FOR</span> [ I <span class="num">1</span> <span class="num">10</span> ] [
-    ( <span class="kw">PRINT</span> <span class="var">:N</span> <span class="str">"x</span> <span class="var">:I</span> <span class="str">"=</span> <span class="var">:N</span> * <span class="var">:I</span> )
+    ( <span class="kw">PRINT</span> <span class="var">:N</span> <span class="str">"X</span> <span class="var">:I</span> <span class="str">"=</span> <span class="var">:N</span> * <span class="var">:I</span> )
   ]
 <span class="kw">END</span></code></pre>
 
@@ -338,11 +338,11 @@
 <span class="kw">PRINT</span> <span class="kw">BUTFIRST</span> <span class="str">"CAT</span>
 <span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="str">"CAT</span>
 <span class="kw">PRINT</span> <span class="kw">WORD</span> <span class="str">"GOOD</span> <span class="str">"BYE</span>
-<span class="kw">PRINT</span> <span class="kw">UPPERCASE</span> <span class="str">"cat</span></code></pre>
+<span class="kw">PRINT</span> <span class="kw">LOWERCASE</span> <span class="str">"CAT</span></code></pre>
 
   <p>Prints in turn <code>C</code> (first character), <code>T</code> (last),
   <code>AT</code> (but-first), <code>3</code> (the number of characters),
-  <code>GOODBYE</code> (the two words joined) and <code>CAT</code>.</p>
+  <code>GOODBYE</code> (the two words joined) and <code>cat</code>, in lower case.</p>
 
   <h3>Reversing a word</h3>
   <p>By taking the word apart character by character, we reverse it with
@@ -392,8 +392,10 @@
   <span class="kw">OUTPUT</span> <span class="kw">EQUAL?</span> <span class="kw">UPPERCASE</span> <span class="var">:WORD</span> <span class="kw">BACKWARDS</span> <span class="kw">UPPERCASE</span> <span class="var">:WORD</span>
 <span class="kw">END</span></code></pre>
 
-  <p><code>IF PALINDROME? "Level [ PRINT [LEVEL is a palindrome] ]</code> prints
-  the message.</p>
+  <p><code>IF PALINDROME? "LEVEL [ PRINT [LEVEL IS A PALINDROME] ]</code> prints
+  the message. <code>UPPERCASE</code> is there for a word read from a file, which
+  may contain lower case letters: on the keyboard, everything is typed in upper
+  case.</p>
 
   <!-- ============================================================ -->
   <h2 id="arrays">Arrays &amp; slices</h2>
@@ -451,11 +453,11 @@
   <em>start</em> to <em>end</em> inclusive (the first position is&nbsp;1). With a
   single number in parentheses, it runs to the end.</p>
 
-  <pre><code><span class="kw">PRINT</span> <span class="kw">SLICE</span> <span class="str">"hello</span> <span class="num">1</span> <span class="num">3</span>
+  <pre><code><span class="kw">PRINT</span> <span class="kw">SLICE</span> <span class="str">"HELLO</span> <span class="num">1</span> <span class="num">3</span>
 <span class="kw">SHOW</span> <span class="kw">SLICE</span> [ A B C D E ] <span class="num">2</span> <span class="num">4</span>
-<span class="kw">PRINT</span> ( <span class="kw">SLICE</span> <span class="str">"hello</span> <span class="num">4</span> )</code></pre>
+<span class="kw">PRINT</span> ( <span class="kw">SLICE</span> <span class="str">"HELLO</span> <span class="num">4</span> )</code></pre>
 
-  <p>Prints <code>hel</code>, then <code>[B C D]</code>, then <code>lo</code>.</p>
+  <p>Prints <code>HEL</code>, then <code>[B C D]</code>, then <code>LO</code>.</p>
 
   <!-- ============================================================ -->
   <h2 id="files">Files</h2>
@@ -475,8 +477,8 @@
   <pre><code><span class="kw">TO</span> SAVE_SCORES
   <span class="kw">OPENWRITE</span> <span class="str">"SCORES.TXT</span>
   <span class="kw">SETWRITE</span> <span class="str">"SCORES.TXT</span>
-  <span class="kw">PRINT</span> [ Alice 100 ]
-  <span class="kw">PRINT</span> [ Bob 80 ]
+  <span class="kw">PRINT</span> [ ALICE 100 ]
+  <span class="kw">PRINT</span> [ BOB 80 ]
   <span class="kw">SETWRITE</span> [ ]
   <span class="kw">CLOSE</span> <span class="str">"SCORES.TXT</span>
 <span class="kw">END</span></code></pre>

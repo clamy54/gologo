@@ -77,7 +77,7 @@ func iterDatums(v Value) []Datum {
 
 // POURCHAQUE a deux formes, devinees au type du 1er argument :
 //
-//	liste en tete -> notre forme : POURCHAQUE liste [ gabarit avec :? ]
+//	liste ou tableau en tete -> notre forme : POURCHAQUE liste [ gabarit avec :? ]
 //	mot en tete   -> forme XLogo : POURCHAQUE "var liste_ou_mot [ commande avec :var ]
 func formePourchaque(e *eval) (Value, error) {
 	first, err := e.expr(0)
@@ -87,7 +87,9 @@ func formePourchaque(e *eval) (Value, error) {
 	if !first.HasValue() {
 		return Value{}, fmt.Errorf("PAS ASSEZ DE DONNEES POUR POURCHAQUE")
 	}
-	if first.Kind == KList { // notre forme (:?)
+	// notre forme (:?) : une liste, ou un tableau (une grille de LISFICHIER...),
+	// qui ne peut pas etre un nom de variable
+	if first.Kind == KList || first.Kind == KArray {
 		tmpl, err := e.expr(0)
 		if err != nil {
 			return Value{}, err
@@ -95,7 +97,7 @@ func formePourchaque(e *eval) (Value, error) {
 		if tmpl.Kind != KList {
 			return Value{}, &badData{tmpl.String()}
 		}
-		return None, e.i.forEachSlot("?", first.List, tmpl.List)
+		return None, e.i.forEachSlot("?", iterDatums(first), tmpl.List)
 	}
 	// forme XLogo : "var liste_ou_mot commande
 	varName, err := toWord(first)

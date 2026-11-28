@@ -38,7 +38,7 @@
   </div>
 
   <p>Each entry shows its type (<strong>C</strong> command that produces an effect, <strong>O</strong> operation that returns a value, <strong>P</strong> predicate that returns TRUE/FALSE) and its origin: <em>SOLI Logo</em> (the original Logo), <em>Extension</em> (modern addition) or <em>Compatibility</em> (period hardware, no effect).</p>
-  <div class="conseil">Sections: <a href="#deplacements">The turtle: movement</a> · <a href="#champ">The turtle: the graphics field</a> · <a href="#tortues">Multiple turtles</a> · <a href="#animation">Animating turtles</a> · <a href="#crayon">The turtle: the pen</a> · <a href="#examiner">Words and lists: examine</a> · <a href="#demonter">Words and lists: take apart</a> · <a href="#construire">Words and lists: build and transform</a> · <a href="#chaines">Strings: search, split, clean</a> · <a href="#tableaux">Arrays, stacks and queues</a> · <a href="#logique">Logical values</a> · <a href="#arithmetique">Arithmetic</a> · <a href="#calcul">Symbolic algebra</a> · <a href="#variables">Names (variables)</a> · <a href="#procedures">Procedures</a> · <a href="#controle">Flow control</a> · <a href="#proprietes">Property lists</a> · <a href="#texte">Text output</a> · <a href="#clavier">Keyboard</a> · <a href="#souris">Mouse</a> · <a href="#manettes">Joysticks</a> · <a href="#musique">Music</a> · <a href="#travail">Workspace</a> · <a href="#fichiers">Files</a> · <a href="#fichiers-donnees">Data files (streams)</a> · <a href="#compat">Original hardware (compatibility)</a> · <a href="#divers">Miscellaneous</a></div>
+  <div class="conseil">Sections: <a href="#deplacements">The turtle: movement</a> · <a href="#champ">The turtle: the graphics field</a> · <a href="#tortues">Multiple turtles</a> · <a href="#animation">Animating turtles</a> · <a href="#crayon">The turtle: the pen</a> · <a href="#examiner">Words and lists: examine</a> · <a href="#demonter">Words and lists: take apart</a> · <a href="#construire">Words and lists: build and transform</a> · <a href="#chaines">Strings: search, split, clean</a> · <a href="#tableaux">Arrays, stacks and queues</a> · <a href="#regrouper">Group, count, memoize</a> · <a href="#grilles">Grids and paths</a> · <a href="#logique">Logical values</a> · <a href="#arithmetique">Arithmetic</a> · <a href="#calcul">Symbolic algebra</a> · <a href="#variables">Names (variables)</a> · <a href="#procedures">Procedures</a> · <a href="#controle">Flow control</a> · <a href="#proprietes">Property lists</a> · <a href="#texte">Text output</a> · <a href="#clavier">Keyboard</a> · <a href="#souris">Mouse</a> · <a href="#manettes">Joysticks</a> · <a href="#musique">Music</a> · <a href="#travail">Workspace</a> · <a href="#fichiers">Files</a> · <a href="#fichiers-donnees">Data files (streams)</a> · <a href="#compat">Original hardware (compatibility)</a> · <a href="#divers">Miscellaneous</a></div>
 
   <h2 id="deplacements">The turtle: movement</h2>
   <div class="cmd-entry" id="cmd-forward">
@@ -216,7 +216,7 @@
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: SHOWNP VISIBLE?</div>
       <p>Outputs TRUE if the turtle is shown.</p>
       <div class="cmd-example"><pre><code>PRINT SHOWN?
-  -&gt; VRAI</code></pre></div>
+  -&gt; TRUE</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-showturtle">SHOWTURTLE</a> <a href="#cmd-hideturtle">HIDETURTLE</a></div>
     </div>
   </div>
@@ -402,7 +402,7 @@ ASK [ 0 1 ] [ RT 90 ]</code></pre></div>
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: COLLIDEP COLLISION?</div>
       <p>Outputs TRUE if the two turtles in the list [ a b ] exist, are visible and overlap (bounding boxes matching each sprite&#39;s size). Otherwise FALSE.</p>
       <div class="cmd-example"><pre><code>PRINT COLLIDE? [ 0 1 ]
-  -&gt; FAUX</code></pre></div>
+  -&gt; FALSE</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-setturtle">SETTURTLE</a> <a href="#cmd-shown?">SHOWN?</a></div>
     </div>
   </div>
@@ -462,7 +462,7 @@ ASK [ 0 1 ] [ RT 90 ]</code></pre></div>
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: BC? PENDOWNP</div>
       <p>Outputs TRUE if the pen is down.</p>
       <div class="cmd-example"><pre><code>PRINT PENDOWN?
-  -&gt; VRAI</code></pre></div>
+  -&gt; TRUE</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-pendown">PENDOWN</a> <a href="#cmd-penup">PENUP</a></div>
     </div>
   </div>
@@ -541,7 +541,7 @@ SETFLOODCOLOR [ 255 128 0 ]</code></pre></div>
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: EGAL? EQUALP</div>
       <p>Outputs TRUE if obj1 and obj2 are equal. Infix operator: =. Word comparison ignores letter case (EQUAL? &#34;a &#34;A is TRUE); when case matters, compare codes: EQUAL? ASCII :c1 ASCII :c2.</p>
       <div class="cmd-example"><pre><code>PRINT EQUAL? 2 2
-  -&gt; VRAI</code></pre></div>
+  -&gt; TRUE</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-empty?">
@@ -550,7 +550,7 @@ SETFLOODCOLOR [ 255 128 0 ]</code></pre></div>
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: EMPTYP VIDE?</div>
       <p>Outputs TRUE if obj is the empty word or empty list.</p>
       <div class="cmd-example"><pre><code>PRINT EMPTY? [ ]
-  -&gt; VRAI</code></pre></div>
+  -&gt; TRUE</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-list?">
@@ -559,7 +559,7 @@ SETFLOODCOLOR [ 255 128 0 ]</code></pre></div>
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: LISTE? LISTP</div>
       <p>Outputs TRUE if obj is a list.</p>
       <div class="cmd-example"><pre><code>PRINT LIST? [ A B ]
-  -&gt; VRAI</code></pre></div>
+  -&gt; TRUE</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-word?">
@@ -568,7 +568,7 @@ SETFLOODCOLOR [ 255 128 0 ]</code></pre></div>
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: MOT? WORDP</div>
       <p>Outputs TRUE if obj is a word.</p>
       <div class="cmd-example"><pre><code>PRINT WORD? &#34;BONJOUR
-  -&gt; VRAI</code></pre></div>
+  -&gt; TRUE</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-number?">
@@ -577,7 +577,7 @@ SETFLOODCOLOR [ 255 128 0 ]</code></pre></div>
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: NOMBRE? NUMBERP</div>
       <p>Outputs TRUE if obj is a number.</p>
       <div class="cmd-example"><pre><code>PRINT NUMBER? 42
-  -&gt; VRAI</code></pre></div>
+  -&gt; TRUE</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-member?">
@@ -586,7 +586,7 @@ SETFLOODCOLOR [ 255 128 0 ]</code></pre></div>
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: MEMBERP MEMBRE?</div>
       <p>Outputs TRUE if obj is a member of list.</p>
       <div class="cmd-example"><pre><code>PRINT MEMBER? &#34;A [ A B C ]
-  -&gt; VRAI</code></pre></div>
+  -&gt; TRUE</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-count">
@@ -742,21 +742,51 @@ PRINT ITEM 2 &#34;CHAT
     <div class="cmd-header"><span class="cmd-name">SORT</span> <span class="cmd-params">list</span><span class="cmd-kind">operation</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: TRIE</div>
-      <p>Outputs the list sorted: numbers by increasing value, otherwise alphabetically. Stable sort.</p>
+      <p>Outputs a sorted copy of the list, from smallest to largest: numbers first, by value, then words, in alphabetical order. The original list does not change: to keep the result, store it in a variable (MAKE &#34;L SORT :L). To sort an array, see SORTARRAY. In parentheses, (SORT list [key]) sorts by a key computed for each member, :? standing for the member: [ COUNT :? ] puts words from shortest to longest, [ 0 - :? ] puts numbers from largest to smallest. A key that is a list sorts on several criteria, the first one first. On a tie, the original order is kept.</p>
       <div class="cmd-example"><pre><code>PRINT SORT [ 3 1 2 ]
   -&gt; 1 2 3
 PRINT SORT [ POMME CERISE BANANE ]
-  -&gt; BANANE CERISE POMME</code></pre></div>
-      <div class="cmd-aliases">See also: <a href="#cmd-reverse">REVERSE</a> <a href="#cmd-item">ITEM</a> <a href="#cmd-sortarray">SORTARRAY</a></div>
+  -&gt; BANANE CERISE POMME
+MAKE &#34;L [ 3 1 2 ] MAKE &#34;M SORT :L SHOW ( LIST :L :M )
+  -&gt; [[3 1 2] [1 2 3]]
+PRINT ( SORT [ POMME KIWI ANANAS ] [ COUNT :? ] )
+  -&gt; KIWI POMME ANANAS
+PRINT ( SORT [ 3 1 2 ] [ 0 - :? ] )
+  -&gt; 3 2 1</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-reverse">REVERSE</a> <a href="#cmd-item">ITEM</a> <a href="#cmd-sortarray">SORTARRAY</a> <a href="#cmd-maximum">MAXIMUM</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-maximum">
+    <div class="cmd-header"><span class="cmd-name">MAXIMUM</span> <span class="cmd-params">list</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: MAX</div>
+      <p>Outputs the largest member of the list (or array), in SORT order. (MAXIMUM list [key]) outputs the member whose key is the largest (:? = the member); on a tie, the first one. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PRINT MAXIMUM [ 3 9 2 ]
+  -&gt; 9
+PRINT ( MAXIMUM [ POMME KIWI ANANAS ] [ COUNT :? ] )
+  -&gt; ANANAS</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-minimum">MINIMUM</a> <a href="#cmd-sort">SORT</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-minimum">
+    <div class="cmd-header"><span class="cmd-name">MINIMUM</span> <span class="cmd-params">list</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: MIN</div>
+      <p>Outputs the smallest member of the list (or array), in SORT order. (MINIMUM list [key]) outputs the member whose key is the smallest (:? = the member); on a tie, the first one. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PRINT MINIMUM [ 3 9 2 ]
+  -&gt; 2
+PRINT ( MINIMUM [ POMME KIWI ANANAS ] [ COUNT :? ] )
+  -&gt; KIWI</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-maximum">MAXIMUM</a> <a href="#cmd-sort">SORT</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-uppercase">
     <div class="cmd-header"><span class="cmd-name">UPPERCASE</span> <span class="cmd-params">word</span><span class="cmd-kind">operation</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: MAJUSCULE</div>
-      <p>Outputs the word in upper case.</p>
-      <div class="cmd-example"><pre><code>PRINT UPPERCASE &#34;bonjour
-  -&gt; BONJOUR</code></pre></div>
+      <p>Outputs the word in upper case. Handy for words read from a file, which may contain lower case letters (on the keyboard, everything is typed in upper case): in the example, CHAR 97 is the lower case letter a.</p>
+      <div class="cmd-example"><pre><code>PRINT UPPERCASE CHAR 97
+  -&gt; A</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-lowercase">LOWERCASE</a> <a href="#cmd-word">WORD</a></div>
     </div>
   </div>
@@ -789,8 +819,8 @@ PRINT MEMBER &#34;B [ A B C ]
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: SOUSCHAINE? SUBSTRINGP</div>
       <p>Outputs TRUE if thing1 is a substring of the word thing2 (case-insensitive). FALSE if either one is a list.</p>
-      <div class="cmd-example"><pre><code>PRINT SUBSTRING? &#34;bc &#34;abc
-  -&gt; VRAI</code></pre></div>
+      <div class="cmd-example"><pre><code>PRINT SUBSTRING? &#34;BC &#34;ABC
+  -&gt; TRUE</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-member">MEMBER</a> <a href="#cmd-member?">MEMBER?</a></div>
     </div>
   </div>
@@ -799,8 +829,8 @@ PRINT MEMBER &#34;B [ A B C ]
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: AVANT? BEFOREP</div>
       <p>Outputs TRUE if word1 comes before word2 in alphabetical order (case-insensitive).</p>
-      <div class="cmd-example"><pre><code>PRINT BEFORE? &#34;abc &#34;abd
-  -&gt; VRAI</code></pre></div>
+      <div class="cmd-example"><pre><code>PRINT BEFORE? &#34;ABC &#34;ABD
+  -&gt; TRUE</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-equal?">EQUAL?</a> <a href="#cmd-sort">SORT</a></div>
     </div>
   </div>
@@ -809,23 +839,49 @@ PRINT MEMBER &#34;B [ A B C ]
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)</div>
       <p>Outputs the rank (1-based) of the first occurrence of thing in chaine, or 0 if absent. In a word, thing can be a substring; in a list, an element. Case-insensitive. gologo extension.</p>
-      <div class="cmd-example"><pre><code>PRINT POSITION &#34;n &#34;bonjour
+      <div class="cmd-example"><pre><code>PRINT POSITION &#34;N &#34;BONJOUR
   -&gt; 3
 PRINT POSITION &#34;B [ A B C ]
   -&gt; 2</code></pre></div>
-      <div class="cmd-aliases">See also: <a href="#cmd-member">MEMBER</a> <a href="#cmd-substring?">SUBSTRING?</a> <a href="#cmd-item">ITEM</a></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-member">MEMBER</a> <a href="#cmd-substring?">SUBSTRING?</a> <a href="#cmd-item">ITEM</a> <a href="#cmd-positions">POSITIONS</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-split">
     <div class="cmd-header"><span class="cmd-name">SPLIT</span> <span class="cmd-params">word separateur</span><span class="cmd-kind">operation</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: DECOUPE</div>
-      <p>Splits word on the separator and outputs the list of pieces (empty pieces are kept). The separator may be a single character or a whole string. gologo extension.</p>
-      <div class="cmd-example"><pre><code>PRINT SPLIT &#34;1-2-3 &#34;-
-  -&gt; 1 2 3
-PRINT SPLIT &#34;a::b::c &#34;::
-  -&gt; a b c</code></pre></div>
+      <p>Splits word into pieces and outputs the list of the pieces. Three ways to split. SPLIT word separator splits at each separator, a character or a whole string (empty pieces are kept). (SPLIT word), in parentheses and without a separator, splits at spaces: you get the words of a line, several spaces in a row counting as one. SPLIT word [ positions ] splits right before each given position: SPLIT &#34;R48 [ 2 ] splits before the 2nd character and gives [ R 48 ], handy when each piece of information has a fixed place in the line. The result is a list: you go through it with FOREACH, as in the last example, which reads a sentence from a file (created by the previous example) and prints its words one per line. gologo extension.</p>
+      <div class="cmd-example"><pre><code>SHOW SPLIT &#34;1-2-3 &#34;-
+  -&gt; [1 2 3]
+SHOW SPLIT &#34;A::B::C &#34;::
+  -&gt; [A B C]
+SHOW SPLIT &#34;R48 [ 2 ]
+  -&gt; [R 48]
+SHOW SPLIT &#34;2025-12-01 [ 5 6 8 9 ]
+  -&gt; [2025 - 12 - 01]
+OPENWRITE &#34;SENTENCE.TXT SETWRITE &#34;SENTENCE.TXT PRINT [ THE CAT SLEEPS IN THE SUN ] SETWRITE [ ] CLOSE &#34;SENTENCE.TXT
+MAKE &#34;LINE FIRST READFILE &#34;SENTENCE.TXT &#34;LINES SHOW ( SPLIT :LINE )
+  -&gt; [THE CAT SLEEPS IN THE SUN]
+MAKE &#34;LINE FIRST READFILE &#34;SENTENCE.TXT &#34;LINES FOREACH ( SPLIT :LINE ) [ PRINT :? ]
+  -&gt; THE
+     CAT
+     SLEEPS
+     IN
+     THE
+     SUN</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-word">WORD</a> <a href="#cmd-sentence">SENTENCE</a> <a href="#cmd-slice">SLICE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-integers">
+    <div class="cmd-header"><span class="cmd-name">INTEGERS</span> <span class="cmd-params">texte</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: ENTIERS</div>
+      <p>Outputs the list of the integers written in texte (a word or a list), in order. A - stuck before the digits is a sign, except right after a letter or a digit: 12-34 gives 12 and 34. Very large integers stay exact. gologo extension.</p>
+      <div class="cmd-example"><pre><code>SHOW INTEGERS &#34;X=3,Y=-4
+  -&gt; [3 -4]
+SHOW INTEGERS &#34;12-34
+  -&gt; [12 34]</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-readfile">READFILE</a> <a href="#cmd-split">SPLIT</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-substitute">
@@ -833,10 +889,10 @@ PRINT SPLIT &#34;a::b::c &#34;::
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: SUBSTITUE</div>
       <p>Outputs string with every occurrence of the substring old replaced by new. In parentheses, (SUBSTITUTE old new string n) replaces at most n. An empty old is an error. gologo extension.</p>
-      <div class="cmd-example"><pre><code>PRINT SUBSTITUTE &#34;an &#34;AN &#34;banane
-  -&gt; bANANe
-PRINT ( SUBSTITUTE &#34;a &#34;o &#34;ananas 1 )
-  -&gt; onanas</code></pre></div>
+      <div class="cmd-example"><pre><code>PRINT SUBSTITUTE &#34;AN &#34;IN &#34;BANANE
+  -&gt; BININE
+PRINT ( SUBSTITUTE &#34;A &#34;O &#34;ANANAS 1 )
+  -&gt; ONANAS</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-member">MEMBER</a> <a href="#cmd-word">WORD</a></div>
     </div>
   </div>
@@ -845,8 +901,8 @@ PRINT ( SUBSTITUTE &#34;a &#34;o &#34;ananas 1 )
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: ROGNE</div>
       <p>Outputs word without leading and trailing blanks (spaces, tabs). Useful on a line read from input. gologo extension.</p>
-      <div class="cmd-example"><pre><code>PRINT TRIM &#34;bonjour
-  -&gt; bonjour</code></pre></div>
+      <div class="cmd-example"><pre><code>PRINT TRIM &#34;BONJOUR
+  -&gt; BONJOUR</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-ltrim">LTRIM</a> <a href="#cmd-rtrim">RTRIM</a></div>
     </div>
   </div>
@@ -855,8 +911,8 @@ PRINT ( SUBSTITUTE &#34;a &#34;o &#34;ananas 1 )
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: ROGNEDEBUT</div>
       <p>Outputs word without leading blanks. gologo extension.</p>
-      <div class="cmd-example"><pre><code>PRINT LTRIM &#34;bonjour
-  -&gt; bonjour</code></pre></div>
+      <div class="cmd-example"><pre><code>PRINT LTRIM &#34;BONJOUR
+  -&gt; BONJOUR</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-trim">TRIM</a> <a href="#cmd-rtrim">RTRIM</a></div>
     </div>
   </div>
@@ -865,8 +921,8 @@ PRINT ( SUBSTITUTE &#34;a &#34;o &#34;ananas 1 )
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: ROGNEFIN</div>
       <p>Outputs word without trailing blanks. gologo extension.</p>
-      <div class="cmd-example"><pre><code>PRINT RTRIM &#34;bonjour
-  -&gt; bonjour</code></pre></div>
+      <div class="cmd-example"><pre><code>PRINT RTRIM &#34;BONJOUR
+  -&gt; BONJOUR</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-trim">TRIM</a> <a href="#cmd-ltrim">LTRIM</a></div>
     </div>
   </div>
@@ -885,8 +941,8 @@ PRINT ( SUBSTITUTE &#34;a &#34;o &#34;ananas 1 )
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: OTE</div>
       <p>Outputs sequence (word or list) without length elements starting at start (1-based). Removes by position (unlike REMOVE, which removes by value). gologo extension.</p>
-      <div class="cmd-example"><pre><code>PRINT DELETE &#34;bonjour 2 3
-  -&gt; bour
+      <div class="cmd-example"><pre><code>PRINT DELETE &#34;BONJOUR 2 3
+  -&gt; BOUR
 PRINT DELETE [ A B C D ] 2 2
   -&gt; A D</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-slice">SLICE</a> <a href="#cmd-remove">REMOVE</a> <a href="#cmd-substitute">SUBSTITUTE</a></div>
@@ -909,8 +965,8 @@ PRINT DELETE [ A B C D ] 2 2
       <p>Outputs sequence (word or list) with item number n replaced by arg (1-based). Non-destructive (outputs a new value). From XLogo.</p>
       <div class="cmd-example"><pre><code>PRINT REPLACE [ A B C ] 2 8
   -&gt; A 8 C
-PRINT REPLACE &#34;chat 1 &#34;r
-  -&gt; rhat</code></pre></div>
+PRINT REPLACE &#34;CHAT 1 &#34;R
+  -&gt; RHAT</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-insertitem">INSERTITEM</a> <a href="#cmd-item">ITEM</a> <a href="#cmd-slice">SLICE</a></div>
     </div>
   </div>
@@ -921,8 +977,8 @@ PRINT REPLACE &#34;chat 1 &#34;r
       <p>Outputs sequence (word or list) with arg inserted at position n (n from 1 to length+1). From XLogo.</p>
       <div class="cmd-example"><pre><code>PRINT INSERTITEM [ A B C ] 2 8
   -&gt; A 8 B C
-PRINT INSERTITEM &#34;cat 2 &#34;h
-  -&gt; chat</code></pre></div>
+PRINT INSERTITEM &#34;CAT 2 &#34;H
+  -&gt; CHAT</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-replace">REPLACE</a> <a href="#cmd-fput">FPUT</a> <a href="#cmd-lput">LPUT</a></div>
     </div>
   </div>
@@ -931,10 +987,10 @@ PRINT INSERTITEM &#34;cat 2 &#34;h
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: TRANCHE</div>
       <p>Outputs the subsequence from start to end inclusive (1-based, like ITEM); the type follows the input (word or list). (SLICE sequence start) goes to the end. Out-of-range bounds are clamped. gologo extension.</p>
-      <div class="cmd-example"><pre><code>PRINT SLICE &#34;bonjour 2 4
-  -&gt; onj
-PRINT ( SLICE &#34;bonjour 4 )
-  -&gt; jour
+      <div class="cmd-example"><pre><code>PRINT SLICE &#34;BONJOUR 2 4
+  -&gt; ONJ
+PRINT ( SLICE &#34;BONJOUR 4 )
+  -&gt; JOUR
 PRINT SLICE [ A B C D ] 2 3
   -&gt; B C</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-item">ITEM</a> <a href="#cmd-first">FIRST</a> <a href="#cmd-last">LAST</a> <a href="#cmd-split">SPLIT</a></div>
@@ -1019,7 +1075,7 @@ MAKE &#34;T ( ARRAY 3 0 )</code></pre></div>
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: ARRAYP TABLEAU?</div>
       <p>Outputs TRUE if thing is an array.</p>
       <div class="cmd-example"><pre><code>PRINT ARRAY? ARRAY 3
-  -&gt; VRAI</code></pre></div>
+  -&gt; TRUE</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-array">ARRAY</a> <a href="#cmd-list?">LIST?</a> <a href="#cmd-word?">WORD?</a></div>
     </div>
   </div>
@@ -1029,7 +1085,7 @@ MAKE &#34;T ( ARRAY 3 0 )</code></pre></div>
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: COPIETABLEAU</div>
       <p>Outputs a DEEP copy of the array (recursive on sub-arrays, sharing preserved), so the copy can be modified without touching the original. gologo extension.</p>
       <div class="cmd-example"><pre><code>MAKE &#34;T ARRAY 3 MAKE &#34;C COPYARRAY :T PRINT ARRAY? :C
-  -&gt; VRAI</code></pre></div>
+  -&gt; TRUE</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-array">ARRAY</a> <a href="#cmd-setitem">SETITEM</a></div>
     </div>
   </div>
@@ -1037,9 +1093,13 @@ MAKE &#34;T ( ARRAY 3 0 )</code></pre></div>
     <div class="cmd-header"><span class="cmd-name">SORTARRAY</span> <span class="cmd-params">tableau</span><span class="cmd-kind">command</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: ORDONNE</div>
-      <p>Sorts the array&#39;s slots in place (numbers by increasing value, otherwise alphabetically). Modifies the array, like SETITEM; stable sort. Faster than SORT on large data.</p>
-      <div class="cmd-example"><pre><code>MAKE &#34;T LISTTOARRAY [ 3 1 2 ] SORTARRAY :T SHOW :T
-  -&gt; {1 2 3}</code></pre></div>
+      <p>Sorts an array in place: its slots are put from smallest to largest (numbers by value, then words in alphabetical order) and the array itself changes; SORTARRAY outputs nothing. That is the difference with SORT, which takes a list and outputs a sorted copy without touching the original. To keep the old order too, sort a copy made with COPYARRAY. On very large amounts of data, SORTARRAY is faster than SORT. (SORTARRAY array [key]) sorts by a key, like SORT. Stable sort.</p>
+      <div class="cmd-example"><pre><code>MAKE &#34;T { 3 1 2 } SORTARRAY :T SHOW :T
+  -&gt; {1 2 3}
+MAKE &#34;T { 3 1 2 } MAKE &#34;C COPYARRAY :T SORTARRAY :C SHOW ( LIST :T :C )
+  -&gt; [{3 1 2} {1 2 3}]
+MAKE &#34;T { 3 1 2 } ( SORTARRAY :T [ 0 - :? ] ) SHOW :T
+  -&gt; {3 2 1}</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-sort">SORT</a> <a href="#cmd-array">ARRAY</a> <a href="#cmd-setitem">SETITEM</a></div>
     </div>
   </div>
@@ -1084,6 +1144,155 @@ MAKE &#34;T ( ARRAY 3 0 )</code></pre></div>
     </div>
   </div>
 
+  <h2 id="regrouper">Group, count, memoize</h2>
+  <div class="cmd-entry" id="cmd-groupby">
+    <div class="cmd-header"><span class="cmd-name">GROUPBY</span> <span class="cmd-params">list [clé]</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: REGROUPE</div>
+      <p>Groups the members of the list that have the same key (:? = the member) and outputs the groups [ [ key1 [ members... ] ] [ key2 [ ... ] ] ... ], in the order each key appears. Two keys of the same group are always equal for EQUALP: upper and lower case alike, numbers by value (7 and 7.0 alike, but not the word &#34;007). A boolean stays apart from the words TRUE and VRAI, and an array given alone only equals itself. gologo extension.</p>
+      <div class="cmd-example"><pre><code>SHOW GROUPBY [ POMME KIWI ANANAS FIGUE ] [ COUNT :? ]
+  -&gt; [[5 [POMME FIGUE]] [4 [KIWI]] [6 [ANANAS]]]</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-frequencies">FREQUENCIES</a> <a href="#cmd-sort">SORT</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-frequencies">
+    <div class="cmd-header"><span class="cmd-name">FREQUENCIES</span> <span class="cmd-params">list</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: FREQUENCES</div>
+      <p>Counts how many times each member appears in the list (or array) and outputs [ [ member count ] ... ], in order of appearance. On a word, counts its characters. Upper and lower case are the same, as for EQUALP. gologo extension.</p>
+      <div class="cmd-example"><pre><code>SHOW FREQUENCIES [ A B A C A ]
+  -&gt; [[A 3] [B 1] [C 1]]
+SHOW FREQUENCIES &#34;BANANE
+  -&gt; [[B 1] [A 2] [N 2] [E 1]]</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-groupby">GROUPBY</a> <a href="#cmd-remdup">REMDUP</a> <a href="#cmd-updateprop">UPDATEPROP</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-memoize">
+    <div class="cmd-header"><span class="cmd-name">MEMOIZE</span> <span class="cmd-params">nom clé [expr]</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: MEMORISE</div>
+      <p>A cache is a store of results already computed. MEMOIZE outputs the value already computed for key in the cache named nom; otherwise it computes the expression, keeps it in the cache and outputs it: MEMOIZE &#34;SQUARES 12 [ 12 * 12 ] computes and keeps 144, then the same call takes back 144 without computing again. In a recursive procedure, each case is then computed only once: TO FIB :N IF :N &lt; 2 [ OUTPUT :N ] OUTPUT MEMOIZE &#34;FIB :N [ ( FIB :N - 1 ) + ( FIB :N - 2 ) ] END computes FIB 90 instantly. To use the values of two variables as a key, build the list with ( LIST :X :Y ): in [ :X :Y ], the names :X and :Y would be kept, not their values. An error is not kept. Empty the cache with CLEARMEMO before working on other data. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PRINT MEMOIZE &#34;CARRES 12 [ 12 * 12 ]
+  -&gt; 144
+REPEAT 3 [ MAKE &#34;X MEMOIZE &#34;C 1 [ REPCOUNT ] ] PRINT :X
+  -&gt; 1</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-clearmemo">CLEARMEMO</a> <a href="#cmd-output">OUTPUT</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-clearmemo">
+    <div class="cmd-header"><span class="cmd-name">CLEARMEMO</span> <span class="cmd-params">nom</span><span class="cmd-kind">command</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: VIDEMEMO</div>
+      <p>Empties the MEMOIZE cache named nom: the values will be computed again. RESET empties every cache. gologo extension.</p>
+      <div class="cmd-example"><pre><code>CLEARMEMO &#34;FIB</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-memoize">MEMOIZE</a></div>
+    </div>
+  </div>
+
+  <h2 id="grilles">Grids and paths</h2>
+  <div class="cmd-entry" id="cmd-positions">
+    <div class="cmd-header"><span class="cmd-name">POSITIONS</span> <span class="cmd-params">chose conteneur</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)</div>
+      <p>Outputs the list of all the places where chose is. In a list or a word, these are the ranks (from 1); in an array, the indexes; in a grid (an array of rows, for example read with READFILE &#34;GRID), these are the positions [ row column ], which you can give directly to MDITEM or NEIGHBORS. If chose is not there, the list is empty. FIRST POSITIONS gives the first place, and COUNT POSITIONS the number of times chose appears: no need to write a loop to find the start of a maze or count the walls. As for EQUALP, upper and lower case are the same. To look for a piece of a word, see POSITION. gologo extension.</p>
+      <div class="cmd-example"><pre><code>SHOW POSITIONS &#34;B [ A B C B ]
+  -&gt; [2 4]
+SHOW POSITIONS &#34;N &#34;BANANE
+  -&gt; [3 5]
+MAKE &#34;G { { . S . } { S . . } } SHOW POSITIONS &#34;S :G
+  -&gt; [[1 2] [2 1]]
+MAKE &#34;G { { . S . } { S . . } } SHOW FIRST POSITIONS &#34;S :G
+  -&gt; [1 2]
+PRINT COUNT POSITIONS &#34;. { { . S . } { S . . } }
+  -&gt; 4</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-position">POSITION</a> <a href="#cmd-mditem">MDITEM</a> <a href="#cmd-neighbors">NEIGHBORS</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-neighbors">
+    <div class="cmd-header"><span class="cmd-name">NEIGHBORS</span> <span class="cmd-params">position grille</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: VOISINS</div>
+      <p>Outputs the list of the positions of the cells touching the cell at position, in a grid. A grid is a checkerboard of cells, like a game board; each cell is identified by its position [ row column ]: [ 1 1 ] is the top left cell, [ 2 3 ] the 3rd cell of the 2nd row. The neighbours come in this order: above, right, below, left. Cells that would be outside the grid are left out: a middle cell has 4 neighbours, an edge cell 3, a corner 2. (NEIGHBORS position grid 8) adds the 4 diagonal cells. The grid is a two-dimensional array (read with READFILE &#34;GRID, or written { { A B C } { D E F } }), or just its size [ height width ]. You then read the content of each neighbouring cell with MDITEM, as in the last example, which gives the letters around B. You can also give your own list of moves, for example [ [ -1 0 ] [ 1 0 ] ] for up and down only. NEIGHBORS gives positions and does not look at what is in the cells (a wall is a neighbour like any other); NEIGHBORHOOD works on the values of the cells. gologo extension.</p>
+      <div class="cmd-example"><pre><code>SHOW NEIGHBORS [ 2 2 ] [ 3 3 ]
+  -&gt; [[1 2] [2 3] [3 2] [2 1]]
+SHOW NEIGHBORS [ 1 1 ] [ 3 3 ]
+  -&gt; [[1 2] [2 1]]
+SHOW ( NEIGHBORS [ 1 1 ] [ 3 3 ] 8 )
+  -&gt; [[1 2] [2 2] [2 1]]
+MAKE &#34;P { { A B C } { D E F } } SHOW MAP NEIGHBORS [ 1 2 ] :P [ MDITEM :? :P ]
+  -&gt; [C E A]</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-neighborhood">NEIGHBORHOOD</a> <a href="#cmd-path">PATH</a> <a href="#cmd-mditem">MDITEM</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-neighborhood">
+    <div class="cmd-header"><span class="cmd-name">NEIGHBORHOOD</span> <span class="cmd-params">grille [expr]</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: VOISINAGE</div>
+      <p>Builds a new grid of the same size by recomputing each cell from its neighbours (see NEIGHBORS for grids and positions). For each cell, the expression in brackets is computed and its result becomes the value of the cell in the new grid. In the expression, :? is the value of the cell, :?1 the list of the values of its neighbours (8 in the middle, fewer on the edges and in the corners) and :?2 its position [ row column ]. The examples, in order: multiply each cell by 10; count the neighbours of each cell; the same without the diagonals; count, around each cell, the neighbours equal to 1; find the row number of each cell. The old grid is not modified and is used to compute every cell. NEIGHBORHOOD can be used to program the game of life: the expression then applies the rules of the game (birth, survival) to each cell. (NEIGHBORHOOD grid [expr] 4) only looks at the neighbours above, right, below and left. gologo extension.</p>
+      <div class="cmd-example"><pre><code>SHOW NEIGHBORHOOD { { 1 2 } { 3 4 } } [ :? * 10 ]
+  -&gt; {{10 20} {30 40}}
+SHOW NEIGHBORHOOD { { 1 2 } { 3 4 } } [ COUNT :?1 ]
+  -&gt; {{3 3} {3 3}}
+SHOW ( NEIGHBORHOOD { { 1 2 } { 3 4 } } [ COUNT :?1 ] 4 )
+  -&gt; {{2 2} {2 2}}
+SHOW NEIGHBORHOOD { { 1 0 0 } { 0 1 0 } } [ COUNT FILTER :?1 [ :? = 1 ] ]
+  -&gt; {{1 2 1} {2 1 1}}
+SHOW NEIGHBORHOOD { { 1 2 } { 3 4 } } [ FIRST :?2 ]
+  -&gt; {{1 1} {2 2}}</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-neighbors">NEIGHBORS</a> <a href="#cmd-mditem">MDITEM</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-reachable">
+    <div class="cmd-header"><span class="cmd-name">REACHABLE</span> <span class="cmd-params">depart [successeurs]</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: ACCESSIBLES</div>
+      <p>Gives all the places you can go to starting from depart, each one with its distance, that is the number of steps needed to reach it. The result is a list of pairs [ place distance ], from the nearest to the farthest; the start is in it too, with distance 0. As for PATH, you write in brackets where you can go from the place :? you are in. A place can be a word (a room, a town), a number or a position [ row column ] in a grid. The examples use the house of PATH again. The first one fills the DOORS notebook: for each room, the rooms a door leads to. The second one gives all the rooms with their distance from the bedroom: the hall is 1 door away, the kitchen 2, and so on. The third one counts the rooms you can reach from the pantry: the whole house, that is 6 rooms. In parentheses, (REACHABLE depart [successeurs] n) goes no further than n steps: the last example stops 2 doors away from the bedroom. Handy to know how far you can go, or how many cells of a grid you can reach. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PPROP &#34;DOORS &#34;BEDROOM [ HALL ] PPROP &#34;DOORS &#34;HALL [ BEDROOM KITCHEN ] PPROP &#34;DOORS &#34;KITCHEN [ HALL LIVING PANTRY ] PPROP &#34;DOORS &#34;PANTRY [ KITCHEN ] PPROP &#34;DOORS &#34;LIVING [ KITCHEN GARDEN ] PPROP &#34;DOORS &#34;GARDEN [ LIVING ] PRINT GPROP &#34;DOORS &#34;KITCHEN
+  -&gt; HALL LIVING PANTRY
+SHOW REACHABLE &#34;BEDROOM [ GPROP &#34;DOORS :? ]
+  -&gt; [[BEDROOM 0] [HALL 1] [KITCHEN 2] [LIVING 3] [PANTRY 3] [GARDEN 4]]
+PRINT COUNT REACHABLE &#34;PANTRY [ GPROP &#34;DOORS :? ]
+  -&gt; 6
+SHOW ( REACHABLE &#34;BEDROOM [ GPROP &#34;DOORS :? ] 2 )
+  -&gt; [[BEDROOM 0] [HALL 1] [KITCHEN 2]]</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-path">PATH</a> <a href="#cmd-neighbors">NEIGHBORS</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-path">
+    <div class="cmd-header"><span class="cmd-name">PATH</span> <span class="cmd-params">depart [successeurs] [but]</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: CHEMIN</div>
+      <p>Looks for the shortest path, in number of steps, from depart to a goal, and outputs the list of the steps, start included (or the empty list if there is no path). You tell it two things, each in brackets, :? standing for the step you are on: successeurs gives the list of the steps you can go to from :?, and but is a condition, true when :? has arrived. A step can be a word (a room, a town), a number, or a position [ row column ] in a grid (see NEIGHBORS). The examples describe a house. The first one fills a notebook, the DOORS object: each room name is a property whose value lists the rooms you can go to; PATH then finds how to go from the bedroom to the garden. The number of doors to go through is COUNT of the path minus 1. There is no attic: the list is empty. The last example starts from the number 1 and, at each step, adds 1 or doubles, until 10. PATH first tries everything 1 step away, then 2 steps away, and so on: the first path found is therefore the shortest. If the steps do not all have the same length, see CHEAPESTPATH. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PPROP &#34;DOORS &#34;BEDROOM [ HALL ] PPROP &#34;DOORS &#34;HALL [ BEDROOM KITCHEN ] PPROP &#34;DOORS &#34;KITCHEN [ HALL LIVING PANTRY ] PPROP &#34;DOORS &#34;PANTRY [ KITCHEN ] PPROP &#34;DOORS &#34;LIVING [ KITCHEN GARDEN ] PPROP &#34;DOORS &#34;GARDEN [ LIVING ] PRINT GPROP &#34;DOORS &#34;KITCHEN
+  -&gt; HALL LIVING PANTRY
+PRINT PATH &#34;BEDROOM [ GPROP &#34;DOORS :? ] [ :? = &#34;GARDEN ]
+  -&gt; BEDROOM HALL KITCHEN LIVING GARDEN
+PRINT ( COUNT PATH &#34;BEDROOM [ GPROP &#34;DOORS :? ] [ :? = &#34;GARDEN ] ) - 1
+  -&gt; 4
+SHOW PATH &#34;BEDROOM [ GPROP &#34;DOORS :? ] [ :? = &#34;ATTIC ]
+  -&gt; []
+PRINT PATH 1 [ LIST :? + 1 :? * 2 ] [ :? = 10 ]
+  -&gt; 1 2 4 5 10</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-cheapestpath">CHEAPESTPATH</a> <a href="#cmd-reachable">REACHABLE</a> <a href="#cmd-neighbors">NEIGHBORS</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-cheapestpath">
+    <div class="cmd-header"><span class="cmd-name">CHEAPESTPATH</span> <span class="cmd-params">depart [successeurs] [but]</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: CHEMINCOUT</div>
+      <p>Like PATH, but when the steps do not all have the same cost (a time, a distance, a price...): outputs the path that costs the least in total, as [ cost path ], or the empty list if there is none. Here, successeurs gives for :? a list of pairs [ step cost ]: where you can go, and what it costs to go there (an integer, zero or more). The examples describe one-way roads between towns A, B, C and D, with their duration in minutes: from A you go to B in 5 minutes or to C in 2 minutes, from C you go to B in 1 minute or to D in 7 minutes, from B you go to D in 3 minutes. The fastest trip from A to D goes through C then B: 6 minutes. PATH, which only counts the steps, chooses A B D: only 2 steps, but 8 minutes. The last example goes from 1 to 10, where adding 1 costs 1 and doubling costs 3. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PPROP &#34;ROADS &#34;A [ [ B 5 ] [ C 2 ] ] PPROP &#34;ROADS &#34;C [ [ B 1 ] [ D 7 ] ] PPROP &#34;ROADS &#34;B [ [ D 3 ] ] PRINT GPROP &#34;ROADS &#34;A
+  -&gt; [B 5] [C 2]
+SHOW CHEAPESTPATH &#34;A [ GPROP &#34;ROADS :? ] [ :? = &#34;D ]
+  -&gt; [6 [A C B D]]
+PRINT PATH &#34;A [ MAP GPROP &#34;ROADS :? [ FIRST :? ] ] [ :? = &#34;D ]
+  -&gt; A B D
+SHOW CHEAPESTPATH 1 [ LIST ( LIST :? + 1 1 ) ( LIST :? * 2 3 ) ] [ :? = 10 ]
+  -&gt; [7 [1 2 3 4 5 10]]</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-path">PATH</a> <a href="#cmd-reachable">REACHABLE</a></div>
+    </div>
+  </div>
+
   <h2 id="logique">Logical values</h2>
   <div class="cmd-entry" id="cmd-true">
     <div class="cmd-header"><span class="cmd-name">TRUE</span><span class="cmd-kind">operation</span></div>
@@ -1091,7 +1300,7 @@ MAKE &#34;T ( ARRAY 3 0 )</code></pre></div>
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: VRAI</div>
       <p>Outputs the word TRUE.</p>
       <div class="cmd-example"><pre><code>PRINT TRUE
-  -&gt; VRAI</code></pre></div>
+  -&gt; TRUE</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-false">FALSE</a></div>
     </div>
   </div>
@@ -1101,7 +1310,7 @@ MAKE &#34;T ( ARRAY 3 0 )</code></pre></div>
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: FAUX</div>
       <p>Outputs the word FALSE.</p>
       <div class="cmd-example"><pre><code>PRINT FALSE
-  -&gt; FAUX</code></pre></div>
+  -&gt; FALSE</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-true">TRUE</a></div>
     </div>
   </div>
@@ -1111,9 +1320,9 @@ MAKE &#34;T ( ARRAY 3 0 )</code></pre></div>
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: ET</div>
       <p>Logical AND: TRUE if both predicates are TRUE. In parentheses, accepts several: (AND a b c).</p>
       <div class="cmd-example"><pre><code>PRINT AND TRUE FALSE
-  -&gt; FAUX
+  -&gt; FALSE
 PRINT ( AND TRUE TRUE TRUE )
-  -&gt; VRAI</code></pre></div>
+  -&gt; TRUE</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-or">OR</a> <a href="#cmd-not">NOT</a></div>
     </div>
   </div>
@@ -1123,9 +1332,9 @@ PRINT ( AND TRUE TRUE TRUE )
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: OU</div>
       <p>Logical OR: TRUE if at least one predicate is TRUE. In parentheses: (OR a b c).</p>
       <div class="cmd-example"><pre><code>PRINT OR TRUE FALSE
-  -&gt; VRAI
+  -&gt; TRUE
 PRINT ( OR FALSE FALSE TRUE )
-  -&gt; VRAI</code></pre></div>
+  -&gt; TRUE</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-and">AND</a> <a href="#cmd-not">NOT</a></div>
     </div>
   </div>
@@ -1135,7 +1344,7 @@ PRINT ( OR FALSE FALSE TRUE )
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: NON</div>
       <p>Logical negation.</p>
       <div class="cmd-example"><pre><code>PRINT NOT TRUE
-  -&gt; FAUX</code></pre></div>
+  -&gt; FALSE</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-and">AND</a> <a href="#cmd-or">OR</a></div>
     </div>
   </div>
@@ -1145,7 +1354,7 @@ PRINT ( OR FALSE FALSE TRUE )
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: LESSP PLP?</div>
       <p>Outputs TRUE if n1 &lt; n2. Infix operator: &lt;.</p>
       <div class="cmd-example"><pre><code>PRINT LESS? 3 5
-  -&gt; VRAI</code></pre></div>
+  -&gt; TRUE</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-greater?">
@@ -1154,7 +1363,7 @@ PRINT ( OR FALSE FALSE TRUE )
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: GREATERP PLG?</div>
       <p>Outputs TRUE if n1 &gt; n2. Infix operator: &gt;.</p>
       <div class="cmd-example"><pre><code>PRINT GREATER? 5 3
-  -&gt; VRAI</code></pre></div>
+  -&gt; TRUE</code></pre></div>
     </div>
   </div>
 
@@ -1396,6 +1605,72 @@ PRINT ( RANDOM 1 6 )
       <div class="cmd-aliases">See also: <a href="#cmd-and">AND</a> <a href="#cmd-or">OR</a> <a href="#cmd-remainder">REMAINDER</a></div>
     </div>
   </div>
+  <div class="cmd-entry" id="cmd-bitand">
+    <div class="cmd-header"><span class="cmd-name">BITAND</span> <span class="cmd-params">n1 n2</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: ETBIT</div>
+      <p>Bitwise and of two integers. A bit is a 0 or 1 digit of the binary writing (BIN); BITAND keeps a 1 only where both numbers have one: BITAND 12 10 = 8, because 1100 and 1010 give 1000. (BITAND n1 n2 n3 ...) for more than two numbers. A negative number is in two&#39;s complement. Exact integers, even very large ones. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PRINT BITAND 12 10
+  -&gt; 8</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-bitor">BITOR</a> <a href="#cmd-xor">XOR</a> <a href="#cmd-bitnot">BITNOT</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-bitor">
+    <div class="cmd-header"><span class="cmd-name">BITOR</span> <span class="cmd-params">n1 n2</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: OUBIT</div>
+      <p>Bitwise or of two integers (BITOR 12 10 = 14: 1100 or 1010 give 1110). (BITOR n1 n2 n3 ...) for more than two numbers. Exact integers, even very large ones. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PRINT BITOR 12 10
+  -&gt; 14</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-bitand">BITAND</a> <a href="#cmd-xor">XOR</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-bitnot">
+    <div class="cmd-header"><span class="cmd-name">BITNOT</span> <span class="cmd-params">n</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: NONBIT</div>
+      <p>Flips all the bits of the integer n. For negative numbers, GoLogo follows the two&#39;s complement convention; just remember that the result is - n - 1 (BITNOT 5 = -6). gologo extension.</p>
+      <div class="cmd-example"><pre><code>PRINT BITNOT 5
+  -&gt; -6</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-bitand">BITAND</a> <a href="#cmd-bitor">BITOR</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-ashift">
+    <div class="cmd-header"><span class="cmd-name">ASHIFT</span> <span class="cmd-params">n rangs</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: DECALE</div>
+      <p>Shifts the bits of the integer n by rangs positions to the left (n times 2 to the power rangs), or to the right if rangs is negative: if rangs is -k, n is divided by 2 to the power k, rounding down. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PRINT ASHIFT 1 10
+  -&gt; 1024
+PRINT ASHIFT 20 -2
+  -&gt; 5</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-bitand">BITAND</a> <a href="#cmd-bin">BIN</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-gcd">
+    <div class="cmd-header"><span class="cmd-name">GCD</span> <span class="cmd-params">n1 n2</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: PGCD</div>
+      <p>Outputs the greatest common divisor of two integers: the largest integer that divides both without remainder (never negative). (GCD n1 n2 n3 ...) or (GCD list) for more than two numbers. Exact integers, even very large ones. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PRINT GCD 12 18
+  -&gt; 6
+PRINT ( GCD [ 12 18 8 ] )
+  -&gt; 2</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-lcm">LCM</a> <a href="#cmd-remainder">REMAINDER</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-lcm">
+    <div class="cmd-header"><span class="cmd-name">LCM</span> <span class="cmd-params">n1 n2</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: PPCM</div>
+      <p>Outputs the least common multiple of two integers (0 if one of them is 0). (LCM n1 n2 n3 ...) or (LCM list) for more than two numbers: for example the moment when several cycles of different lengths are all back at the start. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PRINT LCM 4 6
+  -&gt; 12
+PRINT ( LCM [ 4 6 10 ] )
+  -&gt; 60</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-gcd">GCD</a></div>
+    </div>
+  </div>
   <div class="cmd-entry" id="cmd-tobase">
     <div class="cmd-header"><span class="cmd-name">TOBASE</span> <span class="cmd-params">n base</span><span class="cmd-kind">operation</span></div>
     <div class="cmd-body">
@@ -1443,9 +1718,9 @@ PRINT ( RANDOM 1 6 )
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: DEVELOPPE</div>
       <p>Expands and simplifies a literal expression (with variables), given between brackets. Multiplication may stay implicit (3x, 2(x+1)) and case is ignored. Division by an expression simplifies the fraction when it comes out even, otherwise it gives the quotient and remainder (e.g. (x^2+1)/(x-1) gives x + 1 + 2/(x-1)). With a single variable you can also add and simplify fractions. Example: EXPAND [ (3x+5y)(3x-5y) ] outputs 9x^2 - 25y^2. gologo extension.</p>
-      <div class="cmd-example"><pre><code>PRINT EXPAND [ (3x+5y)(3x-5y) ]
+      <div class="cmd-example"><pre><code>PRINT EXPAND [ (3X+5Y)(3X-5Y) ]
   -&gt; 9X^2 - 25Y^2
-PRINT EXPAND [ (x+2)^2 ]
+PRINT EXPAND [ (X+2)^2 ]
   -&gt; X^2 + 4X + 4</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-factor">FACTOR</a> <a href="#cmd-solve">SOLVE</a> <a href="#cmd-evaluate">EVALUATE</a></div>
     </div>
@@ -1455,9 +1730,9 @@ PRINT EXPAND [ (x+2)^2 ]
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: FACTORISE</div>
       <p>Factors an expression given between brackets: common factor and remarkable identities (a^2-b^2, a^2±2ab+b^2); with a single variable, factoring by all rational roots, whatever the degree. Examples: FACTOR [ 9x^2 - 25y^2 ] outputs (3x + 5y)(3x - 5y), FACTOR [ x^3 - 6x^2 + 11x - 6 ] outputs (x - 1)(x - 2)(x - 3). What does not factor with these rules is returned unchanged. gologo extension.</p>
-      <div class="cmd-example"><pre><code>PRINT FACTOR [ 9x^2 - 25y^2 ]
+      <div class="cmd-example"><pre><code>PRINT FACTOR [ 9X^2 - 25Y^2 ]
   -&gt; (3X + 5Y)(3X - 5Y)
-PRINT FACTOR [ x^2 + 4x + 4 ]
+PRINT FACTOR [ X^2 + 4X + 4 ]
   -&gt; (X + 2)^2</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-expand">EXPAND</a> <a href="#cmd-solve">SOLVE</a></div>
     </div>
@@ -1467,9 +1742,9 @@ PRINT FACTOR [ x^2 + 4x + 4 ]
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: RESOUDS RESOUS</div>
       <p>Solves a one-unknown equation, of the first or second degree, given between brackets with an = sign. Outputs the solution(s) (or &#34;no real solution&#34;). Example: SOLVE [ x^2 - 5x + 6 = 0 ] outputs x = 2 or x = 3. gologo extension.</p>
-      <div class="cmd-example"><pre><code>PRINT SOLVE [ 2x + 3 = 7 ]
+      <div class="cmd-example"><pre><code>PRINT SOLVE [ 2X + 3 = 7 ]
   -&gt; X = 2
-PRINT SOLVE [ x^2 - 5x + 6 = 0 ]
+PRINT SOLVE [ X^2 - 5X + 6 = 0 ]
   -&gt; X = 2 or X = 3</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-expand">EXPAND</a> <a href="#cmd-factor">FACTOR</a></div>
     </div>
@@ -1479,9 +1754,9 @@ PRINT SOLVE [ x^2 - 5x + 6 = 0 ]
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: EVALUE</div>
       <p>Replaces variables with values in an expression (between brackets). The values are given as variable/number pairs, also between brackets. Evaluation may be partial (unset variables remain). Example: EVALUATE [ x^2 + 1 ] [ x 3 ] outputs 10. gologo extension.</p>
-      <div class="cmd-example"><pre><code>PRINT EVALUATE [ x^2 + 1 ] [ x 3 ]
+      <div class="cmd-example"><pre><code>PRINT EVALUATE [ X^2 + 1 ] [ X 3 ]
   -&gt; 10
-PRINT EVALUATE [ x^2 + y ] [ x 2 y 5 ]
+PRINT EVALUATE [ X^2 + Y ] [ X 2 Y 5 ]
   -&gt; 9</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-expand">EXPAND</a> <a href="#cmd-solve">SOLVE</a></div>
     </div>
@@ -1492,9 +1767,14 @@ PRINT EVALUATE [ x^2 + y ] [ x 2 y 5 ]
     <div class="cmd-header"><span class="cmd-name">MAKE</span> <span class="cmd-params">word obj</span><span class="cmd-kind">command</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: DONNE FIXE</div>
-      <p>Gives the name word to object obj (variable). Read its value with :word or THING.</p>
+      <p>Gives the name word to object obj (variable). Read its value with :word or THING. With a list of names, MAKE [ name1 name2 ... ] list fills several variables at once: each member of the list (or array) goes into the variable of the same rank. MAKE [ X Y ] [ 3 4 ] gives 3 to X and 4 to Y; MAKE [ DIR STEPS ] SPLIT &#34;R48 [ 2 ] puts R in DIR and 48 in STEPS. There must be as many names as members.</p>
       <div class="cmd-example"><pre><code>MAKE &#34;AGE 10
-MAKE &#34;NOM [ JEAN DUPONT ]</code></pre></div>
+MAKE &#34;NAME [ JOHN SMITH ]
+MAKE [ X Y ] [ 3 4 ] PRINT :X + :Y
+  -&gt; 7
+MAKE [ DIR STEPS ] SPLIT &#34;R48 [ 2 ] PRINT :DIR PRINT :STEPS
+  -&gt; R
+     48</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-thing">THING</a> <a href="#cmd-local">LOCAL</a></div>
     </div>
   </div>
@@ -1514,7 +1794,7 @@ MAKE &#34;NOM [ JEAN DUPONT ]</code></pre></div>
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: NAMEP NOM?</div>
       <p>Outputs TRUE if word names a thing (defined variable).</p>
       <div class="cmd-example"><pre><code>PRINT NAME? &#34;AGE
-  -&gt; FAUX</code></pre></div>
+  -&gt; FALSE</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-local">
@@ -1571,7 +1851,7 @@ LOCAL [ X Y ]</code></pre></div>
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: PROC? PROCEDUREP</div>
       <p>Outputs TRUE if word is the name of a user procedure.</p>
       <div class="cmd-example"><pre><code>PRINT PROCEDURE? &#34;CARRE
-  -&gt; FAUX</code></pre></div>
+  -&gt; FALSE</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-primitive?">
@@ -1580,7 +1860,7 @@ LOCAL [ X Y ]</code></pre></div>
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: PRIM? PRIMITIVEP</div>
       <p>Outputs TRUE if word is the name of a primitive.</p>
       <div class="cmd-example"><pre><code>PRINT PRIMITIVE? &#34;AVANCE
-  -&gt; VRAI</code></pre></div>
+  -&gt; TRUE</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-edit">
@@ -1608,7 +1888,8 @@ DEFINE &#34;POLY [ NB LG ] [ REPEAT :NB [ FD :LG RT 360 / :NB ] ]</code></pre></
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: TEXTE</div>
       <p>Outputs the definition of procedure name as a list [ [inputs] [body] ]. Inverse of DEFINE.</p>
       <div class="cmd-example"><pre><code>TO CARRE REPEAT 4 [ FD 50 RT 90 ] END SHOW TEXT &#34;CARRE
-  -&gt; CARRE DEFINED [[] [REPEAT 4 [FD 50 RT 90]]]</code></pre></div>
+  -&gt; CARRE DEFINED
+     [[] [REPEAT 4 [FD 50 RT 90]]]</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-define">DEFINE</a> <a href="#cmd-po">PO</a></div>
     </div>
   </div>
@@ -1650,7 +1931,9 @@ REPEAT 36 [ FD 20 RT 10 ]</code></pre></div>
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: COMPTEUR</div>
       <p>Outputs the current iteration number of REPEAT (1 to n), or -1 outside a loop.</p>
       <div class="cmd-example"><pre><code>REPEAT 3 [ PRINT REPCOUNT ]
-  -&gt; 1 2 3</code></pre></div>
+  -&gt; 1
+     2
+     3</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-repeat">REPEAT</a></div>
     </div>
   </div>
@@ -1720,11 +2003,15 @@ SHOW RUNRESULT [ FD 50 ]
     <div class="cmd-header"><span class="cmd-name">FOREACH</span> <span class="cmd-params">list [instr]</span><span class="cmd-kind">command</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: POURCHAQUE</div>
-      <p>Runs instr for each member of a list (or character of a word). Two forms: our form FOREACH list [instr] with the current item in :? ; or the XLogo form FOREACH &#34;var list-or-word [instr] with a named variable (:var).</p>
+      <p>Runs instr for each member of a list (or character of a word). Two forms: our form FOREACH list [instr] with the current item in :? (list can also be an array, for example the rows of a grid); or the XLogo form FOREACH &#34;var list-or-word [instr] with a named variable (:var).</p>
       <div class="cmd-example"><pre><code>FOREACH [ 1 2 3 ] [ PRINT :? ]
-  -&gt; 1 2 3
+  -&gt; 1
+     2
+     3
 FOREACH &#34;I [ 1 2 3 ] [ PRINT :I ]
-  -&gt; 1 2 3</code></pre></div>
+  -&gt; 1
+     2
+     3</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-map">MAP</a> <a href="#cmd-filter">FILTER</a> <a href="#cmd-for">FOR</a></div>
     </div>
   </div>
@@ -1812,16 +2099,16 @@ FOREACH &#34;I [ 1 2 3 ] [ PRINT :I ]
     <div class="cmd-header"><span class="cmd-name">PPROP</span> <span class="cmd-params">obj prop valeur</span><span class="cmd-kind">command</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: DONNEPROP</div>
-      <p>Gives object obj the property prop = value (property lists, advanced Logo style). Replaces it if the property already exists.</p>
+      <p>Gives object obj the property prop = value (property lists, advanced Logo style). Replaces it if the property already exists. prop can also be a list, for example coordinates [ 3 4 ]: the object then works as a dictionary. Fast even with thousands of properties.</p>
       <div class="cmd-example"><pre><code>PPROP &#34;TINTIN &#34;AGE 17</code></pre></div>
-      <div class="cmd-aliases">See also: <a href="#cmd-gprop">GPROP</a> <a href="#cmd-remprop">REMPROP</a> <a href="#cmd-plist">PLIST</a></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-gprop">GPROP</a> <a href="#cmd-remprop">REMPROP</a> <a href="#cmd-plist">PLIST</a> <a href="#cmd-updateprop">UPDATEPROP</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-gprop">
     <div class="cmd-header"><span class="cmd-name">GPROP</span> <span class="cmd-params">obj prop</span><span class="cmd-kind">operation</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: PROP</div>
-      <p>Outputs the value of property prop of object obj, or the empty list [ ] if it does not exist.</p>
+      <p>Outputs the value of property prop of object obj, or the empty list [ ] if it does not exist. prop can be a word or a list (see PPROP).</p>
       <div class="cmd-example"><pre><code>PPROP &#34;TINTIN &#34;AGE 17 PRINT GPROP &#34;TINTIN &#34;AGE
   -&gt; 17</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-pprop">PPROP</a> <a href="#cmd-remprop">REMPROP</a> <a href="#cmd-plist">PLIST</a></div>
@@ -1844,6 +2131,16 @@ FOREACH &#34;I [ 1 2 3 ] [ PRINT :I ]
       <div class="cmd-example"><pre><code>PPROP &#34;TINTIN &#34;AGE 17 SHOW PLIST &#34;TINTIN
   -&gt; [AGE 17]</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-pprop">PPROP</a> <a href="#cmd-gprop">GPROP</a> <a href="#cmd-remprop">REMPROP</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-updateprop">
+    <div class="cmd-header"><span class="cmd-name">UPDATEPROP</span> <span class="cmd-params">obj prop defaut [expr]</span><span class="cmd-kind">command</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: ACTUALISE</div>
+      <p>Recomputes property prop of object obj from its current value, read in :?; if it does not exist yet, :? is defaut. Ideal for counting: UPDATEPROP &#34;SEEN :WORD 0 [ :? + 1 ] adds 1 to the counter of that word. If the computation fails, the property does not change. gologo extension.</p>
+      <div class="cmd-example"><pre><code>UPDATEPROP &#34;COMPTES &#34;ROUGE 0 [ :? + 1 ] UPDATEPROP &#34;COMPTES &#34;ROUGE 0 [ :? + 1 ] PRINT GPROP &#34;COMPTES &#34;ROUGE
+  -&gt; 2</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-pprop">PPROP</a> <a href="#cmd-gprop">GPROP</a> <a href="#cmd-frequencies">FREQUENCIES</a></div>
     </div>
   </div>
 
@@ -2089,7 +2386,7 @@ VOLUME 30</code></pre></div>
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: CONTENU</div>
       <p>Outputs the list of all known words (procedures and names).</p>
       <div class="cmd-example"><pre><code>PRINT CONTENTS
-  -&gt; .CHB .DEP .EXA .RES .ROUT .SER ABS ALLOPEN AND ANIMATE ARC ARCTAN ARRAY ARRAY? ARRAYP ARRAYTOLIST ASCII ASK BACK BACKGROUND BEFORE? BEFOREP BF BG BIN BK BL BUTFIRST BUTLAST BUTTON? BUTTONP BYE CAT CATALOG CATALOGEX CATCH CATEX CHAR CIRCLE CLEAN CLEARSCREEN CLEARTEXT CLEARTURTLES CLOSE CLOSEALL CLS COLLIDE? COLLIDEP CONTENTS COPIE COPY COPYARRAY COS COUNT CS DEFINE DEFSPRITE DELETE DEQUEUE DIFFERENCE DISTANCE DOT DRIVE DURATION EDIT EDLOAD EDLOADEX EDSAVE EMPTY? EMPTYP EN END ENGLISH ENTREE EOF? EOFP EOL EQUAL? EQUALP ER ERALL ERASE ERASEFILE ERN ERNAME EVALUATE EXP EXPAND FACTOR FALSE FD FENCE FILETOARRAY FILL FILTER FIRST FLI FLOODCOLOR FOR FOREACH FORMAT FORWARD FPUT FRENCH FROMBASE GOODBYE GPROP GREATER? GREATERP HEADING HELP HEX HIDETURTLE HOME HT IF IFELSE IFF IFFALSE IFT IFTRUE INSERTITEM INT INTQUOTIENT ITEM JOYSTICK KEY? KEYP LABEL LAST LEFT LESS? LESSP LIST LIST? LISTP LISTTOARRAY LN LOAD LOADEX LOCAL LOG10 LOWERCASE LPUT LT LTRIM MAKE MAP MDARRAY MDITEM MDSETITEM MEMBER MEMBER? MEMBERP MINUS MODULO MOUSEDOWN? MOUSEPOS NAME? NAMEP NODES NOT NUMBER? NUMBERP OCTAVE OP OPENAPPEND OPENREAD OPENUPDATE OPENWRITE OR OUTPUT PC PD PENCOLOR PENDOWN PENDOWN? PENDOWNP PENUP PI PICK PLAY PLIST PO POALL PONS POP POS POSITION POTS POWER PPROP PR PRIMITIVE? PRIMITIVEP PRINT PROCEDURE? PROCEDUREP PRODUCT PU PUSH QUEUE QUIT QUOTIENT RANDOM RCS READ READCHAR READCHARS READER READLIST READPOS READRAWLINE READWORD RECYCLE REDUCE REGLE REMAINDER REMDUP REMOVE REMPROP REPCOUNT REPEAT REPLACE RESET REVERSE RIGHT RL ROUND RT RTRIM RUN RUNRESULT RW SAVE SAVEPNG SCALE SCENE SE SENTENCE SETBACKGROUND SETBG SETBORDER SETCURSOR SETDRIVE SETEOL SETFC SETFLOODCOLOR SETFPS SETH SETHEADING SETITEM SETPC SETPENCOLOR SETPENSIZE SETPOS SETREAD SETREADPOS SETSCALE SETTEXTBACKGROUND SETTEXTCOLOR SETTEXTLINES SETTURTLE SETWRITE SETWRITEPOS SETXY SHOW SHOWN? SHOWNP SHOWTURTLE SIN SLICE SOLVE SORT SORTARRAY SORTIE SPLIT SPRITE SQRT ST STOP STOPALL STOPANIMATE SUBSTITUTE SUBSTRING? SUBSTRINGP SUM TAN TEMPO TEST TEXT THING THROW TIMBRE TO TOBASE TOPLEVEL TOWARDS TRIM TRUE TRUNCATE TURTLE TURTLES TYPE UPPERCASE VOLUME WAIT WHILE WINDOW WORD WORD? WORDP WRAP WRITEPOS WRITER XCOR XOR YCOR</code></pre></div>
+  -&gt; .CHB .DEP .EXA .RES .ROUT .SER ABS ALLOPEN AND ANIMATE ARC ARCTAN ARRAY ARRAY? ARRAYP ARRAYTOLIST ASCII ASHIFT ASK BACK BACKGROUND BEFORE? BEFOREP BF BG BIN BITAND BITNOT BITOR BK BL BUTFIRST BUTLAST BUTTON? BUTTONP BYE CAT CATALOG CATALOGEX CATCH CATEX CHAR CHEAPESTPATH CIRCLE CLEAN CLEARMEMO CLEARSCREEN CLEARTEXT CLEARTURTLES CLOSE CLOSEALL CLS COLLIDE? COLLIDEP CONTENTS COPIE COPY COPYARRAY COS COUNT CS DEFINE DEFSPRITE DELETE DEQUEUE DIFFERENCE DISTANCE DOT DRIVE DURATION EDIT EDLOAD EDLOADEX EDSAVE EMPTY? EMPTYP EN END ENGLISH ENTREE EOF? EOFP EOL EQUAL? EQUALP ER ERALL ERASE ERASEFILE ERN ERNAME EVALUATE EXP EXPAND FACTOR FALSE FD FENCE FILETOARRAY FILL FILTER FIRST FLI FLOODCOLOR FOR FOREACH FORMAT FORWARD FPUT FRENCH FREQUENCIES FROMBASE GCD GOODBYE GPROP GREATER? GREATERP GROUPBY HEADING HELP HEX HIDETURTLE HOME HT IF IFELSE IFF IFFALSE IFT IFTRUE INSERTITEM INT INTEGERS INTQUOTIENT ITEM JOYSTICK KEY? KEYP LABEL LANGUAGE LAST LCM LEFT LESS? LESSP LIST LIST? LISTP LISTTOARRAY LN LOAD LOADEX LOCAL LOG10 LOWERCASE LPUT LT LTRIM MAKE MAP MAX MAXIMUM MDARRAY MDITEM MDSETITEM MEMBER MEMBER? MEMBERP MEMOIZE MIN MINIMUM MINUS MODULO MOUSEDOWN? MOUSEPOS NAME? NAMEP NEIGHBORHOOD NEIGHBORS NODES NOT NUMBER? NUMBERP OCTAVE OP OPENAPPEND OPENREAD OPENUPDATE OPENWRITE OR OUTPUT PATH PC PD PENCOLOR PENDOWN PENDOWN? PENDOWNP PENUP PI PICK PLAY PLIST PO POALL PONS POP POS POSITION POSITIONS POTS POWER PPROP PR PRIMITIVE? PRIMITIVEP PRINT PROCEDURE? PROCEDUREP PRODUCT PU PUSH QUEUE QUIT QUOTIENT RANDOM RCS REACHABLE READ READCHAR READCHARS READER READFILE READLIST READPOS READRAWLINE READWORD RECYCLE REDUCE REGLE REMAINDER REMDUP REMOVE REMPROP REPCOUNT REPEAT REPLACE RESET REVERSE RIGHT RL ROUND RT RTRIM RUN RUNRESULT RW SAVE SAVEPNG SCALE SCENE SE SENTENCE SETBACKGROUND SETBG SETBORDER SETCURSOR SETDRIVE SETEOL SETFC SETFLOODCOLOR SETFPS SETH SETHEADING SETITEM SETPC SETPENCOLOR SETPENSIZE SETPOS SETREAD SETREADPOS SETSCALE SETTEXTBACKGROUND SETTEXTCOLOR SETTEXTLINES SETTURTLE SETWRITE SETWRITEPOS SETXY SHOW SHOWN? SHOWNP SHOWTURTLE SIN SLICE SOLVE SORT SORTARRAY SORTIE SPLIT SPRITE SQRT ST STOP STOPALL STOPANIMATE SUBSTITUTE SUBSTRING? SUBSTRINGP SUM TAN TEMPO TEST TEXT THING THROW TIMBRE TO TOBASE TOPLEVEL TOWARDS TRIM TRUE TRUNCATE TURTLE TURTLES TYPE UPDATEPROP UPPERCASE VOLUME WAIT WHILE WINDOW WORD WORD? WORDP WRAP WRITEPOS WRITER XCOR XOR YCOR</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-po">
@@ -2406,7 +2703,7 @@ VOLUME 30</code></pre></div>
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: EOFP FINFICHIER?</div>
       <p>Outputs TRUE if there is nothing left to read in the current read stream. On the keyboard, always FALSE. From FMSLogo.</p>
       <div class="cmd-example"><pre><code>PRINT EOF?
-  -&gt; FAUX</code></pre></div>
+  -&gt; FALSE</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-readrawline">READRAWLINE</a> <a href="#cmd-setread">SETREAD</a> <a href="#cmd-readchar">READCHAR</a></div>
     </div>
   </div>
@@ -2473,7 +2770,28 @@ VOLUME 30</code></pre></div>
       <p>Loads a whole text file at once and outputs an array whose cells are its lines (first line in cell 1). COUNT gives the number of lines, for easy iteration. Opens, reads and closes the file on its own. Refuses a binary file (BINARY FILE). gologo extension.</p>
       <div class="cmd-example"><pre><code>SHOW FILETOARRAY &#34;DESSIN.GLG
 MAKE &#34;L FILETOARRAY &#34;DESSIN.GLG PRINT COUNT :L</code></pre></div>
-      <div class="cmd-aliases">See also: <a href="#cmd-readrawline">READRAWLINE</a> <a href="#cmd-array">ARRAY</a> <a href="#cmd-count">COUNT</a></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-readrawline">READRAWLINE</a> <a href="#cmd-array">ARRAY</a> <a href="#cmd-count">COUNT</a> <a href="#cmd-readfile">READFILE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-readfile">
+    <div class="cmd-header"><span class="cmd-name">READFILE</span> <span class="cmd-params">nomfichier format</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: LISFICHIER</div>
+      <p>Reads a whole text file of the work folder at once and outputs its content already split: no need to open the file, read it line by line and close it. The second word, format, chooses how to split. &#34;LINES: a list with one line per member (empty lines count too). &#34;NUMBERS: for each line, the list of the integers it contains. &#34;INTEGERS: all the integers of the file, one after the other, in a single list. &#34;BLOCKS: the groups of lines separated by an empty line (or one made only of spaces), each group being a list of lines. &#34;GRID: a two-dimensional array with one character per cell, read with MDITEM [ row column ] (see NEIGHBORS); shorter lines are padded with spaces. &#34;TEXT: the whole file as one word, without the last line break. The French names (&#34;LIGNES, &#34;NOMBRES, &#34;ENTIERS, &#34;BLOCS, &#34;GRILLE, &#34;TEXTE) work too. The first example creates the file SCORES.TXT with 4 lines: LEA 12 15, TOM 9, an empty line, then ZOE 14 11. Refuses a binary file. gologo extension.</p>
+      <div class="cmd-example"><pre><code>OPENWRITE &#34;SCORES.TXT SETWRITE &#34;SCORES.TXT PRINT [ LEA 12 15 ] PRINT [ TOM 9 ] PRINT [ ] PRINT [ ZOE 14 11 ] SETWRITE [ ] CLOSE &#34;SCORES.TXT
+PRINT COUNT READFILE &#34;SCORES.TXT &#34;LINES
+  -&gt; 4
+PRINT ITEM 1 READFILE &#34;SCORES.TXT &#34;LINES
+  -&gt; LEA 12 15
+SHOW READFILE &#34;SCORES.TXT &#34;NUMBERS
+  -&gt; [[12 15] [9] [] [14 11]]
+SHOW READFILE &#34;SCORES.TXT &#34;INTEGERS
+  -&gt; [12 15 9 14 11]
+PRINT COUNT READFILE &#34;SCORES.TXT &#34;BLOCKS
+  -&gt; 2
+PRINT MDITEM [ 4 3 ] READFILE &#34;SCORES.TXT &#34;GRID
+  -&gt; E</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-filetoarray">FILETOARRAY</a> <a href="#cmd-integers">INTEGERS</a> <a href="#cmd-mditem">MDITEM</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-seteol">
@@ -2600,6 +2918,15 @@ MAKE &#34;L FILETOARRAY &#34;DESSIN.GLG PRINT COUNT :L</code></pre></div>
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: ANGLAIS EN</div>
       <p>Switches help and messages to English. English aliases: ENGLISH, EN.</p>
       <div class="cmd-example"><pre><code>ENGLISH</code></pre></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-language">
+    <div class="cmd-header"><span class="cmd-name">LANGUAGE</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: LANGUE</div>
+      <p>Outputs the current language: the word FR or EN. Handy for writing a bilingual program.</p>
+      <div class="cmd-example"><pre><code>IF LANGUAGE = &#34;EN [ PRINT [ HELLO ] ]
+  -&gt; HELLO</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-bye">

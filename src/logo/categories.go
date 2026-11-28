@@ -43,6 +43,10 @@ var categExtension = map[string]bool{
 	"FINFICHIER?": true, "POSLECTURE": true, "POSECRITURE": true,
 	"FIXEPOSLECTURE": true, "FIXEPOSECRITURE": true, "LISLIGNE": true, "LISCARS": true,
 	"FICHIERVERSTABLEAU": true, "FIXEFINLIGNE": true, "FINLIGNE": true,
+	"LISFICHIER": true, "ENTIERS": true, "MAXIMUM": true, "MINIMUM": true,
+	"PGCD": true, "PPCM": true, "ETBIT": true, "OUBIT": true, "NONBIT": true, "DECALE": true,
+	"ACTUALISE": true, "REGROUPE": true, "FREQUENCES": true, "MEMORISE": true, "VIDEMEMO": true,
+	"POSITIONS": true, "VOISINS": true, "VOISINAGE": true, "ACCESSIBLES": true, "CHEMIN": true, "CHEMINCOUT": true,
 }
 
 // des extensions jugees essentielles pour le debutant, montrees quand meme

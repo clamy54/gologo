@@ -384,9 +384,27 @@ func (tr *translator) markCodeLists(k, to int, fr string) {
 		if codeList() {
 			codeList()
 		}
-	case "REPETE", "PIEGE", "DEMANDE", "APPLIQUE", "FILTRE", "REDUIS":
+	case "REPETE", "PIEGE", "DEMANDE", "APPLIQUE", "FILTRE", "REDUIS",
+		"REGROUPE", "VOISINAGE", "ACCESSIBLES":
 		// un argument (nombre, etiquette, tortues, liste a parcourir), puis le bloc
 		if expr() {
+			codeList()
+		}
+	case "TRIE", "ORDONNE", "MAXIMUM", "MINIMUM":
+		// (TRIE liste [cle]) : la cle n'existe qu'entre parentheses
+		if tr.opensGroup(k) && expr() {
+			codeList()
+		}
+	case "CHEMIN", "CHEMINCOUT": // depart [successeurs] [but]
+		if expr() && codeList() {
+			codeList()
+		}
+	case "MEMORISE": // nom cle [expr]
+		if expr() && expr() {
+			codeList()
+		}
+	case "ACTUALISE": // obj prop defaut [expr]
+		if expr() && expr() && expr() {
 			codeList()
 		}
 	case "REPETEPOUR": // [var debut fin pas] reste une donnee, puis le bloc
@@ -427,6 +445,20 @@ func (tr *translator) markCodeLists(k, to int, fr string) {
 		m = tr.match[l] + 1
 		codeList()
 	}
+}
+
+// le jeton k ouvre-t-il un groupe ( ... ) ?
+func (tr *translator) opensGroup(k int) bool {
+	for m := k - 1; m >= 0; m-- {
+		switch t := tr.toks[m]; t.kind {
+		case tokSpace, tokComment:
+			continue
+		case tokOpen:
+			return t.s == "("
+		}
+		return false
+	}
+	return false
 }
 
 // les sous-listes directes de la liste ouverte en k

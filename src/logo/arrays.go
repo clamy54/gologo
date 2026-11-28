@@ -168,13 +168,26 @@ func (i *Interp) registerArrays() {
 	// commande qui modifie le tableau, comme FIXEITEM - pour garder l'original,
 	// trier une COPIETABLEAU. la ou TRIE doit batir une liste, un tableau se trie
 	// en place et tient la charge sur de gros volumes
-	i.register(cmd(1, func(in *Interp, a []Value) error {
+	// (ORDONNE tableau [ cle ]) : selon la cle de chaque case (:?), comme TRIE
+	i.register(vcmd(1, func(in *Interp, a []Value) error {
 		if a[0].Kind != KArray {
 			return fmt.Errorf("ORDONNE N'AIME PAS %s", a[0].String())
 		}
 		items := a[0].Arr.Items
-		return in.sortStable(items, func(i, j int) bool { return valueLess(items[i], items[j]) })
-	}), "ORDONNE")
+		if len(a) == 1 {
+			return in.sortStable(items, func(i, j int) bool { return valueLess(items[i], items[j]) })
+		}
+		order, err := in.sortByKey(a[0], a[1])
+		if err != nil {
+			return err
+		}
+		sorted := make([]Value, len(order))
+		for k, n := range order {
+			sorted[k] = items[n]
+		}
+		copy(items, sorted)
+		return nil
+	}).argRange(1, 2), "ORDONNE")
 
 	// ITEMMD listeindices tableaumd : case d'un tableau multi-dimensionnel
 	op(2, func(in *Interp, a []Value) (Value, error) {
@@ -285,7 +298,7 @@ func (i *Interp) registerArrays() {
 		if err != nil {
 			return err
 		}
-		in.setVar(name, ListValue(append([]Datum{valueToDatum(a[1])}, list...)))
+		in.setVar(name, ListValue(in.prependDatum(valueToDatum(a[1]), list)))
 		return nil
 	}), "EMPILE")
 
@@ -295,7 +308,7 @@ func (i *Interp) registerArrays() {
 		if err != nil {
 			return err
 		}
-		in.setVar(name, ListValue(append(append([]Datum{}, list...), valueToDatum(a[1]))))
+		in.setVar(name, ListValue(in.appendData(list, []Datum{valueToDatum(a[1])})))
 		return nil
 	}), "ENFILE")
 
@@ -331,7 +344,7 @@ func (in *Interp) popFront(op string, nameVal Value) (Value, error) {
 	if len(list) == 0 {
 		return Value{}, fmt.Errorf("%s N'AIME PAS LA LISTE VIDE", op)
 	}
-	in.setVar(name, ListValue(append([]Datum{}, list[1:]...)))
+	in.setVar(name, ListValue(list[1:])) // la suite, sans recopie : une liste ne change jamais en place
 	return datumToValue(list[0])
 }
 

@@ -330,14 +330,14 @@
   <pre><code><span class="kw">PRINT</span> <span class="kw">COUNT</span> [ <span class="str">A</span> <span class="str">B</span> <span class="str">C</span> ]          <span class="cmt">; -> 3</span>
 <span class="kw">PRINT</span> <span class="kw">FIRST</span> [ <span class="str">A</span> <span class="str">B</span> <span class="str">C</span> ]          <span class="cmt">; -> A</span>
 <span class="kw">PRINT</span> <span class="kw">LAST</span> [ <span class="str">A</span> <span class="str">B</span> <span class="str">C</span> ]           <span class="cmt">; -> C</span>
-<span class="kw">PRINT</span> <span class="kw">BF</span> [ <span class="str">A</span> <span class="str">B</span> <span class="str">C</span> ]             <span class="cmt">; butfirst -> [B C]</span>
+<span class="kw">SHOW</span> <span class="kw">BF</span> [ <span class="str">A</span> <span class="str">B</span> <span class="str">C</span> ]              <span class="cmt">; butfirst -> [B C]</span>
 <span class="kw">PRINT</span> <span class="kw">ITEM</span> <span class="num">2</span> [ <span class="str">A</span> <span class="str">B</span> <span class="str">C</span> ]        <span class="cmt">; -> B</span>
-<span class="kw">PRINT</span> <span class="kw">FPUT</span> <span class="str">"X</span> [ <span class="str">A</span> <span class="str">B</span> ]          <span class="cmt">; adds at front -> [X A B]</span>
-<span class="kw">PRINT</span> <span class="kw">LPUT</span> <span class="str">"Z</span> [ <span class="str">A</span> <span class="str">B</span> ]          <span class="cmt">; adds at end -> [A B Z]</span>
-<span class="kw">PRINT</span> <span class="kw">SE</span> [ <span class="str">A</span> <span class="str">B</span> ] [ <span class="str">C</span> <span class="str">D</span> ]        <span class="cmt">; sentence (flattens) -> [A B C D]</span>
-<span class="kw">PRINT</span> <span class="kw">LIST</span> <span class="str">"A</span> <span class="str">"B</span>              <span class="cmt">; builds [A B]</span>
-<span class="kw">PRINT</span> <span class="kw">REVERSE</span> [ <span class="str">A</span> <span class="str">B</span> <span class="str">C</span> ]        <span class="cmt">; -> [C B A]</span>
-<span class="kw">PRINT</span> <span class="kw">SORT</span> [ <span class="num">3</span> <span class="num">1</span> <span class="num">2</span> ]           <span class="cmt">; -> [1 2 3]</span></code></pre>
+<span class="kw">SHOW</span> <span class="kw">FPUT</span> <span class="str">"X</span> [ <span class="str">A</span> <span class="str">B</span> ]           <span class="cmt">; adds at front -> [X A B]</span>
+<span class="kw">SHOW</span> <span class="kw">LPUT</span> <span class="str">"Z</span> [ <span class="str">A</span> <span class="str">B</span> ]           <span class="cmt">; adds at end -> [A B Z]</span>
+<span class="kw">SHOW</span> <span class="kw">SE</span> [ <span class="str">A</span> <span class="str">B</span> ] [ <span class="str">C</span> <span class="str">D</span> ]         <span class="cmt">; sentence (flattens) -> [A B C D]</span>
+<span class="kw">SHOW</span> <span class="kw">LIST</span> <span class="str">"A</span> <span class="str">"B</span>               <span class="cmt">; builds [A B]</span>
+<span class="kw">SHOW</span> <span class="kw">REVERSE</span> [ <span class="str">A</span> <span class="str">B</span> <span class="str">C</span> ]         <span class="cmt">; -> [C B A]</span>
+<span class="kw">SHOW</span> <span class="kw">SORT</span> [ <span class="num">3</span> <span class="num">1</span> <span class="num">2</span> ]            <span class="cmt">; -> [1 2 3]</span></code></pre>
 
   <h3>Arrays</h3>
 
@@ -432,6 +432,13 @@
 
   <pre><code><span class="kw">MAKE</span> <span class="str">"COUNTER</span> <span class="num">0</span>
 <span class="kw">MAKE</span> <span class="str">"COUNTER</span> <span class="var">:COUNTER</span> + <span class="num">1</span>   <span class="cmt">; add 1</span></code></pre>
+
+  <p>You can also fill several variables at once, by giving a list of names: each
+  member of the list goes into the variable of the same rank. There must be as many
+  names as members.</p>
+
+  <pre><code><span class="kw">MAKE</span> [ <span class="str">X</span> <span class="str">Y</span> ] [ <span class="num">3</span> <span class="num">4</span> ]        <span class="cmt">; X is 3, Y is 4</span>
+<span class="kw">PRINT</span> <span class="var">:X</span> + <span class="var">:Y</span>          <span class="cmt">; → 7</span></code></pre>
 
   <!-- ============================================================ -->
   <h2 id="procedures">4. Procedures</h2>
@@ -670,7 +677,7 @@
   <h3>Comparisons and letter case</h3>
 
   <p>Word comparisons <strong>ignore letter case</strong>:
-  <code>EQUAL? "a "A</code> returns <code>TRUE</code>. The same holds for
+  <code>EQUAL? LOWERCASE "A "A</code> returns <code>TRUE</code>. The same holds for
   <code>=</code>, <code>BEFORE?</code>, <code>SUBSTRING?</code> and
   <code>MEMBER?</code>. This is usually convenient, but a problem when case carries
   meaning, for instance to tell an <code>a</code> cell apart from an
@@ -680,7 +687,7 @@
     <strong>When case matters:</strong> compare the character <em>codes</em> with
     <code>ASCII</code> rather than the characters themselves.
     <code>EQUAL? ASCII :C1 ASCII :C2</code> is true only for two strictly identical
-    characters (<code>ASCII "a</code> is 97, <code>ASCII "A</code> is 65).
+    characters (<code>ASCII LOWERCASE "A</code> is 97, <code>ASCII "A</code> is 65).
   </div>
 
   <!-- ============================================================ -->
@@ -920,10 +927,10 @@
 
   <p><code>EXPAND</code> expands and simplifies&nbsp;:</p>
 
-  <pre><code><span class="kw">PRINT</span> <span class="kw">EXPAND</span> [ (3x+5y)(3x-5y) ]
+  <pre><code><span class="kw">PRINT</span> <span class="kw">EXPAND</span> [ (3X+5Y)(3X-5Y) ]
 <span class="cmt">9X^2 - 25Y^2</span>
 
-<span class="kw">PRINT</span> <span class="kw">EXPAND</span> [ (x+2)^2 ]
+<span class="kw">PRINT</span> <span class="kw">EXPAND</span> [ (X+2)^2 ]
 <span class="cmt">X^2 + 4X + 4</span></code></pre>
 
   <p>Division by an expression also works. When it <strong>comes out even</strong>, it
@@ -931,18 +938,18 @@
   as a whole part plus remainder over the divisor (the classic Euclidean division when there is
   a single variable&nbsp;; with several, the quotient follows gologo's monomial order)&nbsp;:</p>
 
-  <pre><code><span class="kw">PRINT</span> <span class="kw">EXPAND</span> [ (x^2 - 1) / (x + 1) ]
+  <pre><code><span class="kw">PRINT</span> <span class="kw">EXPAND</span> [ (X^2 - 1) / (X + 1) ]
 <span class="cmt">X - 1</span>
 
-<span class="kw">PRINT</span> <span class="kw">EXPAND</span> [ (x^2 + 1) / (x - 1) ]
+<span class="kw">PRINT</span> <span class="kw">EXPAND</span> [ (X^2 + 1) / (X - 1) ]
 <span class="cmt">X + 1 + 2/(X - 1)</span></code></pre>
 
   <p>With a single variable you can even <strong>add and simplify fractions</strong>&nbsp;:</p>
 
-  <pre><code><span class="kw">PRINT</span> <span class="kw">EXPAND</span> [ 1/(x-1) + 1/(x+1) ]
+  <pre><code><span class="kw">PRINT</span> <span class="kw">EXPAND</span> [ 1/(X-1) + 1/(X+1) ]
 <span class="cmt">2X/(X^2 - 1)</span>
 
-<span class="kw">PRINT</span> <span class="kw">EXPAND</span> [ (x+1)/(x^2-1) ]
+<span class="kw">PRINT</span> <span class="kw">EXPAND</span> [ (X+1)/(X^2-1) ]
 <span class="cmt">1/(X - 1)</span></code></pre>
 
   <p><code>FACTOR</code> goes the other way. It knows the common factor and the remarkable
@@ -950,36 +957,36 @@
   variable it goes further and factors by <strong>all rational roots</strong>, whatever the
   degree&nbsp;:</p>
 
-  <pre><code><span class="kw">PRINT</span> <span class="kw">FACTOR</span> [ 9x^2 - 25y^2 ]
+  <pre><code><span class="kw">PRINT</span> <span class="kw">FACTOR</span> [ 9X^2 - 25Y^2 ]
 <span class="cmt">(3X + 5Y)(3X - 5Y)</span>
 
-<span class="kw">PRINT</span> <span class="kw">FACTOR</span> [ x^3 - 6x^2 + 11x - 6 ]
+<span class="kw">PRINT</span> <span class="kw">FACTOR</span> [ X^3 - 6X^2 + 11X - 6 ]
 <span class="cmt">(X - 1)(X - 2)(X - 3)</span></code></pre>
 
   <p><code>SOLVE</code> solves a one-unknown equation, of the first or second degree (with an
   <code>=</code> sign)&nbsp;:</p>
 
-  <pre><code><span class="kw">PRINT</span> <span class="kw">SOLVE</span> [ 2x + 3 = 7 ]
+  <pre><code><span class="kw">PRINT</span> <span class="kw">SOLVE</span> [ 2X + 3 = 7 ]
 <span class="cmt">X = 2</span>
 
-<span class="kw">PRINT</span> <span class="kw">SOLVE</span> [ x^2 - 5x + 6 = 0 ]
+<span class="kw">PRINT</span> <span class="kw">SOLVE</span> [ X^2 - 5X + 6 = 0 ]
 <span class="cmt">X = 2 or X = 3</span>
 
-<span class="kw">PRINT</span> <span class="kw">SOLVE</span> [ x^2 - 2 = 0 ]
+<span class="kw">PRINT</span> <span class="kw">SOLVE</span> [ X^2 - 2 = 0 ]
 <span class="cmt">X = -√2 or X = √2</span></code></pre>
 
   <p><code>EVALUATE</code> replaces variables with values&nbsp;: handy to check that a letter is
   really just a number. You may replace only some of them&nbsp;:</p>
 
-  <pre><code><span class="kw">PRINT</span> <span class="kw">EVALUATE</span> [ x^2 + 1 ] [ x 3 ]
+  <pre><code><span class="kw">PRINT</span> <span class="kw">EVALUATE</span> [ X^2 + 1 ] [ X 3 ]
 <span class="cmt">10</span>
 
-<span class="kw">PRINT</span> <span class="kw">EVALUATE</span> [ x^2 + y ] [ x 2 ]
+<span class="kw">PRINT</span> <span class="kw">EVALUATE</span> [ X^2 + Y ] [ X 2 ]
 <span class="cmt">Y + 4</span></code></pre>
 
   <div class="note">
     <strong>Exact arithmetic.</strong> Everything goes through exact fractions, never
-    rounding&nbsp;: <code>SOLVE [ 2x = 1 ]</code> outputs <code>X = 1/2</code>, not
+    rounding&nbsp;: <code>SOLVE [ 2X = 1 ]</code> outputs <code>X = 1/2</code>, not
     <code>0.5</code>.
   </div>
 
@@ -1054,7 +1061,288 @@
   </div>
 
   <!-- ============================================================ -->
-  <h2 id="workspace">17. Workspace</h2>
+  <h2 id="processing">17. Processing data</h2>
+
+  <p>GoLogo can read a data file in one go, pick the numbers out of it, sort, count,
+  keep results in memory and look for a path, in a grid or between places. These
+  commands do the heavy lifting: all that is left to write in Logo is the rule of
+  your own problem.</p>
+
+  <h3>Reading a data file</h3>
+
+  <p>A data file is a plain text file (written with Notepad, for example) stored in the
+  GoLogo work folder. <code>READFILE</code> reads it whole, in one go: no need to open
+  it, read it line by line and close it. The second word tells how to split its
+  content. Let us take this 4-line <code>SCORES.TXT</code> file, with one empty line:</p>
+
+  <pre><code>LEA 12 15
+TOM 9
+
+ZOE 14 11</code></pre>
+
+  <p>Here is what each format gives:</p>
+
+  <table>
+    <tr><th>Format</th><th>What you get with SCORES.TXT</th></tr>
+    <tr><td><code>"LINES</code></td><td>a list with one line per member: 4 members, the empty line counts too</td></tr>
+    <tr><td><code>"NUMBERS</code></td><td>for each line, the list of its integers: <code>[[12 15] [9] [] [14 11]]</code></td></tr>
+    <tr><td><code>"INTEGERS</code></td><td>all the integers of the file, one after the other: <code>[12 15 9 14 11]</code></td></tr>
+    <tr><td><code>"BLOCKS</code></td><td>the groups of lines separated by an empty line (or one made only of spaces): here 2 groups, (LEA 12 15, TOM 9) then (ZOE 14 11)</td></tr>
+    <tr><td><code>"GRID</code></td><td>an array with one character per cell, short lines padded with spaces (see below, “Grids”)</td></tr>
+    <tr><td><code>"TEXT</code></td><td>the whole file as one word, without the last line break</td></tr>
+  </table>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">"L</span> <span class="kw">READFILE</span> <span class="str">"SCORES.TXT</span> <span class="str">"LINES</span>
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="var">:L</span>                     <span class="cmt">; → 4</span>
+<span class="kw">PRINT</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:L</span>                    <span class="cmt">; → LEA 12 15</span>
+<span class="kw">SHOW</span> <span class="kw">READFILE</span> <span class="str">"SCORES.TXT</span> <span class="str">"NUMBERS</span>     <span class="cmt">; → [[12 15] [9] [] [14 11]]</span>
+<span class="kw">MAKE</span> <span class="str">"B</span> <span class="kw">READFILE</span> <span class="str">"SCORES.TXT</span> <span class="str">"BLOCKS</span>
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="var">:B</span>                     <span class="cmt">; → 2 groups</span>
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="kw">FIRST</span> <span class="var">:B</span>               <span class="cmt">; → 2 lines in the first group</span></code></pre>
+
+  <p>To add up all the numbers of the file, add them two by two with
+  <code>REDUCE</code>. In its brackets, <code>:?1</code> is the total computed so far and
+  <code>:?2</code> the next number:</p>
+
+  <pre><code><span class="kw">PRINT</span> <span class="kw">REDUCE</span> <span class="kw">READFILE</span> <span class="str">"SCORES.TXT</span> <span class="str">"INTEGERS</span> <span class="str">[:?1</span> + <span class="var">:?2]</span>   <span class="cmt">; → 61</span></code></pre>
+
+  <p><code>INTEGERS</code> does the same on a word: it picks up the integers it contains.
+  A <code>-</code> sign right before the digits makes the number negative, except when it
+  directly follows a letter or a digit: <code>12-34</code> reads as “from 12 to 34”.</p>
+
+  <pre><code><span class="kw">SHOW</span> <span class="kw">INTEGERS</span> <span class="str">"X=3,Y=-4</span>      <span class="cmt">; → [3 -4]</span>
+<span class="kw">SHOW</span> <span class="kw">INTEGERS</span> <span class="str">"12-34</span>         <span class="cmt">; → [12 34]</span></code></pre>
+
+  <p>To split a line into words, write <code>SPLIT</code> in parentheses, with the line
+  alone. With a list of positions, <code>SPLIT</code> cuts right before each one: handy
+  when each piece of information has a fixed place in the line.</p>
+
+  <pre><code><span class="kw">SHOW</span> <span class="str">(SPLIT</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:L)</span>                  <span class="cmt">; → [LEA 12 15]</span>
+<span class="kw">FOREACH</span> <span class="str">(SPLIT</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:L)</span> <span class="str">[PRINT</span> <span class="var">:?]</span>   <span class="cmt">; → LEA, 12 then 15, one per line</span>
+<span class="kw">SHOW</span> <span class="kw">SPLIT</span> <span class="str">"R48</span> <span class="str">[2]</span>                    <span class="cmt">; → [R 48] (cut before the 2nd character)</span></code></pre>
+
+  <p>With a list of names, <code>MAKE</code> puts each piece into its own variable, in a
+  single line:</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">[DIR</span> <span class="str">STEPS]</span> <span class="kw">SPLIT</span> <span class="str">"R48</span> <span class="str">[2]</span>       <span class="cmt">; DIR is R, STEPS is 48</span>
+<span class="kw">PRINT</span> <span class="var">:STEPS</span> + <span class="num">2</span>                      <span class="cmt">; → 50</span></code></pre>
+
+  <h3>Sorting, finding the largest</h3>
+
+  <p>There are two ways to sort. <code>SORT</code> takes a <strong>list</strong> and outputs
+  a sorted <strong>copy</strong>: the original list does not change, so you have to store
+  the result in a variable. <code>SORTARRAY</code> takes an <strong>array</strong> and sorts
+  it <strong>in place</strong>: the array itself changes, and nothing is output.</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">"L</span> <span class="str">[3</span> <span class="num">1</span> <span class="str">2]</span>
+<span class="kw">MAKE</span> <span class="str">"M</span> <span class="kw">SORT</span> <span class="var">:L</span>
+<span class="kw">SHOW</span> <span class="var">:L</span>      <span class="cmt">; → [3 1 2]  (the original list did not change)</span>
+<span class="kw">SHOW</span> <span class="var">:M</span>      <span class="cmt">; → [1 2 3]  (the sorted copy)</span>
+<span class="kw">MAKE</span> <span class="str">"T</span> <span class="str">{3</span> <span class="num">1</span> <span class="str">2}</span>
+<span class="kw">SORTARRAY</span> <span class="var">:T</span>
+<span class="kw">SHOW</span> <span class="var">:T</span>      <span class="cmt">; → {1 2 3}  (the array itself is sorted)</span></code></pre>
+
+  <p>In parentheses, <code>SORT</code>, <code>SORTARRAY</code>, <code>MAXIMUM</code> and
+  <code>MINIMUM</code> accept a <em>key</em>: an expression computed for each member
+  <code>:?</code>. The keys are then sorted or compared instead of the members
+  themselves.</p>
+
+  <pre><code><span class="kw">PRINT</span> <span class="str">(SORT</span> <span class="str">[APPLE</span> <span class="str">KIWI</span> <span class="str">BANANA]</span> <span class="str">[COUNT</span> <span class="var">:?])</span>    <span class="cmt">; → KIWI APPLE BANANA (by length)</span>
+<span class="kw">PRINT</span> <span class="str">(SORT</span> <span class="str">[3</span> <span class="num">1</span> <span class="str">2]</span> <span class="str">[0</span> - <span class="var">:?])</span>                  <span class="cmt">; → 3 2 1 (largest first)</span>
+<span class="kw">PRINT</span> <span class="kw">MAXIMUM</span> <span class="str">[3</span> <span class="num">9</span> <span class="str">2]</span>                          <span class="cmt">; → 9</span>
+<span class="kw">SHOW</span> <span class="str">(MAXIMUM</span> <span class="str">[[ALICE</span> <span class="str">12]</span> <span class="str">[BOB</span> <span class="str">18]]</span> <span class="str">[LAST</span> <span class="var">:?])</span>  <span class="cmt">; → [BOB 18] (the best mark)</span></code></pre>
+
+  <h3>Counting and grouping</h3>
+
+  <pre><code><span class="kw">SHOW</span> <span class="kw">FREQUENCIES</span> <span class="str">"BANANA</span>             <span class="cmt">; → [[B 1] [A 3] [N 2]]</span>
+<span class="kw">SHOW</span> <span class="kw">GROUPBY</span> <span class="str">[APPLE</span> <span class="str">KIWI</span> <span class="str">MANGO]</span> <span class="str">[COUNT</span> <span class="var">:?]</span>   <span class="cmt">; → [[5 [APPLE MANGO]] [4 [KIWI]]]</span></code></pre>
+
+  <p>To keep counters along a loop, a property list works as a dictionary:
+  <code>UPDATEPROP</code> recomputes a property from its current value (<code>:?</code>),
+  or from a starting value if it does not exist yet. Mind the two <code>:?</code> of the
+  example: the one of <code>FOREACH</code> is the colour (RED or GREEN); in
+  <code>[:? + 1]</code>, <code>:?</code> becomes the value of the counter. The property can
+  also be a list, such as coordinates.</p>
+
+  <pre><code><span class="kw">FOREACH</span> <span class="str">[RED</span> <span class="str">GREEN</span> <span class="str">RED]</span> <span class="str">[UPDATEPROP</span> <span class="str">"COUNTS</span> <span class="var">:?</span> <span class="num">0</span> <span class="str">[:?</span> + <span class="str">1]]</span>
+<span class="kw">PRINT</span> <span class="kw">GPROP</span> <span class="str">"COUNTS</span> <span class="str">"RED</span>            <span class="cmt">; → 2</span>
+<span class="kw">PPROP</span> <span class="str">"MAP</span> <span class="str">[3</span> <span class="str">4]</span> <span class="str">"#</span>
+<span class="kw">PRINT</span> <span class="kw">GPROP</span> <span class="str">"MAP</span> <span class="str">[3</span> <span class="str">4]</span>              <span class="cmt">; → #</span></code></pre>
+
+  <h3>Keeping results in memory</h3>
+
+  <p>A cache is a store of results already computed. <code>MEMOIZE</code> gives it a name
+  and files each result under a key: the first time, it computes and keeps the result;
+  the next times, it takes it back without computing again.</p>
+
+  <pre><code><span class="kw">PRINT</span> <span class="kw">MEMOIZE</span> <span class="str">"SQUARES</span> <span class="num">12</span> <span class="str">[12</span> * <span class="str">12]</span>   <span class="cmt">; → 144 (computed, then kept under the key 12)</span>
+<span class="kw">PRINT</span> <span class="kw">MEMOIZE</span> <span class="str">"SQUARES</span> <span class="num">12</span> <span class="str">[12</span> * <span class="str">12]</span>   <span class="cmt">; → 144 (taken back from the cache)</span></code></pre>
+
+  <p>This is very useful in a recursive procedure, which often computes the same cases
+  again. To memoize according to two values, build the key with
+  <code>(LIST :X :Y)</code>. Remember to empty the cache when the data change.</p>
+
+  <pre><code><span class="kw">TO</span> FIB <span class="var">:N</span>
+  <span class="kw">IF</span> <span class="var">:N</span> &lt; <span class="num">2</span> <span class="str">[OUTPUT</span> <span class="var">:N]</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MEMOIZE</span> <span class="str">"FIB</span> <span class="var">:N</span> <span class="str">[(FIB</span> <span class="var">:N</span> - <span class="str">1)</span> + <span class="str">(FIB</span> <span class="var">:N</span> - <span class="str">2)]</span>
+<span class="kw">END</span>
+<span class="kw">PRINT</span> <span class="kw">FIB</span> <span class="num">90</span>       <span class="cmt">; → 2880067194370816120, instantly</span>
+<span class="kw">CLEARMEMO</span> <span class="str">"FIB</span>     <span class="cmt">; forget the cache (before other data)</span></code></pre>
+
+  <h3>Grids</h3>
+
+  <p>A grid is a checkerboard of cells, like a game board or a map. Each cell is
+  identified by its <em>position</em> <code>[row column]</code>: <code>[1 1]</code> is the
+  top left cell, <code>[2 3]</code> the 3rd cell of the 2nd row. With the
+  <code>"GRID</code> format, <code>READFILE</code> turns a file into a grid: each character
+  becomes a cell. Here is the maze <code>MAZE.TXT</code>, where <code>#</code> is a wall,
+  <code>S</code> the start and <code>E</code> the exit:</p>
+
+  <pre><code>#####
+#S..#
+#.#.#
+#..E#
+#####</code></pre>
+
+  <p>You read a cell with <code>MDITEM</code> and its position:</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">"G</span> <span class="kw">READFILE</span> <span class="str">"MAZE.TXT</span> <span class="str">"GRID</span>
+<span class="kw">PRINT</span> <span class="kw">MDITEM</span> <span class="str">[2</span> <span class="str">2]</span> <span class="var">:G</span>      <span class="cmt">; → S  (row 2, column 2)</span>
+<span class="kw">PRINT</span> <span class="kw">MDITEM</span> <span class="str">[4</span> <span class="str">4]</span> <span class="var">:G</span>      <span class="cmt">; → E</span>
+<span class="kw">PRINT</span> <span class="kw">MDITEM</span> <span class="str">[1</span> <span class="str">1]</span> <span class="var">:G</span>      <span class="cmt">; → #</span></code></pre>
+
+  <p>To find where a character is, <code>POSITIONS</code> gives all its positions;
+  <code>FIRST</code> keeps the first one and <code>COUNT</code> counts them. No need for a
+  loop to find the start:</p>
+
+  <pre><code><span class="kw">SHOW</span> <span class="kw">POSITIONS</span> <span class="str">"S</span> <span class="var">:G</span>            <span class="cmt">; → [[2 2]]</span>
+<span class="kw">SHOW</span> <span class="kw">FIRST</span> <span class="kw">POSITIONS</span> <span class="str">"E</span> <span class="var">:G</span>      <span class="cmt">; → [4 4]</span>
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="kw">POSITIONS</span> <span class="str">"#</span> <span class="var">:G</span>     <span class="cmt">; → 17 walls</span></code></pre>
+
+  <p><code>NEIGHBORS</code> gives the positions of the cells touching a cell: above, right,
+  below, left, in this order. Cells outside the grid are left out: a corner only has
+  2 neighbours. With an extra 8, the diagonals count too. <code>NEIGHBORS</code> only
+  gives positions: a wall is a neighbour like any other.</p>
+
+  <pre><code><span class="kw">SHOW</span> <span class="kw">NEIGHBORS</span> <span class="str">[2</span> <span class="str">2]</span> <span class="var">:G</span>        <span class="cmt">; → [[1 2] [2 3] [3 2] [2 1]]</span>
+<span class="kw">SHOW</span> <span class="kw">NEIGHBORS</span> <span class="str">[1</span> <span class="str">1]</span> <span class="var">:G</span>        <span class="cmt">; → [[1 2] [2 1]]  (a corner)</span>
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="str">(NEIGHBORS</span> <span class="str">[2</span> <span class="str">2]</span> <span class="var">:G</span> <span class="str">8)</span>   <span class="cmt">; → 8  (with the diagonals)</span>
+<span class="kw">FOREACH</span> <span class="kw">NEIGHBORS</span> <span class="str">[2</span> <span class="str">2]</span> <span class="var">:G</span> <span class="str">[TYPE</span> <span class="kw">MDITEM</span> <span class="var">:?</span> <span class="var">:G]</span> <span class="kw">PRINT</span> []   <span class="cmt">; → #..#</span></code></pre>
+
+  <p>The last line prints what is around the start: a wall above, a passage on the
+  right, a passage below, a wall on the left.</p>
+
+  <p><code>NEIGHBORHOOD</code>, on the other hand, works on values: it builds a new grid
+  by recomputing each cell from its neighbours (8 by default). In the expression,
+  <code>:?</code> is the value of the cell, <code>:?1</code> the list of the values of its
+  neighbours and <code>:?2</code> its position. The old grid does not change. Let us
+  start very simply:</p>
+
+  <pre><code><span class="kw">SHOW</span> <span class="kw">NEIGHBORHOOD</span> <span class="str">{{1</span> <span class="str">2}</span> <span class="str">{3</span> <span class="str">4}}</span> <span class="str">[:?</span> * <span class="str">10]</span>      <span class="cmt">; → {{10 20} {30 40}}  (each cell times 10)</span>
+<span class="kw">SHOW</span> <span class="kw">NEIGHBORHOOD</span> <span class="str">{{1</span> <span class="str">2}</span> <span class="str">{3</span> <span class="str">4}}</span> <span class="str">[COUNT</span> <span class="var">:?1]</span>   <span class="cmt">; → {{3 3} {3 3}}  (each cell has 3 neighbours)</span></code></pre>
+
+  <p>To count, around each cell, the neighbours equal to 1 (in the inner
+  <code>FILTER</code>, <code>:?</code> stands in turn for each neighbouring value):</p>
+
+  <pre><code><span class="kw">SHOW</span> <span class="kw">NEIGHBORHOOD</span> <span class="str">{{1</span> <span class="num">0</span> <span class="str">0}</span> <span class="str">{0</span> <span class="num">1</span> <span class="str">0}}</span> <span class="str">[COUNT</span> <span class="kw">FILTER</span> <span class="var">:?1</span> <span class="str">[:?</span> = <span class="str">1]]</span>   <span class="cmt">; → {{1 2 1} {2 1 1}}</span></code></pre>
+
+  <p><code>NEIGHBORHOOD</code> can be used to program the game of life: count the living
+  neighbours as above, then apply the rules of the game (birth, survival) to compute
+  the next generation.</p>
+
+  <h3>Finding a path</h3>
+
+  <p><code>PATH</code> finds the shortest path from a start to a goal. You do not give it
+  the whole map: you only tell it, in brackets, where you can go from where you are
+  (<code>:?</code>), and how to recognise the arrival. It does the rest. Let us take
+  the plan of a house: each line is a door between two rooms.</p>
+
+  <svg class="schema" viewBox="0 0 680 165" width="680" height="165" role="img" aria-label="House plan: bedroom, hall, kitchen, living room and garden in a row, pantry linked to the kitchen; the path from the bedroom to the garden is orange"><line x1="70" y1="45" x2="205" y2="45" stroke="#e08030" stroke-width="5"/><line x1="205" y1="45" x2="340" y2="45" stroke="#e08030" stroke-width="5"/><line x1="340" y1="45" x2="475" y2="45" stroke="#e08030" stroke-width="5"/><line x1="475" y1="45" x2="610" y2="45" stroke="#e08030" stroke-width="5"/><line x1="340" y1="45" x2="340" y2="128" stroke="#9aa6bf" stroke-width="2"/><rect x="10" y="27" width="120" height="36" rx="8" fill="#1a2744" stroke="#e08030" stroke-width="3"/><text x="70" y="45" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="normal" fill="#ffffff">BEDROOM</text><rect x="145" y="27" width="120" height="36" rx="8" fill="#1a2744" stroke="#e08030" stroke-width="3"/><text x="205" y="45" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="normal" fill="#ffffff">HALL</text><rect x="280" y="27" width="120" height="36" rx="8" fill="#1a2744" stroke="#e08030" stroke-width="3"/><text x="340" y="45" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="normal" fill="#ffffff">KITCHEN</text><rect x="415" y="27" width="120" height="36" rx="8" fill="#1a2744" stroke="#e08030" stroke-width="3"/><text x="475" y="45" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="normal" fill="#ffffff">LIVING</text><rect x="550" y="27" width="120" height="36" rx="8" fill="#1a2744" stroke="#e08030" stroke-width="3"/><text x="610" y="45" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="normal" fill="#ffffff">GARDEN</text><rect x="280" y="110" width="120" height="36" rx="8" fill="#1a2744" stroke="#1a2744" stroke-width="3"/><text x="340" y="128" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="normal" fill="#ffffff">PANTRY</text></svg>
+
+  <p>We fill a notebook, the <code>DOORS</code> object: each room name is a property whose
+  value lists the rooms you can go to. Then we ask for the path from the bedroom to the
+  garden. <code>PATH</code> outputs the list of the rooms on the way, start and arrival
+  included: 5 rooms, so 4 doors.</p>
+
+  <pre><code><span class="kw">PPROP</span> <span class="str">"DOORS</span> <span class="str">"BEDROOM</span> <span class="str">[HALL]</span>
+<span class="kw">PPROP</span> <span class="str">"DOORS</span> <span class="str">"HALL</span> <span class="str">[BEDROOM</span> <span class="str">KITCHEN]</span>
+<span class="kw">PPROP</span> <span class="str">"DOORS</span> <span class="str">"KITCHEN</span> <span class="str">[HALL</span> <span class="str">LIVING</span> <span class="str">PANTRY]</span>
+<span class="kw">PPROP</span> <span class="str">"DOORS</span> <span class="str">"PANTRY</span> <span class="str">[KITCHEN]</span>
+<span class="kw">PPROP</span> <span class="str">"DOORS</span> <span class="str">"LIVING</span> <span class="str">[KITCHEN</span> <span class="str">GARDEN]</span>
+<span class="kw">PPROP</span> <span class="str">"DOORS</span> <span class="str">"GARDEN</span> <span class="str">[LIVING]</span>
+<span class="kw">PRINT</span> <span class="kw">PATH</span> <span class="str">"BEDROOM</span> <span class="str">[GPROP</span> <span class="str">"DOORS</span> <span class="var">:?]</span> <span class="str">[:?</span> = <span class="str">"GARDEN]</span>
+<span class="cmt">; → BEDROOM HALL KITCHEN LIVING GARDEN  (the orange path)</span>
+<span class="kw">PRINT</span> <span class="str">(COUNT</span> <span class="kw">PATH</span> <span class="str">"BEDROOM</span> <span class="str">[GPROP</span> <span class="str">"DOORS</span> <span class="var">:?]</span> <span class="str">[:?</span> = <span class="str">"GARDEN])</span> - <span class="num">1</span>   <span class="cmt">; → 4 doors</span>
+<span class="kw">SHOW</span> <span class="kw">PATH</span> <span class="str">"BEDROOM</span> <span class="str">[GPROP</span> <span class="str">"DOORS</span> <span class="var">:?]</span> <span class="str">[:?</span> = <span class="str">"ATTIC]</span>   <span class="cmt">; → [] (no attic)</span></code></pre>
+
+  <p><code>PATH</code> first tries all the rooms 1 door away from the start, then all
+  those 2 doors away, and so on, like a spreading stain: the first path found is
+  therefore the shortest. <code>REACHABLE</code> makes the same walk, but outputs every
+  room reached with its distance (the number of doors to go through; 0 for the
+  start):</p>
+
+  <pre><code><span class="kw">SHOW</span> <span class="kw">REACHABLE</span> <span class="str">"BEDROOM</span> <span class="str">[GPROP</span> <span class="str">"DOORS</span> <span class="var">:?]</span>
+<span class="cmt">; → [[BEDROOM 0] [HALL 1] [KITCHEN 2] [LIVING 3] [PANTRY 3] [GARDEN 4]]</span></code></pre>
+
+  <p>In a grid, a step is a position, and the places you can go to are the
+  neighbouring cells that are not walls. The <code>FREE</code> procedure computes them;
+  <code>PATH</code> then finds the way out of the maze. On the picture, S is the start
+  (step 0), the numbers give the order of the steps and E is the exit, reached at
+  step 4:</p>
+
+  <svg class="schema" viewBox="0 0 212 212" width="212" height="212" role="img" aria-label="5 by 5 maze; the path from S to E goes through the cells numbered 1, 2 and 3"><text x="46" y="14" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="normal" fill="#333">1</text><text x="14" y="46" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="normal" fill="#333">1</text><text x="82" y="14" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="normal" fill="#333">2</text><text x="14" y="82" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="normal" fill="#333">2</text><text x="118" y="14" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="normal" fill="#333">3</text><text x="14" y="118" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="normal" fill="#333">3</text><text x="154" y="14" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="normal" fill="#333">4</text><text x="14" y="154" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="normal" fill="#333">4</text><text x="190" y="14" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="normal" fill="#333">5</text><text x="14" y="190" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="normal" fill="#333">5</text><rect x="28" y="28" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="64" y="28" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="100" y="28" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="136" y="28" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="172" y="28" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="28" y="64" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="64" y="64" width="36" height="36" fill="#f6d2b0" stroke="#d0d8e8"/><text x="82" y="82" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="15" font-weight="bold" fill="#e08030">S</text><rect x="100" y="64" width="36" height="36" fill="#f6d2b0" stroke="#d0d8e8"/><text x="118" y="82" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="15" font-weight="bold" fill="#e08030">1</text><rect x="136" y="64" width="36" height="36" fill="#f6d2b0" stroke="#d0d8e8"/><text x="154" y="82" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="15" font-weight="bold" fill="#e08030">2</text><rect x="172" y="64" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="28" y="100" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="64" y="100" width="36" height="36" fill="#ffffff" stroke="#d0d8e8"/><rect x="100" y="100" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="136" y="100" width="36" height="36" fill="#f6d2b0" stroke="#d0d8e8"/><text x="154" y="118" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="15" font-weight="bold" fill="#e08030">3</text><rect x="172" y="100" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="28" y="136" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="64" y="136" width="36" height="36" fill="#ffffff" stroke="#d0d8e8"/><rect x="100" y="136" width="36" height="36" fill="#ffffff" stroke="#d0d8e8"/><rect x="136" y="136" width="36" height="36" fill="#f6d2b0" stroke="#d0d8e8"/><text x="154" y="154" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="15" font-weight="bold" fill="#e08030">E</text><rect x="172" y="136" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="28" y="172" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="64" y="172" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="100" y="172" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="136" y="172" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/><rect x="172" y="172" width="36" height="36" fill="#1a2744" stroke="#d0d8e8"/></svg>
+
+  <pre><code><span class="kw">TO</span> FREE <span class="var">:P</span>
+  <span class="kw">OUTPUT</span> <span class="kw">FILTER</span> <span class="kw">NEIGHBORS</span> <span class="var">:P</span> <span class="var">:G</span> <span class="str">[(MDITEM</span> <span class="var">:?</span> <span class="var">:G)</span> &lt;&gt; <span class="str">"#]</span>
+<span class="kw">END</span>
+<span class="kw">MAKE</span> <span class="str">"C</span> <span class="kw">PATH</span> <span class="str">[2</span> <span class="str">2]</span> <span class="str">[FREE</span> <span class="var">:?]</span> <span class="str">[(MDITEM</span> <span class="var">:?</span> <span class="var">:G)</span> = <span class="str">"E]</span>
+<span class="kw">SHOW</span> <span class="var">:C</span>                    <span class="cmt">; → [[2 2] [2 3] [2 4] [3 4] [4 4]]</span>
+<span class="kw">PRINT</span> <span class="str">(COUNT</span> <span class="var">:C)</span> - <span class="num">1</span>       <span class="cmt">; → 4 steps</span>
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="kw">REACHABLE</span> <span class="str">[2</span> <span class="str">2]</span> <span class="str">[FREE</span> <span class="var">:?]</span>   <span class="cmt">; → 8 cells you can get to</span></code></pre>
+
+  <h3>When steps have a cost: CHEAPESTPATH</h3>
+
+  <p>Sometimes the steps do not all have the same length: one road is slower than
+  another, one passage costs more. <code>CHEAPESTPATH</code> then looks for the path
+  that costs the least in total. For each step, you give it pairs
+  <code>[step cost]</code>, the cost being an integer, zero or more. It outputs
+  <code>[total-cost [steps...]]</code>. Here are one-way roads between four towns, with
+  their duration:</p>
+
+  <svg class="schema" viewBox="0 0 500 200" width="500" height="200" role="img" aria-label="One-way roads: A to B 5 min, A to C 2 min, C to B 1 min, C to D 7 min, B to D 3 min; the fastest trip A, C, B, D is orange"><defs><marker id="fl-gris" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9aa6bf"/></marker><marker id="fl-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e08030"/></marker></defs><line x1="80.8" y1="92.9" x2="227.3" y2="42.8" stroke="#9aa6bf" stroke-width="2" marker-end="url(#fl-gris)"/><text x="160.826" y="84.531" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="normal" fill="#333">5 min</text><line x1="80.8" y1="107.1" x2="227.3" y2="157.2" stroke="#e08030" stroke-width="4" marker-end="url(#fl-orange)"/><text x="149.174" y="149.531" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="bold" fill="#e08030">2 min</text><line x1="250.0" y1="143.0" x2="250.0" y2="59.0" stroke="#e08030" stroke-width="4" marker-end="url(#fl-orange)"/><text x="278" y="100" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="bold" fill="#e08030">1 min</text><line x1="270.8" y1="157.9" x2="417.3" y2="107.8" stroke="#9aa6bf" stroke-width="2" marker-end="url(#fl-gris)"/><text x="350.826" y="149.531" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="normal" fill="#333">7 min</text><line x1="270.8" y1="42.1" x2="417.3" y2="92.2" stroke="#e08030" stroke-width="4" marker-end="url(#fl-orange)"/><text x="339.174" y="84.531" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="bold" fill="#e08030">3 min</text><circle cx="60" cy="100" r="22" fill="#1a2744"/><text x="60" y="100" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="16" font-weight="bold" fill="#ffffff">A</text><circle cx="250" cy="35" r="22" fill="#1a2744"/><text x="250" y="35" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="16" font-weight="bold" fill="#ffffff">B</text><circle cx="250" cy="165" r="22" fill="#1a2744"/><text x="250" y="165" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="16" font-weight="bold" fill="#ffffff">C</text><circle cx="440" cy="100" r="22" fill="#1a2744"/><text x="440" y="100" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="16" font-weight="bold" fill="#ffffff">D</text></svg>
+
+  <pre><code><span class="kw">PPROP</span> <span class="str">"ROADS</span> <span class="str">"A</span> <span class="str">[[B</span> <span class="str">5]</span> <span class="str">[C</span> <span class="str">2]]</span>
+<span class="kw">PPROP</span> <span class="str">"ROADS</span> <span class="str">"C</span> <span class="str">[[B</span> <span class="str">1]</span> <span class="str">[D</span> <span class="str">7]]</span>
+<span class="kw">PPROP</span> <span class="str">"ROADS</span> <span class="str">"B</span> <span class="str">[[D</span> <span class="str">3]]</span>
+<span class="kw">SHOW</span> <span class="kw">CHEAPESTPATH</span> <span class="str">"A</span> <span class="str">[GPROP</span> <span class="str">"ROADS</span> <span class="var">:?]</span> <span class="str">[:?</span> = <span class="str">"D]</span>
+<span class="cmt">; → [6 [A C B D]]  (6 minutes, through C then B: the orange trip)</span></code></pre>
+
+  <p><code>PATH</code> only counts the steps: it chooses A&nbsp;B&nbsp;D, which has only 2
+  steps but lasts 8 minutes. To call it with the same roads, keep only the town names,
+  without the durations:</p>
+
+  <pre><code><span class="kw">PRINT</span> <span class="kw">PATH</span> <span class="str">"A</span> <span class="str">[MAP</span> <span class="kw">GPROP</span> <span class="str">"ROADS</span> <span class="var">:?</span> <span class="str">[FIRST</span> <span class="var">:?]]</span> <span class="str">[:?</span> = <span class="str">"D]</span>   <span class="cmt">; → A B D</span></code></pre>
+
+  <p>A step is not necessarily a place. Here, we go from 1 to 10: adding 1 costs 1,
+  doubling costs 3.</p>
+
+  <pre><code><span class="kw">SHOW</span> <span class="kw">CHEAPESTPATH</span> <span class="num">1</span> <span class="str">[LIST</span> <span class="str">(LIST</span> <span class="var">:?</span> + <span class="num">1</span> <span class="str">1)</span> <span class="str">(LIST</span> <span class="var">:?</span> * <span class="num">2</span> <span class="str">3)]</span> <span class="str">[:?</span> = <span class="str">10]</span>
+<span class="cmt">; → [7 [1 2 3 4 5 10]]</span></code></pre>
+
+  <h3>Integers and bits</h3>
+
+  <p>The GCD of 12 and 18 is 6: the largest integer that divides both without remainder.
+  Two signals that come back every 4 and every 6 seconds, starting together, meet again
+  after <code>LCM 4 6</code>, that is 12 seconds. A bit is a 0 or 1 digit of the binary
+  writing: <code>BITAND</code> keeps a 1 only where both numbers have one.</p>
+
+  <pre><code><span class="kw">PRINT</span> <span class="kw">GCD</span> <span class="num">12</span> <span class="num">18</span>         <span class="cmt">; → 6</span>
+<span class="kw">PRINT</span> <span class="str">(LCM</span> <span class="str">[4</span> <span class="num">6</span> <span class="str">10])</span>    <span class="cmt">; → 60: when three cycles meet again</span>
+<span class="kw">PRINT</span> <span class="kw">BITAND</span> <span class="num">12</span> <span class="num">10</span>      <span class="cmt">; → 8</span>
+<span class="kw">PRINT</span> <span class="kw">ASHIFT</span> <span class="num">1</span> <span class="num">10</span>       <span class="cmt">; → 1024</span></code></pre>
+
+  <!-- ============================================================ -->
+  <h2 id="workspace">18. Workspace</h2>
 
   <p>GoLogo keeps in memory all the procedures and variables defined during the
   session. You can inspect and manage them&nbsp;:</p>
@@ -1068,7 +1356,7 @@
 <span class="kw">RESET</span>              <span class="cmt">; resets everything (asks for confirmation)</span></code></pre>
 
   <!-- ============================================================ -->
-  <h2 id="messages">18. Common error messages</h2>
+  <h2 id="messages">19. Common error messages</h2>
 
   <p>When GoLogo does not understand what you ask, it replies with a clear error
   message. The messages keep their original French wording&nbsp;; switch to English with

@@ -38,7 +38,7 @@
   </div>
 
   <p>Chaque fiche indique son type (<strong>C</strong> commande qui produit un effet, <strong>O</strong> opération qui retourne une valeur, <strong>P</strong> prédicat qui retourne VRAI/FAUX) et son origine&nbsp;: <em>Logo SOLI</em> (le Logo d'origine), <em>Extension</em> (ajout moderne) ou <em>Compatibilité</em> (matériel d'époque sans effet).</p>
-  <div class="conseil">Sections : <a href="#deplacements">La tortue : déplacements</a> · <a href="#champ">La tortue : le champ graphique</a> · <a href="#tortues">Plusieurs tortues</a> · <a href="#animation">Animer les tortues</a> · <a href="#crayon">La tortue : le crayon</a> · <a href="#examiner">Mots et listes : examiner</a> · <a href="#demonter">Mots et listes : démonter</a> · <a href="#construire">Mots et listes : construire et transformer</a> · <a href="#chaines">Chaînes : recherche, découpe, nettoyage</a> · <a href="#tableaux">Tableaux, piles et files</a> · <a href="#logique">Valeurs logiques</a> · <a href="#arithmetique">Arithmétique</a> · <a href="#calcul">Calcul littéral</a> · <a href="#variables">Les noms (variables)</a> · <a href="#procedures">Procédures</a> · <a href="#controle">Contrôle d&#39;exécution</a> · <a href="#proprietes">Listes de propriétés</a> · <a href="#texte">Sortie texte</a> · <a href="#clavier">Clavier</a> · <a href="#souris">Souris</a> · <a href="#manettes">Manettes de jeu</a> · <a href="#musique">Musique</a> · <a href="#travail">Espace de travail</a> · <a href="#fichiers">Fichiers</a> · <a href="#fichiers-donnees">Fichiers de données (flux)</a> · <a href="#compat">Matériel d&#39;origine (compatibilité)</a> · <a href="#divers">Divers</a></div>
+  <div class="conseil">Sections : <a href="#deplacements">La tortue : déplacements</a> · <a href="#champ">La tortue : le champ graphique</a> · <a href="#tortues">Plusieurs tortues</a> · <a href="#animation">Animer les tortues</a> · <a href="#crayon">La tortue : le crayon</a> · <a href="#examiner">Mots et listes : examiner</a> · <a href="#demonter">Mots et listes : démonter</a> · <a href="#construire">Mots et listes : construire et transformer</a> · <a href="#chaines">Chaînes : recherche, découpe, nettoyage</a> · <a href="#tableaux">Tableaux, piles et files</a> · <a href="#regrouper">Regrouper, compter, mémoriser</a> · <a href="#grilles">Grilles et chemins</a> · <a href="#logique">Valeurs logiques</a> · <a href="#arithmetique">Arithmétique</a> · <a href="#calcul">Calcul littéral</a> · <a href="#variables">Les noms (variables)</a> · <a href="#procedures">Procédures</a> · <a href="#controle">Contrôle d&#39;exécution</a> · <a href="#proprietes">Listes de propriétés</a> · <a href="#texte">Sortie texte</a> · <a href="#clavier">Clavier</a> · <a href="#souris">Souris</a> · <a href="#manettes">Manettes de jeu</a> · <a href="#musique">Musique</a> · <a href="#travail">Espace de travail</a> · <a href="#fichiers">Fichiers</a> · <a href="#fichiers-donnees">Fichiers de données (flux)</a> · <a href="#compat">Matériel d&#39;origine (compatibilité)</a> · <a href="#divers">Divers</a></div>
 
   <h2 id="deplacements">La tortue : déplacements</h2>
   <div class="cmd-entry" id="cmd-avance">
@@ -743,21 +743,51 @@ ECRIS ITEM 2 &#34;CHAT
     <div class="cmd-header"><span class="cmd-name">TRIE</span> <span class="cmd-params">liste</span><span class="cmd-kind">opération</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : SORT</div>
-      <p>Retourne la liste triée : les nombres par valeur croissante, sinon par ordre alphabétique. Tri stable.</p>
+      <p>Retourne une copie triée de la liste, du plus petit au plus grand : d&#39;abord les nombres, par valeur, puis les mots, par ordre alphabétique. La liste de départ ne change pas : pour garder le résultat, rangez-le dans une variable (DONNE &#34;L TRIE :L). Pour trier un tableau, voir ORDONNE. Entre parenthèses, (TRIE liste [clé]) trie selon une clé calculée pour chaque élément, :? désignant l&#39;élément : [ COMPTE :? ] range des mots du plus court au plus long, [ 0 - :? ] range des nombres du plus grand au plus petit. Une clé qui est une liste trie sur plusieurs critères, le premier d&#39;abord. À égalité, l&#39;ordre de départ est conservé.</p>
       <div class="cmd-example"><pre><code>ECRIS TRIE [ 3 1 2 ]
   -&gt; 1 2 3
 ECRIS TRIE [ POMME CERISE BANANE ]
-  -&gt; BANANE CERISE POMME</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-inverse">INVERSE</a> <a href="#cmd-item">ITEM</a> <a href="#cmd-ordonne">ORDONNE</a></div>
+  -&gt; BANANE CERISE POMME
+DONNE &#34;L [ 3 1 2 ] DONNE &#34;M TRIE :L MONTRE ( LISTE :L :M )
+  -&gt; [[3 1 2] [1 2 3]]
+ECRIS ( TRIE [ POMME KIWI ANANAS ] [ COMPTE :? ] )
+  -&gt; KIWI POMME ANANAS
+ECRIS ( TRIE [ 3 1 2 ] [ 0 - :? ] )
+  -&gt; 3 2 1</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-inverse">INVERSE</a> <a href="#cmd-item">ITEM</a> <a href="#cmd-ordonne">ORDONNE</a> <a href="#cmd-maximum">MAXIMUM</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-maximum">
+    <div class="cmd-header"><span class="cmd-name">MAXIMUM</span> <span class="cmd-params">liste</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : MAX</div>
+      <p>Retourne le plus grand élément de la liste (ou du tableau), dans l&#39;ordre de TRIE. (MAXIMUM liste [clé]) retourne l&#39;élément dont la clé est la plus grande (:? = l&#39;élément) ; à égalité, le premier. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>ECRIS MAXIMUM [ 3 9 2 ]
+  -&gt; 9
+ECRIS ( MAXIMUM [ POMME KIWI ANANAS ] [ COMPTE :? ] )
+  -&gt; ANANAS</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-minimum">MINIMUM</a> <a href="#cmd-trie">TRIE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-minimum">
+    <div class="cmd-header"><span class="cmd-name">MINIMUM</span> <span class="cmd-params">liste</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : MIN</div>
+      <p>Retourne le plus petit élément de la liste (ou du tableau), dans l&#39;ordre de TRIE. (MINIMUM liste [clé]) retourne l&#39;élément dont la clé est la plus petite (:? = l&#39;élément) ; à égalité, le premier. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>ECRIS MINIMUM [ 3 9 2 ]
+  -&gt; 2
+ECRIS ( MINIMUM [ POMME KIWI ANANAS ] [ COMPTE :? ] )
+  -&gt; KIWI</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-maximum">MAXIMUM</a> <a href="#cmd-trie">TRIE</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-majuscule">
     <div class="cmd-header"><span class="cmd-name">MAJUSCULE</span> <span class="cmd-params">mot</span><span class="cmd-kind">opération</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : UPPERCASE</div>
-      <p>Retourne le mot tout en majuscules.</p>
-      <div class="cmd-example"><pre><code>ECRIS MAJUSCULE &#34;bonjour
-  -&gt; BONJOUR</code></pre></div>
+      <p>Retourne le mot tout en majuscules. Utile pour les mots lus dans un fichier, qui peuvent contenir des minuscules (au clavier, tout se tape en majuscules) : dans l&#39;exemple, CAR 97 est la lettre a minuscule.</p>
+      <div class="cmd-example"><pre><code>ECRIS MAJUSCULE CAR 97
+  -&gt; A</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-minuscule">MINUSCULE</a> <a href="#cmd-mot">MOT</a></div>
     </div>
   </div>
@@ -790,7 +820,7 @@ ECRIS MEMBRE &#34;B [ A B C ]
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : SUBSTRING? SUBSTRINGP</div>
       <p>Retourne VRAI si chose1 est une sous-chaîne du mot chose2 (casse ignorée). FAUX si l&#39;un des deux est une liste.</p>
-      <div class="cmd-example"><pre><code>ECRIS SOUSCHAINE? &#34;bc &#34;abc
+      <div class="cmd-example"><pre><code>ECRIS SOUSCHAINE? &#34;BC &#34;ABC
   -&gt; VRAI</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-membre">MEMBRE</a> <a href="#cmd-membre?">MEMBRE?</a></div>
     </div>
@@ -800,7 +830,7 @@ ECRIS MEMBRE &#34;B [ A B C ]
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : BEFORE? BEFOREP</div>
       <p>Retourne VRAI si mot1 vient avant mot2 dans l&#39;ordre alphabétique (casse ignorée).</p>
-      <div class="cmd-example"><pre><code>ECRIS AVANT? &#34;abc &#34;abd
+      <div class="cmd-example"><pre><code>ECRIS AVANT? &#34;ABC &#34;ABD
   -&gt; VRAI</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-egal?">EGAL?</a> <a href="#cmd-trie">TRIE</a></div>
     </div>
@@ -810,23 +840,48 @@ ECRIS MEMBRE &#34;B [ A B C ]
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)</div>
       <p>Retourne le rang (à partir de 1) de la première occurrence de chose dans chaine, ou 0 si absent. Dans un mot, chose peut être une sous-chaîne ; dans une liste, un élément. Casse ignorée. Extension gologo.</p>
-      <div class="cmd-example"><pre><code>ECRIS POSITION &#34;n &#34;bonjour
+      <div class="cmd-example"><pre><code>ECRIS POSITION &#34;N &#34;BONJOUR
   -&gt; 3
 ECRIS POSITION &#34;B [ A B C ]
   -&gt; 2</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-membre">MEMBRE</a> <a href="#cmd-souschaine?">SOUSCHAINE?</a> <a href="#cmd-item">ITEM</a></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-membre">MEMBRE</a> <a href="#cmd-souschaine?">SOUSCHAINE?</a> <a href="#cmd-item">ITEM</a> <a href="#cmd-positions">POSITIONS</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-decoupe">
     <div class="cmd-header"><span class="cmd-name">DECOUPE</span> <span class="cmd-params">mot separateur</span><span class="cmd-kind">opération</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : SPLIT</div>
-      <p>Découpe mot sur le separateur et retourne la liste des morceaux (les morceaux vides sont gardés). Le separateur peut être un seul caractère ou une chaîne entière. Extension gologo.</p>
-      <div class="cmd-example"><pre><code>ECRIS DECOUPE &#34;1-2-3 &#34;-
-  -&gt; 1 2 3
-ECRIS DECOUPE &#34;a::b::c &#34;::
-  -&gt; a b c</code></pre></div>
+      <p>Découpe mot en morceaux et retourne la liste des morceaux. Trois façons de couper. DECOUPE mot separateur coupe à chaque separateur, un caractère ou une chaîne entière (les morceaux vides sont gardés). (DECOUPE mot), entre parenthèses et sans separateur, coupe aux espaces : on obtient les mots d&#39;une ligne, plusieurs espaces de suite comptant pour un seul. DECOUPE mot [ positions ] coupe juste avant chaque position donnée : DECOUPE &#34;R48 [ 2 ] coupe avant le 2e caractère et donne [ R 48 ], pratique quand chaque information a une place fixe dans la ligne. Le résultat est une liste : on la parcourt avec POURCHAQUE, comme dans le dernier exemple, qui lit une phrase dans un fichier (créé par l&#39;exemple précédent) et écrit ses mots un par ligne. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>MONTRE DECOUPE &#34;1-2-3 &#34;-
+  -&gt; [1 2 3]
+MONTRE DECOUPE &#34;A::B::C &#34;::
+  -&gt; [A B C]
+MONTRE DECOUPE &#34;R48 [ 2 ]
+  -&gt; [R 48]
+MONTRE DECOUPE &#34;2025-12-01 [ 5 6 8 9 ]
+  -&gt; [2025 - 12 - 01]
+OUVREECRITURE &#34;PHRASE.TXT FIXEECRITURE &#34;PHRASE.TXT ECRIS [ LE CHAT DORT AU SOLEIL ] FIXEECRITURE [ ] FERME &#34;PHRASE.TXT
+DONNE &#34;LIGNE PREM LISFICHIER &#34;PHRASE.TXT &#34;LIGNES MONTRE ( DECOUPE :LIGNE )
+  -&gt; [LE CHAT DORT AU SOLEIL]
+DONNE &#34;LIGNE PREM LISFICHIER &#34;PHRASE.TXT &#34;LIGNES POURCHAQUE ( DECOUPE :LIGNE ) [ ECRIS :? ]
+  -&gt; LE
+     CHAT
+     DORT
+     AU
+     SOLEIL</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-mot">MOT</a> <a href="#cmd-phrase">PHRASE</a> <a href="#cmd-tranche">TRANCHE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-entiers">
+    <div class="cmd-header"><span class="cmd-name">ENTIERS</span> <span class="cmd-params">texte</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : INTEGERS</div>
+      <p>Retourne la liste des entiers écrits dans texte (un mot ou une liste), dans l&#39;ordre. Un - collé devant les chiffres est un signe, sauf juste après une lettre ou un chiffre : 12-34 donne 12 et 34. Les très grands entiers restent exacts. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>MONTRE ENTIERS &#34;X=3,Y=-4
+  -&gt; [3 -4]
+MONTRE ENTIERS &#34;12-34
+  -&gt; [12 34]</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-lisfichier">LISFICHIER</a> <a href="#cmd-decoupe">DECOUPE</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-substitue">
@@ -834,10 +889,10 @@ ECRIS DECOUPE &#34;a::b::c &#34;::
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : SUBSTITUTE</div>
       <p>Retourne chaine où toutes les occurrences de la sous-chaîne ancien sont remplacées par nouveau. Entre parenthèses, (SUBSTITUE ancien nouveau chaine n) en remplace au plus n. ancien vide est une erreur. Extension gologo.</p>
-      <div class="cmd-example"><pre><code>ECRIS SUBSTITUE &#34;an &#34;AN &#34;banane
-  -&gt; bANANe
-ECRIS ( SUBSTITUE &#34;a &#34;o &#34;ananas 1 )
-  -&gt; onanas</code></pre></div>
+      <div class="cmd-example"><pre><code>ECRIS SUBSTITUE &#34;AN &#34;IN &#34;BANANE
+  -&gt; BININE
+ECRIS ( SUBSTITUE &#34;A &#34;O &#34;ANANAS 1 )
+  -&gt; ONANAS</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-membre">MEMBRE</a> <a href="#cmd-mot">MOT</a></div>
     </div>
   </div>
@@ -846,8 +901,8 @@ ECRIS ( SUBSTITUE &#34;a &#34;o &#34;ananas 1 )
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : TRIM</div>
       <p>Retourne mot sans les blancs (espaces, tabulations) de début et de fin. Utile sur une ligne lue au clavier. Extension gologo.</p>
-      <div class="cmd-example"><pre><code>ECRIS ROGNE &#34;bonjour
-  -&gt; bonjour</code></pre></div>
+      <div class="cmd-example"><pre><code>ECRIS ROGNE &#34;BONJOUR
+  -&gt; BONJOUR</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-rognedebut">ROGNEDEBUT</a> <a href="#cmd-rognefin">ROGNEFIN</a></div>
     </div>
   </div>
@@ -856,8 +911,8 @@ ECRIS ( SUBSTITUE &#34;a &#34;o &#34;ananas 1 )
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : LTRIM</div>
       <p>Retourne mot sans les blancs de début. Extension gologo.</p>
-      <div class="cmd-example"><pre><code>ECRIS ROGNEDEBUT &#34;bonjour
-  -&gt; bonjour</code></pre></div>
+      <div class="cmd-example"><pre><code>ECRIS ROGNEDEBUT &#34;BONJOUR
+  -&gt; BONJOUR</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-rogne">ROGNE</a> <a href="#cmd-rognefin">ROGNEFIN</a></div>
     </div>
   </div>
@@ -866,8 +921,8 @@ ECRIS ( SUBSTITUE &#34;a &#34;o &#34;ananas 1 )
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : RTRIM</div>
       <p>Retourne mot sans les blancs de fin. Extension gologo.</p>
-      <div class="cmd-example"><pre><code>ECRIS ROGNEFIN &#34;bonjour
-  -&gt; bonjour</code></pre></div>
+      <div class="cmd-example"><pre><code>ECRIS ROGNEFIN &#34;BONJOUR
+  -&gt; BONJOUR</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-rogne">ROGNE</a> <a href="#cmd-rognedebut">ROGNEDEBUT</a></div>
     </div>
   </div>
@@ -886,8 +941,8 @@ ECRIS ( SUBSTITUE &#34;a &#34;o &#34;ananas 1 )
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : DELETE</div>
       <p>Retourne sequence (mot ou liste) privée de longueur éléments à partir de debut (indices à partir de 1). Retire par position (≠ OTETOUT qui retire par valeur). Extension gologo.</p>
-      <div class="cmd-example"><pre><code>ECRIS OTE &#34;bonjour 2 3
-  -&gt; bour
+      <div class="cmd-example"><pre><code>ECRIS OTE &#34;BONJOUR 2 3
+  -&gt; BOUR
 ECRIS OTE [ A B C D ] 2 2
   -&gt; A D</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-tranche">TRANCHE</a> <a href="#cmd-otetout">OTETOUT</a> <a href="#cmd-substitue">SUBSTITUE</a></div>
@@ -910,8 +965,8 @@ ECRIS OTE [ A B C D ] 2 2
       <p>Retourne sequence (mot ou liste) où l&#39;élément n° n est remplacé par arg (n à partir de 1). Version non destructive (rend une nouvelle valeur). Repris de XLogo.</p>
       <div class="cmd-example"><pre><code>ECRIS REMPLACE [ A B C ] 2 8
   -&gt; A 8 C
-ECRIS REMPLACE &#34;chat 1 &#34;r
-  -&gt; rhat</code></pre></div>
+ECRIS REMPLACE &#34;CHAT 1 &#34;R
+  -&gt; RHAT</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-ajoute">AJOUTE</a> <a href="#cmd-item">ITEM</a> <a href="#cmd-tranche">TRANCHE</a></div>
     </div>
   </div>
@@ -922,8 +977,8 @@ ECRIS REMPLACE &#34;chat 1 &#34;r
       <p>Retourne sequence (mot ou liste) avec arg inséré en position n (n de 1 à longueur+1). Repris de XLogo.</p>
       <div class="cmd-example"><pre><code>ECRIS AJOUTE [ A B C ] 2 8
   -&gt; A 8 B C
-ECRIS AJOUTE &#34;cat 2 &#34;h
-  -&gt; chat</code></pre></div>
+ECRIS AJOUTE &#34;CAT 2 &#34;H
+  -&gt; CHAT</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-remplace">REMPLACE</a> <a href="#cmd-mp">MP</a> <a href="#cmd-md">MD</a></div>
     </div>
   </div>
@@ -932,10 +987,10 @@ ECRIS AJOUTE &#34;cat 2 &#34;h
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : SLICE</div>
       <p>Retourne la sous-séquence de debut à fin inclus (indices à partir de 1, comme ITEM) ; le type suit l&#39;entrée (mot ou liste). (TRANCHE sequence debut) va jusqu&#39;au bout. Bornes hors limites ramenées proprement. Extension gologo.</p>
-      <div class="cmd-example"><pre><code>ECRIS TRANCHE &#34;bonjour 2 4
-  -&gt; onj
-ECRIS ( TRANCHE &#34;bonjour 4 )
-  -&gt; jour
+      <div class="cmd-example"><pre><code>ECRIS TRANCHE &#34;BONJOUR 2 4
+  -&gt; ONJ
+ECRIS ( TRANCHE &#34;BONJOUR 4 )
+  -&gt; JOUR
 ECRIS TRANCHE [ A B C D ] 2 3
   -&gt; B C</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-item">ITEM</a> <a href="#cmd-prem">PREM</a> <a href="#cmd-der">DER</a> <a href="#cmd-decoupe">DECOUPE</a></div>
@@ -1038,9 +1093,13 @@ DONNE &#34;T ( TABLEAU 3 0 )</code></pre></div>
     <div class="cmd-header"><span class="cmd-name">ORDONNE</span> <span class="cmd-params">tableau</span><span class="cmd-kind">commande</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : SORTARRAY</div>
-      <p>Trie les cases du tableau sur place (nombres par valeur croissante, sinon ordre alphabétique). Modifie le tableau, comme FIXEITEM ; tri stable. Plus rapide que TRIE sur de gros volumes.</p>
-      <div class="cmd-example"><pre><code>DONNE &#34;T LISTEVERSTABLEAU [ 3 1 2 ] ORDONNE :T MONTRE :T
-  -&gt; {1 2 3}</code></pre></div>
+      <p>Trie un tableau sur place : ses cases sont rangées du plus petit au plus grand (les nombres par valeur, puis les mots par ordre alphabétique) et c&#39;est le tableau lui-même qui change ; ORDONNE ne retourne rien. C&#39;est la différence avec TRIE, qui prend une liste et retourne une copie triée sans toucher à l&#39;original. Pour garder aussi l&#39;ancien ordre, triez une copie faite avec COPIETABLEAU. Sur de très grandes quantités, ORDONNE est plus rapide que TRIE. (ORDONNE tableau [clé]) trie selon une clé, comme TRIE. Tri stable.</p>
+      <div class="cmd-example"><pre><code>DONNE &#34;T { 3 1 2 } ORDONNE :T MONTRE :T
+  -&gt; {1 2 3}
+DONNE &#34;T { 3 1 2 } DONNE &#34;C COPIETABLEAU :T ORDONNE :C MONTRE ( LISTE :T :C )
+  -&gt; [{3 1 2} {1 2 3}]
+DONNE &#34;T { 3 1 2 } ( ORDONNE :T [ 0 - :? ] ) MONTRE :T
+  -&gt; {3 2 1}</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-trie">TRIE</a> <a href="#cmd-tableau">TABLEAU</a> <a href="#cmd-fixeitem">FIXEITEM</a></div>
     </div>
   </div>
@@ -1082,6 +1141,155 @@ DONNE &#34;T ( TABLEAU 3 0 )</code></pre></div>
       <div class="cmd-example"><pre><code>DONNE &#34;F [ ] ENFILE &#34;F 1 ENFILE &#34;F 2 ECRIS DEFILE &#34;F
   -&gt; 1</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-enfile">ENFILE</a> <a href="#cmd-depile">DEPILE</a> <a href="#cmd-prem">PREM</a></div>
+    </div>
+  </div>
+
+  <h2 id="regrouper">Regrouper, compter, mémoriser</h2>
+  <div class="cmd-entry" id="cmd-regroupe">
+    <div class="cmd-header"><span class="cmd-name">REGROUPE</span> <span class="cmd-params">liste [clé]</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : GROUPBY</div>
+      <p>Range les éléments de la liste par clé (:? = l&#39;élément) et retourne les groupes [ [ clé1 [ éléments... ] ] [ clé2 [ ... ] ] ... ], dans l&#39;ordre où chaque clé apparaît. Deux clés du même groupe sont toujours égales pour EGAL? : majuscules et minuscules confondues, nombres par leur valeur (7 et 7.0 pareils, mais pas le mot &#34;007). Un booléen reste à part des mots VRAI et TRUE, et un tableau donné seul ne vaut que lui-même. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>MONTRE REGROUPE [ POMME KIWI ANANAS FIGUE ] [ COMPTE :? ]
+  -&gt; [[5 [POMME FIGUE]] [4 [KIWI]] [6 [ANANAS]]]</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-frequences">FREQUENCES</a> <a href="#cmd-trie">TRIE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-frequences">
+    <div class="cmd-header"><span class="cmd-name">FREQUENCES</span> <span class="cmd-params">liste</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : FREQUENCIES</div>
+      <p>Compte combien de fois chaque élément apparaît dans la liste (ou le tableau) et retourne [ [ élément nombre ] ... ], dans l&#39;ordre d&#39;apparition. Sur un mot, compte ses caractères. Majuscules et minuscules sont confondues, comme pour EGAL?. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>MONTRE FREQUENCES [ A B A C A ]
+  -&gt; [[A 3] [B 1] [C 1]]
+MONTRE FREQUENCES &#34;BANANE
+  -&gt; [[B 1] [A 2] [N 2] [E 1]]</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-regroupe">REGROUPE</a> <a href="#cmd-sansdoublons">SANSDOUBLONS</a> <a href="#cmd-actualise">ACTUALISE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-memorise">
+    <div class="cmd-header"><span class="cmd-name">MEMORISE</span> <span class="cmd-params">nom clé [expr]</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : MEMOIZE</div>
+      <p>Un cache est une réserve de résultats déjà calculés. MEMORISE retourne la valeur déjà calculée pour clé dans le cache nommé nom ; sinon il calcule l&#39;expression, la garde dans le cache et la retourne : MEMORISE &#34;CARRES 12 [ 12 * 12 ] calcule et garde 144, puis le même appel reprend 144 sans recalculer. Dans une procédure récursive, chaque cas n&#39;est alors calculé qu&#39;une fois : POUR FIB :N SI :N &lt; 2 [ RENDS :N ] RENDS MEMORISE &#34;FIB :N [ ( FIB :N - 1 ) + ( FIB :N - 2 ) ] FIN calcule FIB 90 instantanément. Pour utiliser les valeurs de deux variables comme clé, construisez la liste avec ( LISTE :X :Y ) : dans [ :X :Y ], ce sont les noms :X et :Y qui seraient gardés, pas leurs valeurs. Une erreur n&#39;est pas gardée. Vider le cache avec VIDEMEMO avant de traiter d&#39;autres données. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>ECRIS MEMORISE &#34;CARRES 12 [ 12 * 12 ]
+  -&gt; 144
+REPETE 3 [ DONNE &#34;X MEMORISE &#34;C 1 [ COMPTEUR ] ] ECRIS :X
+  -&gt; 1</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-vidememo">VIDEMEMO</a> <a href="#cmd-rends">RENDS</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-vidememo">
+    <div class="cmd-header"><span class="cmd-name">VIDEMEMO</span> <span class="cmd-params">nom</span><span class="cmd-kind">commande</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : CLEARMEMO</div>
+      <p>Vide le cache nommé nom de MEMORISE : les valeurs seront recalculées. RAZ vide tous les caches. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>VIDEMEMO &#34;FIB</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-memorise">MEMORISE</a></div>
+    </div>
+  </div>
+
+  <h2 id="grilles">Grilles et chemins</h2>
+  <div class="cmd-entry" id="cmd-positions">
+    <div class="cmd-header"><span class="cmd-name">POSITIONS</span> <span class="cmd-params">chose conteneur</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)</div>
+      <p>Retourne la liste de toutes les places où se trouve chose. Dans une liste ou un mot, ce sont les rangs (à partir de 1) ; dans un tableau, les indices ; dans une grille (un tableau de lignes, par exemple lu avec LISFICHIER &#34;GRILLE), ce sont les positions [ ligne colonne ], qu&#39;on peut donner directement à ITEMMD ou à VOISINS. Si chose n&#39;y est pas, la liste est vide. PREM POSITIONS donne la première place, et COMPTE POSITIONS le nombre de fois où chose apparaît : plus besoin d&#39;écrire une boucle pour chercher le départ d&#39;un labyrinthe ou compter les murs. Comme pour EGAL?, majuscules et minuscules sont confondues. Pour chercher un morceau de mot, voir POSITION. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>MONTRE POSITIONS &#34;B [ A B C B ]
+  -&gt; [2 4]
+MONTRE POSITIONS &#34;N &#34;BANANE
+  -&gt; [3 5]
+DONNE &#34;G { { . S . } { S . . } } MONTRE POSITIONS &#34;S :G
+  -&gt; [[1 2] [2 1]]
+DONNE &#34;G { { . S . } { S . . } } MONTRE PREM POSITIONS &#34;S :G
+  -&gt; [1 2]
+ECRIS COMPTE POSITIONS &#34;. { { . S . } { S . . } }
+  -&gt; 4</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-position">POSITION</a> <a href="#cmd-itemmd">ITEMMD</a> <a href="#cmd-voisins">VOISINS</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-voisins">
+    <div class="cmd-header"><span class="cmd-name">VOISINS</span> <span class="cmd-params">position grille</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : NEIGHBORS</div>
+      <p>Retourne la liste des positions des cases qui touchent la case position, dans une grille. Une grille est un quadrillage de cases, comme un plateau de jeu ; chaque case est repérée par sa position [ ligne colonne ] : [ 1 1 ] est la case en haut à gauche, [ 2 3 ] la 3e case de la 2e ligne. Les voisines viennent dans cet ordre : au-dessus, à droite, en dessous, à gauche. Les cases qui sortiraient de la grille sont oubliées : une case du milieu a 4 voisines, une case du bord 3, un coin 2. (VOISINS position grille 8) ajoute les 4 cases en diagonale. La grille est un tableau à deux dimensions (lu avec LISFICHIER &#34;GRILLE, ou écrit { { A B C } { D E F } }), ou seulement sa taille [ hauteur largeur ]. On lit ensuite le contenu de chaque case voisine avec ITEMMD, comme dans le dernier exemple, qui donne les lettres autour de B. On peut aussi donner sa propre liste de déplacements, par exemple [ [ -1 0 ] [ 1 0 ] ] pour en haut et en bas seulement. VOISINS donne des positions et ne regarde pas le contenu des cases (un mur est une voisine comme une autre) ; VOISINAGE, lui, travaille sur les valeurs des cases. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>MONTRE VOISINS [ 2 2 ] [ 3 3 ]
+  -&gt; [[1 2] [2 3] [3 2] [2 1]]
+MONTRE VOISINS [ 1 1 ] [ 3 3 ]
+  -&gt; [[1 2] [2 1]]
+MONTRE ( VOISINS [ 1 1 ] [ 3 3 ] 8 )
+  -&gt; [[1 2] [2 2] [2 1]]
+DONNE &#34;P { { A B C } { D E F } } MONTRE APPLIQUE VOISINS [ 1 2 ] :P [ ITEMMD :? :P ]
+  -&gt; [C E A]</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-voisinage">VOISINAGE</a> <a href="#cmd-chemin">CHEMIN</a> <a href="#cmd-itemmd">ITEMMD</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-voisinage">
+    <div class="cmd-header"><span class="cmd-name">VOISINAGE</span> <span class="cmd-params">grille [expr]</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : NEIGHBORHOOD</div>
+      <p>Fabrique une nouvelle grille de même taille en recalculant chaque case d&#39;après ses voisines (voir VOISINS pour les grilles et les positions). Pour chaque case, l&#39;expression entre crochets est calculée et son résultat devient la valeur de la case dans la nouvelle grille. Dans l&#39;expression, :? est la valeur de la case, :?1 la liste des valeurs de ses voisines (8 au milieu, moins sur les bords et dans les coins) et :?2 sa position [ ligne colonne ]. Les exemples, dans l&#39;ordre : multiplier chaque case par 10 ; compter les voisines de chaque case ; pareil sans les diagonales ; compter, autour de chaque case, les voisines qui valent 1 ; retrouver le numéro de ligne de chaque case. L&#39;ancienne grille n&#39;est pas modifiée et sert à calculer toutes les cases. VOISINAGE peut servir à programmer le jeu de la vie : l&#39;expression applique alors les règles du jeu (naissance, survie) à chaque case. (VOISINAGE grille [expr] 4) ne regarde que les voisines du dessus, de droite, du dessous et de gauche. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>MONTRE VOISINAGE { { 1 2 } { 3 4 } } [ :? * 10 ]
+  -&gt; {{10 20} {30 40}}
+MONTRE VOISINAGE { { 1 2 } { 3 4 } } [ COMPTE :?1 ]
+  -&gt; {{3 3} {3 3}}
+MONTRE ( VOISINAGE { { 1 2 } { 3 4 } } [ COMPTE :?1 ] 4 )
+  -&gt; {{2 2} {2 2}}
+MONTRE VOISINAGE { { 1 0 0 } { 0 1 0 } } [ COMPTE FILTRE :?1 [ :? = 1 ] ]
+  -&gt; {{1 2 1} {2 1 1}}
+MONTRE VOISINAGE { { 1 2 } { 3 4 } } [ PREM :?2 ]
+  -&gt; {{1 1} {2 2}}</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-voisins">VOISINS</a> <a href="#cmd-itemmd">ITEMMD</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-accessibles">
+    <div class="cmd-header"><span class="cmd-name">ACCESSIBLES</span> <span class="cmd-params">depart [successeurs]</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : REACHABLE</div>
+      <p>Donne tous les endroits où l&#39;on peut aller en partant de depart, chacun avec sa distance, c&#39;est-à-dire le nombre d&#39;étapes qu&#39;il faut pour l&#39;atteindre. Le résultat est une liste de paires [ endroit distance ], du plus proche au plus loin ; le départ y est aussi, avec la distance 0. Comme pour CHEMIN, on écrit entre crochets où l&#39;on peut aller depuis l&#39;endroit :? où l&#39;on se trouve. Un endroit peut être un mot (une pièce, une ville), un nombre ou une position [ ligne colonne ] dans une grille. Les exemples reprennent la maison de CHEMIN. Le premier remplit le carnet PORTES : pour chaque pièce, les pièces où mène une porte. Le deuxième donne toutes les pièces avec leur distance depuis la chambre : le couloir est à 1 porte, la cuisine à 2, et ainsi de suite. Le troisième compte les pièces que l&#39;on peut atteindre depuis le cellier : toute la maison, soit 6 pièces. Entre parenthèses, (ACCESSIBLES depart [successeurs] n) ne va pas plus loin que n étapes : le dernier exemple s&#39;arrête à 2 portes de la chambre. Pratique pour savoir jusqu&#39;où l&#39;on peut aller, ou combien de cases d&#39;une grille on peut atteindre. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>DONNEPROP &#34;PORTES &#34;CHAMBRE [ COULOIR ] DONNEPROP &#34;PORTES &#34;COULOIR [ CHAMBRE CUISINE ] DONNEPROP &#34;PORTES &#34;CUISINE [ COULOIR SALON CELLIER ] DONNEPROP &#34;PORTES &#34;CELLIER [ CUISINE ] DONNEPROP &#34;PORTES &#34;SALON [ CUISINE JARDIN ] DONNEPROP &#34;PORTES &#34;JARDIN [ SALON ] ECRIS PROP &#34;PORTES &#34;CUISINE
+  -&gt; COULOIR SALON CELLIER
+MONTRE ACCESSIBLES &#34;CHAMBRE [ PROP &#34;PORTES :? ]
+  -&gt; [[CHAMBRE 0] [COULOIR 1] [CUISINE 2] [SALON 3] [CELLIER 3] [JARDIN 4]]
+ECRIS COMPTE ACCESSIBLES &#34;CELLIER [ PROP &#34;PORTES :? ]
+  -&gt; 6
+MONTRE ( ACCESSIBLES &#34;CHAMBRE [ PROP &#34;PORTES :? ] 2 )
+  -&gt; [[CHAMBRE 0] [COULOIR 1] [CUISINE 2]]</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-chemin">CHEMIN</a> <a href="#cmd-voisins">VOISINS</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-chemin">
+    <div class="cmd-header"><span class="cmd-name">CHEMIN</span> <span class="cmd-params">depart [successeurs] [but]</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : PATH</div>
+      <p>Cherche le plus court chemin, en nombre d&#39;étapes, pour aller de depart jusqu&#39;à un but, et retourne la liste des étapes, départ compris (ou la liste vide s&#39;il n&#39;y a aucun chemin). On lui dit deux choses, chacune entre crochets, :? désignant l&#39;étape où l&#39;on se trouve : successeurs donne la liste des étapes où l&#39;on peut aller depuis :?, et but est une condition, vraie quand :? est arrivé. Une étape peut être un mot (une pièce, une ville), un nombre, ou une position [ ligne colonne ] dans une grille (voir VOISINS). Les exemples décrivent une maison. Le premier remplit un carnet, l&#39;objet PORTES : chaque nom de pièce y est une propriété dont la valeur donne les pièces où l&#39;on peut aller ; CHEMIN trouve ensuite comment aller de la chambre au jardin. Le nombre de portes à franchir est COMPTE du chemin moins 1. Il n&#39;y a pas de grenier : la liste est vide. Le dernier exemple part du nombre 1 et, à chaque étape, ajoute 1 ou double, jusqu&#39;à 10. CHEMIN essaie d&#39;abord tout ce qui est à 1 étape, puis à 2 étapes, et ainsi de suite : le premier chemin trouvé est donc le plus court. Si les étapes n&#39;ont pas toutes la même longueur, voir CHEMINCOUT. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>DONNEPROP &#34;PORTES &#34;CHAMBRE [ COULOIR ] DONNEPROP &#34;PORTES &#34;COULOIR [ CHAMBRE CUISINE ] DONNEPROP &#34;PORTES &#34;CUISINE [ COULOIR SALON CELLIER ] DONNEPROP &#34;PORTES &#34;CELLIER [ CUISINE ] DONNEPROP &#34;PORTES &#34;SALON [ CUISINE JARDIN ] DONNEPROP &#34;PORTES &#34;JARDIN [ SALON ] ECRIS PROP &#34;PORTES &#34;CUISINE
+  -&gt; COULOIR SALON CELLIER
+ECRIS CHEMIN &#34;CHAMBRE [ PROP &#34;PORTES :? ] [ :? = &#34;JARDIN ]
+  -&gt; CHAMBRE COULOIR CUISINE SALON JARDIN
+ECRIS ( COMPTE CHEMIN &#34;CHAMBRE [ PROP &#34;PORTES :? ] [ :? = &#34;JARDIN ] ) - 1
+  -&gt; 4
+MONTRE CHEMIN &#34;CHAMBRE [ PROP &#34;PORTES :? ] [ :? = &#34;GRENIER ]
+  -&gt; []
+ECRIS CHEMIN 1 [ LISTE :? + 1 :? * 2 ] [ :? = 10 ]
+  -&gt; 1 2 4 5 10</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-chemincout">CHEMINCOUT</a> <a href="#cmd-accessibles">ACCESSIBLES</a> <a href="#cmd-voisins">VOISINS</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-chemincout">
+    <div class="cmd-header"><span class="cmd-name">CHEMINCOUT</span> <span class="cmd-params">depart [successeurs] [but]</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : CHEAPESTPATH</div>
+      <p>Comme CHEMIN, mais quand les étapes n&#39;ont pas toutes le même coût (une durée, une distance, un prix...) : retourne le chemin qui coûte le moins en tout, sous la forme [ coût chemin ], ou la liste vide s&#39;il n&#39;y en a pas. Ici, successeurs donne pour :? une liste de paires [ étape coût ] : où l&#39;on peut aller, et ce que coûte d&#39;y aller (un nombre entier, positif ou nul). Les exemples décrivent des routes à sens unique entre des villes A, B, C et D, avec leur durée en minutes : de A on va à B en 5 minutes ou à C en 2 minutes, de C on va à B en 1 minute ou à D en 7 minutes, de B on va à D en 3 minutes. Le trajet le plus rapide de A à D passe par C puis B : 6 minutes. CHEMIN, qui ne compte que les étapes, choisit A B D : 2 étapes seulement, mais 8 minutes. Le dernier exemple part de 1 pour arriver à 10, où ajouter 1 coûte 1 et doubler coûte 3. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>DONNEPROP &#34;ROUTES &#34;A [ [ B 5 ] [ C 2 ] ] DONNEPROP &#34;ROUTES &#34;C [ [ B 1 ] [ D 7 ] ] DONNEPROP &#34;ROUTES &#34;B [ [ D 3 ] ] ECRIS PROP &#34;ROUTES &#34;A
+  -&gt; [B 5] [C 2]
+MONTRE CHEMINCOUT &#34;A [ PROP &#34;ROUTES :? ] [ :? = &#34;D ]
+  -&gt; [6 [A C B D]]
+ECRIS CHEMIN &#34;A [ APPLIQUE PROP &#34;ROUTES :? [ PREM :? ] ] [ :? = &#34;D ]
+  -&gt; A B D
+MONTRE CHEMINCOUT 1 [ LISTE ( LISTE :? + 1 1 ) ( LISTE :? * 2 3 ) ] [ :? = 10 ]
+  -&gt; [7 [1 2 3 4 5 10]]</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-chemin">CHEMIN</a> <a href="#cmd-accessibles">ACCESSIBLES</a></div>
     </div>
   </div>
 
@@ -1397,6 +1605,72 @@ ECRIS ( HASARD 1 6 )
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-et">ET</a> <a href="#cmd-ou">OU</a> <a href="#cmd-reste">RESTE</a></div>
     </div>
   </div>
+  <div class="cmd-entry" id="cmd-etbit">
+    <div class="cmd-header"><span class="cmd-name">ETBIT</span> <span class="cmd-params">n1 n2</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : BITAND</div>
+      <p>Et bit à bit de deux entiers. Un bit est un chiffre 0 ou 1 de l&#39;écriture binaire (BINAIRE) ; ETBIT garde un 1 seulement là où les deux nombres en ont un : ETBIT 12 10 = 8, car 1100 et 1010 donnent 1000. (ETBIT n1 n2 n3 ...) pour plus de deux nombres. Un négatif s&#39;écrit en complément à deux. Entiers exacts, même très grands. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>ECRIS ETBIT 12 10
+  -&gt; 8</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-oubit">OUBIT</a> <a href="#cmd-ouex">OUEX</a> <a href="#cmd-nonbit">NONBIT</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-oubit">
+    <div class="cmd-header"><span class="cmd-name">OUBIT</span> <span class="cmd-params">n1 n2</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : BITOR</div>
+      <p>Ou bit à bit de deux entiers (OUBIT 12 10 = 14 : 1100 ou 1010 donnent 1110). (OUBIT n1 n2 n3 ...) pour plus de deux nombres. Entiers exacts, même très grands. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>ECRIS OUBIT 12 10
+  -&gt; 14</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-etbit">ETBIT</a> <a href="#cmd-ouex">OUEX</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-nonbit">
+    <div class="cmd-header"><span class="cmd-name">NONBIT</span> <span class="cmd-params">n</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : BITNOT</div>
+      <p>Inverse tous les bits de l&#39;entier n. Pour les nombres négatifs, GoLogo suit la convention du complément à deux ; retenez simplement que le résultat vaut - n - 1 (NONBIT 5 = -6). Extension gologo.</p>
+      <div class="cmd-example"><pre><code>ECRIS NONBIT 5
+  -&gt; -6</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-etbit">ETBIT</a> <a href="#cmd-oubit">OUBIT</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-decale">
+    <div class="cmd-header"><span class="cmd-name">DECALE</span> <span class="cmd-params">n rangs</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : ASHIFT</div>
+      <p>Décale les bits de l&#39;entier n de rangs positions vers la gauche (n multiplié par 2 puissance rangs), ou vers la droite si rangs est négatif : si rangs vaut -k, n est divisé par 2 puissance k, en arrondissant vers le bas. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>ECRIS DECALE 1 10
+  -&gt; 1024
+ECRIS DECALE 20 -2
+  -&gt; 5</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-etbit">ETBIT</a> <a href="#cmd-binaire">BINAIRE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-pgcd">
+    <div class="cmd-header"><span class="cmd-name">PGCD</span> <span class="cmd-params">n1 n2</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : GCD</div>
+      <p>Retourne le plus grand commun diviseur de deux entiers : le plus grand entier qui les divise tous les deux sans reste (toujours positif ou nul). (PGCD n1 n2 n3 ...) ou (PGCD liste) pour plus de deux nombres. Entiers exacts, même très grands. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>ECRIS PGCD 12 18
+  -&gt; 6
+ECRIS ( PGCD [ 12 18 8 ] )
+  -&gt; 2</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-ppcm">PPCM</a> <a href="#cmd-reste">RESTE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-ppcm">
+    <div class="cmd-header"><span class="cmd-name">PPCM</span> <span class="cmd-params">n1 n2</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : LCM</div>
+      <p>Retourne le plus petit commun multiple de deux entiers (0 si l&#39;un vaut 0). (PPCM n1 n2 n3 ...) ou (PPCM liste) pour plus de deux nombres : par exemple le moment où plusieurs cycles de longueurs différentes se retrouvent tous au départ. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>ECRIS PPCM 4 6
+  -&gt; 12
+ECRIS ( PPCM [ 4 6 10 ] )
+  -&gt; 60</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-pgcd">PGCD</a></div>
+    </div>
+  </div>
   <div class="cmd-entry" id="cmd-versbase">
     <div class="cmd-header"><span class="cmd-name">VERSBASE</span> <span class="cmd-params">n base</span><span class="cmd-kind">opération</span></div>
     <div class="cmd-body">
@@ -1444,9 +1718,9 @@ ECRIS ( HASARD 1 6 )
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : EXPAND</div>
       <p>Développe et réduit une expression littérale (à variables), donnée entre crochets. La multiplication peut rester implicite (3x, 2(x+1)) et la casse est libre. La division par une expression simplifie la fraction quand elle tombe juste, sinon elle donne le quotient et le reste (ex. (x^2+1)/(x-1) rend x + 1 + 2/(x-1)). À une variable, on peut aussi additionner et simplifier des fractions. Exemple : DEVELOPPE [ (3x+5y)(3x-5y) ] rend 9x^2 - 25y^2. Extension gologo.</p>
-      <div class="cmd-example"><pre><code>ECRIS DEVELOPPE [ (3x+5y)(3x-5y) ]
+      <div class="cmd-example"><pre><code>ECRIS DEVELOPPE [ (3X+5Y)(3X-5Y) ]
   -&gt; 9X^2 - 25Y^2
-ECRIS DEVELOPPE [ (x+2)^2 ]
+ECRIS DEVELOPPE [ (X+2)^2 ]
   -&gt; X^2 + 4X + 4</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-factorise">FACTORISE</a> <a href="#cmd-resous">RESOUS</a> <a href="#cmd-evalue">EVALUE</a></div>
     </div>
@@ -1456,9 +1730,9 @@ ECRIS DEVELOPPE [ (x+2)^2 ]
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : FACTOR</div>
       <p>Factorise une expression entre crochets : facteur commun et identités remarquables (a^2-b^2, a^2±2ab+b^2) ; à une variable, factorisation par toutes les racines rationnelles, quel que soit le degré. Exemples : FACTORISE [ 9x^2 - 25y^2 ] rend (3x + 5y)(3x - 5y), FACTORISE [ x^3 - 6x^2 + 11x - 6 ] rend (x - 1)(x - 2)(x - 3). Ce qui ne se factorise pas avec ces règles est rendu tel quel. Extension gologo.</p>
-      <div class="cmd-example"><pre><code>ECRIS FACTORISE [ 9x^2 - 25y^2 ]
+      <div class="cmd-example"><pre><code>ECRIS FACTORISE [ 9X^2 - 25Y^2 ]
   -&gt; (3X + 5Y)(3X - 5Y)
-ECRIS FACTORISE [ x^2 + 4x + 4 ]
+ECRIS FACTORISE [ X^2 + 4X + 4 ]
   -&gt; (X + 2)^2</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-developpe">DEVELOPPE</a> <a href="#cmd-resous">RESOUS</a></div>
     </div>
@@ -1468,9 +1742,9 @@ ECRIS FACTORISE [ x^2 + 4x + 4 ]
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : RESOUDS SOLVE</div>
       <p>Résout une équation à une inconnue, du premier ou du second degré, donnée entre crochets avec un signe =. Rend la ou les solutions (ou &#34;pas de solution reelle&#34;). Exemple : RESOUS [ x^2 - 5x + 6 = 0 ] rend x = 2 ou x = 3. Extension gologo.</p>
-      <div class="cmd-example"><pre><code>ECRIS RESOUS [ 2x + 3 = 7 ]
+      <div class="cmd-example"><pre><code>ECRIS RESOUS [ 2X + 3 = 7 ]
   -&gt; X = 2
-ECRIS RESOUS [ x^2 - 5x + 6 = 0 ]
+ECRIS RESOUS [ X^2 - 5X + 6 = 0 ]
   -&gt; X = 2 ou X = 3</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-developpe">DEVELOPPE</a> <a href="#cmd-factorise">FACTORISE</a></div>
     </div>
@@ -1480,9 +1754,9 @@ ECRIS RESOUS [ x^2 - 5x + 6 = 0 ]
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : EVALUATE</div>
       <p>Remplace les variables par des valeurs dans une expression (entre crochets). Les valeurs se donnent en couples variable/nombre, eux aussi entre crochets. L&#39;évaluation peut être partielle (les variables non données restent). Exemple : EVALUE [ x^2 + 1 ] [ x 3 ] rend 10. Extension gologo.</p>
-      <div class="cmd-example"><pre><code>ECRIS EVALUE [ x^2 + 1 ] [ x 3 ]
+      <div class="cmd-example"><pre><code>ECRIS EVALUE [ X^2 + 1 ] [ X 3 ]
   -&gt; 10
-ECRIS EVALUE [ x^2 + y ] [ x 2 y 5 ]
+ECRIS EVALUE [ X^2 + Y ] [ X 2 Y 5 ]
   -&gt; 9</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-developpe">DEVELOPPE</a> <a href="#cmd-resous">RESOUS</a></div>
     </div>
@@ -1493,9 +1767,14 @@ ECRIS EVALUE [ x^2 + y ] [ x 2 y 5 ]
     <div class="cmd-header"><span class="cmd-name">DONNE</span> <span class="cmd-params">mot obj</span><span class="cmd-kind">commande</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Origine : Logo SOLI  ·  Alias : FIXE MAKE</div>
-      <p>Donne le nom mot à l&#39;objet obj (variable). On récupère sa valeur avec :mot ou CHOSE.</p>
+      <p>Donne le nom mot à l&#39;objet obj (variable). On récupère sa valeur avec :mot ou CHOSE. Avec une liste de noms, DONNE [ nom1 nom2 ... ] liste remplit plusieurs variables d&#39;un coup : chaque élément de la liste (ou du tableau) va dans la variable de même rang. DONNE [ X Y ] [ 3 4 ] donne 3 à X et 4 à Y ; DONNE [ SENS CRANS ] DECOUPE &#34;R48 [ 2 ] range R dans SENS et 48 dans CRANS. Il faut autant de noms que d&#39;éléments.</p>
       <div class="cmd-example"><pre><code>DONNE &#34;AGE 10
-DONNE &#34;NOM [ JEAN DUPONT ]</code></pre></div>
+DONNE &#34;NOM [ JEAN DUPONT ]
+DONNE [ X Y ] [ 3 4 ] ECRIS :X + :Y
+  -&gt; 7
+DONNE [ SENS CRANS ] DECOUPE &#34;R48 [ 2 ] ECRIS :SENS ECRIS :CRANS
+  -&gt; R
+     48</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-chose">CHOSE</a> <a href="#cmd-local">LOCAL</a></div>
     </div>
   </div>
@@ -1609,7 +1888,8 @@ DEFINIS &#34;POLY [ NB LG ] [ REPETE :NB [ AV :LG TD 360 / :NB ] ]</code></pre><
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : TEXT</div>
       <p>Rend la définition de la procédure nom sous forme de liste [ [paramètres] [corps] ]. Inverse de DEFINIS.</p>
       <div class="cmd-example"><pre><code>POUR CARRE REPETE 4 [ AV 50 TD 90 ] FIN MONTRE TEXTE &#34;CARRE
-  -&gt; VOUS VENEZ DE DEFINIR CARRE [[] [REPETE 4 [AV 50 TD 90]]]</code></pre></div>
+  -&gt; VOUS VENEZ DE DEFINIR CARRE
+     [[] [REPETE 4 [AV 50 TD 90]]]</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-definis">DEFINIS</a> <a href="#cmd-im">IM</a></div>
     </div>
   </div>
@@ -1651,7 +1931,9 @@ REPETE 36 [ AV 20 TD 10 ]</code></pre></div>
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : REPCOUNT</div>
       <p>Retourne le numéro de l&#39;itération en cours de REPETE (1 à n), ou -1 hors d&#39;une boucle.</p>
       <div class="cmd-example"><pre><code>REPETE 3 [ ECRIS COMPTEUR ]
-  -&gt; 1 2 3</code></pre></div>
+  -&gt; 1
+     2
+     3</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-repete">REPETE</a></div>
     </div>
   </div>
@@ -1721,11 +2003,15 @@ MONTRE EXECRESULTAT [ AV 50 ]
     <div class="cmd-header"><span class="cmd-name">POURCHAQUE</span> <span class="cmd-params">liste [instr]</span><span class="cmd-kind">commande</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : FOREACH</div>
-      <p>Exécute instr pour chaque élément de liste (ou caractère d&#39;un mot). Deux formes : notre forme POURCHAQUE liste [instr] avec l&#39;élément courant dans :? ; ou la forme XLogo POURCHAQUE &#34;var liste-ou-mot [instr] avec une variable nommée (:var).</p>
+      <p>Exécute instr pour chaque élément de liste (ou caractère d&#39;un mot). Deux formes : notre forme POURCHAQUE liste [instr] avec l&#39;élément courant dans :? (liste peut aussi être un tableau, par exemple les lignes d&#39;une grille) ; ou la forme XLogo POURCHAQUE &#34;var liste-ou-mot [instr] avec une variable nommée (:var).</p>
       <div class="cmd-example"><pre><code>POURCHAQUE [ 1 2 3 ] [ ECRIS :? ]
-  -&gt; 1 2 3
+  -&gt; 1
+     2
+     3
 POURCHAQUE &#34;I [ 1 2 3 ] [ ECRIS :I ]
-  -&gt; 1 2 3</code></pre></div>
+  -&gt; 1
+     2
+     3</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-applique">APPLIQUE</a> <a href="#cmd-filtre">FILTRE</a> <a href="#cmd-repetepour">REPETEPOUR</a></div>
     </div>
   </div>
@@ -1813,16 +2099,16 @@ POURCHAQUE &#34;I [ 1 2 3 ] [ ECRIS :I ]
     <div class="cmd-header"><span class="cmd-name">DONNEPROP</span> <span class="cmd-params">obj prop valeur</span><span class="cmd-kind">commande</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : PPROP</div>
-      <p>Donne à l&#39;objet obj la propriété prop = valeur (listes de propriétés, façon Logo étendu). Remplace si la propriété existe déjà.</p>
+      <p>Donne à l&#39;objet obj la propriété prop = valeur (listes de propriétés, façon Logo étendu). Remplace si la propriété existe déjà. prop peut aussi être une liste, par exemple des coordonnées [ 3 4 ] : l&#39;objet sert alors de dictionnaire. Rapide même avec des milliers de propriétés.</p>
       <div class="cmd-example"><pre><code>DONNEPROP &#34;TINTIN &#34;AGE 17</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-prop">PROP</a> <a href="#cmd-efprop">EFPROP</a> <a href="#cmd-listeprop">LISTEPROP</a></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-prop">PROP</a> <a href="#cmd-efprop">EFPROP</a> <a href="#cmd-listeprop">LISTEPROP</a> <a href="#cmd-actualise">ACTUALISE</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-prop">
     <div class="cmd-header"><span class="cmd-name">PROP</span> <span class="cmd-params">obj prop</span><span class="cmd-kind">opération</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : GPROP</div>
-      <p>Rend la valeur de la propriété prop de l&#39;objet obj, ou la liste vide [ ] si elle n&#39;existe pas.</p>
+      <p>Rend la valeur de la propriété prop de l&#39;objet obj, ou la liste vide [ ] si elle n&#39;existe pas. prop peut être un mot ou une liste (cf DONNEPROP).</p>
       <div class="cmd-example"><pre><code>DONNEPROP &#34;TINTIN &#34;AGE 17 ECRIS PROP &#34;TINTIN &#34;AGE
   -&gt; 17</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-donneprop">DONNEPROP</a> <a href="#cmd-efprop">EFPROP</a> <a href="#cmd-listeprop">LISTEPROP</a></div>
@@ -1845,6 +2131,16 @@ POURCHAQUE &#34;I [ 1 2 3 ] [ ECRIS :I ]
       <div class="cmd-example"><pre><code>DONNEPROP &#34;TINTIN &#34;AGE 17 MONTRE LISTEPROP &#34;TINTIN
   -&gt; [AGE 17]</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-donneprop">DONNEPROP</a> <a href="#cmd-prop">PROP</a> <a href="#cmd-efprop">EFPROP</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-actualise">
+    <div class="cmd-header"><span class="cmd-name">ACTUALISE</span> <span class="cmd-params">obj prop defaut [expr]</span><span class="cmd-kind">commande</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : UPDATEPROP</div>
+      <p>Recalcule la propriété prop de l&#39;objet obj à partir de sa valeur actuelle, lue dans :? ; si elle n&#39;existe pas encore, :? vaut defaut. Idéal pour compter : ACTUALISE &#34;VUS :MOT 0 [ :? + 1 ] ajoute 1 au compteur de ce mot. Si le calcul échoue, la propriété ne change pas. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>ACTUALISE &#34;COMPTES &#34;ROUGE 0 [ :? + 1 ] ACTUALISE &#34;COMPTES &#34;ROUGE 0 [ :? + 1 ] ECRIS PROP &#34;COMPTES &#34;ROUGE
+  -&gt; 2</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-donneprop">DONNEPROP</a> <a href="#cmd-prop">PROP</a> <a href="#cmd-frequences">FREQUENCES</a></div>
     </div>
   </div>
 
@@ -2090,7 +2386,7 @@ VOLUME 30</code></pre></div>
       <div class="cmd-aliases">Origine : Logo SOLI  ·  Alias : CONTENTS</div>
       <p>Retourne la liste de tous les mots connus (procédures et noms).</p>
       <div class="cmd-example"><pre><code>ECRIS CONTENU
-  -&gt; .CHB .DEP .EFT .EXA .RES .ROUT .SER AIDE AJOUTE ANGLAIS ANIME APPLIQUE ARC ARCTAN ARRONDI ASCII ATAN ATTENDS AV AVANCE AVANT? BC BC? BINAIRE BOUTON? CADENCE CAP CAR CATALOGUE CATALOGUEEX CC CERCLE CF CHARGE CHARGEEX CHOSE CLOS COLLISION? COMPTE COMPTEUR CONTACT CONTACT? CONTENU COPIE COPIETABLEAU COS COSINUS CR CT DECOUPE DEF DEFILE DEFINIS DEFSPRITE DEMANDE DEPILE DEPUISBASE DER DERNIER DETRUIS DEVELOPPE DIF DIFF DISTANCE DISTORTUE DIV DIVISE DONNE DONNEPROP DUREE EC ECH ECRIS ED EFN EFP EFPROP EGAL? EMPILE ENFILE ENR ENT ENTREE ET ETIQUETTE EVALUE EXEC EXECRESULTAT EXP FACTORISE FAUX FCAP FCB FCC FCFG FCFT FCR FCT FCURS FECH FEN FERME FERMETOUT FICHIERVERSTABLEAU FILTRE FIN FINFICHIER? FINLIGNE FIXE FIXEECRITURE FIXEFINLIGNE FIXEITEM FIXEITEMMD FIXELECTURE FIXEPOSECRITURE FIXEPOSLECTURE FIXETAILLECRAYON FIXETORTUE FLECTEUR FLI FLUXECRITURE FLUXLECTURE FORMATE FPOS FR FRANCAIS FXY HASARD HEXA IM IMNS IMTOUT IMTS INIT INVERSE ITEM ITEMMD JOUE LANCE LC LECTEUR LIS LISCAR LISCARS LISLIGNE LISMOT LISTE LISTE? LISTEPROP LISTEVERSTABLEAU LL LN LOCAL LOG10 LOGO MAJUSCULE MANETTE MD ME MEMBRE MEMBRE? METSDERNIER METSPREMIER MINUSCULE MODULO MOINS MONTRE MOT MOT? MP MT NBTORTUES NETTOIE NOM? NOMBRE? NON OCTAVE ORDONNE ORIGINE OTE OTETOUT OU OUEX OUVREAJOUT OUVREECRITURE OUVRELECTURE OUVREMAJ PH PHRASE PI PIEGE PIOCHE PLACE PLG? PLP? POINT POS POSECRITURE POSITION POSLECTURE POSOPT POUR POURCHAQUE PREM PREMIER PRIM? PROC? PROD PRODUIT PROP PUISSANCE QUITTE QUITTER QUOT RAC RACINE RAMENE RAMENEEX RAZ RC RE RECULE RECYCLE REDUIS REGLE REMPLACE REMPLIS RENDS REPETE REPETEPOUR RESOUDS RESOUS RESTE RET RETOURNE ROGNE ROGNEDEBUT ROGNEFIN SANSDOUBLONS SAUFDERNIER SAUFPREMIER SAUVE SAUVED SAUVEPNG SCENE SD SI SIFAUX SIN SINUS SISINON SIVRAI SOMME SORTIE SOURISPOS SOURISPRESSEE SOUSCHAINE? SP SPRITE STOP STOPANIME STOPTOUT SUBSTITUE TABLEAU TABLEAU? TABLEAUMD TABLEAUVERSLISTE TAN TANGENTE TANTQUE TAPE TD TEMPO TESTE TEXTE TG TIMBRE TORTUE TOUCHE? TOURNEDROITE TOURNEGAUCHE TOUSOUVERTS TRANCHE TRIE TRONQUE VALABS VE VERSBASE VERSCAP VIDE? VISIBLE? VOLUME VRAI VT XCOR YCOR</code></pre></div>
+  -&gt; .CHB .DEP .EFT .EXA .RES .ROUT .SER ACCESSIBLES ACTUALISE AIDE AJOUTE ANGLAIS ANIME APPLIQUE ARC ARCTAN ARRONDI ASCII ATAN ATTENDS AV AVANCE AVANT? BC BC? BINAIRE BOUTON? CADENCE CAP CAR CATALOGUE CATALOGUEEX CC CERCLE CF CHARGE CHARGEEX CHEMIN CHEMINCOUT CHOSE CLOS COLLISION? COMPTE COMPTEUR CONTACT CONTACT? CONTENU COPIE COPIETABLEAU COS COSINUS CR CT DECALE DECOUPE DEF DEFILE DEFINIS DEFSPRITE DEMANDE DEPILE DEPUISBASE DER DERNIER DETRUIS DEVELOPPE DIF DIFF DISTANCE DISTORTUE DIV DIVISE DONNE DONNEPROP DUREE EC ECH ECRIS ED EFN EFP EFPROP EGAL? EMPILE ENFILE ENR ENT ENTIERS ENTREE ET ETBIT ETIQUETTE EVALUE EXEC EXECRESULTAT EXP FACTORISE FAUX FCAP FCB FCC FCFG FCFT FCR FCT FCURS FECH FEN FERME FERMETOUT FICHIERVERSTABLEAU FILTRE FIN FINFICHIER? FINLIGNE FIXE FIXEECRITURE FIXEFINLIGNE FIXEITEM FIXEITEMMD FIXELECTURE FIXEPOSECRITURE FIXEPOSLECTURE FIXETAILLECRAYON FIXETORTUE FLECTEUR FLI FLUXECRITURE FLUXLECTURE FORMATE FPOS FR FRANCAIS FREQUENCES FXY HASARD HEXA IM IMNS IMTOUT IMTS INIT INVERSE ITEM ITEMMD JOUE LANCE LANGUE LC LECTEUR LIS LISCAR LISCARS LISFICHIER LISLIGNE LISMOT LISTE LISTE? LISTEPROP LISTEVERSTABLEAU LL LN LOCAL LOG10 LOGO MAJUSCULE MANETTE MAX MAXIMUM MD ME MEMBRE MEMBRE? MEMORISE METSDERNIER METSPREMIER MIN MINIMUM MINUSCULE MODULO MOINS MONTRE MOT MOT? MP MT NBTORTUES NETTOIE NOM? NOMBRE? NON NONBIT OCTAVE ORDONNE ORIGINE OTE OTETOUT OU OUBIT OUEX OUVREAJOUT OUVREECRITURE OUVRELECTURE OUVREMAJ PGCD PH PHRASE PI PIEGE PIOCHE PLACE PLG? PLP? POINT POS POSECRITURE POSITION POSITIONS POSLECTURE POSOPT POUR POURCHAQUE PPCM PREM PREMIER PRIM? PROC? PROD PRODUIT PROP PUISSANCE QUITTE QUITTER QUOT RAC RACINE RAMENE RAMENEEX RAZ RC RE RECULE RECYCLE REDUIS REGLE REGROUPE REMPLACE REMPLIS RENDS REPETE REPETEPOUR RESOUDS RESOUS RESTE RET RETOURNE ROGNE ROGNEDEBUT ROGNEFIN SANSDOUBLONS SAUFDERNIER SAUFPREMIER SAUVE SAUVED SAUVEPNG SCENE SD SI SIFAUX SIN SINUS SISINON SIVRAI SOMME SORTIE SOURISPOS SOURISPRESSEE SOUSCHAINE? SP SPRITE STOP STOPANIME STOPTOUT SUBSTITUE TABLEAU TABLEAU? TABLEAUMD TABLEAUVERSLISTE TAN TANGENTE TANTQUE TAPE TD TEMPO TESTE TEXTE TG TIMBRE TORTUE TOUCHE? TOURNEDROITE TOURNEGAUCHE TOUSOUVERTS TRANCHE TRIE TRONQUE VALABS VE VERSBASE VERSCAP VIDE? VIDEMEMO VISIBLE? VOISINAGE VOISINS VOLUME VRAI VT XCOR YCOR</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-im">
@@ -2474,7 +2770,28 @@ VOLUME 30</code></pre></div>
       <p>Charge tout un fichier texte d&#39;un coup et retourne un tableau dont chaque case est une ligne (1re ligne en case 1). COMPTE donne le nombre de lignes, pour itérer facilement. Ouvre, lit et ferme le fichier tout seul. Refuse un fichier binaire (FICHIER BINAIRE). Extension gologo.</p>
       <div class="cmd-example"><pre><code>MONTRE FICHIERVERSTABLEAU &#34;DESSIN.GLG
 DONNE &#34;L FICHIERVERSTABLEAU &#34;DESSIN.GLG ECRIS COMPTE :L</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-lisligne">LISLIGNE</a> <a href="#cmd-tableau">TABLEAU</a> <a href="#cmd-compte">COMPTE</a></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-lisligne">LISLIGNE</a> <a href="#cmd-tableau">TABLEAU</a> <a href="#cmd-compte">COMPTE</a> <a href="#cmd-lisfichier">LISFICHIER</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-lisfichier">
+    <div class="cmd-header"><span class="cmd-name">LISFICHIER</span> <span class="cmd-params">nomfichier format</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : READFILE</div>
+      <p>Lit d&#39;un coup tout un fichier texte rangé dans le dossier de travail et retourne son contenu déjà découpé : pas besoin d&#39;ouvrir le fichier, de le lire ligne par ligne puis de le fermer. Le second mot, format, choisit le découpage. &#34;LIGNES : une liste avec une ligne par élément (les lignes vides comptent aussi). &#34;NOMBRES : pour chaque ligne, la liste des nombres entiers qu&#39;elle contient. &#34;ENTIERS : tous les nombres entiers du fichier, à la suite, dans une seule liste. &#34;BLOCS : les paquets de lignes séparés par une ligne vide (ou faite seulement d&#39;espaces), chaque paquet étant une liste de lignes. &#34;GRILLE : un tableau à deux dimensions avec un caractère par case, à lire avec ITEMMD [ ligne colonne ] (voir VOISINS) ; les lignes plus courtes sont complétées par des espaces. &#34;TEXTE : tout le fichier en un seul mot, sans le dernier saut de ligne. Les noms anglais (&#34;LINES, &#34;NUMBERS, &#34;INTEGERS, &#34;BLOCKS, &#34;GRID, &#34;TEXT) marchent aussi. Le premier exemple crée le fichier SCORES.TXT de 4 lignes : LEA 12 15, TOM 9, une ligne vide, puis ZOE 14 11. Refuse un fichier binaire. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>OUVREECRITURE &#34;SCORES.TXT FIXEECRITURE &#34;SCORES.TXT ECRIS [ LEA 12 15 ] ECRIS [ TOM 9 ] ECRIS [ ] ECRIS [ ZOE 14 11 ] FIXEECRITURE [ ] FERME &#34;SCORES.TXT
+ECRIS COMPTE LISFICHIER &#34;SCORES.TXT &#34;LIGNES
+  -&gt; 4
+ECRIS ITEM 1 LISFICHIER &#34;SCORES.TXT &#34;LIGNES
+  -&gt; LEA 12 15
+MONTRE LISFICHIER &#34;SCORES.TXT &#34;NOMBRES
+  -&gt; [[12 15] [9] [] [14 11]]
+MONTRE LISFICHIER &#34;SCORES.TXT &#34;ENTIERS
+  -&gt; [12 15 9 14 11]
+ECRIS COMPTE LISFICHIER &#34;SCORES.TXT &#34;BLOCS
+  -&gt; 2
+ECRIS ITEMMD [ 4 3 ] LISFICHIER &#34;SCORES.TXT &#34;GRILLE
+  -&gt; E</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-fichierverstableau">FICHIERVERSTABLEAU</a> <a href="#cmd-entiers">ENTIERS</a> <a href="#cmd-itemmd">ITEMMD</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-fixefinligne">
@@ -2601,6 +2918,15 @@ DONNE &#34;L FICHIERVERSTABLEAU &#34;DESSIN.GLG ECRIS COMPTE :L</code></pre></di
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : EN ENGLISH</div>
       <p>Bascule l&#39;aide et les messages en anglais. Alias anglais : ENGLISH, EN.</p>
       <div class="cmd-example"><pre><code>ANGLAIS</code></pre></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-langue">
+    <div class="cmd-header"><span class="cmd-name">LANGUE</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : LANGUAGE</div>
+      <p>Retourne la langue courante : le mot FR ou EN. Pratique pour ecrire un programme bilingue.</p>
+      <div class="cmd-example"><pre><code>SI LANGUE = &#34;FR [ ECRIS [ BONJOUR ] ]
+  -&gt; BONJOUR</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-quitte">

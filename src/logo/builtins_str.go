@@ -3,6 +3,7 @@ package logo
 import (
 	"fmt"
 	"strings"
+	"unicode"
 )
 
 // primitives de manipulation de chaines (et de listes) ajoutees en v2.0.
@@ -39,23 +40,35 @@ func (i *Interp) registerStrings() {
 
 	// DECOUPE mot separateur : liste des morceaux. le separateur peut etre un
 	// caractere ou une chaine entiere.
-	// les morceaux vides sont gardes (deux separateurs de suite -> un trou)
-	op(2, func(in *Interp, a []Value) (Value, error) {
-		sep := a[1].String()
-		if sep == "" {
+	// les morceaux vides sont gardes (deux separateurs de suite -> un trou).
+	// separateur liste de positions : coupe juste avant chacune ("R48 [2] -> R 48).
+	// (DECOUPE mot) : les mots de la ligne, separes par des blancs (plusieurs
+	// blancs de suite comptent pour un)
+	vop(2, func(in *Interp, a []Value) (Value, error) {
+		if len(a) == 2 && a[1].Kind != KList && a[1].String() == "" {
 			return Value{}, fmt.Errorf("DECOUPE VEUT UN SEPARATEUR NON VIDE")
 		}
 		w, err := toWord(a[0])
 		if err != nil {
 			return Value{}, err
 		}
-		parts := strings.Split(w, sep)
+		var parts []string
+		switch {
+		case len(a) == 1:
+			parts = strings.Fields(w)
+		case a[1].Kind == KList:
+			if parts, err = cutAt(w, a[1]); err != nil {
+				return Value{}, err
+			}
+		default:
+			parts = strings.Split(w, a[1].String())
+		}
 		out := make([]Datum, len(parts))
 		for k, p := range parts {
 			out[k] = valueToDatum(WordValue(p))
 		}
 		return ListValue(out), nil
-	}, "DECOUPE")
+	}, "DECOUPE").argRange(1, 2)
 
 	// ROGNE / ROGNEDEBUT / ROGNEFIN : enleve les blancs (espaces, tabulations)
 	// en debut et fin, en debut seul, en fin seul. les mots a espaces viennent de
@@ -181,49 +194,136 @@ func removeAll(chose, elements Value) (Value, error) {
 	return WordValue(b.String()), nil
 }
 
+// coupe w juste avant chaque position de la liste pos (rangs de caracteres, en
+// ordre croissant, de 2 a la longueur + 1) : "R48 et [2] donnent R et 48
+func cutAt(w string, pos Value) ([]string, error) {
+	rs := []rune(w)
+	var parts []string
+	prev := 0
+	for _, d := range pos.List {
+		p, ok := datumInt(d)
+		if !ok || p-1 <= prev || p-1 > len(rs) {
+			return nil, &badData{pos.String()}
+		}
+		parts = append(parts, string(rs[prev:p-1]))
+		prev = p - 1
+	}
+	return append(parts, string(rs[prev:])), nil
+}
+
 // copie sans doublons, l'occurrence la plus a droite l'emporte (SANSDOUBLONS).
-// chaque element est compare a tous les suivants : sur une tres longue liste c'est
-// long, d'ou le point d'interruption (Ctrl+C) a chaque element
+// on parcourt de droite a gauche en rangeant les elements deja vus par seau
+// (dupKey) : un element n'est compare qu'a ceux de son seau, au lieu de tous les
+// suivants. interruptible (Ctrl+C) a chaque element
 func (in *Interp) remDup(v Value) (Value, error) {
+	if v.Kind == KList && len(v.List) < 2 {
+		return ListValue(append([]Datum{}, v.List...)), nil
+	}
 	if v.Kind == KList {
-		out := []Datum{}
-		for i, d := range v.List {
+		seen := map[string][]Value{}
+		keep := make([]bool, len(v.List))
+		for i := len(v.List) - 1; i >= 0; i-- {
 			if in.brk.Load() {
 				return Value{}, ErrInterrompu
 			}
-			ev, _ := datumToValue(d)
+			ev, _ := datumToValue(v.List[i])
+			k := dupKey(ev)
 			dernier := true // ce membre est-il sa derniere occurrence ?
-			for _, e2 := range v.List[i+1:] {
-				ev2, _ := datumToValue(e2)
+			for _, ev2 := range seen[k] {
 				if valuesEqual(ev, ev2) {
 					dernier = false
 					break
 				}
 			}
-			if dernier {
+			keep[i] = dernier
+			seen[k] = append(seen[k], ev)
+		}
+		out := []Datum{}
+		for i, d := range v.List {
+			if keep[i] {
 				out = append(out, d)
 			}
 		}
 		return ListValue(out), nil
 	}
 	r := []rune(v.String())
-	var b strings.Builder
-	for i, c := range r {
+	seen := map[rune]bool{}
+	keep := make([]bool, len(r))
+	for i := len(r) - 1; i >= 0; i-- {
 		if in.brk.Load() {
 			return Value{}, ErrInterrompu
 		}
-		dernier := true
-		for _, c2 := range r[i+1:] {
-			if strings.EqualFold(string(c), string(c2)) {
-				dernier = false
-				break
-			}
-		}
-		if dernier {
+		f := foldRune(r[i])
+		keep[i] = !seen[f]
+		seen[f] = true
+	}
+	var b strings.Builder
+	for i, c := range r {
+		if keep[i] {
 			b.WriteRune(c)
 		}
 	}
 	return WordValue(b.String()), nil
+}
+
+// representant d'une rune pour EqualFold : la plus petite de son orbite de
+// repliement (deux runes EqualFold ont le meme)
+func foldRune(r rune) rune {
+	m := r
+	for f := unicode.SimpleFold(r); f != r; f = unicode.SimpleFold(f) {
+		if f < m {
+			m = f
+		}
+	}
+	return m
+}
+
+// une chaine repliee rune par rune : foldString(a) == foldString(b) <=> EqualFold(a, b)
+func foldString(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		b.WriteRune(foldRune(r))
+	}
+	return b.String()
+}
+
+var foldVrai, foldTrue, foldFaux, foldFalse = foldString("VRAI"), foldString("TRUE"), foldString("FAUX"), foldString("FALSE")
+
+// seau de remDup : deux valeurs egales pour valuesEqual ont toujours la meme cle
+// (l'inverse est faux, on recompare dans le seau). valuesEqual n'est pas
+// transitive (7 = "007 et 7 = "7, mais "007 <> "7) : une simple table de hachage
+// changerait le resultat. on regroupe donc ce qui PEUT etre egal : les booleens
+// sous toutes leurs ecritures, les entiers par valeur exacte, le reste par
+// l'ecriture repliee (les nombres s'ecrivent au plus court : deux flottants egaux
+// s'ecrivent pareil)
+func dupKey(v Value) string {
+	if v.Kind == KArray {
+		return fmt.Sprintf("A:%p", v.Arr)
+	}
+	if v.Kind == KBool {
+		return boolKey(v.Bool)
+	}
+	// meme critere qu'asBool (ToUpper), plus le repliement d'EqualFold : un mot
+	// et une liste qui s'ecrivent pareil tombent dans le meme seau
+	s := v.String()
+	f := foldString(s)
+	switch up := strings.ToUpper(s); {
+	case up == "VRAI" || up == "TRUE" || f == foldVrai || f == foldTrue:
+		return boolKey(true)
+	case up == "FAUX" || up == "FALSE" || f == foldFaux || f == foldFalse:
+		return boolKey(false)
+	}
+	if n, ok := parseBigInt(s); ok {
+		return "N:" + n.String()
+	}
+	return "S:" + f
+}
+
+func boolKey(b bool) string {
+	if b {
+		return "B:1"
+	}
+	return "B:0"
 }
 
 // sous-sequence [debut..fin] d'un mot, d'une liste ou d'un tableau (TRANCHE)

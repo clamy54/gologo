@@ -383,12 +383,19 @@ func (i *Interp) registerOperations() {
 	}, "MOT")
 	vop(2, func(in *Interp, a []Value) (Value, error) {
 		var out []Datum
-		for _, v := range a {
+		for _, v := range a[min(1, len(a)):] {
 			if v.Kind == KList {
 				out = append(out, v.List...)
 			} else {
 				out = append(out, valueToDatum(v))
 			}
+		}
+		// une liste en tete grandit sur place (DONNE "L PH :L :X en boucle)
+		if len(a) > 0 && a[0].Kind == KList {
+			return ListValue(in.appendData(a[0].List, out)), nil
+		}
+		if len(a) > 0 {
+			out = append([]Datum{valueToDatum(a[0])}, out...)
 		}
 		return ListValue(out), nil
 	}, "PH", "PHRASE")
@@ -403,25 +410,72 @@ func (i *Interp) registerOperations() {
 		if a[1].Kind != KList {
 			return Value{}, fmt.Errorf("MP N'AIME PAS %s", a[1].String())
 		}
-		return ListValue(append([]Datum{valueToDatum(a[0])}, a[1].List...)), nil
+		return ListValue(in.prependDatum(valueToDatum(a[0]), a[1].List)), nil
 	}, "MP", "METSPREMIER")
 	op(2, func(in *Interp, a []Value) (Value, error) {
 		if a[1].Kind != KList {
 			return Value{}, fmt.Errorf("MD N'AIME PAS %s", a[1].String())
 		}
-		return ListValue(append(append([]Datum{}, a[1].List...), valueToDatum(a[0]))), nil
+		return ListValue(in.appendData(a[1].List, []Datum{valueToDatum(a[0])})), nil
 	}, "MD", "METSDERNIER")
-	// TRIE liste : nombres par valeur, sinon ordre des mots. tri stable
-	op(1, func(in *Interp, a []Value) (Value, error) {
+	// TRIE liste : nombres par valeur, sinon ordre des mots. tri stable.
+	// (TRIE liste [ cle ]) trie selon la cle calculee pour chaque element (:?)
+	vop(1, func(in *Interp, a []Value) (Value, error) {
 		if a[0].Kind != KList {
 			return Value{}, fmt.Errorf("TRIE N'AIME PAS %s", a[0].String())
 		}
 		items := append([]Datum(nil), a[0].List...)
-		if err := in.sortStable(items, func(i, j int) bool { return datumLess(items[i], items[j]) }); err != nil {
+		if len(a) == 1 {
+			if err := in.sortStable(items, func(i, j int) bool { return datumLess(items[i], items[j]) }); err != nil {
+				return Value{}, err
+			}
+			return ListValue(items), nil
+		}
+		order, err := in.sortByKey(a[0], a[1])
+		if err != nil {
 			return Value{}, err
 		}
-		return ListValue(items), nil
-	}, "TRIE")
+		out := make([]Datum, len(order))
+		for k, n := range order {
+			out[k] = items[n]
+		}
+		return ListValue(out), nil
+	}, "TRIE").argRange(1, 2)
+
+	// MAXIMUM / MINIMUM liste : le plus grand (petit) element, dans l'ordre de TRIE.
+	// (MAXIMUM liste [ cle ]) : l'element dont la cle est la plus grande. a
+	// egalite, le premier
+	extreme := func(name, alias string, plus bool) {
+		vop(1, func(in *Interp, a []Value) (Value, error) {
+			items, ok := seqValues(a[0])
+			if !ok {
+				return Value{}, fmt.Errorf("%s N'AIME PAS %s", name, a[0].String())
+			}
+			if len(items) == 0 {
+				return Value{}, fmt.Errorf("%s N'AIME PAS LA LISTE VIDE", name)
+			}
+			keys, less := items, valueLess // sans cle : l'ordre de TRIE
+			if len(a) == 2 {
+				tmpl, err := templateArg(a[1])
+				if err != nil {
+					return Value{}, err
+				}
+				if keys, err = in.templateKeys(items, tmpl); err != nil {
+					return Value{}, err
+				}
+				less = keyLess
+			}
+			best := 0
+			for k := 1; k < len(items); k++ {
+				if plus && less(keys[best], keys[k]) || !plus && less(keys[k], keys[best]) {
+					best = k
+				}
+			}
+			return items[best], nil
+		}, name, alias).argRange(1, 2)
+	}
+	extreme("MAXIMUM", "MAX", true)
+	extreme("MINIMUM", "MIN", false)
 
 	// noms
 	op(1, func(in *Interp, a []Value) (Value, error) {

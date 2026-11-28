@@ -357,6 +357,11 @@ func TestTraduction(t *testing.T) {
 		{`ECRIS APPLIQUE [1 2] [SOMME :? 1]`, `PRINT MAP [1 2] [SUM :? 1]`},
 		{"REPETE 2 ~\n[AV 10]", "REPEAT 2 ~\n[FORWARD 10]"},
 		{`DONNE "T {AV RE}`, `MAKE "T {AV RE}`},
+		{`ECRIS (TRIE :L [COMPTE :?]) ECRIS TRIE :L [COMPTE :?]`, `PRINT (SORT :L [COUNT :?]) PRINT SORT :L [COMPTE :?]`},
+		{`ECRIS (MAXIMUM :L [DER :?])`, `PRINT (MAXIMUM :L [LAST :?])`},
+		{`ECRIS CHEMIN 1 [LISTE :? + 1 :? * 2] [:? = 10]`, `PRINT PATH 1 [LIST :? + 1 :? * 2] [:? = 10]`},
+		{`ECRIS MEMORISE "F :N [PREM :L] ACTUALISE "C :M 0 [:? + COMPTE :L]`, `PRINT MEMOIZE "F :N [FIRST :L] UPDATEPROP "C :M 0 [:? + COUNT :L]`},
+		{`MONTRE REGROUPE [AV RE] [COMPTE :?] MONTRE VOISINAGE :G [PREM :?1]`, `SHOW GROUPBY [AV RE] [COUNT :?] SHOW NEIGHBORHOOD :G [FIRST :?1]`},
 	}
 	for _, c := range cas {
 		if got := s.in.TranslateProgram(c[0], true); got != c[1] {

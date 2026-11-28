@@ -207,7 +207,13 @@ func (i *Interp) registerBuiltins() {
 	i.register(&primitive{name: "REPETE", arity: 2, fn: primRepete}, "REPETE")
 
 	// variables
+	// DONNE "nom valeur. DONNE [nom1 nom2 ...] liste : chaque element de la liste
+	// (ou du tableau) va dans la variable de meme rang, autant de noms que
+	// d'elements ; rien n'est donne si un nom ne va pas
 	i.register(cmd(2, func(in *Interp, a []Value) error {
+		if a[0].Kind == KList {
+			return in.setVars(a[0], a[1])
+		}
 		name, err := toWord(a[0])
 		if err != nil {
 			return err

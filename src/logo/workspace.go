@@ -84,7 +84,9 @@ func (i *Interp) registerWorkspace() {
 	i.register(cmd(0, func(in *Interp, a []Value) error {
 		in.clearProcs()
 		in.vars = map[string]Value{}
-		in.plists = map[string][]propEntry{}
+		in.plists = map[string]*propList{}
+		in.memos = map[string]map[string]memoEntry{}
+		in.dropBufs()
 		in.edBuf = ""
 		return nil
 	}), ".EFT")

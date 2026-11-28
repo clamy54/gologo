@@ -184,6 +184,14 @@ pre code {
   font-size: inherit;
 }
 
+/* Schémas (plans, grilles, cartes) dessinés en SVG dans les pages */
+.schema {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 16px auto;
+}
+
 /* Coloration syntaxique manuelle dans les blocs pre */
 .kw  { color: #60d0ff; font-weight: bold; }    /* mots-clés Logo */
 .num { color: #ffcc66; }                         /* nombres */

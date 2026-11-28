@@ -53,22 +53,22 @@ type Interp struct {
 	rng                 *rand.Rand // RNG de HASARD/PIOCHE ; nil = rand global (auto-seede par run)
 	prims               map[string]*primitive
 	procs               map[string]*userProc
-	defLogs             []*defJournal          // chargements en cours (cf defineFromEditor)
-	vars                map[string]Value       // variables globales
-	plists              map[string][]propEntry // listes de proprietes (PLIST/PPROP...), cle = nom en MAJUSCULES
-	frames              []map[string]Value     // pile des contextes locaux (appels de procs)
-	repStack            []int                  // compteurs de boucle REPETE (COMPTEUR/REPCOUNT)
-	testResult, testSet bool                   // resultat du dernier TESTE (SIVRAI/SIFAUX)
-	brk                 atomic.Bool            // drapeau partage : interruption demandee (PAUSE)
-	runDepth            int                    // profondeur de RunString (CHARGE/ED imbriques)
-	evalDepth           int                    // imbrication de l'evaluateur (garde anti-debordement)
-	editor              Editor                 // ouvre l'editeur ED
-	edBuf               string                 // contenu garde pour un ED sans argument
-	help                Helper                 // navigateur d'aide AIDE
-	keyb                Keyboard               // clavier LISCAR/LL/TOUCHE?
-	mouse               Mouse                  // souris POSOPT/CONTACT?
-	sound               Sound                  // son JOUE
-	joy                 Joystick               // manettes MANETTE/BOUTON?
+	defLogs             []*defJournal        // chargements en cours (cf defineFromEditor)
+	vars                map[string]Value     // variables globales
+	plists              map[string]*propList // listes de proprietes (PLIST/PPROP...), cle = nom en MAJUSCULES
+	frames              []map[string]Value   // pile des contextes locaux (appels de procs)
+	repStack            []int                // compteurs de boucle REPETE (COMPTEUR/REPCOUNT)
+	testResult, testSet bool                 // resultat du dernier TESTE (SIVRAI/SIFAUX)
+	brk                 atomic.Bool          // drapeau partage : interruption demandee (PAUSE)
+	runDepth            int                  // profondeur de RunString (CHARGE/ED imbriques)
+	evalDepth           int                  // imbrication de l'evaluateur (garde anti-debordement)
+	editor              Editor               // ouvre l'editeur ED
+	edBuf               string               // contenu garde pour un ED sans argument
+	help                Helper               // navigateur d'aide AIDE
+	keyb                Keyboard             // clavier LISCAR/LL/TOUCHE?
+	mouse               Mouse                // souris POSOPT/CONTACT?
+	sound               Sound                // son JOUE
+	joy                 Joystick             // manettes MANETTE/BOUTON?
 
 	// reglages musicaux (OCTAVE/DUREE/TEMPO/TIMBRE/VOLUME)
 	musOctave, musDuree, musTempo, musTimbre, musVolume int
@@ -81,6 +81,12 @@ type Interp struct {
 	fio                                                 *fileIO          // fichiers ouverts + flux lecture/ecriture courants (E/S fichier)
 	Quiet                                               bool             // tait le "VOUS VENEZ DE DEFINIR" (utile en batch/comparaison)
 	eolCRLF                                             bool             // ecriture fichier en CRLF (FIXEFINLIGNE) ; defaut LF
+
+	// listes qui grandissent par un bout (cf listbuf.go)
+	growBufs [nGrowBufs]*growBuf
+	growNext int
+
+	memos map[string]map[string]memoEntry // caches de MEMORISE, par nom puis par cle (keyOf)
 }
 
 // bascule la langue (Ctrl+L dans le navigateur) ; rend les donnees regenerees et
@@ -261,7 +267,8 @@ func New(t *turtle.Turtle, out io.Writer) *Interp {
 		prims:  map[string]*primitive{},
 		procs:  map[string]*userProc{},
 		vars:   map[string]Value{},
-		plists: map[string][]propEntry{},
+		plists: map[string]*propList{},
+		memos:  map[string]map[string]memoEntry{},
 		lang:   "FR",
 		// workDir vide => ~/Logo par defaut, resolu paresseusement (voir files.go)
 		musOctave: octaveDefaut, musDuree: dureeDefaut, musTempo: tempoDefaut, musTimbre: timbreDefaut, musVolume: volumeDefaut,
@@ -287,6 +294,10 @@ func New(t *turtle.Turtle, out io.Writer) *Interp {
 	i.registerSprites()        // DEFSPRITE (formes 16x16 redefinissables)
 	i.registerAnimate()        // ANIME / STOPANIME / CADENCE (animation automatique)
 	i.registerCalcul()         // DEVELOPPE / FACTORISE / RESOUS (calcul litteral)
+	i.registerData()           // LISFICHIER / ENTIERS (donnees deja decoupees)
+	i.registerIntOps()         // PGCD / PPCM / ETBIT / OUBIT / NONBIT / DECALE
+	i.registerCollections()    // REGROUPE / FREQUENCES / MEMORISE / VIDEMEMO
+	i.registerGrids()          // VOISINS / VOISINAGE / ACCESSIBLES / CHEMIN / CHEMINCOUT
 	i.registerEnglishAliases() // alias anglais (lus depuis helpData)
 	i.registerXLogoAliases()   // alias XLogo (noms longs francophones) ; n'ecrase rien
 	i.registerFMSLogoAliases() // alias FMSLogo (noms anglais Windows) ; n'ecrase rien
@@ -419,6 +430,32 @@ func (i *Interp) setVar(name string, v Value) {
 	i.vars[name] = v // cree ou met a jour une globale
 }
 
+// DONNE [noms] valeurs : chaque valeur dans la variable de meme rang. les noms
+// sont tous verifies avant la premiere affectation
+func (i *Interp) setVars(names, vals Value) error {
+	items, ok := seqValues(vals)
+	if !ok {
+		return &badData{vals.String()}
+	}
+	if len(items) != len(names.List) {
+		return fmt.Errorf("DONNE VEUT AUTANT DE NOMS QUE DE VALEURS")
+	}
+	keys := make([]string, len(names.List))
+	for k, d := range names.List {
+		v, err := datumToValue(d)
+		if err != nil {
+			return err
+		}
+		if keys[k], err = toWord(v); err != nil || keys[k] == "" {
+			return &badData{names.String()}
+		}
+	}
+	for k, name := range keys {
+		i.setVar(name, items[k])
+	}
+	return nil
+}
+
 // le backend sait-il remettre l'affichage dans l'etat de demarrage ? (cherche sur
 // i.Out ; absent sans ecran)
 type displayResetter interface {
@@ -437,7 +474,9 @@ func (i *Interp) resetAll() {
 	i.eolCRLF = false // FIXEFINLIGNE revient a son defaut LF
 	i.procs = map[string]*userProc{}
 	i.vars = map[string]Value{}
-	i.plists = map[string][]propEntry{}
+	i.plists = map[string]*propList{}
+	i.memos = map[string]map[string]memoEntry{}
+	i.dropBufs()
 	i.spriteDefs = nil // RAZ efface aussi les sprites definis (VE les conserve)
 	i.testSet, i.testResult = false, false
 	i.edBuf = ""
