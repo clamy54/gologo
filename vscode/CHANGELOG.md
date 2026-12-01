@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Highlighting: a music note with a sharp or flat (`RE<#`, `MI<b`) is one word, not
+  the start of a comment.
+
 ## 0.1.1
 
 - Run links: the temporary file keeps a safe name, whatever the procedure name.

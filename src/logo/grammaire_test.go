@@ -91,13 +91,15 @@ func grammaire(prims []string) []byte {
 	}
 	// un mot est entoure de blancs, de crochets, de parentheses ou d'operateurs
 	// (cf readToken). '\' et '$' protegent le caractere suivant ; une espace
-	// protegee termine le mot
+	// protegee termine le mot. '<' colle a #, b ou B est une alteration musicale
+	// (RE<#, cf altSuffix) : il reste dans le mot
 	const sep = `\s\[\](){}+\-*/=<>`
-	before, after := `(?<![^`+sep+`])`, `(?![^`+sep+`;])`
+	const alter = `<[#bB]`
+	before, after := `(?<![^`+sep+`])`, `(?![^`+sep+`;]|`+alter+`)`
 	const esc = `[\\$]\S`
 	const escEnd = `(?:[\\$][ \t]|[\\$]$)?`
-	quoted := `"(?:` + esc + `|[^\s\[\](){};\\$])*` + escEnd // '"a-b' : un seul mot
-	word := `(?:` + esc + `|[^` + sep + `;\\$])+` + escEnd   // nom : coupe aux operateurs
+	quoted := `"(?:` + esc + `|[^\s\[\](){};\\$])*` + escEnd                                // '"a-b' : un seul mot
+	word := `(?:` + esc + `|(?<=[^` + sep + `])` + alter + `|[^` + sep + `;\\$])+` + escEnd // nom : coupe aux operateurs
 	g := tmGrammar{
 		Schema:    "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
 		Comment:   "genere par TestGrammaireVSCode (src/logo/grammaire_test.go), ne pas modifier",
@@ -105,7 +107,7 @@ func grammaire(prims []string) []byte {
 		ScopeName: "source.gologo",
 		Patterns: []tmRule{
 			// '#' en tete de mot commente (pas dans DO#), ';' partout hors echappement
-			{Name: "comment.line.number-sign.gologo", Match: before + `#.*$`},
+			{Name: "comment.line.number-sign.gologo", Match: before + `(?<![^` + sep + `]<)#.*$`},
 			{Name: "comment.line.semicolon.gologo", Match: `;.*$`},
 			{Match: `(?i)^\s*(POUR|TO)\s+(` + word + `)`, Captures: map[string]tmName{
 				"1": {"keyword.control.gologo"}, "2": {"entity.name.function.gologo"}}},
