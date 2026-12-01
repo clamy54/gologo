@@ -1160,28 +1160,98 @@ ZOE 14 11</code></pre>
 
   <h3>Trier, chercher le plus grand</h3>
 
-  <p>Il y a deux façons de trier. <code>TRIE</code> prend une <strong>liste</strong> et
-  retourne une <strong>copie</strong> triée&nbsp;: la liste de départ ne change pas, il faut
-  donc ranger le résultat dans une variable. <code>ORDONNE</code> prend un
-  <strong>tableau</strong> et le trie <strong>sur place</strong>&nbsp;: c'est le tableau
-  lui-même qui change, et rien n'est retourné.</p>
+  <p>Il y a deux façons de trier. <code>TRIE</code> retourne une <strong>copie</strong>
+  triée&nbsp;: une liste donne une liste, un tableau donne un tableau, et l'original ne
+  change pas. Pour garder le résultat, rangez-le dans une variable avec <code>DONNE</code>&nbsp;;
+  pour seulement l'afficher, <code>ECRIS TRIE :L</code> suffit. <code>ORDONNE</code> trie un <strong>tableau</strong> <strong>sur place</strong>&nbsp;:
+  c'est le tableau lui-même qui change, et rien n'est retourné.</p>
 
   <pre><code><span class="kw">DONNE</span> <span class="str">"L</span> <span class="str">[3</span> <span class="num">1</span> <span class="str">2]</span>
 <span class="kw">DONNE</span> <span class="str">"M</span> <span class="kw">TRIE</span> <span class="var">:L</span>
 <span class="kw">MONTRE</span> <span class="var">:L</span>      <span class="cmt">; → [3 1 2]  (la liste de départ n'a pas changé)</span>
 <span class="kw">MONTRE</span> <span class="var">:M</span>      <span class="cmt">; → [1 2 3]  (la copie triée)</span>
 <span class="kw">DONNE</span> <span class="str">"T</span> <span class="str">{3</span> <span class="num">1</span> <span class="str">2}</span>
+<span class="kw">DONNE</span> <span class="str">"C</span> <span class="kw">TRIE</span> <span class="var">:T</span>
+<span class="kw">MONTRE</span> <span class="var">:T</span>      <span class="cmt">; → {3 1 2}  (TRIE n'a pas touché au tableau T...)</span>
+<span class="kw">MONTRE</span> <span class="var">:C</span>      <span class="cmt">; → {1 2 3}  (... il en a créé un autre, trié)</span>
 <span class="kw">ORDONNE</span> <span class="var">:T</span>
-<span class="kw">MONTRE</span> <span class="var">:T</span>      <span class="cmt">; → {1 2 3}  (le tableau lui-même est trié)</span></code></pre>
+<span class="kw">MONTRE</span> <span class="var">:T</span>      <span class="cmt">; → {1 2 3}  (ORDONNE a trié le tableau T lui-même)</span></code></pre>
 
-  <p>Entre parenthèses, <code>TRIE</code>, <code>ORDONNE</code>, <code>MAXIMUM</code> et
-  <code>MINIMUM</code> acceptent une <em>clé</em>&nbsp;: une expression calculée pour
-  chaque élément <code>:?</code>. On trie ou on compare alors les clés au lieu des
-  éléments eux-mêmes.</p>
+  <table>
+    <tr><th></th><th><code>TRIE</code></th><th><code>ORDONNE</code></th></tr>
+    <tr><td>Ce qu'on trie</td><td>une liste <code>[ ]</code> ou un tableau <code>{ }</code></td><td>un tableau <code>{ }</code></td></tr>
+    <tr><td>L'original</td><td>ne change pas</td><td>est trié</td></tr>
+    <tr><td>Ce qui est retourné</td><td>une copie triée</td><td>rien</td></tr>
+    <tr><td>Comment l'écrire</td><td><code>DONNE "L TRIE :L</code></td><td><code>ORDONNE :T</code></td></tr>
+    <tr><td>Avec une clé</td><td><code>(TRIE :L [COMPTE :?])</code></td><td><code>(ORDONNE :T [COMPTE :?])</code></td></tr>
+  </table>
 
-  <pre><code><span class="kw">ECRIS</span> <span class="str">(TRIE</span> <span class="str">[POMME</span> <span class="str">KIWI</span> <span class="str">ANANAS]</span> <span class="str">[COMPTE</span> <span class="var">:?])</span>    <span class="cmt">; → KIWI POMME ANANAS (par longueur)</span>
-<span class="kw">ECRIS</span> <span class="str">(TRIE</span> <span class="str">[3</span> <span class="num">1</span> <span class="str">2]</span> <span class="str">[0</span> - <span class="var">:?])</span>                   <span class="cmt">; → 3 2 1 (du plus grand au plus petit)</span>
-<span class="kw">ECRIS</span> <span class="kw">MAXIMUM</span> <span class="str">[3</span> <span class="num">9</span> <span class="str">2]</span>                           <span class="cmt">; → 9</span>
+  <p>Lequel choisir&nbsp;? Pour une liste, <code>TRIE</code>. Pour un tableau, vous avez le
+  choix&nbsp;: <code>ORDONNE</code> trie le tableau lui-même (plus rapide sur de grandes
+  quantités), <code>TRIE</code> en crée un autre, trié, et garde l'original. Deux erreurs reviennent souvent&nbsp;:</p>
+
+  <pre><code>DONNE "X ORDONNE :T           ; → erreur : PAS ASSEZ DE DONNEES POUR DONNE
+ECRIS TRIE [3 1 2] [0 - :?]    ; → 1 2 3, puis erreur : QUE FAIRE DE [0 - :?]</code></pre>
+
+  <p>La première vient de ce qu'<code>ORDONNE</code> ne retourne rien&nbsp;: on écrit
+  <code>ORDONNE :T</code> tout seul, puis on se sert de <code>:T</code>. La seconde vient
+  des parenthèses oubliées&nbsp;: avec une clé, il faut écrire
+  <code>(TRIE [3 1 2] [0 - :?])</code>.</p>
+
+  <p><strong>La clé.</strong> Sans clé, on range du plus petit au plus grand&nbsp;: les
+  nombres par valeur (2 avant 10), puis les mots par ordre alphabétique (les lettres
+  accentuées, comme É, passent après Z). Pour trier autrement, on ajoute entre crochets une <em>clé</em>&nbsp;: une expression calculée
+  pour chaque élément. Dans la clé, <code>:?</code> représente tour à tour chaque élément
+  entier&nbsp;: si l'élément est <code>[LEA 15]</code>, <code>DER :?</code> vaut 15. Avec
+  <code>[DER :?]</code>, <code>TRIE</code> compare donc les notes, mais retourne les paires
+  complètes. Les éléments sont rangés
+  selon leur clé, de la plus petite à la plus grande&nbsp;; à clé égale, ils gardent
+  leur ordre de départ. Voici quoi écrire selon ce que vous voulez obtenir&nbsp;:</p>
+
+  <table>
+    <tr><th>On écrit</th><th>Pour obtenir</th></tr>
+    <tr><td><code>TRIE :L</code></td><td>des nombres du plus petit au plus grand, ou des mots par ordre alphabétique</td></tr>
+    <tr><td><code>INVERSE TRIE :L</code></td><td>l'ordre inverse&nbsp;: du plus grand au plus petit, ou de Z à A</td></tr>
+    <tr><td><code>(TRIE :L [0 - :?])</code></td><td>des nombres du plus grand au plus petit (on trie leurs opposés)</td></tr>
+    <tr><td><code>(TRIE :L [COMPTE :?])</code></td><td>des mots du plus court au plus long</td></tr>
+    <tr><td><code>(TRIE :L [0 - COMPTE :?])</code></td><td>des mots du plus long au plus court</td></tr>
+    <tr><td><code>(TRIE :L [DER :?])</code></td><td>des paires <code>[NOM NOTE]</code> de la plus petite note à la plus grande</td></tr>
+    <tr><td><code>(TRIE :L [0 - DER :?])</code></td><td>des paires de la plus grande note à la plus petite</td></tr>
+    <tr><td><code>(TRIE :L [PREM :?])</code></td><td>des paires par nom, dans l'ordre alphabétique</td></tr>
+    <tr><td><code>(TRIE :L [LISTE (0 - DER :?) PREM :?])</code></td><td>par note décroissante, puis par nom à note égale</td></tr>
+    <tr><td><code>(TRIE FREQUENCES :L [0 - DER :?])</code></td><td>les paires <code>[ÉLÉMENT NOMBRE]</code> de <code>FREQUENCES</code>, du plus fréquent au moins fréquent</td></tr>
+  </table>
+
+  <p><strong>Exemple&nbsp;: un classement.</strong> Des élèves et leur note, du meilleur au
+  moins bon&nbsp;; à note égale, par ordre alphabétique.</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">"NOTES</span> <span class="str">[[LEA</span> <span class="str">12]</span> <span class="str">[TOM</span> <span class="str">15]</span> <span class="str">[ANA</span> <span class="str">12]</span> <span class="str">[ZOE</span> <span class="str">9]]</span>
+<span class="kw">DONNE</span> <span class="str">"CLASSEMENT</span> <span class="str">(TRIE</span> <span class="var">:NOTES</span> <span class="str">[LISTE</span> <span class="str">(0</span> - <span class="kw">DER</span> <span class="var">:?)</span> <span class="kw">PREM</span> <span class="var">:?])</span>
+<span class="kw">MONTRE</span> <span class="var">:CLASSEMENT</span>         <span class="cmt">; → [[TOM 15] [ANA 12] [LEA 12] [ZOE 9]]</span>
+<span class="kw">ECRIS</span> <span class="kw">PREM</span> <span class="kw">PREM</span> <span class="var">:CLASSEMENT</span> <span class="cmt">; → TOM (le premier)</span></code></pre>
+
+  <p><strong>Exemple&nbsp;: le plus fréquent.</strong> <code>FREQUENCES</code> compte chaque
+  lettre&nbsp;; on trie ces paires par nombre décroissant.</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">"F</span> <span class="str">(TRIE</span> <span class="kw">FREQUENCES</span> <span class="str">"ABRACADABRA</span> <span class="str">[0</span> - <span class="kw">DER</span> <span class="var">:?])</span>
+<span class="kw">MONTRE</span> <span class="var">:F</span>                  <span class="cmt">; → [[A 5] [B 2] [R 2] [C 1] [D 1]]</span>
+<span class="kw">ECRIS</span> <span class="kw">PREM</span> <span class="kw">PREM</span> <span class="var">:F</span>         <span class="cmt">; → A (la lettre la plus fréquente)</span></code></pre>
+
+  <p><strong>Exemple&nbsp;: un tableau.</strong> <code>LISTEVERSTABLEAU</code> change une liste
+  en tableau&nbsp;; après <code>ORDONNE</code>, la première case contient le plus petit
+  et la dernière le plus grand.</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">"T</span> <span class="kw">LISTEVERSTABLEAU</span> <span class="str">[42</span> <span class="num">7</span> <span class="num">19</span> <span class="str">3]</span>
+<span class="kw">ORDONNE</span> <span class="var">:T</span>
+<span class="kw">MONTRE</span> <span class="var">:T</span>                  <span class="cmt">; → {3 7 19 42}</span>
+<span class="kw">ECRIS</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:T</span>            <span class="cmt">; → 3</span>
+<span class="kw">ECRIS</span> <span class="kw">ITEM</span> <span class="num">4</span> <span class="var">:T</span>            <span class="cmt">; → 42</span></code></pre>
+
+  <p>Pour avoir seulement le plus grand ou le plus petit, inutile de trier&nbsp;:
+  <code>MAXIMUM</code> et <code>MINIMUM</code> le trouvent directement, et acceptent la
+  même clé entre parenthèses.</p>
+
+  <pre><code><span class="kw">ECRIS</span> <span class="kw">MAXIMUM</span> <span class="str">[3</span> <span class="num">9</span> <span class="str">2]</span>                           <span class="cmt">; → 9</span>
 <span class="kw">MONTRE</span> <span class="str">(MAXIMUM</span> <span class="str">[[ALICE</span> <span class="str">12]</span> <span class="str">[BOB</span> <span class="str">18]]</span> <span class="str">[DER</span> <span class="var">:?])</span>  <span class="cmt">; → [BOB 18] (la meilleure note)</span></code></pre>
 
   <h3>Compter et regrouper</h3>

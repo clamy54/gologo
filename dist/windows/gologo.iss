@@ -6,7 +6,7 @@
 #define AppName "GoLogo"
 ; La version peut etre imposee a la compilation : ISCC.exe /DAppVersion=x.y gologo.iss
 #ifndef AppVersion
-  #define AppVersion "3.0"
+  #define AppVersion "3.1"
 #endif
 #define AppPublisher "Cyril Lamy"
 #define AppExe "gologo.exe"

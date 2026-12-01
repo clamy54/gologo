@@ -1129,27 +1129,97 @@ ZOE 14 11</code></pre>
 
   <h3>Sorting, finding the largest</h3>
 
-  <p>There are two ways to sort. <code>SORT</code> takes a <strong>list</strong> and outputs
-  a sorted <strong>copy</strong>: the original list does not change, so you have to store
-  the result in a variable. <code>SORTARRAY</code> takes an <strong>array</strong> and sorts
-  it <strong>in place</strong>: the array itself changes, and nothing is output.</p>
+  <p>There are two ways to sort. <code>SORT</code> outputs a sorted <strong>copy</strong>:
+  a list gives a list, an array gives an array, and the original does not change. To keep
+  the result, store it in a variable with <code>MAKE</code>; to only display it,
+  <code>PRINT SORT :L</code> is enough. <code>SORTARRAY</code> sorts an <strong>array</strong> <strong>in place</strong>: the
+  array itself changes, and nothing is output.</p>
 
   <pre><code><span class="kw">MAKE</span> <span class="str">"L</span> <span class="str">[3</span> <span class="num">1</span> <span class="str">2]</span>
 <span class="kw">MAKE</span> <span class="str">"M</span> <span class="kw">SORT</span> <span class="var">:L</span>
 <span class="kw">SHOW</span> <span class="var">:L</span>      <span class="cmt">; → [3 1 2]  (the original list did not change)</span>
 <span class="kw">SHOW</span> <span class="var">:M</span>      <span class="cmt">; → [1 2 3]  (the sorted copy)</span>
 <span class="kw">MAKE</span> <span class="str">"T</span> <span class="str">{3</span> <span class="num">1</span> <span class="str">2}</span>
+<span class="kw">MAKE</span> <span class="str">"C</span> <span class="kw">SORT</span> <span class="var">:T</span>
+<span class="kw">SHOW</span> <span class="var">:T</span>      <span class="cmt">; → {3 1 2}  (SORT did not touch the array T...)</span>
+<span class="kw">SHOW</span> <span class="var">:C</span>      <span class="cmt">; → {1 2 3}  (... it created another one, sorted)</span>
 <span class="kw">SORTARRAY</span> <span class="var">:T</span>
-<span class="kw">SHOW</span> <span class="var">:T</span>      <span class="cmt">; → {1 2 3}  (the array itself is sorted)</span></code></pre>
+<span class="kw">SHOW</span> <span class="var">:T</span>      <span class="cmt">; → {1 2 3}  (SORTARRAY sorted the array T itself)</span></code></pre>
 
-  <p>In parentheses, <code>SORT</code>, <code>SORTARRAY</code>, <code>MAXIMUM</code> and
-  <code>MINIMUM</code> accept a <em>key</em>: an expression computed for each member
-  <code>:?</code>. The keys are then sorted or compared instead of the members
-  themselves.</p>
+  <table>
+    <tr><th></th><th><code>SORT</code></th><th><code>SORTARRAY</code></th></tr>
+    <tr><td>What it sorts</td><td>a list <code>[ ]</code> or an array <code>{ }</code></td><td>an array <code>{ }</code></td></tr>
+    <tr><td>The original</td><td>does not change</td><td>is sorted</td></tr>
+    <tr><td>What it outputs</td><td>a sorted copy</td><td>nothing</td></tr>
+    <tr><td>How to write it</td><td><code>MAKE "L SORT :L</code></td><td><code>SORTARRAY :T</code></td></tr>
+    <tr><td>With a key</td><td><code>(SORT :L [COUNT :?])</code></td><td><code>(SORTARRAY :T [COUNT :?])</code></td></tr>
+  </table>
 
-  <pre><code><span class="kw">PRINT</span> <span class="str">(SORT</span> <span class="str">[APPLE</span> <span class="str">KIWI</span> <span class="str">BANANA]</span> <span class="str">[COUNT</span> <span class="var">:?])</span>    <span class="cmt">; → KIWI APPLE BANANA (by length)</span>
-<span class="kw">PRINT</span> <span class="str">(SORT</span> <span class="str">[3</span> <span class="num">1</span> <span class="str">2]</span> <span class="str">[0</span> - <span class="var">:?])</span>                  <span class="cmt">; → 3 2 1 (largest first)</span>
-<span class="kw">PRINT</span> <span class="kw">MAXIMUM</span> <span class="str">[3</span> <span class="num">9</span> <span class="str">2]</span>                          <span class="cmt">; → 9</span>
+  <p>Which one? For a list, <code>SORT</code>. For an array, you can choose:
+  <code>SORTARRAY</code> sorts the array itself (faster on large amounts of data),
+  <code>SORT</code> creates another one, sorted, and keeps the original. Two mistakes come up often:</p>
+
+  <pre><code>MAKE "X SORTARRAY :T           ; → error: NOT ENOUGH INPUTS TO MAKE
+PRINT SORT [3 1 2] [0 - :?]     ; → 1 2 3, then error: YOU DON'T SAY WHAT TO DO WITH [0 - :?]</code></pre>
+
+  <p>The first one is because <code>SORTARRAY</code> outputs nothing: write
+  <code>SORTARRAY :T</code> on its own, then use <code>:T</code>. The second one comes
+  from forgotten parentheses: with a key, you must write
+  <code>(SORT [3 1 2] [0 - :?])</code>.</p>
+
+  <p><strong>The key.</strong> Without a key, members go from smallest to largest:
+  numbers by value (2 before 10), then words in alphabetical order (accented letters,
+  such as É, come after Z). To sort another way, add a <em>key</em> in brackets: an expression computed for each member. In the key,
+  <code>:?</code> stands for each whole member in turn: if the member is
+  <code>[LEA 15]</code>, <code>LAST :?</code> is 15. With <code>[LAST :?]</code>,
+  <code>SORT</code> compares the marks, but outputs the whole pairs. Members are put in order of their key, from
+  smallest to largest; on equal keys, they keep their original order. Here is what to
+  write depending on what you want:</p>
+
+  <table>
+    <tr><th>You write</th><th>To get</th></tr>
+    <tr><td><code>SORT :L</code></td><td>numbers from smallest to largest, or words in alphabetical order</td></tr>
+    <tr><td><code>REVERSE SORT :L</code></td><td>the reverse order: from largest to smallest, or from Z to A</td></tr>
+    <tr><td><code>(SORT :L [0 - :?])</code></td><td>numbers from largest to smallest (their opposites are sorted)</td></tr>
+    <tr><td><code>(SORT :L [COUNT :?])</code></td><td>words from shortest to longest</td></tr>
+    <tr><td><code>(SORT :L [0 - COUNT :?])</code></td><td>words from longest to shortest</td></tr>
+    <tr><td><code>(SORT :L [LAST :?])</code></td><td>pairs <code>[NAME MARK]</code> from the lowest mark to the highest</td></tr>
+    <tr><td><code>(SORT :L [0 - LAST :?])</code></td><td>pairs from the highest mark to the lowest</td></tr>
+    <tr><td><code>(SORT :L [FIRST :?])</code></td><td>pairs by name, in alphabetical order</td></tr>
+    <tr><td><code>(SORT :L [LIST (0 - LAST :?) FIRST :?])</code></td><td>by decreasing mark, then by name for equal marks</td></tr>
+    <tr><td><code>(SORT FREQUENCIES :L [0 - LAST :?])</code></td><td>the <code>[MEMBER COUNT]</code> pairs of <code>FREQUENCIES</code>, from the most frequent to the least frequent</td></tr>
+  </table>
+
+  <p><strong>Example: a ranking.</strong> Pupils and their mark, from best to worst;
+  for equal marks, in alphabetical order.</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">"MARKS</span> <span class="str">[[LEA</span> <span class="str">12]</span> <span class="str">[TOM</span> <span class="str">15]</span> <span class="str">[ANA</span> <span class="str">12]</span> <span class="str">[ZOE</span> <span class="str">9]]</span>
+<span class="kw">MAKE</span> <span class="str">"RANKING</span> <span class="str">(SORT</span> <span class="var">:MARKS</span> <span class="str">[LIST</span> <span class="str">(0</span> - <span class="kw">LAST</span> <span class="var">:?)</span> <span class="kw">FIRST</span> <span class="var">:?])</span>
+<span class="kw">SHOW</span> <span class="var">:RANKING</span>              <span class="cmt">; → [[TOM 15] [ANA 12] [LEA 12] [ZOE 9]]</span>
+<span class="kw">PRINT</span> <span class="kw">FIRST</span> <span class="kw">FIRST</span> <span class="var">:RANKING</span> <span class="cmt">; → TOM (the first one)</span></code></pre>
+
+  <p><strong>Example: the most frequent.</strong> <code>FREQUENCIES</code> counts each
+  letter; these pairs are sorted by decreasing count.</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">"F</span> <span class="str">(SORT</span> <span class="kw">FREQUENCIES</span> <span class="str">"ABRACADABRA</span> <span class="str">[0</span> - <span class="kw">LAST</span> <span class="var">:?])</span>
+<span class="kw">SHOW</span> <span class="var">:F</span>                    <span class="cmt">; → [[A 5] [B 2] [R 2] [C 1] [D 1]]</span>
+<span class="kw">PRINT</span> <span class="kw">FIRST</span> <span class="kw">FIRST</span> <span class="var">:F</span>       <span class="cmt">; → A (the most frequent letter)</span></code></pre>
+
+  <p><strong>Example: an array.</strong> <code>LISTTOARRAY</code> turns a list into an
+  array; after <code>SORTARRAY</code>, the first slot holds the smallest and the last
+  slot the largest.</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">"T</span> <span class="kw">LISTTOARRAY</span> <span class="str">[42</span> <span class="num">7</span> <span class="num">19</span> <span class="str">3]</span>
+<span class="kw">SORTARRAY</span> <span class="var">:T</span>
+<span class="kw">SHOW</span> <span class="var">:T</span>                    <span class="cmt">; → {3 7 19 42}</span>
+<span class="kw">PRINT</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:T</span>            <span class="cmt">; → 3</span>
+<span class="kw">PRINT</span> <span class="kw">ITEM</span> <span class="num">4</span> <span class="var">:T</span>            <span class="cmt">; → 42</span></code></pre>
+
+  <p>To get only the largest or the smallest, there is no need to sort:
+  <code>MAXIMUM</code> and <code>MINIMUM</code> find it directly, and accept the same key
+  in parentheses.</p>
+
+  <pre><code><span class="kw">PRINT</span> <span class="kw">MAXIMUM</span> <span class="str">[3</span> <span class="num">9</span> <span class="str">2]</span>                          <span class="cmt">; → 9</span>
 <span class="kw">SHOW</span> <span class="str">(MAXIMUM</span> <span class="str">[[ALICE</span> <span class="str">12]</span> <span class="str">[BOB</span> <span class="str">18]]</span> <span class="str">[LAST</span> <span class="var">:?])</span>  <span class="cmt">; → [BOB 18] (the best mark)</span></code></pre>
 
   <h3>Counting and grouping</h3>

@@ -41,6 +41,14 @@ func TestClesDeTri(t *testing.T) {
 	s := newSession(t)
 	s.want(`MONTRE (TRIE [[B 2] [A 2] [C 1]] [LISTE DER :? PREM :?])`, "[[C 1] [A 2] [B 2]]\n")
 	s.want(`DONNE "T {5 3 9} (ORDONNE :T [0 - :?]) MONTRE :T`, "{9 5 3}\n")
+	// TRIE d'un tableau : copie triee, origine gardee, original intact
+	s.want(`DONNE "T {3 1 2} MONTRE TRIE :T MONTRE :T`, "{1 2 3}\n{3 1 2}\n")
+	s.want(`DONNE "T {B A}@0 DONNE "C TRIE :T ECRIS ITEM 0 :C`, "A\n")
+	s.want(`MONTRE (TRIE {POMME KIWI ANANAS} [COMPTE :?])`, "{KIWI POMME ANANAS}\n")
+	s.want(`MONTRE TRIE {}`, "{}\n")
+	s.ok(`POUR CLETRI :V FIXEITEM 2 :TT 9 RENDS :V FIN`)
+	s.want(`DONNE "TT {3 1 2} MONTRE (TRIE :TT [CLETRI :?]) MONTRE :TT`, "{1 2 3}\n{3 9 2}\n")
+	s.want(`ECRIS TRIE "MOT`, "ERR:TRIE N'AIME PAS MOT")
 	s.want(`ECRIS MAXIMUM [3 9 2] ECRIS MIN [3 9 2] ECRIS (MAXIMUM [ab c defg] [COMPTE :?])`, "9\n2\ndefg\n")
 	// sans cle, l'ordre de TRIE ; une cle vide est une erreur, pas l'identite
 	s.want(`MONTRE TRIE [[2] [10]] MONTRE MAXIMUM [[2] [10]]`, "[[10] [2]]\n[2]\n")

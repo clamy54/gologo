@@ -743,18 +743,30 @@ ECRIS ITEM 2 &#34;CHAT
     <div class="cmd-header"><span class="cmd-name">TRIE</span> <span class="cmd-params">liste</span><span class="cmd-kind">opération</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : SORT</div>
-      <p>Retourne une copie triée de la liste, du plus petit au plus grand : d&#39;abord les nombres, par valeur, puis les mots, par ordre alphabétique. La liste de départ ne change pas : pour garder le résultat, rangez-le dans une variable (DONNE &#34;L TRIE :L). Pour trier un tableau, voir ORDONNE. Entre parenthèses, (TRIE liste [clé]) trie selon une clé calculée pour chaque élément, :? désignant l&#39;élément : [ COMPTE :? ] range des mots du plus court au plus long, [ 0 - :? ] range des nombres du plus grand au plus petit. Une clé qui est une liste trie sur plusieurs critères, le premier d&#39;abord. À égalité, l&#39;ordre de départ est conservé.</p>
-      <div class="cmd-example"><pre><code>ECRIS TRIE [ 3 1 2 ]
-  -&gt; 1 2 3
+      <p>Retourne une copie triée de liste, du plus petit au plus grand : d&#39;abord les nombres, par valeur (2 avant 10), puis les mots, par ordre alphabétique (les lettres accentuées, comme É, passent après Z). La liste de départ ne change pas. Pour afficher le résultat, ECRIS TRIE :L suffit ; pour le garder, rangez-le dans une variable : DONNE &#34;L TRIE :L. TRIE accepte aussi un tableau : DONNE &#34;C TRIE :T crée un autre tableau, trié, et laisse T intact, alors que ORDONNE :T trie le tableau T lui-même. Pour trier selon un autre critère, on ajoute une clé entre crochets et on entoure le tout de parenthèses : (TRIE :L [ COMPTE :? ]). Les parenthèses sont obligatoires : sans elles, TRIE ne lit que la liste et la clé reste en trop (QUE FAIRE DE...). Dans la clé, :? représente tour à tour chaque élément entier. Si l&#39;élément est [ LEA 15 ], DER :? vaut 15 : avec [ DER :? ], TRIE compare donc les notes, mais retourne les paires complètes. Les éléments sont rangés selon leur clé, de la plus petite à la plus grande. Clés utiles : [ 0 - :? ] range des nombres du plus grand au plus petit (on trie leurs opposés), comme INVERSE TRIE ; [ COMPTE :? ] range des mots du plus court au plus long ; [ DER :? ] range des paires [ NOM NOTE ] selon la note, et [ 0 - DER :? ] de la plus grande note à la plus petite ; [ PREM :? ] les range par nom ; [ LISTE ( 0 - DER :? ) PREM :? ] trie par note décroissante, puis par nom à note égale. Le dernier exemple classe les paires [ ÉLÉMENT NOMBRE ] de FREQUENCES, du plus fréquent au moins fréquent. À égalité de clé, les éléments gardent leur ordre de départ.</p>
+      <div class="cmd-example"><pre><code>ECRIS TRIE [ 10 2 33 4 ]
+  -&gt; 2 4 10 33
 ECRIS TRIE [ POMME CERISE BANANE ]
   -&gt; BANANE CERISE POMME
 DONNE &#34;L [ 3 1 2 ] DONNE &#34;M TRIE :L MONTRE ( LISTE :L :M )
   -&gt; [[3 1 2] [1 2 3]]
+DONNE &#34;T { 3 1 2 } DONNE &#34;C TRIE :T MONTRE ( LISTE :T :C )
+  -&gt; [{3 1 2} {1 2 3}]
+ECRIS INVERSE TRIE [ 10 2 33 4 ]
+  -&gt; 33 10 4 2
+ECRIS ( TRIE [ 10 2 33 4 ] [ 0 - :? ] )
+  -&gt; 33 10 4 2
 ECRIS ( TRIE [ POMME KIWI ANANAS ] [ COMPTE :? ] )
   -&gt; KIWI POMME ANANAS
-ECRIS ( TRIE [ 3 1 2 ] [ 0 - :? ] )
-  -&gt; 3 2 1</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-inverse">INVERSE</a> <a href="#cmd-item">ITEM</a> <a href="#cmd-ordonne">ORDONNE</a> <a href="#cmd-maximum">MAXIMUM</a></div>
+MONTRE ( TRIE [ [ LEA 15 ] [ TOM 9 ] [ ZOE 12 ] ] [ DER :? ] )
+  -&gt; [[TOM 9] [ZOE 12] [LEA 15]]
+MONTRE ( TRIE [ [ LEA 15 ] [ TOM 9 ] [ ZOE 12 ] ] [ 0 - DER :? ] )
+  -&gt; [[LEA 15] [ZOE 12] [TOM 9]]
+MONTRE ( TRIE [ [ LEA 12 ] [ TOM 15 ] [ ANA 12 ] ] [ LISTE ( 0 - DER :? ) PREM :? ] )
+  -&gt; [[TOM 15] [ANA 12] [LEA 12]]
+MONTRE ( TRIE FREQUENCES [ A B A C A B ] [ 0 - DER :? ] )
+  -&gt; [[A 3] [B 2] [C 1]]</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-ordonne">ORDONNE</a> <a href="#cmd-inverse">INVERSE</a> <a href="#cmd-frequences">FREQUENCES</a> <a href="#cmd-maximum">MAXIMUM</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-maximum">
@@ -1093,14 +1105,20 @@ DONNE &#34;T ( TABLEAU 3 0 )</code></pre></div>
     <div class="cmd-header"><span class="cmd-name">ORDONNE</span> <span class="cmd-params">tableau</span><span class="cmd-kind">commande</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : SORTARRAY</div>
-      <p>Trie un tableau sur place : ses cases sont rangées du plus petit au plus grand (les nombres par valeur, puis les mots par ordre alphabétique) et c&#39;est le tableau lui-même qui change ; ORDONNE ne retourne rien. C&#39;est la différence avec TRIE, qui prend une liste et retourne une copie triée sans toucher à l&#39;original. Pour garder aussi l&#39;ancien ordre, triez une copie faite avec COPIETABLEAU. Sur de très grandes quantités, ORDONNE est plus rapide que TRIE. (ORDONNE tableau [clé]) trie selon une clé, comme TRIE. Tri stable.</p>
-      <div class="cmd-example"><pre><code>DONNE &#34;T { 3 1 2 } ORDONNE :T MONTRE :T
-  -&gt; {1 2 3}
-DONNE &#34;T { 3 1 2 } DONNE &#34;C COPIETABLEAU :T ORDONNE :C MONTRE ( LISTE :T :C )
+      <p>Trie un tableau sur place : ses cases sont rangées du plus petit au plus grand (les nombres par valeur, puis les mots par ordre alphabétique, les lettres accentuées passant après Z), et c&#39;est le tableau lui-même qui change. ORDONNE est une commande : elle ne retourne rien. On écrit donc simplement ORDONNE :T, puis on regarde le tableau avec MONTRE ou ITEM ; DONNE &#34;X ORDONNE :T est une erreur (PAS ASSEZ DE DONNEES POUR DONNE), puisque rien n&#39;est retourné. Pour un tableau, on a le choix : ORDONNE :T trie le tableau T lui-même, alors que DONNE &#34;C TRIE :T crée un autre tableau, trié, et laisse T intact (quatrième exemple). Si deux variables désignent le même tableau (après DONNE &#34;U :T), ORDONNE :T change aussi ce que montre :U. Une liste se change en tableau avec LISTEVERSTABLEAU. Sur de très grandes quantités, ORDONNE est plus rapide que TRIE. Comme pour TRIE, on peut ajouter une clé, entre parenthèses : (ORDONNE :T [ COMPTE :? ]). Dans la clé, :? représente tour à tour chaque case : [ 0 - :? ] range du plus grand au plus petit, [ COMPTE :? ] des mots par longueur, [ DER :? ] des paires selon leur second élément. À égalité de clé, les cases gardent leur ordre de départ.</p>
+      <div class="cmd-example"><pre><code>DONNE &#34;T { 5 2 8 } ORDONNE :T MONTRE :T
+  -&gt; {2 5 8}
+DONNE &#34;T { 5 2 8 } ORDONNE :T ECRIS ITEM 1 :T
+  -&gt; 2
+DONNE &#34;T { 5 2 8 } ( ORDONNE :T [ 0 - :? ] ) MONTRE :T
+  -&gt; {8 5 2}
+DONNE &#34;T { 3 1 2 } DONNE &#34;C TRIE :T MONTRE ( LISTE :T :C )
   -&gt; [{3 1 2} {1 2 3}]
-DONNE &#34;T { 3 1 2 } ( ORDONNE :T [ 0 - :? ] ) MONTRE :T
-  -&gt; {3 2 1}</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-trie">TRIE</a> <a href="#cmd-tableau">TABLEAU</a> <a href="#cmd-fixeitem">FIXEITEM</a></div>
+DONNE &#34;T LISTEVERSTABLEAU [ POMME KIWI ANANAS ] ( ORDONNE :T [ COMPTE :? ] ) MONTRE :T
+  -&gt; {KIWI POMME ANANAS}
+DONNE &#34;T { [ LEA 15 ] [ TOM 9 ] [ ZOE 12 ] } ( ORDONNE :T [ DER :? ] ) ECRIS ITEM 1 :T
+  -&gt; TOM 9</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-trie">TRIE</a> <a href="#cmd-copietableau">COPIETABLEAU</a> <a href="#cmd-listeverstableau">LISTEVERSTABLEAU</a> <a href="#cmd-tableau">TABLEAU</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-empile">

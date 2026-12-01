@@ -419,8 +419,29 @@ func (i *Interp) registerOperations() {
 		return ListValue(in.appendData(a[1].List, []Datum{valueToDatum(a[0])})), nil
 	}, "MD", "METSDERNIER")
 	// TRIE liste : nombres par valeur, sinon ordre des mots. tri stable.
-	// (TRIE liste [ cle ]) trie selon la cle calculee pour chaque element (:?)
+	// (TRIE liste [ cle ]) trie selon la cle calculee pour chaque element (:?).
+	// un tableau donne une copie triee (meme origine) : TRIE copie toujours,
+	// ORDONNE trie le tableau lui-meme
 	vop(1, func(in *Interp, a []Value) (Value, error) {
+		if a[0].Kind == KArray {
+			items := append([]Value(nil), a[0].Arr.Items...)
+			if len(a) == 1 {
+				if err := in.sortStable(items, func(i, j int) bool { return valueLess(items[i], items[j]) }); err != nil {
+					return Value{}, err
+				}
+				return ArrayValue(&Array{Items: items, Origin: a[0].Arr.Origin}), nil
+			}
+			// cles calculees sur la copie : une cle qui modifie l'original n'y touche pas
+			order, err := in.sortByKey(ArrayValue(&Array{Items: items, Origin: a[0].Arr.Origin}), a[1])
+			if err != nil {
+				return Value{}, err
+			}
+			out := make([]Value, len(order))
+			for k, n := range order {
+				out[k] = items[n]
+			}
+			return ArrayValue(&Array{Items: out, Origin: a[0].Arr.Origin}), nil
+		}
 		if a[0].Kind != KList {
 			return Value{}, fmt.Errorf("TRIE N'AIME PAS %s", a[0].String())
 		}
