@@ -5,7 +5,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { buildArgs, candidates, findExecutable, isFile, outcome, parseVersion, runnableProcedures } from './gologo';
+import { buildArgs, candidates, findExecutable, isFile, outcome, parseVersion, procFileName, runnableProcedures } from './gologo';
 
 const DOWNLOAD = 'https://github.com/clamy54/gologo/releases';
 
@@ -16,6 +16,7 @@ interface Running {
 }
 
 let current: Running | undefined;
+let request = 0; // numero de la derniere demande : une plus ancienne abandonne
 let output: vscode.OutputChannel;
 const checked = new Map<string, string>(); // executable -> version deja verifiee
 
@@ -37,6 +38,7 @@ export function activate(ctx: vscode.ExtensionContext): void {
 }
 
 export function deactivate(): void {
+  request++;
   if (current) {
     current.proc.kill();
   }
@@ -52,6 +54,10 @@ function setRunning(on: boolean): void {
 
 // lance le fichier (ou une procedure sans parametre) dans une fenetre GoLogo
 async function run(uri?: vscode.Uri, proc?: string): Promise<void> {
+  // une relance ou un Arreter pendant les attentes (enregistrement, -version)
+  // rend cette demande caduque
+  const req = ++request;
+  const stale = (): boolean => req !== request;
   if (!vscode.workspace.isTrusted) {
     void vscode.window.showWarningMessage(vscode.l10n.t('Running a program is disabled until this folder is trusted.'));
     return;
@@ -84,17 +90,26 @@ async function run(uri?: vscode.Uri, proc?: string): Promise<void> {
   }
 
   const exe = await executable();
-  if (!exe) {
+  if (!exe || stale()) {
     return;
   }
 
   let file = saved.uri.fsPath;
   let tmpDir: string | undefined;
   if (proc) {
-    // le fichier, puis l'appel de la procedure, dans un fichier a part
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gologo-'));
-    file = path.join(tmpDir, proc + '.glg');
-    fs.writeFileSync(file, saved.getText() + '\n' + proc + '\n');
+    // le fichier, puis l'appel de la procedure, dans un fichier a part. le nom
+    // ne garde que lettres et chiffres : il ne sort pas du dossier temporaire
+    try {
+      tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gologo-'));
+      file = path.join(tmpDir, procFileName(proc));
+      fs.writeFileSync(file, saved.getText() + '\n' + proc + '\n');
+    } catch (err) {
+      if (tmpDir) {
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+      }
+      void vscode.window.showErrorMessage(vscode.l10n.t('Cannot start GoLogo: {0}', String(err)));
+      return;
+    }
   }
   const folder = vscode.workspace.getWorkspaceFolder(saved.uri);
   const workDir = setting<string>('workDir', saved.uri) === 'workspace' && folder
@@ -116,23 +131,33 @@ async function run(uri?: vscode.Uri, proc?: string): Promise<void> {
   let errText = '';
   child.stdout?.setEncoding('utf8');
   child.stderr?.setEncoding('utf8');
-  child.stdout?.on('data', (d: string) => output.append(d));
+  // une fenetre remplacee par une relance ne parle plus dans le panneau
+  child.stdout?.on('data', (d: string) => {
+    if (current === me) {
+      output.append(d);
+    }
+  });
   child.stderr?.on('data', (d: string) => {
     errText += d;
-    output.append(d);
+    if (current === me) {
+      output.append(d);
+    }
   });
   child.stdin?.on('error', () => { /* fenetre deja fermee */ });
   child.on('error', (err) => {
-    void vscode.window.showErrorMessage(vscode.l10n.t('Cannot start GoLogo: {0}', err.message));
+    if (current === me) {
+      void vscode.window.showErrorMessage(vscode.l10n.t('Cannot start GoLogo: {0}', err.message));
+    }
   });
   child.on('close', (code) => {
     if (me.tmpDir) {
       fs.rmSync(me.tmpDir, { recursive: true, force: true });
     }
-    if (current === me) {
-      current = undefined;
-      setRunning(false);
+    if (current !== me) {
+      return;
     }
+    current = undefined;
+    setRunning(false);
     switch (outcome(code)) {
       case 'ok':
         output.appendLine(vscode.l10n.t('— program finished'));
@@ -155,6 +180,7 @@ async function run(uri?: vscode.Uri, proc?: string): Promise<void> {
 // 1er appui : STOP sur l'entree de gologo (comme Ctrl+C, la fenetre attend
 // ensuite une touche). 2e appui : on ferme la fenetre
 function stop(): void {
+  request++; // un lancement en preparation n'aboutira pas
   if (!current) {
     return;
   }

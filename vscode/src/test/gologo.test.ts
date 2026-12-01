@@ -1,6 +1,6 @@
 import * as assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildArgs, candidates, findExecutable, outcome, parseVersion, runnableProcedures } from '../gologo';
+import { buildArgs, candidates, findExecutable, outcome, parseVersion, procFileName, runnableProcedures } from '../gologo';
 
 test('emplacements Windows puis PATH', () => {
   const c = candidates('win32', { ProgramFiles: 'C:\\Program Files', LOCALAPPDATA: 'C:\\U\\AppData\\Local', PATH: 'C:\\bin;;D:\\x' }, 'C:\\U');
@@ -36,6 +36,13 @@ test('arguments de lancement', () => {
 test('procedures sans parametre', () => {
   const src = 'POUR CARRE :N\n  REPETE 4 [AV :N TD 90]\nFIN\npour maison ; dessin\nfin\n  TO HOUSE\nEND\nPOURSUIVRE\n';
   assert.deepEqual(runnableProcedures(src), [{ line: 3, name: 'MAISON' }, { line: 5, name: 'HOUSE' }]);
+});
+
+test('nom du fichier temporaire', () => {
+  assert.equal(procFileName('CARRE'), 'CARRE.glg');
+  assert.equal(procFileName('..\\\\CIBLE'), '____CIBLE.glg');
+  assert.equal(procFileName('A/B'), 'A_B.glg');
+  assert.equal(procFileName(''), 'PROGRAMME.glg');
 });
 
 test('codes de sortie et version', () => {

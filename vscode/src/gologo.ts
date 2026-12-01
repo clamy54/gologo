@@ -80,6 +80,12 @@ export function runnableProcedures(text: string): Runnable[] {
   return out;
 }
 
+// nom du fichier temporaire qui lance une procedure : lettres, chiffres et _
+// seulement, pour rester dans le dossier temporaire ("..\X" ou "A/B" ne sortent pas)
+export function procFileName(proc: string): string {
+  return (proc.replace(/[^A-Za-z0-9_]/g, '_') || 'PROGRAMME') + '.glg';
+}
+
 // code de sortie de gologo -preview
 export type Outcome = 'ok' | 'error' | 'interrupted' | 'usage' | 'other';
 

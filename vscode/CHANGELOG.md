@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1
+
+- Run links: the temporary file keeps a safe name, whatever the procedure name.
+- Run pressed twice quickly, or Stop pressed while GoLogo is being checked: only the
+  last request starts a window.
+- A window replaced by a new run no longer writes to the output panel.
+- Automatic indentation and folding of `TO` / `END` blocks now work.
+- Highlighting: `#` comments, `\` and `$` escapes, numbers such as `.5` and `1.`.
+
 ## 0.1.0
 
 - Syntax highlighting of `.glg` files (French and English primitives).

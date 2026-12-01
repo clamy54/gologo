@@ -5,11 +5,15 @@
   "scopeName": "source.gologo",
   "patterns": [
     {
+      "name": "comment.line.number-sign.gologo",
+      "match": "(?<![^\\s\\[\\](){}+\\-*/=<>])#.*$"
+    },
+    {
       "name": "comment.line.semicolon.gologo",
       "match": ";.*$"
     },
     {
-      "match": "(?i)^\\s*(POUR|TO)\\s+([^\\s\\[\\](){};]+)",
+      "match": "(?i)^\\s*(POUR|TO)\\s+((?:[\\\\$]\\S|[^\\s\\[\\](){}+\\-*/=<>;\\\\$])+(?:[\\\\$][ \\t]|[\\\\$]$)?)",
       "captures": {
         "1": {
           "name": "keyword.control.gologo"
@@ -21,15 +25,15 @@
     },
     {
       "name": "string.other.quoted-word.gologo",
-      "match": "\"[^\\s\\[\\](){};]*"
+      "match": "\"(?:[\\\\$]\\S|[^\\s\\[\\](){};\\\\$])*(?:[\\\\$][ \\t]|[\\\\$]$)?"
     },
     {
       "name": "variable.other.gologo",
-      "match": ":[^\\s\\[\\](){}+\\-*/=<>;]+"
+      "match": ":(?:[\\\\$]\\S|[^\\s\\[\\](){}+\\-*/=<>;\\\\$])+(?:[\\\\$][ \\t]|[\\\\$]$)?"
     },
     {
       "name": "constant.numeric.gologo",
-      "match": "(?<![^\\s\\[\\](){}+\\-*/=<>])\\d+(?:\\.\\d+)?(?:[eE][-+]?\\d+)?(?![^\\s\\[\\](){}+\\-*/=<>;])"
+      "match": "(?<![^\\s\\[\\](){}+\\-*/=<>])(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][-+]?\\d+)?(?![^\\s\\[\\](){}+\\-*/=<>;])"
     },
     {
       "name": "keyword.control.gologo",
@@ -42,6 +46,9 @@
     {
       "name": "keyword.operator.gologo",
       "match": "[+\\-*/=<>]"
+    },
+    {
+      "match": "(?:[\\\\$]\\S|[^\\s\\[\\](){}+\\-*/=<>;\\\\$])+(?:[\\\\$][ \\t]|[\\\\$]$)?"
     }
   ]
 }

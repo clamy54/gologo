@@ -19,13 +19,13 @@
   ],
   "wordPattern": "[^\\s\\[\\](){};\"]+",
   "indentationRules": {
-    "increaseIndentPattern": "^\\s*(?i:POUR|TO)\\b.*$|\\[[^\\]]*$",
-    "decreaseIndentPattern": "^\\s*((?i:FIN|END)\\b|\\])"
+    "increaseIndentPattern": "^\\s*(?:[Pp][Oo][Uu][Rr]|[Tt][Oo])\\b.*$|\\[[^\\]]*$",
+    "decreaseIndentPattern": "^\\s*((?:[Ff][Ii][Nn]|[Ee][Nn][Dd])\\b|\\])"
   },
   "folding": {
     "markers": {
-      "start": "^\\s*(?i:POUR|TO)\\b",
-      "end": "^\\s*(?i:FIN|END)\\b"
+      "start": "^\\s*(?:[Pp][Oo][Uu][Rr]|[Tt][Oo])\\b",
+      "end": "^\\s*(?:[Ff][Ii][Nn]|[Ee][Nn][Dd])\\b"
     }
   }
 }

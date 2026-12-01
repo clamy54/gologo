@@ -90,23 +90,33 @@ func grammaire(prims []string) []byte {
 		return strings.Join(q, "|")
 	}
 	// un mot est entoure de blancs, de crochets, de parentheses ou d'operateurs
+	// (cf readToken). '\' et '$' protegent le caractere suivant ; une espace
+	// protegee termine le mot
 	const sep = `\s\[\](){}+\-*/=<>`
 	before, after := `(?<![^`+sep+`])`, `(?![^`+sep+`;])`
+	const esc = `[\\$]\S`
+	const escEnd = `(?:[\\$][ \t]|[\\$]$)?`
+	quoted := `"(?:` + esc + `|[^\s\[\](){};\\$])*` + escEnd // '"a-b' : un seul mot
+	word := `(?:` + esc + `|[^` + sep + `;\\$])+` + escEnd   // nom : coupe aux operateurs
 	g := tmGrammar{
 		Schema:    "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
 		Comment:   "genere par TestGrammaireVSCode (src/logo/grammaire_test.go), ne pas modifier",
 		Name:      "GoLogo",
 		ScopeName: "source.gologo",
 		Patterns: []tmRule{
+			// '#' en tete de mot commente (pas dans DO#), ';' partout hors echappement
+			{Name: "comment.line.number-sign.gologo", Match: before + `#.*$`},
 			{Name: "comment.line.semicolon.gologo", Match: `;.*$`},
-			{Match: `(?i)^\s*(POUR|TO)\s+([^\s\[\](){};]+)`, Captures: map[string]tmName{
+			{Match: `(?i)^\s*(POUR|TO)\s+(` + word + `)`, Captures: map[string]tmName{
 				"1": {"keyword.control.gologo"}, "2": {"entity.name.function.gologo"}}},
-			{Name: "string.other.quoted-word.gologo", Match: `"[^\s\[\](){};]*`},
-			{Name: "variable.other.gologo", Match: `:[^` + sep + `;]+`},
-			{Name: "constant.numeric.gologo", Match: before + `\d+(?:\.\d+)?(?:[eE][-+]?\d+)?` + after},
+			{Name: "string.other.quoted-word.gologo", Match: quoted},
+			{Name: "variable.other.gologo", Match: `:` + word},
+			{Name: "constant.numeric.gologo", Match: before + `(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?` + after},
 			{Name: "keyword.control.gologo", Match: `(?i)` + before + `(?:` + alt(control) + `)` + after},
 			{Name: "support.function.gologo", Match: `(?i)` + before + `(?:` + alt(other) + `)` + after},
 			{Name: "keyword.operator.gologo", Match: `[+\-*/=<>]`},
+			// les autres mots, en entier : un ';' protege n'y ouvre pas de commentaire
+			{Match: word},
 		},
 	}
 	var b bytes.Buffer
