@@ -578,7 +578,8 @@ func (i *Interp) openData(nameVal Value, mode fileMode) error {
 		return err
 	}
 	defer root.Close()
-	if i.streamOn(root, key) != nil {
+	path := foldName(root, key) // key reste le nom logique (registre des flux)
+	if i.streamOn(root, path) != nil {
 		return errDejaOuvert // meme fichier sous un autre nom (casse, lien)
 	}
 	failed := errEcritureImpossible
@@ -587,7 +588,7 @@ func (i *Interp) openData(nameVal Value, mode fileMode) error {
 	}
 	// seuls les fichiers ordinaires : un dossier ne se lit pas, et l'ouverture d'un
 	// tube nomme ou d'un peripherique pourrait bloquer sans fin
-	info, err := root.Stat(key)
+	info, err := root.Stat(path)
 	switch {
 	case err == nil && !info.Mode().IsRegular():
 		return failed
@@ -604,11 +605,11 @@ func (i *Interp) openData(nameVal Value, mode fileMode) error {
 	var f *os.File
 	switch mode {
 	case modeRead:
-		f, err = root.OpenFile(key, os.O_RDONLY|openNonBlock, 0)
+		f, err = root.OpenFile(path, os.O_RDONLY|openNonBlock, 0)
 	case modeWrite:
 		// ecrase sans confirmer (fidelite FMSLogo) : pas de confirmOverwrite ici.
 		// pas d'O_TRUNC : on ne vide le fichier qu'apres les controles ci-dessous
-		f, err = root.OpenFile(key, os.O_RDWR|os.O_CREATE|openNonBlock, 0o666)
+		f, err = root.OpenFile(path, os.O_RDWR|os.O_CREATE|openNonBlock, 0o666)
 	case modeAppend:
 		// pas d'O_APPEND : sinon le noyau force chaque ecriture en fin de fichier,
 		// meme apres FIXEPOSECRITURE. on ouvre en ecriture et on se place en fin a
@@ -616,9 +617,9 @@ func (i *Interp) openData(nameVal Value, mode fileMode) error {
 		// pointeur d'ecriture reellement deplacable. ouvert aussi en lecture pour
 		// que FIXEPOSECRITURE puisse verifier la position (cf setPos) ; si les
 		// droits ne le permettent pas, en ecriture seule
-		f, err = root.OpenFile(key, os.O_CREATE|os.O_RDWR|openNonBlock, 0o644)
+		f, err = root.OpenFile(path, os.O_CREATE|os.O_RDWR|openNonBlock, 0o644)
 		if err != nil {
-			f, err = root.OpenFile(key, os.O_CREATE|os.O_WRONLY|openNonBlock, 0o644)
+			f, err = root.OpenFile(path, os.O_CREATE|os.O_WRONLY|openNonBlock, 0o644)
 		}
 		if err == nil {
 			if _, serr := f.Seek(0, io.SeekEnd); serr != nil {
@@ -627,7 +628,7 @@ func (i *Interp) openData(nameVal Value, mode fileMode) error {
 			}
 		}
 	case modeUpdate:
-		f, err = root.OpenFile(key, os.O_CREATE|os.O_RDWR|openNonBlock, 0o644)
+		f, err = root.OpenFile(path, os.O_CREATE|os.O_RDWR|openNonBlock, 0o644)
 	}
 	if err != nil {
 		return failed
@@ -668,7 +669,7 @@ func (i *Interp) findOpen(nameVal Value) (*openFile, error) {
 	}
 	if root, err := i.openWorkRoot(); err == nil {
 		defer root.Close()
-		if of := i.streamOn(root, key); of != nil {
+		if of := i.streamOn(root, foldName(root, key)); of != nil {
 			return of, nil
 		}
 	}

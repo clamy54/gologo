@@ -1,0 +1,17 @@
+{
+  "ext.description": "Prise en charge du langage GoLogo : coloration, bouton Exécuter qui ouvre une fenêtre GoLogo, arrêt, majuscules.",
+  "untrusted.description": "L'exécution d'un programme est désactivée tant que le dossier n'est pas approuvé.",
+  "cmd.run": "Exécuter le programme",
+  "cmd.stop": "Arrêter le programme",
+  "cmd.uppercase": "Mettre en majuscules",
+  "cfg.path": "Chemin de l'exécutable GoLogo (3.2 ou plus). Laisser vide pour le chercher aux emplacements d'installation habituels et dans le `PATH`.",
+  "cfg.workDir": "Dossier de travail du programme (fichiers lus par `LISFICHIER`, sauvés par `SAUVE`...).",
+  "cfg.workDir.file": "Le dossier du fichier exécuté.",
+  "cfg.workDir.workspace": "Le dossier racine de l'espace de travail.",
+  "cfg.language": "Langue de démarrage de GoLogo (messages, aide).",
+  "cfg.language.auto": "La langue de VS Code : français si VS Code est en français, anglais sinon.",
+  "cfg.language.fr": "Français.",
+  "cfg.language.en": "Anglais.",
+  "cfg.codeLens": "Affiche un lien ▶ Exécuter au-dessus du programme et de chaque procédure sans paramètre.",
+  "cfg.uppercaseOnSave": "Met tout le fichier en majuscules à l'enregistrement, comme la console GoLogo pendant la frappe."
+}

@@ -1,0 +1,17 @@
+{
+  "ext.description": "GoLogo language support: syntax highlighting, Run button that opens a GoLogo window, Stop, upper case.",
+  "untrusted.description": "Running a program is disabled until the folder is trusted.",
+  "cmd.run": "Run the Program",
+  "cmd.stop": "Stop the Program",
+  "cmd.uppercase": "Convert to Upper Case",
+  "cfg.path": "Path to the GoLogo executable (3.2 or later). Leave empty to look in the usual install locations and in the `PATH`.",
+  "cfg.workDir": "Working folder of the program (files read by `READFILE`, saved by `SAVE`...).",
+  "cfg.workDir.file": "The folder of the file being run.",
+  "cfg.workDir.workspace": "The root folder of the workspace.",
+  "cfg.language": "Language GoLogo starts in (messages, help).",
+  "cfg.language.auto": "The language of VS Code: French if VS Code is in French, English otherwise.",
+  "cfg.language.fr": "French.",
+  "cfg.language.en": "English.",
+  "cfg.codeLens": "Show a ▶ Run link above the program and above each procedure without inputs.",
+  "cfg.uppercaseOnSave": "Convert the whole file to upper case when saving, as the GoLogo console does when typing."
+}

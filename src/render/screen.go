@@ -19,6 +19,7 @@ import (
 	"image"
 	"image/color"
 	"image/draw"
+	"io"
 	"math"
 	"strings"
 	"sync"
@@ -210,6 +211,22 @@ type Screen struct {
 	startup  string
 	started  bool
 
+	// programme lance au demarrage (gologo -file). en preview, sa fin donne le
+	// code de sortie et une touche ferme la fenetre ; echo recoit aussi le texte
+	program   string
+	hasProg   bool // -file donne, meme vide
+	preview   bool
+	progRun   atomic.Bool   // le programme tourne (ou va tourner)
+	progDone  chan struct{} // ferme a la fin du programme
+	stopped   atomic.Bool   // arret demande (STOP, fenetre fermee) : fin en 130
+	stopOnce  sync.Once
+	waitClose atomic.Bool  // fini : la prochaine touche ferme
+	exitCode  atomic.Int32 // 0 ok, 1 erreur, 130 interrompu
+	stopReq   atomic.Bool  // la boucle d'evenements doit reveiller les attentes
+	ready     atomic.Bool  // win est pose : Invalidate possible d'une autre tache
+	echo      *copier      // copie du texte du programme (stdout)
+	errOut    *copier      // erreur de fin (stderr)
+
 	history []string // 100 dernieres commandes (REPL ; fleches haut/bas)
 	histIdx int      // position de navigation (== len(history) : nouvelle ligne)
 
@@ -367,6 +384,112 @@ func New() *Screen {
 func (s *Screen) SetRunner(r Runner)    { s.run = r }
 func (s *Screen) SetInterrupt(f func()) { s.interrupt = f }
 func (s *Screen) SetStartup(src string) { s.startup = src }
+
+// programme a executer au demarrage ; preview : fenetre jetable (cf endProgram).
+// a appeler avant Run
+func (s *Screen) SetProgram(src string, preview bool) {
+	s.program, s.hasProg, s.preview = src, true, preview
+	s.progDone = make(chan struct{})
+	s.progRun.Store(true)
+}
+
+// copie vers un flux de sortie qui ne bloque jamais l'appelant : une tache a
+// part ecrit dans w ; si w ne suit pas, le surplus est perdu, et apres une
+// erreur (lecteur parti) on n'ecrit plus
+type copier struct {
+	ch   chan []byte
+	pend atomic.Int64 // morceaux pas encore ecrits
+}
+
+func newCopier(w io.Writer) *copier {
+	c := &copier{ch: make(chan []byte, 1024)}
+	go func() {
+		ok := true
+		for b := range c.ch {
+			if ok {
+				if _, err := w.Write(b); err != nil {
+					ok = false
+				}
+			}
+			c.pend.Add(-1)
+		}
+	}()
+	return c
+}
+
+func (c *copier) write(p []byte) {
+	c.pend.Add(1)
+	select {
+	case c.ch <- append([]byte(nil), p...):
+	default:
+		c.pend.Add(-1) // en retard : on perd plutot que bloquer
+	}
+}
+
+// copie du texte ecrit par le programme (ECRIS, TAPE...) et de l'erreur de fin
+func (s *Screen) SetEcho(out, errw io.Writer) {
+	s.echo, s.errOut = newCopier(out), newCopier(errw)
+}
+
+// attend, au plus timeout, que les copies soient ecrites (avant de sortir)
+func (s *Screen) FlushEcho(timeout time.Duration) {
+	deadline := time.Now().Add(timeout)
+	for _, c := range []*copier{s.echo, s.errOut} {
+		for c != nil && c.pend.Load() > 0 && time.Now().Before(deadline) {
+			time.Sleep(10 * time.Millisecond)
+		}
+	}
+}
+
+// code de sortie du processus (preview), a lire apres Run
+func (s *Screen) ExitCode() int { return int(s.exitCode.Load()) }
+
+// pose le code de sortie ; 130 (interrompu) est definitif : une erreur qui
+// arrive apres la fermeture de la fenetre ne le change plus
+func (s *Screen) setExitCode(code int32) {
+	for {
+		old := s.exitCode.Load()
+		if old == 130 || s.exitCode.CompareAndSwap(old, code) {
+			return
+		}
+	}
+}
+
+// arrete le programme de demarrage comme Ctrl+C (bouton Stop de l'editeur qui a
+// lance). appelable de n'importe quelle tache, meme avant l'ouverture de la
+// fenetre : la demande est retenue jusqu'a la fin du programme
+func (s *Screen) RequestStop() {
+	if !s.hasProg {
+		return
+	}
+	s.stopped.Store(true)
+	s.stopOnce.Do(func() { go s.stopLoop() })
+}
+
+// tant que le programme tourne : interruption et reveil des attentes, repetes.
+// le lancement d'un programme remet l'interruption a zero, et une attente
+// (LISCAR, ED, AIDE) peut s'ouvrir juste apres un reveil : un coup unique
+// pourrait se perdre. les attentes sont reveillees par la boucle d'evenements
+func (s *Screen) stopLoop() {
+	tick := time.NewTicker(20 * time.Millisecond)
+	defer tick.Stop()
+	for {
+		if s.interrupt != nil {
+			s.interrupt()
+		}
+		if s.ready.Load() {
+			s.stopReq.Store(true)
+			s.win.Invalidate()
+		}
+		select {
+		case <-s.progDone:
+			return
+		case <-s.closed:
+			return
+		case <-tick.C:
+		}
+	}
+}
 
 // branche la liste des noms de commandes pour la completion (TAB)
 func (s *Screen) SetCompleter(f func(string) []string) { s.complete = f }
@@ -564,6 +687,9 @@ func (s *Screen) Write(p []byte) (int, error) {
 	gridWrite(&s.grid, &s.gridFg, &s.curRow, &s.curCol, string(p), s.textCol)
 	s.mu.Unlock()
 	s.invalidate()
+	if s.echo != nil {
+		s.echo.write(p)
+	}
 	return len(p), nil
 }
 
@@ -588,6 +714,10 @@ func (s *Screen) wakeBlockers() {
 // attentes (meme celles qui commenceraient juste apres), l'interruption arrete le
 // programme Logo en cours
 func (s *Screen) shutdown() {
+	if s.preview && s.progRun.Load() {
+		s.stopped.Store(true) // fenetre fermee avant la fin du programme
+		s.setExitCode(130)
+	}
 	s.closeOnce.Do(func() { close(s.closed) })
 	if s.interrupt != nil {
 		s.interrupt()
@@ -625,6 +755,7 @@ func (s *Screen) WaitWorker(timeout time.Duration) bool {
 // la boucle d'evenements Gio (appelee depuis main, sur sa tache principale)
 func (s *Screen) Run(w *app.Window) error {
 	s.win = w
+	s.ready.Store(true)
 	var ops op.Ops
 	for {
 		switch e := w.Event().(type) {
@@ -637,13 +768,18 @@ func (s *Screen) Run(w *app.Window) error {
 				s.started = true
 				s.workerDone = make(chan struct{})
 				go s.worker()
-				if s.startup != "" {
+				if s.hasProg {
+					s.dispatch(s.program)
+				} else if s.startup != "" {
 					s.Print("?" + s.startup)
 					s.dispatch(s.startup)
 				}
 			}
 			s.serveHelpRequest() // une primitive AIDE attend peut-etre son ouverture
 			s.handleInput(gtx)
+			if s.stopReq.Swap(false) {
+				s.wakeBlockers()
+			}
 			// Verifie APRES handleInput : un Ctrl+Q (ou la primitive QUITTE) tape
 			// dans cette frame doit fermer tout de suite (sinon, au repos, aucune
 			// frame ne suit). On rend la main a main() qui fait os.Exit(0) : sortie
@@ -688,21 +824,59 @@ func (s *Screen) worker() {
 			return
 		case line = <-s.cmdCh:
 		}
-		if err := s.run(line); err != nil {
-			if errors.Is(err, logo.ErrQuitter) {
-				s.quit.Store(true)
-				s.invalidate()
-				return
+		err := s.run(line)
+		prog := s.progRun.Load()
+		quit := errors.Is(err, logo.ErrQuitter)
+		if quit && !(prog && s.preview) { // en preview, QUITTE finit comme le reste
+			if prog {
+				s.progRun.Store(false)
+				close(s.progDone)
 			}
-			msg := err.Error() // dont "INTERROMPU !" sur Ctrl+C
+			s.quit.Store(true)
+			s.invalidate()
+			return
+		}
+		msg := ""
+		if err != nil && !quit {
+			msg = err.Error() // dont "INTERROMPU !" sur Ctrl+C
 			if s.errText != nil {
 				msg = s.errText(err) // localise FR/EN selon la langue courante
 			}
 			s.Print(msg)
 		}
+		if prog {
+			s.endProgram(err, msg)
+			s.progRun.Store(false)
+			close(s.progDone)
+		}
 		s.running.Store(false)
 		s.invalidate()
 	}
+}
+
+// fin du programme de demarrage. en preview : code de sortie, erreur aussi sur
+// la sortie d'erreur (pour l'editeur qui a lance), puis une touche ferme
+func (s *Screen) endProgram(err error, msg string) {
+	if !s.preview {
+		return
+	}
+	// un arret demande compte meme si le programme a fini sans erreur (ED ou
+	// AIDE fermes par STOP) ou sur une autre erreur
+	switch {
+	case s.stopped.Load() || errors.Is(err, logo.ErrInterrompu):
+		s.setExitCode(130)
+	case err != nil && !errors.Is(err, logo.ErrQuitter):
+		s.setExitCode(1)
+	}
+	if msg != "" && s.errOut != nil {
+		s.errOut.write([]byte(msg + "\n"))
+	}
+	end := "FIN DU PROGRAMME : UNE TOUCHE POUR FERMER"
+	if s.getLang != nil && s.getLang() == "EN" {
+		end = "END OF PROGRAM: PRESS A KEY TO CLOSE"
+	}
+	s.Print(end)
+	s.waitClose.Store(true)
 }
 
 // nature d'une operation du journal graphique

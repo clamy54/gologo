@@ -1,12 +1,23 @@
 // commande gologo : l'interpreteur Logo dans une fenetre Gio.
 // gologo seul = plein ecran (Ctrl+Q pour sortir), -w pour une fenetre (dev),
-// -x pour forcer le dossier des exemples, -e pour demarrer en anglais
+// -x pour forcer le dossier des exemples, -e pour demarrer en anglais.
+// -file execute un fichier au demarrage, -d fixe le dossier de travail (par
+// defaut celui du fichier), -preview fait une fenetre jetable pour un editeur :
+// une touche ferme a la fin, code de sortie 0 ok / 1 erreur / 130 interrompu /
+// 2 usage, texte du programme sur la sortie standard, erreur sur stderr, et
+// une ligne STOP sur l'entree standard interrompt comme Ctrl+C
 package main
 
 import (
+	"bufio"
+	"bytes"
 	"flag"
+	"fmt"
+	"io"
 	"log"
 	"os"
+	"path/filepath"
+	"strings"
 	"time"
 
 	"gioui.org/app"
@@ -23,7 +34,30 @@ func main() {
 	exec := flag.String("exec", "", "ligne Logo exécutée au démarrage (démo/cours)")
 	exDir := flag.String("x", "", "dossier des exemples (force son emplacement)")
 	anglais := flag.Bool("e", false, "démarre en anglais (English) ; par défaut en français")
+	file := flag.String("file", "", "fichier Logo exécuté au démarrage")
+	dir := flag.String("d", "", "dossier de travail (défaut : celui de -file, sinon Documents/Logo)")
+	preview := flag.Bool("preview", false, "avec -file : une touche ferme la fenêtre à la fin, code de sortie")
+	version := flag.Bool("version", false, "affiche la version et quitte")
 	flag.Parse()
+	if *version {
+		fmt.Println(logo.Version)
+		return
+	}
+	if flag.NArg() > 0 || (*preview && *file == "") || (*file != "" && *exec != "") {
+		fmt.Fprintln(os.Stderr, "usage: gologo [-w] [-e] [-x dossier] [-d dossier] [-exec ligne | -file fichier [-preview]]")
+		os.Exit(2)
+	}
+	var src string
+	if *file != "" {
+		var err error
+		if src, err = readProgram(*file); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(2)
+		}
+		if *dir == "" {
+			*dir = filepath.Dir(*file)
+		}
+	}
 
 	// les 4 briques, puis on les relie
 	screen := render.New()
@@ -49,6 +83,30 @@ func main() {
 	screen.SetErrorText(interp.ErrorText)
 	interp.SetPager(screen.Page) // sortie longue facon "more"
 	screen.SetStartup(*exec)
+	if *file != "" { // meme vide : la preview doit finir comme les autres
+		screen.SetProgram(src, *preview)
+		if *preview {
+			ignoreSigpipe() // VS Code parti : la copie s'arrete, gologo continue
+			screen.SetEcho(os.Stdout, os.Stderr)
+			// une ligne STOP sur l'entree standard arrete le programme comme Ctrl+C
+			go func() {
+				sc := bufio.NewScanner(os.Stdin)
+				for sc.Scan() {
+					if strings.TrimSpace(sc.Text()) == "STOP" {
+						screen.RequestStop()
+					}
+				}
+			}()
+		}
+	}
+	if *dir != "" {
+		abs, err := filepath.Abs(*dir)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(2)
+		}
+		interp.SetWorkDir(abs)
+	}
 	if *exDir != "" {
 		interp.SetExamplesDir(*exDir) // -x force le dossier des exemples
 	}
@@ -79,7 +137,11 @@ func main() {
 
 	go func() {
 		w := new(app.Window)
-		w.Option(app.Title("GoLogo v" + logo.Version))
+		title := "GoLogo v" + logo.Version
+		if *file != "" {
+			title += " - " + filepath.Base(*file)
+		}
+		w.Option(app.Title(title))
 		if *fenetre {
 			// demarrer maximise : evite le clignotement de la barre de titre sous KWin
 			w.Option(app.Size(unit.Dp(render.ScreenW), unit.Dp(render.ScreenH)), app.Maximized.Option())
@@ -97,10 +159,31 @@ func main() {
 				log.Println("fermeture fichiers:", cerr)
 			}
 		}
+		screen.FlushEcho(time.Second)
 		if err != nil {
 			log.Fatal(err)
 		}
-		os.Exit(0) // la fenetre est morte, la tortue avec : RIP
+		os.Exit(screen.ExitCode()) // la fenetre est morte, la tortue avec : RIP
 	}()
 	app.Main()
+}
+
+// taille maximale du fichier de -file : comme un .GLG relu par RAMENE
+const maxProgram = 16 << 20
+
+// lit le fichier de -file : texte, sans BOM UTF-8
+func readProgram(path string) (string, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return "", err
+	}
+	defer f.Close()
+	data, err := io.ReadAll(io.LimitReader(f, maxProgram+1))
+	if err != nil {
+		return "", err
+	}
+	if len(data) > maxProgram {
+		return "", fmt.Errorf("%s : fichier trop gros", path)
+	}
+	return string(bytes.TrimPrefix(data, []byte{0xef, 0xbb, 0xbf})), nil
 }

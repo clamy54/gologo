@@ -307,6 +307,14 @@ func (s *Screen) handleInput(gtx layout.Context) {
 		if ke, ok := ev.(key.Event); ok { // suit l'etat manette (ne consomme pas l'evenement)
 			s.trackJoystick(ke)
 		}
+		if s.waitClose.Load() { // preview finie : une touche ferme
+			ke, isKey := ev.(key.Event)
+			_, isText := ev.(key.EditEvent)
+			if (isKey && ke.State == key.Press) || isText {
+				s.quit.Store(true)
+			}
+			continue
+		}
 		if s.pgActive.Load() { // navigateur d'aide : capte tout le clavier
 			s.helpKey(ev)
 			continue

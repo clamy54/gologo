@@ -73,7 +73,14 @@ cd src
 go build ./cmd/gologo
 ./gologo          # fullscreen (Ctrl+Q or BYE to quit)
 ./gologo -w       # windowed (development)
+./gologo -w -file prog.glg           # runs a file at startup (working folder: the file's)
+./gologo -w -file prog.glg -preview  # for an editor: a key closes the window at the end
 ```
+
+With `-preview`, the exit code is 0 (success), 1 (error) or 130 (interrupted),
+the program's text goes to the standard output and the error to the standard
+error, and a `STOP` line on the standard input interrupts the program like
+Ctrl+C. `-d folder` sets the working folder, `-version` prints the version.
 
 Helper build scripts (with the application icon) live in
 [`tools/build/`](tools/build); platform installers and packages live in
@@ -153,7 +160,15 @@ cd src
 go build ./cmd/gologo
 ./gologo          # plein écran (Ctrl+Q ou QUITTE pour sortir)
 ./gologo -w       # fenêtré (développement)
+./gologo -w -file prog.glg           # exécute un fichier au démarrage (dossier de travail : le sien)
+./gologo -w -file prog.glg -preview  # pour un éditeur : une touche ferme la fenêtre à la fin
 ```
+
+Avec `-preview`, le code de sortie vaut 0 (réussite), 1 (erreur) ou 130
+(interrompu), le texte du programme part sur la sortie standard et l'erreur sur
+la sortie d'erreur, et une ligne `STOP` sur l'entrée standard interrompt le
+programme comme Ctrl+C. `-d dossier` fixe le dossier de travail, `-version`
+affiche la version.
 
 Des scripts de compilation (avec l'icône de l'application) sont dans
 [`tools/build/`](tools/build) ; les installeurs et paquets par plateforme sont

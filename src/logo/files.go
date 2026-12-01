@@ -138,6 +138,63 @@ func fileBase(name string) string { return fileBaseExt(name, glgExt) }
 
 func hasGlgExt(name string) bool { return strings.HasSuffix(strings.ToUpper(name), glgExt) }
 
+// nom reel d'un fichier du dossier de travail, a la casse pres. la console met
+// tout en majuscules : sur un volume sensible a la casse (Linux, macOS parfois),
+// "INPUT.TXT" retrouve input.txt et "PROG" retrouve prog.glg. le nom exact passe
+// d'abord ; sinon on ne prend un nom voisin que s'il est seul a correspondre
+// (input.txt et INPUT.txt ensemble : on ne devine pas, le nom reste tel quel)
+func foldName(root *os.Root, name string) string {
+	if _, err := root.Lstat(name); err == nil || !errors.Is(err, fs.ErrNotExist) {
+		return name
+	}
+	parts := strings.Split(name, string(filepath.Separator))
+	dir := "."
+	for k, p := range parts {
+		next := filepath.Join(dir, p)
+		if _, err := root.Lstat(next); err != nil {
+			m, ok := foldEntry(root, dir, p)
+			if !ok {
+				if k == len(parts)-1 {
+					return next // fichier nouveau dans un dossier retrouve
+				}
+				return name
+			}
+			next = filepath.Join(dir, m)
+		}
+		dir = next
+	}
+	return dir
+}
+
+// l'entree de dir egale a name sans la casse, si elle est unique
+func foldEntry(root *os.Root, dir, name string) (string, bool) {
+	// non bloquant : un tube nomme a la place du dossier ne fige pas la lecture
+	d, err := root.OpenFile(dir, os.O_RDONLY|openNonBlock, 0)
+	if err != nil {
+		return "", false
+	}
+	defer d.Close()
+	if fi, err := d.Stat(); err != nil || !fi.IsDir() {
+		return "", false
+	}
+	found := ""
+	for {
+		ents, err := d.ReadDir(256)
+		for _, e := range ents {
+			if strings.EqualFold(e.Name(), name) {
+				if found != "" {
+					return "", false
+				}
+				found = e.Name()
+			}
+		}
+		if err != nil {
+			break
+		}
+	}
+	return found, found != ""
+}
+
 // lit en entier le fichier name de root, a condition que ce soit un fichier
 // ordinaire d'au plus max octets. un tube nomme ou un peripherique bloquerait la
 // lecture sans fin : on les refuse (avant d'ouvrir, puis sur le fichier ouvert)
@@ -291,6 +348,7 @@ func (i *Interp) saveWorkFile(name, ext string, write func(w io.Writer) error) e
 		return err
 	}
 	defer root.Close()
+	rel = foldName(root, rel) // reecrit prog.glg plutot que d'ajouter PROG.GLG
 	if i.streamOn(root, rel) != nil {
 		return errFichierOuvert // on n'ecrase pas un fichier en cours de lecture/ecriture
 	}
@@ -315,7 +373,7 @@ func (i *Interp) loadWorkFile(name string) ([]byte, error) {
 		return nil, err
 	}
 	defer root.Close()
-	return readSource(root, rel)
+	return readSource(root, foldName(root, rel))
 }
 
 func (i *Interp) registerFiles() {
@@ -437,6 +495,7 @@ func (i *Interp) registerFiles() {
 			return err
 		}
 		defer root.Close()
+		rel = foldName(root, rel)
 		if in.streamOn(root, rel) != nil {
 			return errFichierOuvert
 		}

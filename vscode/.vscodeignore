@@ -1,0 +1,6 @@
+src/**
+out/test/**
+tsconfig.json
+.gitignore
+node_modules/**
+**/*.map

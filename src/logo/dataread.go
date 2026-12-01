@@ -34,7 +34,7 @@ func (i *Interp) readTextFile(nameVal Value) (string, error) {
 		return "", err
 	}
 	defer root.Close()
-	data, err := readRegular(root, rel, maxDataBytes)
+	data, err := readRegular(root, foldName(root, rel), maxDataBytes)
 	if err != nil {
 		return "", err
 	}

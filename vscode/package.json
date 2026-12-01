@@ -1,0 +1,183 @@
+{
+  "name": "gologo",
+  "displayName": "GoLogo",
+  "description": "%ext.description%",
+  "version": "0.1.0",
+  "publisher": "clamy54",
+  "license": "GPL-2.0-only",
+  "icon": "images/gologo.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/clamy54/gologo"
+  },
+  "homepage": "https://gologo.be-root.com/",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "logo",
+    "gologo",
+    "turtle",
+    "tortue"
+  ],
+  "main": "./out/extension.js",
+  "l10n": "./l10n",
+  "capabilities": {
+    "virtualWorkspaces": false,
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "%untrusted.description%"
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "gologo",
+        "aliases": [
+          "GoLogo",
+          "gologo"
+        ],
+        "extensions": [
+          ".glg"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./images/gologo.png",
+          "dark": "./images/gologo.png"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "gologo",
+        "scopeName": "source.gologo",
+        "path": "./syntaxes/gologo.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "gologo.run",
+        "title": "%cmd.run%",
+        "category": "GoLogo",
+        "icon": "$(play)",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "gologo.stop",
+        "title": "%cmd.stop%",
+        "category": "GoLogo",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "gologo.uppercase",
+        "title": "%cmd.uppercase%",
+        "category": "GoLogo"
+      }
+    ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "gologo.run",
+          "when": "editorLangId == gologo",
+          "group": "navigation@1"
+        },
+        {
+          "command": "gologo.stop",
+          "when": "editorLangId == gologo && gologo.running",
+          "group": "navigation@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "gologo.run",
+          "when": "editorLangId == gologo"
+        },
+        {
+          "command": "gologo.stop",
+          "when": "gologo.running"
+        },
+        {
+          "command": "gologo.uppercase",
+          "when": "editorLangId == gologo"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "gologo.run",
+        "key": "f5",
+        "when": "editorLangId == gologo && !inDebugMode"
+      },
+      {
+        "command": "gologo.stop",
+        "key": "shift+f5",
+        "when": "gologo.running && !inDebugMode"
+      }
+    ],
+    "configuration": {
+      "title": "GoLogo",
+      "properties": {
+        "gologo.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "%cfg.path%"
+        },
+        "gologo.workDir": {
+          "type": "string",
+          "enum": [
+            "file",
+            "workspace"
+          ],
+          "enumDescriptions": [
+            "%cfg.workDir.file%",
+            "%cfg.workDir.workspace%"
+          ],
+          "default": "file",
+          "markdownDescription": "%cfg.workDir%"
+        },
+        "gologo.language": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "fr",
+            "en"
+          ],
+          "enumDescriptions": [
+            "%cfg.language.auto%",
+            "%cfg.language.fr%",
+            "%cfg.language.en%"
+          ],
+          "default": "auto",
+          "markdownDescription": "%cfg.language%"
+        },
+        "gologo.codeLens": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%cfg.codeLens%"
+        },
+        "gologo.uppercaseOnSave": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%cfg.uppercaseOnSave%"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p .",
+    "watch": "tsc -watch -p .",
+    "test": "npm run compile && node --test out/test/*.test.js",
+    "package": "node -e \"require('fs').copyFileSync('../LICENSE','LICENSE')\" && vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "~1.90.0",
+    "@vscode/vsce": "^3.2.0",
+    "typescript": "^5.4.0"
+  }
+}

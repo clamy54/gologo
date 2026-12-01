@@ -1,0 +1,19 @@
+{
+  "Running a program is disabled until this folder is trusted.": "L'exécution d'un programme est désactivée tant que ce dossier n'est pas approuvé.",
+  "Save": "Enregistrer",
+  "Save the file before running it.": "Enregistrez le fichier avant de l'exécuter.",
+  "GoLogo can only run a file stored on this computer.": "GoLogo ne peut exécuter qu'un fichier enregistré sur cet ordinateur.",
+  "Cannot start GoLogo: {0}": "Impossible de lancer GoLogo : {0}",
+  "— program finished": "— programme terminé",
+  "— program interrupted": "— programme interrompu",
+  "— error: {0}": "— erreur : {0}",
+  "— GoLogo closed (code {0})": "— GoLogo fermé (code {0})",
+  "GoLogo: program stopped — press a key in its window to close it, or Stop again.": "GoLogo : programme arrêté — appuyez sur une touche dans sa fenêtre pour la fermer, ou cliquez de nouveau sur Arrêter.",
+  "Choose the executable": "Choisir l'exécutable",
+  "Download GoLogo": "Télécharger GoLogo",
+  "GoLogo was not found on this computer.": "GoLogo est introuvable sur cet ordinateur.",
+  "The GoLogo executable set in the settings does not exist: {0}": "L'exécutable GoLogo indiqué dans les réglages n'existe pas : {0}",
+  "This GoLogo is too old to be run from VS Code: version 3.2 or later is needed ({0}).": "Ce GoLogo est trop ancien pour être lancé depuis VS Code : il faut la version 3.2 ou plus ({0}).",
+  "Run": "Exécuter",
+  "Run {0}": "Exécuter {0}"
+}
