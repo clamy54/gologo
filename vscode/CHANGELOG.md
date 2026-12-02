@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+- The Run button in the editor title bar works again.
+
 ## 0.1.2
 
 - Highlighting: a music note with a sharp or flat (`RE<#`, `MI<b`) is one word, not

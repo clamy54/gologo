@@ -24,7 +24,9 @@ export function activate(ctx: vscode.ExtensionContext): void {
   output = vscode.window.createOutputChannel('GoLogo');
   ctx.subscriptions.push(
     output,
-    vscode.commands.registerCommand('gologo.run', (uri?: vscode.Uri, proc?: string) => run(uri, proc)),
+    // le bouton de la barre de titre passe (uri, { groupId })
+    vscode.commands.registerCommand('gologo.run', (uri?: unknown, proc?: unknown) =>
+      run(uri instanceof vscode.Uri ? uri : undefined, typeof proc === 'string' ? proc : undefined)),
     vscode.commands.registerCommand('gologo.stop', stop),
     vscode.commands.registerCommand('gologo.uppercase', uppercase),
     vscode.languages.registerCodeLensProvider({ language: 'gologo' }, new Lenses()),
