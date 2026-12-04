@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // operations, reporters tortue et formes speciales (POUR, SI, STOP, RENDS, LOGO,
@@ -316,7 +317,7 @@ func (i *Interp) registerOperations() {
 		case KArray:
 			return NumberValue(float64(len(a[0].Arr.Items))), nil
 		default:
-			return NumberValue(float64(len([]rune(a[0].String())))), nil
+			return NumberValue(float64(nbCar(a[0].String()))), nil
 		}
 	}, "COMPTE")
 
@@ -344,11 +345,11 @@ func (i *Interp) registerOperations() {
 			}
 			return arr.Items[idx], nil
 		}
-		r := []rune(a[1].String()) // sinon : n-ieme caractere du mot
-		if k < 1 || k > len(r) {
+		c, ok := carA(a[1].String(), k) // sinon : n-ieme caractere du mot
+		if !ok {
 			return Value{}, fmt.Errorf("PAS ASSEZ D'ELEMENTS POUR ITEM")
 		}
-		return WordValue(string(r[k-1])), nil
+		return WordValue(c), nil
 	}, "ITEM")
 
 	// PIOCHE liste-ou-mot : un membre (ou caractere) tire au hasard (PICK FMSLogo)
@@ -362,11 +363,13 @@ func (i *Interp) registerOperations() {
 			}
 			return datumToValue(a[0].List[in.randN(len(a[0].List))])
 		}
-		r := []rune(a[0].String())
-		if len(r) == 0 {
-			return Value{}, &badData{a[0].String()}
+		w := a[0].String()
+		n := nbCar(w)
+		if n == 0 {
+			return Value{}, &badData{w}
 		}
-		return WordValue(string(r[in.randN(len(r))])), nil
+		c, _ := carA(w, in.randN(n)+1)
+		return WordValue(c), nil
 	}, "PIOCHE")
 
 	// mots et listes : construire (variadique entre parentheses)
@@ -971,14 +974,11 @@ func firstLast(v Value, first bool) (Value, error) {
 		}
 		return datumToValue(v.List[len(v.List)-1])
 	default:
-		r := []rune(v.String())
-		if len(r) == 0 {
+		c, ok := bordCar(v.String(), first)
+		if !ok {
 			return Value{}, fmt.Errorf("PREM/DER N'AIME PAS LE MOT VIDE")
 		}
-		if first {
-			return WordValue(string(r[0])), nil
-		}
-		return WordValue(string(r[len(r)-1])), nil
+		return WordValue(c), nil
 	}
 }
 
@@ -997,14 +997,23 @@ func butFirstLast(v Value, first bool) (Value, error) {
 		}
 		return ListValue(append([]Datum{}, v.List[:len(v.List)-1]...)), nil
 	default:
-		r := []rune(v.String())
-		if len(r) == 0 {
+		w := v.String()
+		if w == "" {
 			return Value{}, fmt.Errorf("SP/SD N'AIME PAS LE MOT VIDE")
 		}
-		if first {
-			return WordValue(string(r[1:])), nil
+		if !utf8.ValidString(w) { // octets invalides : reecrits en U+FFFD comme avant
+			r := []rune(w)
+			if first {
+				return WordValue(string(r[1:])), nil
+			}
+			return WordValue(string(r[:len(r)-1])), nil
 		}
-		return WordValue(string(r[:len(r)-1])), nil
+		if first { // sous-chaine du mot : ni copie ni conversion
+			_, n := utf8.DecodeRuneInString(w)
+			return WordValue(w[n:]), nil
+		}
+		_, n := utf8.DecodeLastRuneInString(w)
+		return WordValue(w[:len(w)-n]), nil
 	}
 }
 

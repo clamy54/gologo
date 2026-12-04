@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 )
 
 // primitives de manipulation de chaines (et de listes) ajoutees en v2.0.
@@ -148,14 +149,24 @@ func member(thing1, thing2 Value) (Value, error) {
 		return ListValue(nil), nil
 	}
 	// sur un mot : on cherche un caractere (comme MEMBRE? cote FMSLogo)
-	r1 := []rune(thing1.String())
-	if len(r1) != 1 {
+	s1 := thing1.String()
+	if utf8.RuneCountInString(s1) != 1 {
 		return WordValue(""), nil
 	}
-	r2 := []rune(thing2.String())
-	for idx, c := range r2 {
-		if strings.EqualFold(string(c), string(r1[0])) {
-			return WordValue(string(r2[idx:])), nil
+	c1, _ := utf8.DecodeRuneInString(s1)
+	w := thing2.String()
+	if !utf8.ValidString(w) { // octets invalides : reecrits en U+FFFD comme avant
+		r2 := []rune(w)
+		for idx, c := range r2 {
+			if strings.EqualFold(string(c), string(c1)) {
+				return WordValue(string(r2[idx:])), nil
+			}
+		}
+		return WordValue(""), nil
+	}
+	for idx, c := range w { // idx : rang en octets, la fin du mot sans copie
+		if c == c1 || strings.EqualFold(string(c), string(c1)) {
+			return WordValue(w[idx:]), nil
 		}
 	}
 	return WordValue(""), nil
