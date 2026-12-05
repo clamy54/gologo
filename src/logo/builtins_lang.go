@@ -216,14 +216,15 @@ func (i *Interp) registerOperations() {
 		}
 		return intResult(new(big.Int).Xor(bx, by)), nil
 	}, "OUEX")
-	// VERSBASE n base : ecrit l'entier n dans la base donnee (2 a 36)
-	op(2, func(in *Interp, a []Value) (Value, error) {
+	// VERSBASE n base : ecrit l'entier n dans la base donnee (2 a 36).
+	// (VERSBASE n base largeur) : au moins largeur chiffres, zeros a gauche
+	vop(2, func(in *Interp, a []Value) (Value, error) {
 		base, err := baseArg(a[1])
 		if err != nil {
 			return Value{}, err
 		}
-		return toBaseWord(a[0], base)
-	}, "VERSBASE")
+		return toBaseWord(a[0], base, a[2:]...)
+	}, "VERSBASE").argRange(2, 3)
 	// DEPUISBASE mot base : lit le mot comme un nombre ecrit dans cette base
 	op(2, func(in *Interp, a []Value) (Value, error) {
 		base, err := baseArg(a[1])
@@ -240,9 +241,10 @@ func (i *Interp) registerOperations() {
 		}
 		return intResult(z), nil
 	}, "DEPUISBASE")
-	// raccourcis "kid-friendly" : montre un nombre en hexa ou en binaire
-	op(1, func(in *Interp, a []Value) (Value, error) { return toBaseWord(a[0], 16) }, "HEXA")
-	op(1, func(in *Interp, a []Value) (Value, error) { return toBaseWord(a[0], 2) }, "BINAIRE")
+	// raccourcis : hexa, octal, binaire ; (HEXA n largeur) comme VERSBASE
+	vop(1, func(in *Interp, a []Value) (Value, error) { return toBaseWord(a[0], 16, a[1:]...) }, "HEXA").argRange(1, 2)
+	vop(1, func(in *Interp, a []Value) (Value, error) { return toBaseWord(a[0], 8, a[1:]...) }, "OCTAL").argRange(1, 2)
+	vop(1, func(in *Interp, a []Value) (Value, error) { return toBaseWord(a[0], 2, a[1:]...) }, "BINAIRE").argRange(1, 2)
 
 	// comparaisons
 	op(2, func(in *Interp, a []Value) (Value, error) {
@@ -858,13 +860,32 @@ func baseArg(v Value) (int, error) {
 	return b, nil
 }
 
-// ecrit l'entier v dans la base donnee, en majuscules (FF plutot que ff)
-func toBaseWord(v Value, base int) (Value, error) {
+// largeur demandee au plus : borne la taille du mot rendu
+const maxLargeurBase = 10000
+
+// ecrit l'entier v dans la base donnee, en majuscules (FF plutot que ff).
+// largeur optionnelle : nombre minimal de chiffres, signe non compte
+func toBaseWord(v Value, base int, largeur ...Value) (Value, error) {
 	b, ok := asIntOperand(v)
 	if !ok {
 		return Value{}, nAimePas(v)
 	}
-	return WordValue(strings.ToUpper(b.Text(base))), nil
+	s := strings.ToUpper(b.Text(base))
+	if len(largeur) == 0 {
+		return WordValue(s), nil
+	}
+	n, err := intArg(largeur[0])
+	if err != nil || n < 0 || n > maxLargeurBase {
+		return Value{}, nAimePas(largeur[0])
+	}
+	signe := ""
+	if strings.HasPrefix(s, "-") {
+		signe, s = "-", s[1:]
+	}
+	if len(s) < n {
+		s = strings.Repeat("0", n-len(s)) + s
+	}
+	return WordValue(signe + s), nil
 }
 
 func twoNums(a []Value) (float64, float64, error) {

@@ -1642,6 +1642,36 @@ ECRIS TRIE [3 1 2] [0 - :?]    ; → 1 2 3, puis erreur : QUE FAIRE DE [0 - :?]<
 <span class="kw">ECRIS</span> <span class="kw">ETBIT</span> <span class="num">12</span> <span class="num">10</span>       <span class="cmt">; → 8</span>
 <span class="kw">ECRIS</span> <span class="kw">DECALE</span> <span class="num">1</span> <span class="num">10</span>       <span class="cmt">; → 1024</span></code></pre>
 
+  <h3 id="bases">Changer de base&nbsp;: binaire, octal, hexadécimal</h3>
+
+  <p>Nous comptons en base 10, avec dix chiffres. L'ordinateur compte en base 2 (le
+  binaire), avec seulement 0 et 1. Les programmeurs écrivent aussi en base 16
+  (l'hexadécimal, chiffres 0 à 9 puis A à F) ou en base 8 (l'octal), plus courtes à
+  lire. <code>BINAIRE</code>, <code>OCTAL</code> et <code>HEXA</code> écrivent un entier
+  dans ces bases, <code>VERSBASE</code> dans n'importe quelle base de 2 à 36, et
+  <code>DEPUISBASE</code> fait le chemin inverse&nbsp;:</p>
+
+  <pre><code><span class="kw">ECRIS</span> <span class="kw">BINAIRE</span> <span class="num">10</span>                       <span class="cmt">; → 1010</span>
+<span class="kw">ECRIS</span> <span class="kw">OCTAL</span> <span class="num">493</span>                        <span class="cmt">; → 755</span>
+<span class="kw">ECRIS</span> <span class="kw">HEXA</span> <span class="num">255</span>                         <span class="cmt">; → FF</span>
+<span class="kw">ECRIS</span> <span class="kw">VERSBASE</span> <span class="num">35</span> <span class="num">36</span>                   <span class="cmt">; → Z</span>
+<span class="kw">ECRIS</span> <span class="kw">DEPUISBASE</span> <span class="str">"FF</span> <span class="num">16</span>                <span class="cmt">; → 255</span>
+<span class="kw">ECRIS</span> <span class="kw">HEXA</span> <span class="kw">DEPUISBASE</span> <span class="str">"11111111</span> <span class="num">2</span>     <span class="cmt">; → FF : du binaire à l'hexadécimal</span></code></pre>
+
+  <p>Entre parenthèses, une donnée de plus fixe le nombre minimal de chiffres, complété
+  par des zéros à gauche. Pratique pour montrer un octet entier, ou aligner une
+  table&nbsp;:</p>
+
+  <pre><code><span class="kw">ECRIS</span> ( <span class="kw">BINAIRE</span> <span class="num">5</span> <span class="num">8</span> )                  <span class="cmt">; → 00000101</span>
+<span class="kw">REPETEPOUR</span> [ I <span class="num">0</span> <span class="num">15</span> ] [ <span class="kw">ECRIS</span> ( <span class="kw">PHRASE</span> ( <span class="kw">VERSBASE</span> <span class="var">:I</span> <span class="num">10</span> <span class="num">2</span> ) ( <span class="kw">BINAIRE</span> <span class="var">:I</span> <span class="num">4</span> ) <span class="kw">HEXA</span> <span class="var">:I</span> ) ]
+<span class="cmt">; → 00 0000 0</span>
+<span class="cmt">;   01 0001 1</span>
+<span class="cmt">;   ...</span>
+<span class="cmt">;   15 1111 F</span></code></pre>
+
+  <p>Un nombre plus long que la largeur n'est jamais coupé&nbsp;: <code>(HEXA 4096
+  2)</code> donne <code>1000</code>.</p>
+
   <h3 id="temps">Mesurer le temps</h3>
 
   <p><code>MILLISECONDES</code> donne le nombre de millisecondes (millièmes de seconde)

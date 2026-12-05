@@ -17,7 +17,7 @@ var categExtension = map[string]bool{
 	"ARCTAN": true, "EXP": true, "LN": true, "LOG10": true, "MODULO": true,
 	"VALABS": true, "ARRONDI": true, "TRONQUE": true, "MOINS": true,
 	"PUISSANCE": true, "INVERSE": true, "PI": true, "TANGENTE": true, "OUEX": true,
-	"VERSBASE": true, "DEPUISBASE": true, "HEXA": true, "BINAIRE": true,
+	"VERSBASE": true, "DEPUISBASE": true, "HEXA": true, "OCTAL": true, "BINAIRE": true,
 	"DEVELOPPE": true, "FACTORISE": true, "RESOUS": true, "EVALUE": true,
 	"MAJUSCULE": true, "MINUSCULE": true, "TRIE": true, "MONTRE": true,
 	"LISMOT": true, "LOCAL": true, "COMPTEUR": true, "ATTENDS": true,

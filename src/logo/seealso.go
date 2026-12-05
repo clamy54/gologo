@@ -211,10 +211,11 @@ var voirAussi = map[string][]string{
 	"DECALE":     {"ETBIT", "BINAIRE"},
 	"PGCD":       {"PPCM", "RESTE"},
 	"PPCM":       {"PGCD"},
-	"VERSBASE":   {"DEPUISBASE", "HEXA", "BINAIRE"},
-	"DEPUISBASE": {"VERSBASE", "HEXA", "BINAIRE"},
-	"HEXA":       {"BINAIRE", "VERSBASE", "DEPUISBASE"},
-	"BINAIRE":    {"HEXA", "VERSBASE", "DEPUISBASE"},
+	"VERSBASE":   {"DEPUISBASE", "HEXA", "OCTAL", "BINAIRE"},
+	"DEPUISBASE": {"VERSBASE", "HEXA", "OCTAL", "BINAIRE"},
+	"HEXA":       {"OCTAL", "BINAIRE", "VERSBASE", "DEPUISBASE"},
+	"OCTAL":      {"HEXA", "BINAIRE", "VERSBASE", "DEPUISBASE"},
+	"BINAIRE":    {"HEXA", "OCTAL", "VERSBASE", "DEPUISBASE"},
 
 	// combinaisons, ensembles nommes, recherche estimee, temps
 	"MILLISECONDES":    {"CHRONOMETRE", "DUREEHMS", "TEXTEDUREE", "HEURE"},

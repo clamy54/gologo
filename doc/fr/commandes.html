@@ -1851,40 +1851,66 @@ ECRIS ( PPCM [ 4 6 10 ] )
     <div class="cmd-header"><span class="cmd-name">VERSBASE</span> <span class="cmd-params">n base</span><span class="cmd-kind">opération</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : TOBASE</div>
-      <p>Écrit l&#39;entier n dans la base donnée (2 à 36), en majuscules : VERSBASE 255 16 donne FF. Voir HEXA et BINAIRE pour les cas courants.</p>
+      <p>Écrit l&#39;entier n dans la base donnée (2 à 36), en majuscules : VERSBASE 255 16 donne FF. Avec une troisième donnée, entre parenthèses, (VERSBASE n base largeur) écrit au moins largeur chiffres en complétant par des zéros à gauche : (VERSBASE 5 2 8) donne 00000101. Un nombre plus long n&#39;est jamais coupé ; le signe d&#39;un nombre négatif ne compte pas dans la largeur. Pour relire le mot, voir DEPUISBASE ; pour les cas courants, HEXA, OCTAL et BINAIRE.</p>
       <div class="cmd-example"><pre><code>ECRIS VERSBASE 255 16
-  -&gt; FF</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-depuisbase">DEPUISBASE</a> <a href="#cmd-hexa">HEXA</a> <a href="#cmd-binaire">BINAIRE</a></div>
+  -&gt; FF
+ECRIS VERSBASE 255 8
+  -&gt; 377
+ECRIS ( VERSBASE 5 2 8 )
+  -&gt; 00000101</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-depuisbase">DEPUISBASE</a> <a href="#cmd-hexa">HEXA</a> <a href="#cmd-octal">OCTAL</a> <a href="#cmd-binaire">BINAIRE</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-depuisbase">
     <div class="cmd-header"><span class="cmd-name">DEPUISBASE</span> <span class="cmd-params">mot base</span><span class="cmd-kind">opération</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : FROMBASE</div>
-      <p>Lit le mot comme un nombre écrit dans la base donnée (2 à 36) et retourne sa valeur : DEPUISBASE &#34;FF 16 donne 255.</p>
+      <p>Lit le mot comme un nombre écrit dans la base donnée (2 à 36) et retourne sa valeur : DEPUISBASE &#34;FF 16 donne 255. Majuscules et minuscules sont acceptées, les zéros à gauche ignorés. Pour passer d&#39;une base à une autre, combinez : HEXA DEPUISBASE &#34;11111111 2 donne FF.</p>
       <div class="cmd-example"><pre><code>ECRIS DEPUISBASE &#34;FF 16
-  -&gt; 255</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-versbase">VERSBASE</a> <a href="#cmd-hexa">HEXA</a> <a href="#cmd-binaire">BINAIRE</a></div>
+  -&gt; 255
+ECRIS DEPUISBASE &#34;777 8
+  -&gt; 511
+ECRIS DEPUISBASE &#34;00000101 2
+  -&gt; 5</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-versbase">VERSBASE</a> <a href="#cmd-hexa">HEXA</a> <a href="#cmd-octal">OCTAL</a> <a href="#cmd-binaire">BINAIRE</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-hexa">
     <div class="cmd-header"><span class="cmd-name">HEXA</span> <span class="cmd-params">n</span><span class="cmd-kind">opération</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : HEX</div>
-      <p>Montre l&#39;entier n en hexadécimal (base 16). Raccourci de VERSBASE n 16.</p>
+      <p>Montre l&#39;entier n en hexadécimal (base 16, chiffres 0 à 9 puis A à F). Raccourci de VERSBASE n 16. (HEXA n largeur) écrit au moins largeur chiffres, avec des zéros à gauche : (HEXA 10 2) donne 0A. Pour revenir en décimal : DEPUISBASE &#34;FF 16.</p>
       <div class="cmd-example"><pre><code>ECRIS HEXA 255
-  -&gt; FF</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-binaire">BINAIRE</a> <a href="#cmd-versbase">VERSBASE</a> <a href="#cmd-depuisbase">DEPUISBASE</a></div>
+  -&gt; FF
+ECRIS ( HEXA 10 2 )
+  -&gt; 0A</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-octal">OCTAL</a> <a href="#cmd-binaire">BINAIRE</a> <a href="#cmd-versbase">VERSBASE</a> <a href="#cmd-depuisbase">DEPUISBASE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-octal">
+    <div class="cmd-header"><span class="cmd-name">OCTAL</span> <span class="cmd-params">n</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : OCT</div>
+      <p>Montre l&#39;entier n en octal (base 8, chiffres 0 à 7). Raccourci de VERSBASE n 8. (OCTAL n largeur) écrit au moins largeur chiffres, avec des zéros à gauche : (OCTAL 7 3) donne 007. Pour revenir en décimal : DEPUISBASE &#34;755 8. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>ECRIS OCTAL 8
+  -&gt; 10
+ECRIS OCTAL 493
+  -&gt; 755
+ECRIS ( OCTAL 7 3 )
+  -&gt; 007</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-hexa">HEXA</a> <a href="#cmd-binaire">BINAIRE</a> <a href="#cmd-versbase">VERSBASE</a> <a href="#cmd-depuisbase">DEPUISBASE</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-binaire">
     <div class="cmd-header"><span class="cmd-name">BINAIRE</span> <span class="cmd-params">n</span><span class="cmd-kind">opération</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : BIN</div>
-      <p>Montre l&#39;entier n en binaire (base 2). Raccourci de VERSBASE n 2.</p>
+      <p>Montre l&#39;entier n en binaire (base 2, chiffres 0 et 1). Raccourci de VERSBASE n 2. (BINAIRE n largeur) écrit au moins largeur chiffres, avec des zéros à gauche : (BINAIRE 5 8) donne 00000101, un octet. Pour revenir en décimal : DEPUISBASE &#34;101 2.</p>
       <div class="cmd-example"><pre><code>ECRIS BINAIRE 10
-  -&gt; 1010</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-hexa">HEXA</a> <a href="#cmd-versbase">VERSBASE</a> <a href="#cmd-depuisbase">DEPUISBASE</a></div>
+  -&gt; 1010
+ECRIS ( BINAIRE 5 8 )
+  -&gt; 00000101</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-hexa">HEXA</a> <a href="#cmd-octal">OCTAL</a> <a href="#cmd-versbase">VERSBASE</a> <a href="#cmd-depuisbase">DEPUISBASE</a></div>
     </div>
   </div>
 
@@ -2676,7 +2702,7 @@ VOLUME 30</code></pre></div>
       <div class="cmd-aliases">Origine : Logo SOLI  ·  Alias : CONTENTS</div>
       <p>Retourne la liste de tous les mots connus (procédures et noms).</p>
       <div class="cmd-example"><pre><code>ECRIS CONTENU
-  -&gt; .CHB .DEP .EFT .EXA .RES .ROUT .SER ACCESSIBLES ACTUALISE AIDE AJOUTE AJOUTEENSEMBLE ANGLAIS ANIME APPLIQUE ARC ARCTAN ARRONDI ASCII ATAN ATTENDS AV AVANCE AVANT? BC BC? BINAIRE BOUTON? CADENCE CAP CAR CATALOGUE CATALOGUEEX CC CERCLE CF CHARGE CHARGEEX CHEMIN CHEMINCOUT CHEMINESTIME CHOSE CHRONOMETRE CLOS COLLISION? COMPTE COMPTEUR CONTACT CONTACT? CONTENU COPIE COPIETABLEAU COS COSINUS CR CT DANSENSEMBLE? DATE DECALE DECOUPE DEF DEFILE DEFINIS DEFSPRITE DEMANDE DEPILE DEPUISBASE DER DERNIER DETRUIS DEVELOPPE DIF DIFF DISTANCE DISTORTUE DIV DIVISE DONNE DONNEPROP DUREE DUREEHMS EC ECH ECRIS ED EFN EFP EFPROP EGAL? EMPILE ENFILE ENR ENSEMBLE ENT ENTIERS ENTREE ET ETBIT ETIQUETTE EVALUE EXEC EXECRESULTAT EXP EXPLORES FACTORISE FAUX FCAP FCB FCC FCFG FCFT FCR FCT FCURS FECH FEN FERME FERMETOUT FICHIERVERSTABLEAU FILTRE FIN FINFICHIER? FINLIGNE FIXE FIXEECRITURE FIXEFINLIGNE FIXEITEM FIXEITEMMD FIXELECTURE FIXEPOSECRITURE FIXEPOSLECTURE FIXETAILLECRAYON FIXETORTUE FLECTEUR FLI FLUXECRITURE FLUXLECTURE FORMATE FPOS FR FRANCAIS FREQUENCES FXY HASARD HEURE HEXA IM IMNS IMTOUT IMTS INIT INTERVALLE INVERSE ITEM ITEMMD JOUE LANCE LANGUE LC LECTEUR LIS LISCAR LISCARS LISFICHIER LISLIGNE LISMOT LISTE LISTE? LISTEPROP LISTEVERSTABLEAU LL LN LOCAL LOG10 LOGO MAJUSCULE MANETTE MAX MAXIMUM MD ME MEMBRE MEMBRE? MEMORISE METSDERNIER METSPREMIER MILLISECONDES MIN MINIMUM MINUSCULE MODULO MOINS MONTRE MOT MOT? MP MT NBTORTUES NETTOIE NOM? NOMBRE? NON NONBIT OCTAVE ORDONNE ORIGINE OTE OTETOUT OU OUBIT OUEX OUVREAJOUT OUVREECRITURE OUVRELECTURE OUVREMAJ PAIRES PGCD PH PHRASE PI PIEGE PIOCHE PLACE PLG? PLP? POINT POS POSECRITURE POSITION POSITIONS POSLECTURE POSOPT POUR POURCHAQUE PPCM PREM PREMIER PRIM? PROC? PROD PRODUIT PRODUITCARTESIEN PROP PUISSANCE QUITTE QUITTER QUOT RAC RACINE RAMENE RAMENEEX RAZ RC RE RECULE RECYCLE REDUIS REGLE REGROUPE REMPLACE REMPLIS RENDS REPETE REPETEPOUR RESOUDS RESOUS RESTE RET RETOURNE ROGNE ROGNEDEBUT ROGNEFIN SANSDOUBLONS SAUFDERNIER SAUFPREMIER SAUVE SAUVED SAUVEPNG SCENE SD SI SIFAUX SIN SINUS SISINON SIVRAI SOMME SORS SORTIE SOURISPOS SOURISPRESSEE SOUSCHAINE? SP SPRITE STOP STOPANIME STOPTOUT SUBSTITUE SUIVANT TABLEAU TABLEAU? TABLEAUMD TABLEAUVERSLISTE TAILLEENSEMBLE TAN TANGENTE TANTQUE TAPE TD TEMPO TESTE TEXTE TEXTEDUREE TG TIMBRE TORTUE TOUCHE? TOURNEDROITE TOURNEGAUCHE TOUSOUVERTS TRANCHE TRIE TRONQUE TROUVE VALABS VE VERSBASE VERSCAP VIDE? VIDEENSEMBLE VIDEMEMO VISIBLE? VOISINAGE VOISINS VOLUME VRAI VT XCOR YCOR</code></pre></div>
+  -&gt; .CHB .DEP .EFT .EXA .RES .ROUT .SER ACCESSIBLES ACTUALISE AIDE AJOUTE AJOUTEENSEMBLE ANGLAIS ANIME APPLIQUE ARC ARCTAN ARRONDI ASCII ATAN ATTENDS AV AVANCE AVANT? BC BC? BINAIRE BOUTON? CADENCE CAP CAR CATALOGUE CATALOGUEEX CC CERCLE CF CHARGE CHARGEEX CHEMIN CHEMINCOUT CHEMINESTIME CHOSE CHRONOMETRE CLOS COLLISION? COMPTE COMPTEUR CONTACT CONTACT? CONTENU COPIE COPIETABLEAU COS COSINUS CR CT DANSENSEMBLE? DATE DECALE DECOUPE DEF DEFILE DEFINIS DEFSPRITE DEMANDE DEPILE DEPUISBASE DER DERNIER DETRUIS DEVELOPPE DIF DIFF DISTANCE DISTORTUE DIV DIVISE DONNE DONNEPROP DUREE DUREEHMS EC ECH ECRIS ED EFN EFP EFPROP EGAL? EMPILE ENFILE ENR ENSEMBLE ENT ENTIERS ENTREE ET ETBIT ETIQUETTE EVALUE EXEC EXECRESULTAT EXP EXPLORES FACTORISE FAUX FCAP FCB FCC FCFG FCFT FCR FCT FCURS FECH FEN FERME FERMETOUT FICHIERVERSTABLEAU FILTRE FIN FINFICHIER? FINLIGNE FIXE FIXEECRITURE FIXEFINLIGNE FIXEITEM FIXEITEMMD FIXELECTURE FIXEPOSECRITURE FIXEPOSLECTURE FIXETAILLECRAYON FIXETORTUE FLECTEUR FLI FLUXECRITURE FLUXLECTURE FORMATE FPOS FR FRANCAIS FREQUENCES FXY HASARD HEURE HEXA IM IMNS IMTOUT IMTS INIT INTERVALLE INVERSE ITEM ITEMMD JOUE LANCE LANGUE LC LECTEUR LIS LISCAR LISCARS LISFICHIER LISLIGNE LISMOT LISTE LISTE? LISTEPROP LISTEVERSTABLEAU LL LN LOCAL LOG10 LOGO MAJUSCULE MANETTE MAX MAXIMUM MD ME MEMBRE MEMBRE? MEMORISE METSDERNIER METSPREMIER MILLISECONDES MIN MINIMUM MINUSCULE MODULO MOINS MONTRE MOT MOT? MP MT NBTORTUES NETTOIE NOM? NOMBRE? NON NONBIT OCTAL OCTAVE ORDONNE ORIGINE OTE OTETOUT OU OUBIT OUEX OUVREAJOUT OUVREECRITURE OUVRELECTURE OUVREMAJ PAIRES PGCD PH PHRASE PI PIEGE PIOCHE PLACE PLG? PLP? POINT POS POSECRITURE POSITION POSITIONS POSLECTURE POSOPT POUR POURCHAQUE PPCM PREM PREMIER PRIM? PROC? PROD PRODUIT PRODUITCARTESIEN PROP PUISSANCE QUITTE QUITTER QUOT RAC RACINE RAMENE RAMENEEX RAZ RC RE RECULE RECYCLE REDUIS REGLE REGROUPE REMPLACE REMPLIS RENDS REPETE REPETEPOUR RESOUDS RESOUS RESTE RET RETOURNE ROGNE ROGNEDEBUT ROGNEFIN SANSDOUBLONS SAUFDERNIER SAUFPREMIER SAUVE SAUVED SAUVEPNG SCENE SD SI SIFAUX SIN SINUS SISINON SIVRAI SOMME SORS SORTIE SOURISPOS SOURISPRESSEE SOUSCHAINE? SP SPRITE STOP STOPANIME STOPTOUT SUBSTITUE SUIVANT TABLEAU TABLEAU? TABLEAUMD TABLEAUVERSLISTE TAILLEENSEMBLE TAN TANGENTE TANTQUE TAPE TD TEMPO TESTE TEXTE TEXTEDUREE TG TIMBRE TORTUE TOUCHE? TOURNEDROITE TOURNEGAUCHE TOUSOUVERTS TRANCHE TRIE TRONQUE TROUVE VALABS VE VERSBASE VERSCAP VIDE? VIDEENSEMBLE VIDEMEMO VISIBLE? VOISINAGE VOISINS VOLUME VRAI VT XCOR YCOR</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-im">

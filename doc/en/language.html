@@ -1594,6 +1594,35 @@ PRINT SORT [3 1 2] [0 - :?]     ; → 1 2 3, then error: YOU DON'T SAY WHAT TO D
 <span class="kw">PRINT</span> <span class="kw">BITAND</span> <span class="num">12</span> <span class="num">10</span>      <span class="cmt">; → 8</span>
 <span class="kw">PRINT</span> <span class="kw">ASHIFT</span> <span class="num">1</span> <span class="num">10</span>       <span class="cmt">; → 1024</span></code></pre>
 
+  <h3 id="bases">Changing base: binary, octal, hexadecimal</h3>
+
+  <p>We count in base 10, with ten digits. The computer counts in base 2 (binary), with
+  only 0 and 1. Programmers also write in base 16 (hexadecimal, digits 0 to 9 then A to
+  F) or in base 8 (octal), which are shorter to read. <code>BIN</code>,
+  <code>OCT</code> and <code>HEX</code> write an integer in these bases,
+  <code>TOBASE</code> in any base from 2 to 36, and <code>FROMBASE</code> goes the
+  other way:</p>
+
+  <pre><code><span class="kw">PRINT</span> <span class="kw">BIN</span> <span class="num">10</span>                         <span class="cmt">; → 1010</span>
+<span class="kw">PRINT</span> <span class="kw">OCT</span> <span class="num">493</span>                        <span class="cmt">; → 755</span>
+<span class="kw">PRINT</span> <span class="kw">HEX</span> <span class="num">255</span>                        <span class="cmt">; → FF</span>
+<span class="kw">PRINT</span> <span class="kw">TOBASE</span> <span class="num">35</span> <span class="num">36</span>                    <span class="cmt">; → Z</span>
+<span class="kw">PRINT</span> <span class="kw">FROMBASE</span> <span class="str">"FF</span> <span class="num">16</span>                 <span class="cmt">; → 255</span>
+<span class="kw">PRINT</span> <span class="kw">HEX</span> <span class="kw">FROMBASE</span> <span class="str">"11111111</span> <span class="num">2</span>       <span class="cmt">; → FF: from binary to hexadecimal</span></code></pre>
+
+  <p>In parentheses, one more input sets the minimum number of digits, padded with zeros
+  on the left. Handy to show a whole byte, or to line up a table:</p>
+
+  <pre><code><span class="kw">PRINT</span> ( <span class="kw">BIN</span> <span class="num">5</span> <span class="num">8</span> )                      <span class="cmt">; → 00000101</span>
+<span class="kw">FOR</span> [ I <span class="num">0</span> <span class="num">15</span> ] [ <span class="kw">PRINT</span> ( <span class="kw">SENTENCE</span> ( <span class="kw">TOBASE</span> <span class="var">:I</span> <span class="num">10</span> <span class="num">2</span> ) ( <span class="kw">BIN</span> <span class="var">:I</span> <span class="num">4</span> ) <span class="kw">HEX</span> <span class="var">:I</span> ) ]
+<span class="cmt">; → 00 0000 0</span>
+<span class="cmt">;   01 0001 1</span>
+<span class="cmt">;   ...</span>
+<span class="cmt">;   15 1111 F</span></code></pre>
+
+  <p>A number longer than the width is never cut: <code>(HEX 4096 2)</code> gives
+  <code>1000</code>.</p>
+
   <h3 id="time">Measuring time</h3>
 
   <p><code>MILLISECONDS</code> outputs the number of milliseconds (thousandths of a

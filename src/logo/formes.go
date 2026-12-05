@@ -29,6 +29,10 @@ var formesAttendues = map[string][2]string{
 		`START END  OR  ( RANGE START END STEP )`},
 	"PRODUITCARTESIEN": {`LISTE N  OU  ( PRODUITCARTESIEN LISTE1 LISTE2 ... )`,
 		`LIST N  OR  ( CARTESIAN LIST1 LIST2 ... )`},
+	"VERSBASE": {`N BASE  OU  ( VERSBASE N BASE LARGEUR )`, `N BASE  OR  ( TOBASE N BASE WIDTH )`},
+	"HEXA":     {`N  OU  ( HEXA N LARGEUR )`, `N  OR  ( HEX N WIDTH )`},
+	"OCTAL":    {`N  OU  ( OCTAL N LARGEUR )`, `N  OR  ( OCT N WIDTH )`},
+	"BINAIRE":  {`N  OU  ( BINAIRE N LARGEUR )`, `N  OR  ( BIN N WIDTH )`},
 }
 
 const (

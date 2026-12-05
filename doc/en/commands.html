@@ -1851,40 +1851,66 @@ PRINT ( LCM [ 4 6 10 ] )
     <div class="cmd-header"><span class="cmd-name">TOBASE</span> <span class="cmd-params">n base</span><span class="cmd-kind">operation</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: VERSBASE</div>
-      <p>Writes the integer n in the given base (2 to 36), in upper case: TOBASE 255 16 gives FF. See HEX and BIN for the common cases.</p>
+      <p>Writes the integer n in the given base (2 to 36), in upper case: TOBASE 255 16 gives FF. With a third input, in parentheses, (TOBASE n base width) writes at least width digits, padding with zeros on the left: (TOBASE 5 2 8) gives 00000101. A longer number is never cut; the sign of a negative number does not count in the width. To read the word back, see FROMBASE; for the common cases, HEX, OCT and BIN.</p>
       <div class="cmd-example"><pre><code>PRINT TOBASE 255 16
-  -&gt; FF</code></pre></div>
-      <div class="cmd-aliases">See also: <a href="#cmd-frombase">FROMBASE</a> <a href="#cmd-hex">HEX</a> <a href="#cmd-bin">BIN</a></div>
+  -&gt; FF
+PRINT TOBASE 255 8
+  -&gt; 377
+PRINT ( TOBASE 5 2 8 )
+  -&gt; 00000101</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-frombase">FROMBASE</a> <a href="#cmd-hex">HEX</a> <a href="#cmd-oct">OCT</a> <a href="#cmd-bin">BIN</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-frombase">
     <div class="cmd-header"><span class="cmd-name">FROMBASE</span> <span class="cmd-params">word base</span><span class="cmd-kind">operation</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: DEPUISBASE</div>
-      <p>Reads the word as a number written in the given base (2 to 36) and outputs its value: FROMBASE &#34;FF 16 gives 255.</p>
+      <p>Reads the word as a number written in the given base (2 to 36) and outputs its value: FROMBASE &#34;FF 16 gives 255. Upper and lower case are accepted, leading zeros ignored. To go from one base to another, combine: HEX FROMBASE &#34;11111111 2 gives FF.</p>
       <div class="cmd-example"><pre><code>PRINT FROMBASE &#34;FF 16
-  -&gt; 255</code></pre></div>
-      <div class="cmd-aliases">See also: <a href="#cmd-tobase">TOBASE</a> <a href="#cmd-hex">HEX</a> <a href="#cmd-bin">BIN</a></div>
+  -&gt; 255
+PRINT FROMBASE &#34;777 8
+  -&gt; 511
+PRINT FROMBASE &#34;00000101 2
+  -&gt; 5</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-tobase">TOBASE</a> <a href="#cmd-hex">HEX</a> <a href="#cmd-oct">OCT</a> <a href="#cmd-bin">BIN</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-hex">
     <div class="cmd-header"><span class="cmd-name">HEX</span> <span class="cmd-params">n</span><span class="cmd-kind">operation</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: HEXA</div>
-      <p>Shows the integer n in hexadecimal (base 16). Shorthand for TOBASE n 16.</p>
+      <p>Shows the integer n in hexadecimal (base 16, digits 0 to 9 then A to F). Shorthand for TOBASE n 16. (HEX n width) writes at least width digits, with zeros on the left: (HEX 10 2) gives 0A. To go back to decimal: FROMBASE &#34;FF 16.</p>
       <div class="cmd-example"><pre><code>PRINT HEX 255
-  -&gt; FF</code></pre></div>
-      <div class="cmd-aliases">See also: <a href="#cmd-bin">BIN</a> <a href="#cmd-tobase">TOBASE</a> <a href="#cmd-frombase">FROMBASE</a></div>
+  -&gt; FF
+PRINT ( HEX 10 2 )
+  -&gt; 0A</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-oct">OCT</a> <a href="#cmd-bin">BIN</a> <a href="#cmd-tobase">TOBASE</a> <a href="#cmd-frombase">FROMBASE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-oct">
+    <div class="cmd-header"><span class="cmd-name">OCT</span> <span class="cmd-params">n</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: OCTAL</div>
+      <p>Shows the integer n in octal (base 8, digits 0 to 7). Shorthand for TOBASE n 8. (OCT n width) writes at least width digits, with zeros on the left: (OCT 7 3) gives 007. To go back to decimal: FROMBASE &#34;755 8. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PRINT OCT 8
+  -&gt; 10
+PRINT OCT 493
+  -&gt; 755
+PRINT ( OCT 7 3 )
+  -&gt; 007</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-hex">HEX</a> <a href="#cmd-bin">BIN</a> <a href="#cmd-tobase">TOBASE</a> <a href="#cmd-frombase">FROMBASE</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-bin">
     <div class="cmd-header"><span class="cmd-name">BIN</span> <span class="cmd-params">n</span><span class="cmd-kind">operation</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: BINAIRE</div>
-      <p>Shows the integer n in binary (base 2). Shorthand for TOBASE n 2.</p>
+      <p>Shows the integer n in binary (base 2, digits 0 and 1). Shorthand for TOBASE n 2. (BIN n width) writes at least width digits, with zeros on the left: (BIN 5 8) gives 00000101, a byte. To go back to decimal: FROMBASE &#34;101 2.</p>
       <div class="cmd-example"><pre><code>PRINT BIN 10
-  -&gt; 1010</code></pre></div>
-      <div class="cmd-aliases">See also: <a href="#cmd-hex">HEX</a> <a href="#cmd-tobase">TOBASE</a> <a href="#cmd-frombase">FROMBASE</a></div>
+  -&gt; 1010
+PRINT ( BIN 5 8 )
+  -&gt; 00000101</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-hex">HEX</a> <a href="#cmd-oct">OCT</a> <a href="#cmd-tobase">TOBASE</a> <a href="#cmd-frombase">FROMBASE</a></div>
     </div>
   </div>
 
@@ -2676,7 +2702,7 @@ VOLUME 30</code></pre></div>
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: CONTENU</div>
       <p>Outputs the list of all known words (procedures and names).</p>
       <div class="cmd-example"><pre><code>PRINT CONTENTS
-  -&gt; .CHB .DEP .EXA .RES .ROUT .SER ABS ALLOPEN AND ANIMATE ARC ARCTAN ARRAY ARRAY? ARRAYP ARRAYTOLIST ASCII ASHIFT ASK ASTARPATH BACK BACKGROUND BEFORE? BEFOREP BF BG BIN BITAND BITNOT BITOR BK BL BREAK BUTFIRST BUTLAST BUTTON? BUTTONP BYE CARTESIAN CAT CATALOG CATALOGEX CATCH CATEX CHAR CHEAPESTPATH CIRCLE CLEAN CLEARMEMO CLEARSCREEN CLEARSET CLEARTEXT CLEARTURTLES CLOSE CLOSEALL CLS COLLIDE? COLLIDEP CONTENTS CONTINUE COPIE COPY COPYARRAY COS COUNT CS DATE DEFINE DEFSPRITE DELETE DEQUEUE DIFFERENCE DISTANCE DOT DRIVE DURATION DURATIONHMS DURATIONTEXT EDIT EDLOAD EDLOADEX EDSAVE EMPTY? EMPTYP EN END ENGLISH ENTREE EOF? EOFP EOL EQUAL? EQUALP ER ERALL ERASE ERASEFILE ERN ERNAME EVALUATE EXP EXPAND EXPLORED FACTOR FALSE FD FENCE FILETOARRAY FILL FILTER FIND FIRST FLI FLOODCOLOR FOR FOREACH FORMAT FORWARD FPUT FRENCH FREQUENCIES FROMBASE GCD GOODBYE GPROP GREATER? GREATERP GROUPBY HEADING HELP HEX HIDETURTLE HOME HT IF IFELSE IFF IFFALSE IFT IFTRUE INSERTITEM INSET? INSETP INT INTEGERS INTQUOTIENT ITEM JOYSTICK KEY? KEYP LABEL LANGUAGE LAST LCM LEFT LESS? LESSP LIST LIST? LISTP LISTTOARRAY LN LOAD LOADEX LOCAL LOG10 LOWERCASE LPUT LT LTRIM MAKE MAP MAX MAXIMUM MDARRAY MDITEM MDSETITEM MEMBER MEMBER? MEMBERP MEMOIZE MILLISECONDS MIN MINIMUM MINUS MODULO MOUSEDOWN? MOUSEPOS NAME? NAMEP NEIGHBORHOOD NEIGHBORS NODES NOT NUMBER? NUMBERP OCTAVE OP OPENAPPEND OPENREAD OPENUPDATE OPENWRITE OR OUTPUT PAIRS PATH PC PD PENCOLOR PENDOWN PENDOWN? PENDOWNP PENUP PI PICK PLAY PLIST PO POALL PONS POP POS POSITION POSITIONS POTS POWER PPROP PR PRIMITIVE? PRIMITIVEP PRINT PROCEDURE? PROCEDUREP PRODUCT PU PUSH QUEUE QUIT QUOTIENT RANDOM RANGE RCS REACHABLE READ READCHAR READCHARS READER READFILE READLIST READPOS READRAWLINE READWORD RECYCLE REDUCE REGLE REMAINDER REMDUP REMOVE REMPROP REPCOUNT REPEAT REPLACE RESET REVERSE RIGHT RL ROUND RT RTRIM RUN RUNRESULT RW SAVE SAVEPNG SCALE SCENE SE SENTENCE SETADD SETBACKGROUND SETBG SETBORDER SETCOUNT SETCURSOR SETDRIVE SETEOL SETFC SETFLOODCOLOR SETFPS SETH SETHEADING SETITEM SETMEMBERS SETPC SETPENCOLOR SETPENSIZE SETPOS SETREAD SETREADPOS SETSCALE SETTEXTBACKGROUND SETTEXTCOLOR SETTEXTLINES SETTURTLE SETWRITE SETWRITEPOS SETXY SHOW SHOWN? SHOWNP SHOWTURTLE SIN SLICE SOLVE SORT SORTARRAY SORTIE SPLIT SPRITE SQRT ST STOP STOPALL STOPANIMATE STOPWATCH SUBSTITUTE SUBSTRING? SUBSTRINGP SUM TAN TEMPO TEST TEXT THING THROW TIMBRE TIME TO TOBASE TOPLEVEL TOWARDS TRIM TRUE TRUNCATE TURTLE TURTLES TYPE UPDATEPROP UPPERCASE VOLUME WAIT WHILE WINDOW WORD WORD? WORDP WRAP WRITEPOS WRITER XCOR XOR YCOR</code></pre></div>
+  -&gt; .CHB .DEP .EXA .RES .ROUT .SER ABS ALLOPEN AND ANIMATE ARC ARCTAN ARRAY ARRAY? ARRAYP ARRAYTOLIST ASCII ASHIFT ASK ASTARPATH BACK BACKGROUND BEFORE? BEFOREP BF BG BIN BITAND BITNOT BITOR BK BL BREAK BUTFIRST BUTLAST BUTTON? BUTTONP BYE CARTESIAN CAT CATALOG CATALOGEX CATCH CATEX CHAR CHEAPESTPATH CIRCLE CLEAN CLEARMEMO CLEARSCREEN CLEARSET CLEARTEXT CLEARTURTLES CLOSE CLOSEALL CLS COLLIDE? COLLIDEP CONTENTS CONTINUE COPIE COPY COPYARRAY COS COUNT CS DATE DEFINE DEFSPRITE DELETE DEQUEUE DIFFERENCE DISTANCE DOT DRIVE DURATION DURATIONHMS DURATIONTEXT EDIT EDLOAD EDLOADEX EDSAVE EMPTY? EMPTYP EN END ENGLISH ENTREE EOF? EOFP EOL EQUAL? EQUALP ER ERALL ERASE ERASEFILE ERN ERNAME EVALUATE EXP EXPAND EXPLORED FACTOR FALSE FD FENCE FILETOARRAY FILL FILTER FIND FIRST FLI FLOODCOLOR FOR FOREACH FORMAT FORWARD FPUT FRENCH FREQUENCIES FROMBASE GCD GOODBYE GPROP GREATER? GREATERP GROUPBY HEADING HELP HEX HIDETURTLE HOME HT IF IFELSE IFF IFFALSE IFT IFTRUE INSERTITEM INSET? INSETP INT INTEGERS INTQUOTIENT ITEM JOYSTICK KEY? KEYP LABEL LANGUAGE LAST LCM LEFT LESS? LESSP LIST LIST? LISTP LISTTOARRAY LN LOAD LOADEX LOCAL LOG10 LOWERCASE LPUT LT LTRIM MAKE MAP MAX MAXIMUM MDARRAY MDITEM MDSETITEM MEMBER MEMBER? MEMBERP MEMOIZE MILLISECONDS MIN MINIMUM MINUS MODULO MOUSEDOWN? MOUSEPOS NAME? NAMEP NEIGHBORHOOD NEIGHBORS NODES NOT NUMBER? NUMBERP OCT OCTAVE OP OPENAPPEND OPENREAD OPENUPDATE OPENWRITE OR OUTPUT PAIRS PATH PC PD PENCOLOR PENDOWN PENDOWN? PENDOWNP PENUP PI PICK PLAY PLIST PO POALL PONS POP POS POSITION POSITIONS POTS POWER PPROP PR PRIMITIVE? PRIMITIVEP PRINT PROCEDURE? PROCEDUREP PRODUCT PU PUSH QUEUE QUIT QUOTIENT RANDOM RANGE RCS REACHABLE READ READCHAR READCHARS READER READFILE READLIST READPOS READRAWLINE READWORD RECYCLE REDUCE REGLE REMAINDER REMDUP REMOVE REMPROP REPCOUNT REPEAT REPLACE RESET REVERSE RIGHT RL ROUND RT RTRIM RUN RUNRESULT RW SAVE SAVEPNG SCALE SCENE SE SENTENCE SETADD SETBACKGROUND SETBG SETBORDER SETCOUNT SETCURSOR SETDRIVE SETEOL SETFC SETFLOODCOLOR SETFPS SETH SETHEADING SETITEM SETMEMBERS SETPC SETPENCOLOR SETPENSIZE SETPOS SETREAD SETREADPOS SETSCALE SETTEXTBACKGROUND SETTEXTCOLOR SETTEXTLINES SETTURTLE SETWRITE SETWRITEPOS SETXY SHOW SHOWN? SHOWNP SHOWTURTLE SIN SLICE SOLVE SORT SORTARRAY SORTIE SPLIT SPRITE SQRT ST STOP STOPALL STOPANIMATE STOPWATCH SUBSTITUTE SUBSTRING? SUBSTRINGP SUM TAN TEMPO TEST TEXT THING THROW TIMBRE TIME TO TOBASE TOPLEVEL TOWARDS TRIM TRUE TRUNCATE TURTLE TURTLES TYPE UPDATEPROP UPPERCASE VOLUME WAIT WHILE WINDOW WORD WORD? WORDP WRAP WRITEPOS WRITER XCOR XOR YCOR</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-po">
