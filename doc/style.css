@@ -235,6 +235,15 @@ tr:nth-child(even) td { background: #f0f3f8; }
   font-size: 0.93rem;
 }
 
+.devise {
+  text-align: center;
+  font-size: 1.2rem;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--bleu-clair);
+  margin: 20px 0 24px;
+}
+
 .attention {
   background: #fff4e0;
   border-left: 4px solid var(--orange);
