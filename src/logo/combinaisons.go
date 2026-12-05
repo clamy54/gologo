@@ -15,14 +15,14 @@ func paires(seq Value) (Value, error) {
 	if seq.Kind != KList && seq.Kind != KArray {
 		return Value{}, &badData{seq.String()}
 	}
-	ds := iterDatums(seq)
-	n := uint64(len(ds))
+	n := uint64(longueur(seq)) // controle avant de convertir un tableau
 	if n < 2 {
 		return ListValue(nil), nil
 	}
-	if n*(n-1)/2 > maxCombinaisons {
+	if n > 2*maxCombinaisons || n*(n-1)/2 > maxCombinaisons {
 		return Value{}, fmt.Errorf("TROP DE PAIRES")
 	}
+	ds := iterDatums(seq)
 	out := make([]Datum, 0, n*(n-1)/2)
 	for i := range ds {
 		for _, b := range ds[i+1:] {
@@ -32,15 +32,33 @@ func paires(seq Value) (Value, error) {
 	return ListValue(out), nil
 }
 
+// nombre d'elements d'une liste ou d'un tableau
+func longueur(v Value) int {
+	if v.Kind == KArray {
+		return len(v.Arr.Items)
+	}
+	return len(v.List)
+}
+
 // PRODUITCARTESIEN liste n : les n-uplets d'elements de la liste ;
 // (PRODUITCARTESIEN l1 l2 ...) : un element de chaque liste. ordre du
-// dictionnaire, le dernier element varie le plus vite
+// dictionnaire, le dernier element varie le plus vite. tailles controlees
+// avant toute conversion
 func produitCartesien(a []Value) (Value, error) {
-	var facteurs [][]Datum
-	if len(a) == 2 && a[1].Kind != KList && a[1].Kind != KArray {
-		if a[0].Kind != KList && a[0].Kind != KArray {
-			return Value{}, &badData{a[0].String()}
+	trop := fmt.Errorf("PRODUIT CARTESIEN TROP GRAND")
+	puissance := len(a) == 2 && a[1].Kind != KList && a[1].Kind != KArray
+	sources := a
+	if puissance {
+		sources = a[:1]
+	}
+	for _, v := range sources {
+		if v.Kind != KList && v.Kind != KArray {
+			return Value{}, &badData{v.String()}
 		}
+	}
+	var k int          // elements par n-uplet
+	total := uint64(1) // nombre de n-uplets
+	if puissance {
 		n, err := intArg(a[1])
 		if err != nil {
 			return Value{}, err
@@ -48,55 +66,66 @@ func produitCartesien(a []Value) (Value, error) {
 		if n < 0 {
 			return Value{}, &badData{a[1].String()}
 		}
-		ds := iterDatums(a[0])
+		l := uint64(longueur(a[0]))
 		switch {
-		case n > 0 && len(ds) == 0:
+		case n == 0:
+			return ListValue([]Datum{{Kind: DList}}), nil
+		case l == 0:
 			return ListValue(nil), nil
-		case n > maxCasesCombinaisons, len(ds) > 1 && n >= 64: // avant d'allouer
-			return Value{}, fmt.Errorf("PRODUIT CARTESIEN TROP GRAND")
+		case n > maxCasesCombinaisons:
+			return Value{}, trop
 		}
-		facteurs = make([][]Datum, n)
-		for k := range facteurs {
-			facteurs[k] = ds
+		for range n {
+			if total > maxCombinaisons/l {
+				return Value{}, trop
+			}
+			total *= l
+		}
+		k = n
+	} else {
+		for _, v := range a { // un facteur vide, ou qu'il soit : aucun n-uplet
+			if longueur(v) == 0 {
+				return ListValue(nil), nil
+			}
+		}
+		for _, v := range a {
+			if l := uint64(longueur(v)); total > maxCombinaisons/l {
+				return Value{}, trop
+			}
+			total *= uint64(longueur(v))
+		}
+		k = len(a)
+	}
+	if total*uint64(k) > maxCasesCombinaisons {
+		return Value{}, trop
+	}
+	facteurs := make([][]Datum, k)
+	if puissance {
+		ds := iterDatums(a[0])
+		for j := range facteurs {
+			facteurs[j] = ds
 		}
 	} else {
-		for _, v := range a {
-			if v.Kind != KList && v.Kind != KArray {
-				return Value{}, &badData{v.String()}
-			}
-			facteurs = append(facteurs, iterDatums(v))
+		for j, v := range a {
+			facteurs[j] = iterDatums(v)
 		}
-	}
-	// nombre de n-uplets et de cases, bornes avant de construire
-	total := uint64(1)
-	for _, f := range facteurs {
-		if len(f) == 0 {
-			return ListValue(nil), nil
-		}
-		total *= uint64(len(f))
-		if total > maxCombinaisons {
-			return Value{}, fmt.Errorf("PRODUIT CARTESIEN TROP GRAND")
-		}
-	}
-	if total*uint64(len(facteurs)) > maxCasesCombinaisons {
-		return Value{}, fmt.Errorf("PRODUIT CARTESIEN TROP GRAND")
 	}
 	out := make([]Datum, 0, total)
-	pos := make([]int, len(facteurs))
+	pos := make([]int, k)
 	for {
-		t := make([]Datum, len(facteurs))
-		for k, f := range facteurs {
-			t[k] = f[pos[k]]
+		t := make([]Datum, k)
+		for j, f := range facteurs {
+			t[j] = f[pos[j]]
 		}
 		out = append(out, Datum{Kind: DList, List: t})
-		k := len(pos) - 1
-		for ; k >= 0; k-- { // compteur : le dernier rang avance, avec retenue
-			if pos[k]++; pos[k] < len(facteurs[k]) {
+		j := k - 1
+		for ; j >= 0; j-- { // compteur : le dernier rang avance, avec retenue
+			if pos[j]++; pos[j] < len(facteurs[j]) {
 				break
 			}
-			pos[k] = 0
+			pos[j] = 0
 		}
-		if k < 0 {
+		if j < 0 {
 			return ListValue(out), nil
 		}
 	}

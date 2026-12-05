@@ -1,6 +1,9 @@
 package logo
 
-import "testing"
+import (
+	"runtime"
+	"testing"
+)
 
 func TestPaires(t *testing.T) {
 	s := newSession(t)
@@ -69,5 +72,28 @@ func TestCombinaisonsTraduction(t *testing.T) {
 		if got := s.in.TranslateProgram(c[0], true); got != c[1] {
 			t.Errorf("%q\n  obtenu  %q\n  attendu %q", c[0], got, c[1])
 		}
+	}
+}
+
+// tailles controlees avant toute conversion ; un facteur vide l'emporte
+func TestProduitCartesienControles(t *testing.T) {
+	s := newSession(t)
+	s.want(`MONTRE ( PRODUITCARTESIEN INTERVALLE 1 1001 INTERVALLE 1 1000 [ ] )`, "[]\n")
+	s.want(`MONTRE ( PRODUITCARTESIEN [ ] INTERVALLE 1 1001 INTERVALLE 1 1000 )`, "[]\n")
+	s.want(`MONTRE ( PRODUITCARTESIEN INTERVALLE 1 1001 [ ] INTERVALLE 1 1000 )`, "[]\n")
+	s.want(`MONTRE ( PRODUITCARTESIEN [ ] "A )`, "ERR:PRODUITCARTESIEN N'AIME PAS A")
+	// le meme tableau donne mille fois : refuse avant de le convertir mille fois
+	src := `DONNE "T TABLEAU 1000 MONTRE ( PRODUITCARTESIEN`
+	for range 1000 {
+		src += ` :T`
+	}
+	src += ` )`
+	var avant, apres runtime.MemStats
+	runtime.GC()
+	runtime.ReadMemStats(&avant)
+	s.want(src, "ERR:PRODUIT CARTESIEN TROP GRAND")
+	runtime.ReadMemStats(&apres)
+	if d := apres.TotalAlloc - avant.TotalAlloc; d > 20<<20 {
+		t.Errorf("%d octets alloues avant le refus", d)
 	}
 }

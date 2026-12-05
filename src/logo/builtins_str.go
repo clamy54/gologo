@@ -359,18 +359,16 @@ func slice(a []Value) (Value, error) {
 			return Value{}, &badData{"0"}
 		}
 	}
-	// n elements ; debut et fin ramenes en rangs a partir de 1
+	// n elements, indices de origine a origine+n-1 (1 sauf pour un tableau)
 	var n int
+	origine := 1
 	var ascii bool
 	var r []rune
 	w := ""
 	switch a[0].Kind {
 	case KArray: // indices exprimes dans l'origine du tableau (comme ITEM)
 		n = len(a[0].Arr.Items)
-		debut = rank(debut, a[0].Arr.Origin)
-		if avecFin {
-			fin = rank(fin, a[0].Arr.Origin)
-		}
+		origine = a[0].Arr.Origin
 	case KList:
 		n = len(a[0].List)
 	default:
@@ -382,12 +380,17 @@ func slice(a []Value) (Value, error) {
 		}
 	}
 	if !avecFin {
-		fin = n
+		fin = origine + n - 1
 	}
 	var rangs []int // nil : de lo a hi d'un bloc
-	lo, hi := clampRange(debut, fin, n)
-	if pas != 1 {
-		rangs = rangsPas(debut, fin, pas, n)
+	var lo, hi int
+	if pas == 1 {
+		lo, hi = clampRange(rank(debut, origine), rank(fin, origine), n)
+	} else { // rangs calcules sur les indices : la suite garde son pas
+		rangs = rangsPas(debut, fin, pas, origine, origine+n-1)
+		for k := range rangs {
+			rangs[k] -= origine - 1
+		}
 		lo, hi = 1, len(rangs)
 	}
 	if lo > hi {
@@ -438,16 +441,24 @@ func slice(a []Value) (Value, error) {
 	return WordValue(b.String()), nil
 }
 
-// rangs debut, debut+pas... jusqu'a fin compris, gardes s'ils sont entre 1 et n.
-// un pas negatif va a rebours. calculs en non signe : pas de debordement
-func rangsPas(debut, fin, pas, n int) []int {
+// indices debut, debut+pas... jusqu'a fin compris, gardes s'ils sont entre lo
+// et hi. un pas negatif va a rebours. calculs en non signe : pas de debordement
+func rangsPas(debut, fin, pas, lo, hi int) []int {
+	if lo > hi {
+		return nil
+	}
+	etendue := uint64(hi - lo)
 	var out []int
 	if pas > 0 {
 		up := uint64(pas)
-		fin = min(fin, n)
-		if debut < 1 { // premier rang >= 1 dans la meme suite
-			k := (uint64(1) - uint64(debut) + up - 1) / up
-			debut = int(uint64(debut) + k*up)
+		fin = min(fin, hi)
+		if debut < lo { // premier indice >= lo dans la meme suite
+			ecart := uint64(lo) - uint64(debut)
+			off := (up - ecart%up) % up // dans [0, pas[, sans debordement
+			if off > etendue {
+				return nil
+			}
+			debut = lo + int(off)
 		}
 		for p := debut; p <= fin; p += pas {
 			out = append(out, p)
@@ -458,10 +469,14 @@ func rangsPas(debut, fin, pas, n int) []int {
 		return out
 	}
 	up := uint64(-(pas + 1)) + 1
-	fin = max(fin, 1)
-	if debut > n { // premier rang <= n dans la meme suite
-		k := (uint64(debut) - uint64(n) + up - 1) / up
-		debut = int(uint64(debut) - k*up)
+	fin = max(fin, lo)
+	if debut > hi { // premier indice <= hi dans la meme suite
+		ecart := uint64(debut) - uint64(hi)
+		off := (up - ecart%up) % up
+		if off > etendue {
+			return nil
+		}
+		debut = hi - int(off)
 	}
 	for p := debut; p >= fin; p = int(uint64(p) - up) {
 		out = append(out, p)

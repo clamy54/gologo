@@ -42,3 +42,25 @@ func TestTranchePas(t *testing.T) {
 	s.in.SetLang("EN")
 	s.want(`PRINT ( SLICE "ABCDEFG 2 7 3 )`, "BE\n")
 }
+
+// pas sur un tableau : la suite des indices garde son pas, meme avec des
+// bornes tres loin du tableau
+func TestTranchePasTableau(t *testing.T) {
+	s := newSession(t)
+	cas := [][3]string{
+		{`-1073741825 3 2`, "[A C]", "{A C}"},
+		{`1073741825 1 -2`, "[C A]", "{C A}"},
+		{`-9223372036854775808 3 3`, "[A]", "{A}"},
+		{`9223372036854775807 -9223372036854775808 -1`, "[C B A]", "{C B A}"},
+		{`-9223372036854775806 9223372036854775807 9223372036854775807`, "[A]", "{A}"},
+	}
+	for _, c := range cas {
+		s.want(`MONTRE ( TRANCHE [ A B C ] `+c[0]+` )`, c[1]+"\n")
+		s.want(`MONTRE ( TRANCHE { A B C } `+c[0]+` )`, c[2]+"\n")
+	}
+	// origines non standard
+	s.want(`MONTRE ( TRANCHE { A B C D }@-5 -9 0 2 )`, "{A C}\n")
+	s.want(`MONTRE ( TRANCHE { A B C D }@1000000000 9223372036854775807 0 -2 )`, "{D B}\n")
+	s.want(`MONTRE ( TRANCHE { A B C D }@-1000000000 -9223372036854775807 0 1000000000 )`, "{}\n")
+	s.want(`MONTRE ( TRANCHE { A B C D }@-1000000000 -9223372036854775807 0 9223372036854775807 )`, "{}\n")
+}
