@@ -315,6 +315,16 @@
 <span class="kw">PRINT</span> <span class="kw">ITEM</span> <span class="num">3</span> <span class="str">"HELLO</span>     <span class="cmt">; 3rd character -> L</span>
 <span class="kw">PRINT</span> <span class="kw">BF</span> <span class="str">"HELLO</span>          <span class="cmt">; butfirst -> ELLO</span></code></pre>
 
+  <p>To extract a piece, <code>SLICE</code> takes the characters from one position to
+  another, both included. In parentheses, a fourth number gives the step: one character
+  out of two, out of three..., or backwards if the step is negative. A step of 0 is an
+  error. <code>SLICE</code> works the same way on lists and arrays:</p>
+
+  <pre><code><span class="kw">PRINT</span> <span class="kw">SLICE</span> <span class="str">"HELLO</span> <span class="num">2</span> <span class="num">4</span>                 <span class="cmt">; -> ELL</span>
+<span class="kw">PRINT</span> ( <span class="kw">SLICE</span> <span class="str">"ABCDEFG</span> <span class="num">2</span> <span class="num">7</span> <span class="num">3</span> )         <span class="cmt">; 2nd and 5th characters -> BE</span>
+<span class="kw">PRINT</span> ( <span class="kw">SLICE</span> <span class="str">"HELLO</span> <span class="num">5</span> <span class="num">1</span> <span class="num">-1</span> )          <span class="cmt">; backwards -> OLLEH</span>
+<span class="kw">SHOW</span> ( <span class="kw">SLICE</span> [ <span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span> <span class="num">6</span> ] <span class="num">1</span> <span class="num">6</span> <span class="num">2</span> )   <span class="cmt">; -> [1 3 5]</span></code></pre>
+
   <h3>Lists</h3>
 
   <p>A list is a group of objects in brackets. The objects can be numbers, words, or

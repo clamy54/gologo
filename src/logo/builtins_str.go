@@ -116,9 +116,10 @@ func (i *Interp) registerStrings() {
 	op(1, func(in *Interp, a []Value) (Value, error) { return in.remDup(a[0]) }, "SANSDOUBLONS")
 
 	// TRANCHE sequence debut fin : la sous-sequence de debut a fin inclus (indices
-	// a partir de 1, comme ITEM). (TRANCHE sequence debut) va jusqu'au bout.
+	// a partir de 1, comme ITEM). (TRANCHE sequence debut) va jusqu'au bout,
+	// (TRANCHE sequence debut fin pas) saute de pas en pas, a rebours si pas < 0.
 	// le type suit l'entree, les bornes hors limites sont ramenees proprement
-	vop(3, func(in *Interp, a []Value) (Value, error) { return slice(a) }, "TRANCHE").argRange(2, 3)
+	vop(3, func(in *Interp, a []Value) (Value, error) { return slice(a) }, "TRANCHE").argRange(2, 4)
 
 	// REMPLACE seq n arg : seq avec l'element n remplace par arg (repris de XLogo).
 	// version non destructive, rend une nouvelle valeur ; le type suit l'entree
@@ -343,56 +344,132 @@ func slice(a []Value) (Value, error) {
 	if err != nil {
 		return Value{}, err
 	}
-	if a[0].Kind == KArray { // tableau -> nouveau tableau d'origine 1 (copie fraiche)
-		arr := a[0].Arr
-		src := arr.Items
-		n := len(src)
-		fin := arr.Origin + n - 1 // borne haute par defaut : la derniere case
-		if len(a) >= 3 {
-			f, err := intArg(a[2])
-			if err != nil {
-				return Value{}, err
-			}
-			fin = f
-		}
-		// indices exprimes dans l'origine du tableau (comme ITEM), ramenes en positionnel
-		lo, hi := clampRange(rank(debut, arr.Origin), rank(fin, arr.Origin), n)
-		if lo > hi {
-			return ArrayValue(&Array{Items: []Value{}, Origin: 1}), nil
-		}
-		return ArrayValue(&Array{Items: append([]Value{}, src[lo-1:hi]...), Origin: 1}), nil
-	}
-	if a[0].Kind == KList {
-		n := len(a[0].List)
-		fin := n
-		if len(a) >= 3 {
-			f, err := intArg(a[2])
-			if err != nil {
-				return Value{}, err
-			}
-			fin = f
-		}
-		lo, hi := clampRange(debut, fin, n)
-		if lo > hi {
-			return ListValue(nil), nil
-		}
-		return ListValue(append([]Datum{}, a[0].List[lo-1:hi]...)), nil
-	}
-	r := []rune(a[0].String())
-	n := len(r)
-	fin := n
-	if len(a) >= 3 {
-		f, err := intArg(a[2])
-		if err != nil {
+	fin, avecFin := 0, len(a) >= 3
+	if avecFin {
+		if fin, err = intArg(a[2]); err != nil {
 			return Value{}, err
 		}
-		fin = f
 	}
+	pas := 1
+	if len(a) >= 4 {
+		if pas, err = intArg(a[3]); err != nil {
+			return Value{}, err
+		}
+		if pas == 0 {
+			return Value{}, &badData{"0"}
+		}
+	}
+	// n elements ; debut et fin ramenes en rangs a partir de 1
+	var n int
+	var ascii bool
+	var r []rune
+	w := ""
+	switch a[0].Kind {
+	case KArray: // indices exprimes dans l'origine du tableau (comme ITEM)
+		n = len(a[0].Arr.Items)
+		debut = rank(debut, a[0].Arr.Origin)
+		if avecFin {
+			fin = rank(fin, a[0].Arr.Origin)
+		}
+	case KList:
+		n = len(a[0].List)
+	default:
+		w = a[0].String()
+		ascii, r = carsMot(w)
+		n = len(r)
+		if ascii {
+			n = len(w)
+		}
+	}
+	if !avecFin {
+		fin = n
+	}
+	var rangs []int // nil : de lo a hi d'un bloc
 	lo, hi := clampRange(debut, fin, n)
+	if pas != 1 {
+		rangs = rangsPas(debut, fin, pas, n)
+		lo, hi = 1, len(rangs)
+	}
 	if lo > hi {
+		switch a[0].Kind {
+		case KArray:
+			return ArrayValue(&Array{Items: []Value{}, Origin: 1}), nil
+		case KList:
+			return ListValue(nil), nil
+		}
 		return WordValue(""), nil
 	}
-	return WordValue(string(r[lo-1 : hi])), nil
+	switch a[0].Kind {
+	case KArray: // tableau -> nouveau tableau d'origine 1 (copie fraiche)
+		src := a[0].Arr.Items
+		if rangs == nil {
+			return ArrayValue(&Array{Items: append([]Value{}, src[lo-1:hi]...), Origin: 1}), nil
+		}
+		out := make([]Value, len(rangs))
+		for k, p := range rangs {
+			out[k] = src[p-1]
+		}
+		return ArrayValue(&Array{Items: out, Origin: 1}), nil
+	case KList:
+		src := a[0].List
+		if rangs == nil {
+			return ListValue(append([]Datum{}, src[lo-1:hi]...)), nil
+		}
+		out := make([]Datum, len(rangs))
+		for k, p := range rangs {
+			out[k] = src[p-1]
+		}
+		return ListValue(out), nil
+	}
+	if rangs == nil {
+		if ascii {
+			return WordValue(w[lo-1 : hi]), nil
+		}
+		return WordValue(string(r[lo-1 : hi])), nil
+	}
+	var b strings.Builder
+	for _, p := range rangs {
+		if ascii {
+			b.WriteByte(w[p-1])
+		} else {
+			b.WriteRune(r[p-1])
+		}
+	}
+	return WordValue(b.String()), nil
+}
+
+// rangs debut, debut+pas... jusqu'a fin compris, gardes s'ils sont entre 1 et n.
+// un pas negatif va a rebours. calculs en non signe : pas de debordement
+func rangsPas(debut, fin, pas, n int) []int {
+	var out []int
+	if pas > 0 {
+		up := uint64(pas)
+		fin = min(fin, n)
+		if debut < 1 { // premier rang >= 1 dans la meme suite
+			k := (uint64(1) - uint64(debut) + up - 1) / up
+			debut = int(uint64(debut) + k*up)
+		}
+		for p := debut; p <= fin; p += pas {
+			out = append(out, p)
+			if uint64(fin-p) < up {
+				break
+			}
+		}
+		return out
+	}
+	up := uint64(-(pas + 1)) + 1
+	fin = max(fin, 1)
+	if debut > n { // premier rang <= n dans la meme suite
+		k := (uint64(debut) - uint64(n) + up - 1) / up
+		debut = int(uint64(debut) - k*up)
+	}
+	for p := debut; p >= fin; p = int(uint64(p) - up) {
+		out = append(out, p)
+		if uint64(p-fin) < up {
+			break
+		}
+	}
+	return out
 }
 
 // rang (a partir de 1) de l'indice idx dans un tableau d'origine donnee, sature

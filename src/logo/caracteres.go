@@ -112,3 +112,16 @@ func bordCar(w string, first bool) (string, bool) {
 	r, n := utf8.DecodeLastRuneInString(w)
 	return sousCar(w[len(w)-n:], r), true
 }
+
+// caracteres d'un mot : ascii (indexer les octets) ou []rune, en lecture seule
+// (gardee pour un long mot)
+func carsMot(w string) (bool, []rune) {
+	if len(w) >= motLong {
+		c := infosMot(w)
+		return c.ascii, c.r
+	}
+	if estASCII(w) {
+		return true, nil
+	}
+	return false, []rune(w)
+}

@@ -1037,13 +1037,19 @@ PRINT INSERTITEM &#34;CAT 2 &#34;H
     <div class="cmd-header"><span class="cmd-name">SLICE</span> <span class="cmd-params">sequence start end</span><span class="cmd-kind">operation</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: TRANCHE</div>
-      <p>Outputs the subsequence from start to end inclusive (1-based, like ITEM); the type follows the input (word or list). (SLICE sequence start) goes to the end. Out-of-range bounds are clamped. gologo extension.</p>
+      <p>Outputs the subsequence from start to end inclusive (1-based, like ITEM); the type follows the input (word, list or array). (SLICE sequence start) goes to the end. In parentheses, a fourth number gives the step: ( SLICE &#34;ABCDEFG 2 7 3 ) takes the characters 2 and 5, that is BE. A negative step goes backwards, from start down to end: ( SLICE &#34;HELLO 5 1 -1 ) gives OLLEH. If end is before start in the direction of the step, the result is empty; a step of 0 is an error. Out-of-range bounds are clamped: only the positions that exist are taken. gologo extension.</p>
       <div class="cmd-example"><pre><code>PRINT SLICE &#34;BONJOUR 2 4
   -&gt; ONJ
 PRINT ( SLICE &#34;BONJOUR 4 )
   -&gt; JOUR
 PRINT SLICE [ A B C D ] 2 3
-  -&gt; B C</code></pre></div>
+  -&gt; B C
+PRINT ( SLICE &#34;ABCDEFG 2 7 3 )
+  -&gt; BE
+SHOW ( SLICE [ 1 2 3 4 5 6 ] 1 6 2 )
+  -&gt; [1 3 5]
+PRINT ( SLICE &#34;BONJOUR 7 1 -1 )
+  -&gt; RUOJNOB</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-item">ITEM</a> <a href="#cmd-first">FIRST</a> <a href="#cmd-last">LAST</a> <a href="#cmd-split">SPLIT</a></div>
     </div>
   </div>

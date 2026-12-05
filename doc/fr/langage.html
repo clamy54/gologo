@@ -320,6 +320,17 @@
 <span class="kw">ECRIS</span> <span class="kw">ITEM</span> <span class="num">3</span> <span class="str">"BONJOUR</span>    <span class="cmt">; 3e caractère → N</span>
 <span class="kw">ECRIS</span> <span class="kw">SP</span> <span class="str">"BONJOUR</span>         <span class="cmt">; sauf le premier → ONJOUR</span></code></pre>
 
+  <p>Pour extraire un morceau, <code>TRANCHE</code> prend les caractères d'une position à
+  une autre, comprises. Entre parenthèses, un quatrième nombre donne le pas&nbsp;: un
+  caractère sur deux, sur trois..., ou à rebours si le pas est négatif. Un pas de 0 est
+  une erreur. <code>TRANCHE</code> marche de la même façon sur les listes et les
+  tableaux&nbsp;:</p>
+
+  <pre><code><span class="kw">ECRIS</span> <span class="kw">TRANCHE</span> <span class="str">"BONJOUR</span> <span class="num">2</span> <span class="num">4</span>                 <span class="cmt">; → ONJ</span>
+<span class="kw">ECRIS</span> ( <span class="kw">TRANCHE</span> <span class="str">"ABCDEFG</span> <span class="num">2</span> <span class="num">7</span> <span class="num">3</span> )           <span class="cmt">; 2e et 5e caractères → BE</span>
+<span class="kw">ECRIS</span> ( <span class="kw">TRANCHE</span> <span class="str">"BONJOUR</span> <span class="num">7</span> <span class="num">1</span> <span class="num">-1</span> )          <span class="cmt">; à rebours → RUOJNOB</span>
+<span class="kw">MONTRE</span> ( <span class="kw">TRANCHE</span> [ <span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span> <span class="num">6</span> ] <span class="num">1</span> <span class="num">6</span> <span class="num">2</span> )   <span class="cmt">; → [1 3 5]</span></code></pre>
+
   <h3>Les listes</h3>
 
   <p>Une liste est un ensemble d'objets entre crochets. Les objets peuvent être
