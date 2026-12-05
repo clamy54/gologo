@@ -1353,6 +1353,30 @@ PRINT SORT [3 1 2] [0 - :?]     ; → 1 2 3, then error: YOU DON'T SAY WHAT TO D
 <span class="kw">PRINT</span> <span class="kw">FIB</span> <span class="num">90</span>       <span class="cmt">; → 2880067194370816120, instantly</span>
 <span class="kw">CLEARMEMO</span> <span class="str">"FIB</span>     <span class="cmt">; forget the cache (before other data)</span></code></pre>
 
+  <h3>Remembering what was already seen: sets</h3>
+
+  <p>A set is a named collection of values, without duplicates. <code>SETADD</code> adds a
+  value to it (nothing changes if it is already there), <code>INSET?</code> tells whether
+  it is there. Unlike <code>MEMBER?</code>, which goes through the whole list, the answer
+  is immediate even with hundreds of thousands of values: it is the right way to remember
+  the positions already visited in a search, or the values already met.</p>
+
+  <pre><code><span class="kw">SETADD</span> <span class="str">"SEEN</span> <span class="str">[2</span> <span class="str">3]</span>
+<span class="kw">SETADD</span> <span class="str">"SEEN</span> <span class="str">[2</span> <span class="str">3]</span>         <span class="cmt">; already there: nothing changes</span>
+<span class="kw">SETADD</span> <span class="str">"SEEN</span> <span class="str">[5</span> <span class="str">1]</span>
+<span class="kw">PRINT</span> <span class="kw">INSET?</span> <span class="str">"SEEN</span> <span class="str">[2</span> <span class="str">3]</span>   <span class="cmt">; → TRUE</span>
+<span class="kw">PRINT</span> <span class="kw">SETCOUNT</span> <span class="str">"SEEN</span>       <span class="cmt">; → 2</span>
+<span class="kw">SHOW</span> <span class="kw">SETMEMBERS</span> <span class="str">"SEEN</span>      <span class="cmt">; → [[2 3] [5 1]]</span>
+<span class="kw">CLEARSET</span> <span class="str">"SEEN</span>             <span class="cmt">; forget all the values</span></code></pre>
+
+  <p>Values are compared as with <code>EQUAL?</code>: upper and lower case are the same,
+  so are <code>7</code> and <code>7.0</code>, and a list like <code>[2 3]</code> counts as
+  one value. <code>SETMEMBERS</code> outputs the values in the order they were added. Sets
+  are global, like property lists: <code>CLEARSCREEN</code> keeps them, <code>RESET</code>
+  empties them. To find the first value that comes back:</p>
+
+  <pre><code><span class="kw">FOREACH</span> <span class="str">[3</span> <span class="num">1</span> <span class="num">4</span> <span class="num">1</span> <span class="str">5]</span> <span class="str">[IF</span> <span class="kw">INSET?</span> <span class="str">"SEEN</span> <span class="var">:?</span> <span class="str">[PRINT</span> <span class="var">:?</span> <span class="str">BREAK]</span> <span class="kw">SETADD</span> <span class="str">"SEEN</span> <span class="var">:?]</span>   <span class="cmt">; → 1</span></code></pre>
+
   <h3>Grids</h3>
 
   <p>A grid is a checkerboard of cells, like a game board or a map. Each cell is

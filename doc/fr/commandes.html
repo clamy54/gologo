@@ -1229,6 +1229,58 @@ REPETE 3 [ DONNE &#34;X MEMORISE &#34;C 1 [ COMPTEUR ] ] ECRIS :X
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-memorise">MEMORISE</a></div>
     </div>
   </div>
+  <div class="cmd-entry" id="cmd-ajouteensemble">
+    <div class="cmd-header"><span class="cmd-name">AJOUTEENSEMBLE</span> <span class="cmd-params">nom valeur</span><span class="cmd-kind">commande</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : SETADD</div>
+      <p>Ajoute valeur à l&#39;ensemble nommé nom, qui est créé s&#39;il n&#39;existe pas. Un ensemble ne garde pas de doublon : si la valeur y est déjà, rien ne change. Les valeurs sont comparées comme avec EGAL? : majuscules et minuscules sont confondues (&#34;POMME et &#34;pomme sont la même valeur), ainsi que 7 et 7.0 ; une liste comme [ 2 3 ] est une seule valeur. DANSENSEMBLE? dit ensuite en un temps constant si une valeur y est, même parmi des centaines de milliers : c&#39;est la bonne façon de retenir les positions déjà visitées dans un parcours. Les ensembles sont globaux, comme les listes de propriétés : VE les garde, RAZ les vide. Un ensemble contient au plus 10 millions de valeurs. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>AJOUTEENSEMBLE &#34;VUS [ 2 3 ]
+AJOUTEENSEMBLE &#34;VUS 7 AJOUTEENSEMBLE &#34;VUS 7.0 ECRIS TAILLEENSEMBLE &#34;VUS
+  -&gt; 1</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-dansensemble?">DANSENSEMBLE?</a> <a href="#cmd-ensemble">ENSEMBLE</a> <a href="#cmd-videensemble">VIDEENSEMBLE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-dansensemble?">
+    <div class="cmd-header"><span class="cmd-name">DANSENSEMBLE?</span> <span class="cmd-params">nom valeur</span><span class="cmd-kind">prédicat</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : INSET? INSETP</div>
+      <p>Retourne VRAI si valeur est dans l&#39;ensemble nommé nom, FAUX sinon (ou si l&#39;ensemble n&#39;existe pas). La réponse prend le même temps quelle que soit la taille de l&#39;ensemble, contrairement à MEMBRE? qui parcourt une liste. Les valeurs sont comparées comme avec EGAL?. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>AJOUTEENSEMBLE &#34;VUS [ 2 3 ] ECRIS DANSENSEMBLE? &#34;VUS [ 2 3 ]
+  -&gt; VRAI
+ECRIS DANSENSEMBLE? &#34;VUS [ 3 2 ]
+  -&gt; FAUX</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-ajouteensemble">AJOUTEENSEMBLE</a> <a href="#cmd-membre?">MEMBRE?</a> <a href="#cmd-tailleensemble">TAILLEENSEMBLE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-ensemble">
+    <div class="cmd-header"><span class="cmd-name">ENSEMBLE</span> <span class="cmd-params">nom</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : SETMEMBERS</div>
+      <p>Retourne la liste des valeurs de l&#39;ensemble nommé nom, dans l&#39;ordre où elles ont été ajoutées ; la liste vide [ ] si l&#39;ensemble est vide ou n&#39;existe pas. Une valeur ajoutée deux fois n&#39;apparaît qu&#39;une fois, sous la forme de son premier ajout. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>AJOUTEENSEMBLE &#34;E 3 AJOUTEENSEMBLE &#34;E 1 AJOUTEENSEMBLE &#34;E 3 MONTRE ENSEMBLE &#34;E
+  -&gt; [3 1]</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-ajouteensemble">AJOUTEENSEMBLE</a> <a href="#cmd-tailleensemble">TAILLEENSEMBLE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-tailleensemble">
+    <div class="cmd-header"><span class="cmd-name">TAILLEENSEMBLE</span> <span class="cmd-params">nom</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : SETCOUNT</div>
+      <p>Retourne le nombre de valeurs de l&#39;ensemble nommé nom (0 s&#39;il n&#39;existe pas). Plus rapide que COMPTE ENSEMBLE, qui construit la liste. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>AJOUTEENSEMBLE &#34;E &#34;A AJOUTEENSEMBLE &#34;E &#34;B ECRIS TAILLEENSEMBLE &#34;E
+  -&gt; 2</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-ensemble">ENSEMBLE</a> <a href="#cmd-dansensemble?">DANSENSEMBLE?</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-videensemble">
+    <div class="cmd-header"><span class="cmd-name">VIDEENSEMBLE</span> <span class="cmd-params">nom</span><span class="cmd-kind">commande</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : CLEARSET</div>
+      <p>Vide l&#39;ensemble nommé nom : toutes ses valeurs sont oubliées. Sans effet si l&#39;ensemble n&#39;existe pas. RAZ vide tous les ensembles. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>VIDEENSEMBLE &#34;VUS</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-ajouteensemble">AJOUTEENSEMBLE</a> <a href="#cmd-vidememo">VIDEMEMO</a></div>
+    </div>
+  </div>
 
   <h2 id="grilles">Grilles et chemins</h2>
   <div class="cmd-entry" id="cmd-positions">
@@ -2494,7 +2546,7 @@ VOLUME 30</code></pre></div>
       <div class="cmd-aliases">Origine : Logo SOLI  ·  Alias : CONTENTS</div>
       <p>Retourne la liste de tous les mots connus (procédures et noms).</p>
       <div class="cmd-example"><pre><code>ECRIS CONTENU
-  -&gt; .CHB .DEP .EFT .EXA .RES .ROUT .SER ACCESSIBLES ACTUALISE AIDE AJOUTE ANGLAIS ANIME APPLIQUE ARC ARCTAN ARRONDI ASCII ATAN ATTENDS AV AVANCE AVANT? BC BC? BINAIRE BOUTON? CADENCE CAP CAR CATALOGUE CATALOGUEEX CC CERCLE CF CHARGE CHARGEEX CHEMIN CHEMINCOUT CHOSE CLOS COLLISION? COMPTE COMPTEUR CONTACT CONTACT? CONTENU COPIE COPIETABLEAU COS COSINUS CR CT DECALE DECOUPE DEF DEFILE DEFINIS DEFSPRITE DEMANDE DEPILE DEPUISBASE DER DERNIER DETRUIS DEVELOPPE DIF DIFF DISTANCE DISTORTUE DIV DIVISE DONNE DONNEPROP DUREE EC ECH ECRIS ED EFN EFP EFPROP EGAL? EMPILE ENFILE ENR ENT ENTIERS ENTREE ET ETBIT ETIQUETTE EVALUE EXEC EXECRESULTAT EXP FACTORISE FAUX FCAP FCB FCC FCFG FCFT FCR FCT FCURS FECH FEN FERME FERMETOUT FICHIERVERSTABLEAU FILTRE FIN FINFICHIER? FINLIGNE FIXE FIXEECRITURE FIXEFINLIGNE FIXEITEM FIXEITEMMD FIXELECTURE FIXEPOSECRITURE FIXEPOSLECTURE FIXETAILLECRAYON FIXETORTUE FLECTEUR FLI FLUXECRITURE FLUXLECTURE FORMATE FPOS FR FRANCAIS FREQUENCES FXY HASARD HEXA IM IMNS IMTOUT IMTS INIT INTERVALLE INVERSE ITEM ITEMMD JOUE LANCE LANGUE LC LECTEUR LIS LISCAR LISCARS LISFICHIER LISLIGNE LISMOT LISTE LISTE? LISTEPROP LISTEVERSTABLEAU LL LN LOCAL LOG10 LOGO MAJUSCULE MANETTE MAX MAXIMUM MD ME MEMBRE MEMBRE? MEMORISE METSDERNIER METSPREMIER MIN MINIMUM MINUSCULE MODULO MOINS MONTRE MOT MOT? MP MT NBTORTUES NETTOIE NOM? NOMBRE? NON NONBIT OCTAVE ORDONNE ORIGINE OTE OTETOUT OU OUBIT OUEX OUVREAJOUT OUVREECRITURE OUVRELECTURE OUVREMAJ PGCD PH PHRASE PI PIEGE PIOCHE PLACE PLG? PLP? POINT POS POSECRITURE POSITION POSITIONS POSLECTURE POSOPT POUR POURCHAQUE PPCM PREM PREMIER PRIM? PROC? PROD PRODUIT PROP PUISSANCE QUITTE QUITTER QUOT RAC RACINE RAMENE RAMENEEX RAZ RC RE RECULE RECYCLE REDUIS REGLE REGROUPE REMPLACE REMPLIS RENDS REPETE REPETEPOUR RESOUDS RESOUS RESTE RET RETOURNE ROGNE ROGNEDEBUT ROGNEFIN SANSDOUBLONS SAUFDERNIER SAUFPREMIER SAUVE SAUVED SAUVEPNG SCENE SD SI SIFAUX SIN SINUS SISINON SIVRAI SOMME SORS SORTIE SOURISPOS SOURISPRESSEE SOUSCHAINE? SP SPRITE STOP STOPANIME STOPTOUT SUBSTITUE SUIVANT TABLEAU TABLEAU? TABLEAUMD TABLEAUVERSLISTE TAN TANGENTE TANTQUE TAPE TD TEMPO TESTE TEXTE TG TIMBRE TORTUE TOUCHE? TOURNEDROITE TOURNEGAUCHE TOUSOUVERTS TRANCHE TRIE TRONQUE TROUVE VALABS VE VERSBASE VERSCAP VIDE? VIDEMEMO VISIBLE? VOISINAGE VOISINS VOLUME VRAI VT XCOR YCOR</code></pre></div>
+  -&gt; .CHB .DEP .EFT .EXA .RES .ROUT .SER ACCESSIBLES ACTUALISE AIDE AJOUTE AJOUTEENSEMBLE ANGLAIS ANIME APPLIQUE ARC ARCTAN ARRONDI ASCII ATAN ATTENDS AV AVANCE AVANT? BC BC? BINAIRE BOUTON? CADENCE CAP CAR CATALOGUE CATALOGUEEX CC CERCLE CF CHARGE CHARGEEX CHEMIN CHEMINCOUT CHOSE CLOS COLLISION? COMPTE COMPTEUR CONTACT CONTACT? CONTENU COPIE COPIETABLEAU COS COSINUS CR CT DANSENSEMBLE? DECALE DECOUPE DEF DEFILE DEFINIS DEFSPRITE DEMANDE DEPILE DEPUISBASE DER DERNIER DETRUIS DEVELOPPE DIF DIFF DISTANCE DISTORTUE DIV DIVISE DONNE DONNEPROP DUREE EC ECH ECRIS ED EFN EFP EFPROP EGAL? EMPILE ENFILE ENR ENSEMBLE ENT ENTIERS ENTREE ET ETBIT ETIQUETTE EVALUE EXEC EXECRESULTAT EXP FACTORISE FAUX FCAP FCB FCC FCFG FCFT FCR FCT FCURS FECH FEN FERME FERMETOUT FICHIERVERSTABLEAU FILTRE FIN FINFICHIER? FINLIGNE FIXE FIXEECRITURE FIXEFINLIGNE FIXEITEM FIXEITEMMD FIXELECTURE FIXEPOSECRITURE FIXEPOSLECTURE FIXETAILLECRAYON FIXETORTUE FLECTEUR FLI FLUXECRITURE FLUXLECTURE FORMATE FPOS FR FRANCAIS FREQUENCES FXY HASARD HEXA IM IMNS IMTOUT IMTS INIT INTERVALLE INVERSE ITEM ITEMMD JOUE LANCE LANGUE LC LECTEUR LIS LISCAR LISCARS LISFICHIER LISLIGNE LISMOT LISTE LISTE? LISTEPROP LISTEVERSTABLEAU LL LN LOCAL LOG10 LOGO MAJUSCULE MANETTE MAX MAXIMUM MD ME MEMBRE MEMBRE? MEMORISE METSDERNIER METSPREMIER MIN MINIMUM MINUSCULE MODULO MOINS MONTRE MOT MOT? MP MT NBTORTUES NETTOIE NOM? NOMBRE? NON NONBIT OCTAVE ORDONNE ORIGINE OTE OTETOUT OU OUBIT OUEX OUVREAJOUT OUVREECRITURE OUVRELECTURE OUVREMAJ PGCD PH PHRASE PI PIEGE PIOCHE PLACE PLG? PLP? POINT POS POSECRITURE POSITION POSITIONS POSLECTURE POSOPT POUR POURCHAQUE PPCM PREM PREMIER PRIM? PROC? PROD PRODUIT PROP PUISSANCE QUITTE QUITTER QUOT RAC RACINE RAMENE RAMENEEX RAZ RC RE RECULE RECYCLE REDUIS REGLE REGROUPE REMPLACE REMPLIS RENDS REPETE REPETEPOUR RESOUDS RESOUS RESTE RET RETOURNE ROGNE ROGNEDEBUT ROGNEFIN SANSDOUBLONS SAUFDERNIER SAUFPREMIER SAUVE SAUVED SAUVEPNG SCENE SD SI SIFAUX SIN SINUS SISINON SIVRAI SOMME SORS SORTIE SOURISPOS SOURISPRESSEE SOUSCHAINE? SP SPRITE STOP STOPANIME STOPTOUT SUBSTITUE SUIVANT TABLEAU TABLEAU? TABLEAUMD TABLEAUVERSLISTE TAILLEENSEMBLE TAN TANGENTE TANTQUE TAPE TD TEMPO TESTE TEXTE TG TIMBRE TORTUE TOUCHE? TOURNEDROITE TOURNEGAUCHE TOUSOUVERTS TRANCHE TRIE TRONQUE TROUVE VALABS VE VERSBASE VERSCAP VIDE? VIDEENSEMBLE VIDEMEMO VISIBLE? VOISINAGE VOISINS VOLUME VRAI VT XCOR YCOR</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-im">

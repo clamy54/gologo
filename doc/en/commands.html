@@ -1229,6 +1229,58 @@ REPEAT 3 [ MAKE &#34;X MEMOIZE &#34;C 1 [ REPCOUNT ] ] PRINT :X
       <div class="cmd-aliases">See also: <a href="#cmd-memoize">MEMOIZE</a></div>
     </div>
   </div>
+  <div class="cmd-entry" id="cmd-setadd">
+    <div class="cmd-header"><span class="cmd-name">SETADD</span> <span class="cmd-params">name value</span><span class="cmd-kind">command</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: AJOUTEENSEMBLE</div>
+      <p>Adds valeur to the set named nom, which is created if it does not exist. A set keeps no duplicate: if the value is already there, nothing changes. Values are compared as with EQUAL?: upper and lower case are the same (&#34;APPLE and &#34;apple are the same value), and so are 7 and 7.0; a list like [ 2 3 ] is one value. INSET? then tells in constant time whether a value is there, even among hundreds of thousands: it is the right way to remember the positions already visited in a search. Sets are global, like property lists: CLEARSCREEN keeps them, RESET empties them. A set holds at most 10 million values. gologo extension.</p>
+      <div class="cmd-example"><pre><code>SETADD &#34;VUS [ 2 3 ]
+SETADD &#34;VUS 7 SETADD &#34;VUS 7.0 PRINT SETCOUNT &#34;VUS
+  -&gt; 1</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-inset?">INSET?</a> <a href="#cmd-setmembers">SETMEMBERS</a> <a href="#cmd-clearset">CLEARSET</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-inset?">
+    <div class="cmd-header"><span class="cmd-name">INSET?</span> <span class="cmd-params">name value</span><span class="cmd-kind">predicate</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: DANSENSEMBLE? INSETP</div>
+      <p>Outputs TRUE if valeur is in the set named nom, FALSE otherwise (or if the set does not exist). The answer takes the same time whatever the size of the set, unlike MEMBER? which goes through a list. Values are compared as with EQUAL?. gologo extension.</p>
+      <div class="cmd-example"><pre><code>SETADD &#34;VUS [ 2 3 ] PRINT INSET? &#34;VUS [ 2 3 ]
+  -&gt; TRUE
+PRINT INSET? &#34;VUS [ 3 2 ]
+  -&gt; FALSE</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-setadd">SETADD</a> <a href="#cmd-member?">MEMBER?</a> <a href="#cmd-setcount">SETCOUNT</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-setmembers">
+    <div class="cmd-header"><span class="cmd-name">SETMEMBERS</span> <span class="cmd-params">name</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: ENSEMBLE</div>
+      <p>Outputs the list of the values of the set named nom, in the order they were added; the empty list [ ] if the set is empty or does not exist. A value added twice appears only once, as it was first added. gologo extension.</p>
+      <div class="cmd-example"><pre><code>SETADD &#34;E 3 SETADD &#34;E 1 SETADD &#34;E 3 SHOW SETMEMBERS &#34;E
+  -&gt; [3 1]</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-setadd">SETADD</a> <a href="#cmd-setcount">SETCOUNT</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-setcount">
+    <div class="cmd-header"><span class="cmd-name">SETCOUNT</span> <span class="cmd-params">name</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: TAILLEENSEMBLE</div>
+      <p>Outputs the number of values in the set named nom (0 if it does not exist). Faster than COUNT SETMEMBERS, which builds the list. gologo extension.</p>
+      <div class="cmd-example"><pre><code>SETADD &#34;E &#34;A SETADD &#34;E &#34;B PRINT SETCOUNT &#34;E
+  -&gt; 2</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-setmembers">SETMEMBERS</a> <a href="#cmd-inset?">INSET?</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-clearset">
+    <div class="cmd-header"><span class="cmd-name">CLEARSET</span> <span class="cmd-params">name</span><span class="cmd-kind">command</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: VIDEENSEMBLE</div>
+      <p>Empties the set named nom: all its values are forgotten. No effect if the set does not exist. RESET empties every set. gologo extension.</p>
+      <div class="cmd-example"><pre><code>CLEARSET &#34;VUS</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-setadd">SETADD</a> <a href="#cmd-clearmemo">CLEARMEMO</a></div>
+    </div>
+  </div>
 
   <h2 id="grilles">Grids and paths</h2>
   <div class="cmd-entry" id="cmd-positions">
@@ -2494,7 +2546,7 @@ VOLUME 30</code></pre></div>
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: CONTENU</div>
       <p>Outputs the list of all known words (procedures and names).</p>
       <div class="cmd-example"><pre><code>PRINT CONTENTS
-  -&gt; .CHB .DEP .EXA .RES .ROUT .SER ABS ALLOPEN AND ANIMATE ARC ARCTAN ARRAY ARRAY? ARRAYP ARRAYTOLIST ASCII ASHIFT ASK BACK BACKGROUND BEFORE? BEFOREP BF BG BIN BITAND BITNOT BITOR BK BL BREAK BUTFIRST BUTLAST BUTTON? BUTTONP BYE CAT CATALOG CATALOGEX CATCH CATEX CHAR CHEAPESTPATH CIRCLE CLEAN CLEARMEMO CLEARSCREEN CLEARTEXT CLEARTURTLES CLOSE CLOSEALL CLS COLLIDE? COLLIDEP CONTENTS CONTINUE COPIE COPY COPYARRAY COS COUNT CS DEFINE DEFSPRITE DELETE DEQUEUE DIFFERENCE DISTANCE DOT DRIVE DURATION EDIT EDLOAD EDLOADEX EDSAVE EMPTY? EMPTYP EN END ENGLISH ENTREE EOF? EOFP EOL EQUAL? EQUALP ER ERALL ERASE ERASEFILE ERN ERNAME EVALUATE EXP EXPAND FACTOR FALSE FD FENCE FILETOARRAY FILL FILTER FIND FIRST FLI FLOODCOLOR FOR FOREACH FORMAT FORWARD FPUT FRENCH FREQUENCIES FROMBASE GCD GOODBYE GPROP GREATER? GREATERP GROUPBY HEADING HELP HEX HIDETURTLE HOME HT IF IFELSE IFF IFFALSE IFT IFTRUE INSERTITEM INT INTEGERS INTQUOTIENT ITEM JOYSTICK KEY? KEYP LABEL LANGUAGE LAST LCM LEFT LESS? LESSP LIST LIST? LISTP LISTTOARRAY LN LOAD LOADEX LOCAL LOG10 LOWERCASE LPUT LT LTRIM MAKE MAP MAX MAXIMUM MDARRAY MDITEM MDSETITEM MEMBER MEMBER? MEMBERP MEMOIZE MIN MINIMUM MINUS MODULO MOUSEDOWN? MOUSEPOS NAME? NAMEP NEIGHBORHOOD NEIGHBORS NODES NOT NUMBER? NUMBERP OCTAVE OP OPENAPPEND OPENREAD OPENUPDATE OPENWRITE OR OUTPUT PATH PC PD PENCOLOR PENDOWN PENDOWN? PENDOWNP PENUP PI PICK PLAY PLIST PO POALL PONS POP POS POSITION POSITIONS POTS POWER PPROP PR PRIMITIVE? PRIMITIVEP PRINT PROCEDURE? PROCEDUREP PRODUCT PU PUSH QUEUE QUIT QUOTIENT RANDOM RANGE RCS REACHABLE READ READCHAR READCHARS READER READFILE READLIST READPOS READRAWLINE READWORD RECYCLE REDUCE REGLE REMAINDER REMDUP REMOVE REMPROP REPCOUNT REPEAT REPLACE RESET REVERSE RIGHT RL ROUND RT RTRIM RUN RUNRESULT RW SAVE SAVEPNG SCALE SCENE SE SENTENCE SETBACKGROUND SETBG SETBORDER SETCURSOR SETDRIVE SETEOL SETFC SETFLOODCOLOR SETFPS SETH SETHEADING SETITEM SETPC SETPENCOLOR SETPENSIZE SETPOS SETREAD SETREADPOS SETSCALE SETTEXTBACKGROUND SETTEXTCOLOR SETTEXTLINES SETTURTLE SETWRITE SETWRITEPOS SETXY SHOW SHOWN? SHOWNP SHOWTURTLE SIN SLICE SOLVE SORT SORTARRAY SORTIE SPLIT SPRITE SQRT ST STOP STOPALL STOPANIMATE SUBSTITUTE SUBSTRING? SUBSTRINGP SUM TAN TEMPO TEST TEXT THING THROW TIMBRE TO TOBASE TOPLEVEL TOWARDS TRIM TRUE TRUNCATE TURTLE TURTLES TYPE UPDATEPROP UPPERCASE VOLUME WAIT WHILE WINDOW WORD WORD? WORDP WRAP WRITEPOS WRITER XCOR XOR YCOR</code></pre></div>
+  -&gt; .CHB .DEP .EXA .RES .ROUT .SER ABS ALLOPEN AND ANIMATE ARC ARCTAN ARRAY ARRAY? ARRAYP ARRAYTOLIST ASCII ASHIFT ASK BACK BACKGROUND BEFORE? BEFOREP BF BG BIN BITAND BITNOT BITOR BK BL BREAK BUTFIRST BUTLAST BUTTON? BUTTONP BYE CAT CATALOG CATALOGEX CATCH CATEX CHAR CHEAPESTPATH CIRCLE CLEAN CLEARMEMO CLEARSCREEN CLEARSET CLEARTEXT CLEARTURTLES CLOSE CLOSEALL CLS COLLIDE? COLLIDEP CONTENTS CONTINUE COPIE COPY COPYARRAY COS COUNT CS DEFINE DEFSPRITE DELETE DEQUEUE DIFFERENCE DISTANCE DOT DRIVE DURATION EDIT EDLOAD EDLOADEX EDSAVE EMPTY? EMPTYP EN END ENGLISH ENTREE EOF? EOFP EOL EQUAL? EQUALP ER ERALL ERASE ERASEFILE ERN ERNAME EVALUATE EXP EXPAND FACTOR FALSE FD FENCE FILETOARRAY FILL FILTER FIND FIRST FLI FLOODCOLOR FOR FOREACH FORMAT FORWARD FPUT FRENCH FREQUENCIES FROMBASE GCD GOODBYE GPROP GREATER? GREATERP GROUPBY HEADING HELP HEX HIDETURTLE HOME HT IF IFELSE IFF IFFALSE IFT IFTRUE INSERTITEM INSET? INSETP INT INTEGERS INTQUOTIENT ITEM JOYSTICK KEY? KEYP LABEL LANGUAGE LAST LCM LEFT LESS? LESSP LIST LIST? LISTP LISTTOARRAY LN LOAD LOADEX LOCAL LOG10 LOWERCASE LPUT LT LTRIM MAKE MAP MAX MAXIMUM MDARRAY MDITEM MDSETITEM MEMBER MEMBER? MEMBERP MEMOIZE MIN MINIMUM MINUS MODULO MOUSEDOWN? MOUSEPOS NAME? NAMEP NEIGHBORHOOD NEIGHBORS NODES NOT NUMBER? NUMBERP OCTAVE OP OPENAPPEND OPENREAD OPENUPDATE OPENWRITE OR OUTPUT PATH PC PD PENCOLOR PENDOWN PENDOWN? PENDOWNP PENUP PI PICK PLAY PLIST PO POALL PONS POP POS POSITION POSITIONS POTS POWER PPROP PR PRIMITIVE? PRIMITIVEP PRINT PROCEDURE? PROCEDUREP PRODUCT PU PUSH QUEUE QUIT QUOTIENT RANDOM RANGE RCS REACHABLE READ READCHAR READCHARS READER READFILE READLIST READPOS READRAWLINE READWORD RECYCLE REDUCE REGLE REMAINDER REMDUP REMOVE REMPROP REPCOUNT REPEAT REPLACE RESET REVERSE RIGHT RL ROUND RT RTRIM RUN RUNRESULT RW SAVE SAVEPNG SCALE SCENE SE SENTENCE SETADD SETBACKGROUND SETBG SETBORDER SETCOUNT SETCURSOR SETDRIVE SETEOL SETFC SETFLOODCOLOR SETFPS SETH SETHEADING SETITEM SETMEMBERS SETPC SETPENCOLOR SETPENSIZE SETPOS SETREAD SETREADPOS SETSCALE SETTEXTBACKGROUND SETTEXTCOLOR SETTEXTLINES SETTURTLE SETWRITE SETWRITEPOS SETXY SHOW SHOWN? SHOWNP SHOWTURTLE SIN SLICE SOLVE SORT SORTARRAY SORTIE SPLIT SPRITE SQRT ST STOP STOPALL STOPANIMATE SUBSTITUTE SUBSTRING? SUBSTRINGP SUM TAN TEMPO TEST TEXT THING THROW TIMBRE TO TOBASE TOPLEVEL TOWARDS TRIM TRUE TRUNCATE TURTLE TURTLES TYPE UPDATEPROP UPPERCASE VOLUME WAIT WHILE WINDOW WORD WORD? WORDP WRAP WRITEPOS WRITER XCOR XOR YCOR</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-po">

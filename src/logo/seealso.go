@@ -215,6 +215,13 @@ var voirAussi = map[string][]string{
 	"HEXA":       {"BINAIRE", "VERSBASE", "DEPUISBASE"},
 	"BINAIRE":    {"HEXA", "VERSBASE", "DEPUISBASE"},
 
+	// ensembles nommes
+	"AJOUTEENSEMBLE": {"DANSENSEMBLE?", "ENSEMBLE", "VIDEENSEMBLE"},
+	"DANSENSEMBLE?":  {"AJOUTEENSEMBLE", "MEMBRE?", "TAILLEENSEMBLE"},
+	"ENSEMBLE":       {"AJOUTEENSEMBLE", "TAILLEENSEMBLE"},
+	"TAILLEENSEMBLE": {"ENSEMBLE", "DANSENSEMBLE?"},
+	"VIDEENSEMBLE":   {"AJOUTEENSEMBLE", "VIDEMEMO"},
+
 	// clavier et souris
 	"LISCAR":        {"LL", "LISMOT", "TOUCHE?"},
 	"LL":            {"LISCAR", "LISMOT", "TOUCHE?"},

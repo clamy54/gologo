@@ -46,6 +46,7 @@ var categExtension = map[string]bool{
 	"LISFICHIER": true, "ENTIERS": true, "MAXIMUM": true, "MINIMUM": true,
 	"PGCD": true, "PPCM": true, "ETBIT": true, "OUBIT": true, "NONBIT": true, "DECALE": true,
 	"ACTUALISE": true, "REGROUPE": true, "FREQUENCES": true, "MEMORISE": true, "VIDEMEMO": true,
+	"AJOUTEENSEMBLE": true, "DANSENSEMBLE?": true, "ENSEMBLE": true, "TAILLEENSEMBLE": true, "VIDEENSEMBLE": true,
 	"POSITIONS": true, "VOISINS": true, "VOISINAGE": true, "ACCESSIBLES": true, "CHEMIN": true, "CHEMINCOUT": true,
 }
 

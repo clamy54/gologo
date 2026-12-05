@@ -1389,6 +1389,32 @@ ECRIS TRIE [3 1 2] [0 - :?]    ; → 1 2 3, puis erreur : QUE FAIRE DE [0 - :?]<
 <span class="kw">ECRIS</span> <span class="kw">FIB</span> <span class="num">90</span>       <span class="cmt">; → 2880067194370816120, en un instant</span>
 <span class="kw">VIDEMEMO</span> <span class="str">"FIB</span>      <span class="cmt">; oublie le cache (avant d'autres données)</span></code></pre>
 
+  <h3>Retenir ce qu'on a déjà vu&nbsp;: les ensembles</h3>
+
+  <p>Un ensemble est une collection nommée de valeurs, sans doublon.
+  <code>AJOUTEENSEMBLE</code> y ajoute une valeur (rien ne change si elle y est déjà),
+  <code>DANSENSEMBLE?</code> dit si elle y est. Contrairement à <code>MEMBRE?</code>,
+  qui parcourt toute la liste, la réponse est immédiate même avec des centaines de
+  milliers de valeurs&nbsp;: c'est la bonne façon de retenir les positions déjà visitées
+  dans un parcours, ou les valeurs déjà rencontrées.</p>
+
+  <pre><code><span class="kw">AJOUTEENSEMBLE</span> <span class="str">"VUS</span> <span class="str">[2</span> <span class="str">3]</span>
+<span class="kw">AJOUTEENSEMBLE</span> <span class="str">"VUS</span> <span class="str">[2</span> <span class="str">3]</span>        <span class="cmt">; déjà là : rien ne change</span>
+<span class="kw">AJOUTEENSEMBLE</span> <span class="str">"VUS</span> <span class="str">[5</span> <span class="str">1]</span>
+<span class="kw">ECRIS</span> <span class="kw">DANSENSEMBLE?</span> <span class="str">"VUS</span> <span class="str">[2</span> <span class="str">3]</span>   <span class="cmt">; → VRAI</span>
+<span class="kw">ECRIS</span> <span class="kw">TAILLEENSEMBLE</span> <span class="str">"VUS</span>        <span class="cmt">; → 2</span>
+<span class="kw">MONTRE</span> <span class="kw">ENSEMBLE</span> <span class="str">"VUS</span>             <span class="cmt">; → [[2 3] [5 1]]</span>
+<span class="kw">VIDEENSEMBLE</span> <span class="str">"VUS</span>                <span class="cmt">; oublie toutes les valeurs</span></code></pre>
+
+  <p>Les valeurs sont comparées comme avec <code>EGAL?</code>&nbsp;: les majuscules et les
+  minuscules sont confondues, <code>7</code> et <code>7.0</code> aussi, et une liste comme
+  <code>[2 3]</code> compte comme une seule valeur. <code>ENSEMBLE</code> rend les valeurs
+  dans l'ordre où elles ont été ajoutées. Les ensembles sont globaux, comme les listes de
+  propriétés&nbsp;: <code>VE</code> les garde, <code>RAZ</code> les vide. Pour trouver la
+  première valeur qui revient&nbsp;:</p>
+
+  <pre><code><span class="kw">POURCHAQUE</span> <span class="str">[3</span> <span class="num">1</span> <span class="num">4</span> <span class="num">1</span> <span class="str">5]</span> <span class="str">[SI</span> <span class="kw">DANSENSEMBLE?</span> <span class="str">"VUS</span> <span class="var">:?</span> <span class="str">[ECRIS</span> <span class="var">:?</span> <span class="str">SORS]</span> <span class="kw">AJOUTEENSEMBLE</span> <span class="str">"VUS</span> <span class="var">:?]</span>   <span class="cmt">; → 1</span></code></pre>
+
   <h3>Les grilles</h3>
 
   <p>Une grille est un quadrillage de cases, comme un plateau de jeu ou une carte.

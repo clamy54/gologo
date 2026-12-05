@@ -88,6 +88,8 @@ type Interp struct {
 	growNext int
 
 	memos map[string]map[string]memoEntry // caches de MEMORISE, par nom puis par cle (keyOf)
+	// ensembles nommes (AJOUTEENSEMBLE...), par nom
+	ensembles map[string]*ensemble
 }
 
 // bascule la langue (Ctrl+L dans le navigateur) ; rend les donnees regenerees et
@@ -278,6 +280,7 @@ func New(t *turtle.Turtle, out io.Writer) *Interp {
 		// workDir vide => ~/Logo par defaut, resolu paresseusement (voir files.go)
 		musOctave: octaveDefaut, musDuree: dureeDefaut, musTempo: tempoDefaut, musTimbre: timbreDefaut, musVolume: volumeDefaut,
 	}
+	i.ensembles = map[string]*ensemble{}
 	i.registerBuiltins()
 	i.registerOperations()
 	i.registerStrings() // MEMBRE / SOUSCHAINE? / DECOUPE / ROGNE / SUBSTITUE / TRANCHE...
@@ -295,6 +298,7 @@ func New(t *turtle.Turtle, out io.Writer) *Interp {
 	i.registerControl2()       // PIEGE / LANCE / TESTE / SIVRAI / SIFAUX
 	i.registerBoucles()        // SORS / SUIVANT
 	i.registerIntervalles()    // INTERVALLE / TROUVE
+	i.registerEnsembles()      // AJOUTEENSEMBLE / DANSENSEMBLE? / ENSEMBLE...
 	i.registerHardwareCompat() // peripheriques d'origine en no-op
 	i.registerLang()           // FRANCAIS / ENGLISH
 	i.registerMultiTurtle()    // FIXETORTUE / TORTUE / NBTORTUES / DEMANDE / DISTORTUE
@@ -488,6 +492,7 @@ func (i *Interp) resetAll() {
 	i.vars = map[string]Value{}
 	i.plists = map[string]*propList{}
 	i.memos = map[string]map[string]memoEntry{}
+	i.ensembles = map[string]*ensemble{}
 	i.dropBufs()
 	i.spriteDefs = nil // RAZ efface aussi les sprites definis (VE les conserve)
 	i.testSet, i.testResult = false, false
