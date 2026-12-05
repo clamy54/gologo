@@ -1407,10 +1407,16 @@ PRINT 4 &gt;= 5
     <div class="cmd-header"><span class="cmd-name">SUM</span> <span class="cmd-params">n1 n2</span><span class="cmd-kind">operation</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: SOMME</div>
-      <p>Sum n1 + n2. Infix operator: +.</p>
+      <p>Sum n1 + n2. Infix operator: +. In parentheses, adds as many numbers as you like: ( SUM 1 2 3 4 ). With a list or an array of numbers, outputs the sum of its members: SUM [ 10 20 30 ] outputs 60, and the empty list gives 0. A list as first input is the only input: no parentheses needed. To compute with the result, as in the last example which makes an average, put SUM in parentheses.</p>
       <div class="cmd-example"><pre><code>PRINT SUM 3 4
-  -&gt; 7</code></pre></div>
-      <div class="cmd-aliases">See also: <a href="#cmd-difference">DIFFERENCE</a> <a href="#cmd-product">PRODUCT</a> <a href="#cmd-quotient">QUOTIENT</a></div>
+  -&gt; 7
+PRINT ( SUM 1 2 3 4 )
+  -&gt; 10
+PRINT SUM [ 10 20 30 ]
+  -&gt; 60
+MAKE &#34;NOTES [ 12 15 9 ] PRINT ( SUM :NOTES ) / COUNT :NOTES
+  -&gt; 12</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-difference">DIFFERENCE</a> <a href="#cmd-product">PRODUCT</a> <a href="#cmd-quotient">QUOTIENT</a> <a href="#cmd-reduce">REDUCE</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-difference">
@@ -1427,9 +1433,13 @@ PRINT 4 &gt;= 5
     <div class="cmd-header"><span class="cmd-name">PRODUCT</span> <span class="cmd-params">n1 n2</span><span class="cmd-kind">operation</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: PROD PRODUIT</div>
-      <p>Product n1 * n2. Infix operator: *.</p>
+      <p>Product n1 * n2. Infix operator: *. In parentheses, multiplies as many numbers as you like: ( PRODUCT 2 3 4 ). With a list or an array of numbers, outputs the product of its members: PRODUCT [ 2 3 4 ] outputs 24, and the empty list gives 1. A list as first input is the only input: no parentheses needed.</p>
       <div class="cmd-example"><pre><code>PRINT PRODUCT 6 7
-  -&gt; 42</code></pre></div>
+  -&gt; 42
+PRINT ( PRODUCT 2 3 4 )
+  -&gt; 24
+PRINT PRODUCT [ 2 3 4 ]
+  -&gt; 24</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-quotient">QUOTIENT</a> <a href="#cmd-sum">SUM</a></div>
     </div>
   </div>
@@ -2081,7 +2091,7 @@ FOREACH &#34;I [ 1 2 3 ] [ PRINT :I ]
       <p>Folds the list into one value: :?1 = accumulator, :?2 = current member.</p>
       <div class="cmd-example"><pre><code>PRINT REDUCE [ 1 2 3 4 ] [ :?1 + :?2 ]
   -&gt; 10</code></pre></div>
-      <div class="cmd-aliases">See also: <a href="#cmd-map">MAP</a> <a href="#cmd-filter">FILTER</a></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-map">MAP</a> <a href="#cmd-filter">FILTER</a> <a href="#cmd-sum">SUM</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-catch">

@@ -1407,10 +1407,16 @@ ECRIS 4 &gt;= 5
     <div class="cmd-header"><span class="cmd-name">SOMME</span> <span class="cmd-params">n1 n2</span><span class="cmd-kind">opération</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Origine : Logo SOLI  ·  Alias : SUM</div>
-      <p>Somme n1 + n2. Opérateur infixe : +.</p>
+      <p>Somme n1 + n2. Opérateur infixe : +. Entre parenthèses, additionne autant de nombres qu&#39;on veut : ( SOMME 1 2 3 4 ). Avec une liste ou un tableau de nombres, rend la somme de ses éléments : SOMME [ 10 20 30 ] rend 60, et la liste vide donne 0. Une liste en premier argument est le seul argument : pas besoin de parenthèses. Pour calculer avec le résultat, comme dans le dernier exemple qui fait une moyenne, mettez SOMME entre parenthèses.</p>
       <div class="cmd-example"><pre><code>ECRIS SOMME 3 4
-  -&gt; 7</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-diff">DIFF</a> <a href="#cmd-prod">PROD</a> <a href="#cmd-div">DIV</a></div>
+  -&gt; 7
+ECRIS ( SOMME 1 2 3 4 )
+  -&gt; 10
+ECRIS SOMME [ 10 20 30 ]
+  -&gt; 60
+DONNE &#34;NOTES [ 12 15 9 ] ECRIS ( SOMME :NOTES ) / COMPTE :NOTES
+  -&gt; 12</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-diff">DIFF</a> <a href="#cmd-prod">PROD</a> <a href="#cmd-div">DIV</a> <a href="#cmd-reduis">REDUIS</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-diff">
@@ -1427,9 +1433,13 @@ ECRIS 4 &gt;= 5
     <div class="cmd-header"><span class="cmd-name">PROD</span> <span class="cmd-params">n1 n2</span><span class="cmd-kind">opération</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Origine : Logo SOLI  ·  Alias : PRODUCT PRODUIT</div>
-      <p>Produit n1 * n2. Opérateur infixe : *.</p>
+      <p>Produit n1 * n2. Opérateur infixe : *. Entre parenthèses, multiplie autant de nombres qu&#39;on veut : ( PROD 2 3 4 ). Avec une liste ou un tableau de nombres, rend le produit de ses éléments : PRODUIT [ 2 3 4 ] rend 24, et la liste vide donne 1. Une liste en premier argument est le seul argument : pas besoin de parenthèses.</p>
       <div class="cmd-example"><pre><code>ECRIS PROD 6 7
-  -&gt; 42</code></pre></div>
+  -&gt; 42
+ECRIS ( PROD 2 3 4 )
+  -&gt; 24
+ECRIS PRODUIT [ 2 3 4 ]
+  -&gt; 24</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-div">DIV</a> <a href="#cmd-somme">SOMME</a></div>
     </div>
   </div>
@@ -2081,7 +2091,7 @@ POURCHAQUE &#34;I [ 1 2 3 ] [ ECRIS :I ]
       <p>Replie la liste en une valeur : :?1 = accumulateur, :?2 = élément courant.</p>
       <div class="cmd-example"><pre><code>ECRIS REDUIS [ 1 2 3 4 ] [ :?1 + :?2 ]
   -&gt; 10</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-applique">APPLIQUE</a> <a href="#cmd-filtre">FILTRE</a></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-applique">APPLIQUE</a> <a href="#cmd-filtre">FILTRE</a> <a href="#cmd-somme">SOMME</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-piege">

@@ -27,8 +27,12 @@ func (i *Interp) registerOperations() {
 
 	// arithmetique
 	vop(2, func(in *Interp, a []Value) (Value, error) {
+		a, err := nombresDeListe(a)
+		if err != nil {
+			return Value{}, err
+		}
 		return reduceNums(a, 0, addInt, func(x, y float64) float64 { return x + y })
-	}, "SOMME")
+	}, "SOMME").listeSeule = true
 	op(2, func(in *Interp, a []Value) (Value, error) {
 		if v, ok := subInt(a[0], a[1]); ok {
 			return v, nil
@@ -36,8 +40,12 @@ func (i *Interp) registerOperations() {
 		return numOp(a, func(x, y float64) float64 { return x - y })
 	}, "DIFF", "DIF")
 	vop(2, func(in *Interp, a []Value) (Value, error) {
+		a, err := nombresDeListe(a)
+		if err != nil {
+			return Value{}, err
+		}
 		return reduceNums(a, 1, mulInt, func(x, y float64) float64 { return x * y })
-	}, "PROD", "PRODUIT")
+	}, "PROD", "PRODUIT").listeSeule = true
 	op(2, func(in *Interp, a []Value) (Value, error) {
 		x, y, err := twoNums(a)
 		if err != nil {
@@ -897,6 +905,28 @@ func reverse(v Value) (Value, error) {
 		r[i], r[j] = r[j], r[i]
 	}
 	return WordValue(string(r)), nil
+}
+
+// SOMME [1 2 3] / PROD {2 3} : une liste ou un tableau seul donne ses elements
+func nombresDeListe(a []Value) ([]Value, error) {
+	if len(a) != 1 {
+		return a, nil
+	}
+	switch a[0].Kind {
+	case KArray:
+		return a[0].Arr.Items, nil
+	case KList:
+		out := make([]Value, len(a[0].List))
+		for k, d := range a[0].List {
+			v, err := datumToValue(d)
+			if err != nil {
+				return nil, err
+			}
+			out[k] = v
+		}
+		return out, nil
+	}
+	return a, nil
 }
 
 // cumule les nombres de a en partant de init (SOMME/PROD variadiques). tant que

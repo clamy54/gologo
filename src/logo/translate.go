@@ -370,6 +370,12 @@ func (tr *translator) skipTerm(m, to, depth int) (int, bool) {
 		if !ok {
 			return m, false
 		}
+		// SOMME [1 2 3] : une liste ecrite en 1er argument en est le seul
+		if p := tr.i.prims[up]; p != nil && p.listeSeule && n > 1 {
+			if j := tr.skipBlank(m+1, to); j < to && tr.toks[j].kind == tokOpen && tr.toks[j].s != "(" {
+				n = 1
+			}
+		}
 		m++
 		for ; n > 0 && ok; n-- {
 			m, ok = tr.skipExpr(m, to, depth+1)

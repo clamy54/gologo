@@ -214,6 +214,8 @@ type primitive struct {
 	maxArgs  int  // forme ( OP ... ) : nb maximal d'arguments (0 = sans limite)
 	fn       func(i *Interp, args []Value) (Value, error)
 	special  func(e *eval) (Value, error)
+	// une liste ou un tableau en 1er argument en est le seul : SOMME [1 2 3]
+	listeSeule bool
 }
 
 // borne le nombre d'arguments de la forme entre parentheses. sans ca, (TABLEAU) ou
@@ -587,6 +589,20 @@ func (e *eval) invoke0(up string, tail bool) (Value, error) {
 				return Value{}, fmt.Errorf("TROP DE DONNEES POUR %s", up)
 			}
 			return p.fn(e.i, args)
+		}
+		if p.listeSeule && p.arity > 1 {
+			first, err := e.readArgs(up, 1)
+			if err != nil {
+				return Value{}, err
+			}
+			if k := first[0].Kind; k == KList || k == KArray {
+				return p.fn(e.i, first)
+			}
+			rest, err := e.readArgs(up, p.arity-1)
+			if err != nil {
+				return Value{}, err
+			}
+			return p.fn(e.i, append(first, rest...))
 		}
 		args, err := e.readArgs(up, p.arity)
 		if err != nil {

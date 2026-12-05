@@ -84,7 +84,7 @@ var voirAussi = map[string][]string{
 	"POURCHAQUE":   {"APPLIQUE", "FILTRE", "REPETEPOUR"},
 	"APPLIQUE":     {"FILTRE", "REDUIS", "POURCHAQUE"},
 	"FILTRE":       {"APPLIQUE", "REDUIS", "POURCHAQUE"},
-	"REDUIS":       {"APPLIQUE", "FILTRE"},
+	"REDUIS":       {"APPLIQUE", "FILTRE", "SOMME"},
 	"PIEGE":        {"LANCE"},
 	"LANCE":        {"PIEGE"},
 	"TESTE":        {"SIVRAI", "SIFAUX", "SI"},
@@ -164,7 +164,7 @@ var voirAussi = map[string][]string{
 	"DEFILE":           {"ENFILE", "DEPILE", "PREM"},
 
 	// nombres
-	"SOMME":      {"DIFF", "PROD", "DIV"},
+	"SOMME":      {"DIFF", "PROD", "DIV", "REDUIS"},
 	"DIFF":       {"SOMME"},
 	"PROD":       {"DIV", "SOMME"},
 	"DIV":        {"PROD", "QUOT", "RESTE"},

@@ -1137,9 +1137,18 @@ ZOE 14 11</code></pre>
 <span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="var">:B</span>                     <span class="cmt">; → 2 groups</span>
 <span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="kw">FIRST</span> <span class="var">:B</span>               <span class="cmt">; → 2 lines in the first group</span></code></pre>
 
-  <p>To add up all the numbers of the file, add them two by two with
-  <code>REDUCE</code>. In its brackets, <code>:?1</code> is the total computed so far and
-  <code>:?2</code> the next number:</p>
+  <p>To add up all the numbers of the file, give their list to <code>SUM</code>. A list
+  as first input is the only input of <code>SUM</code> (and of <code>PRODUCT</code>):
+  no parentheses needed. To compute with the result, for example an average, put
+  <code>SUM</code> in parentheses:</p>
+
+  <pre><code><span class="kw">PRINT</span> <span class="kw">SUM</span> <span class="kw">READFILE</span> <span class="str">"SCORES.TXT</span> <span class="str">"INTEGERS</span>   <span class="cmt">; → 61</span>
+<span class="kw">MAKE</span> <span class="str">"N</span> <span class="kw">READFILE</span> <span class="str">"SCORES.TXT</span> <span class="str">"INTEGERS</span>
+<span class="kw">PRINT</span> ( <span class="kw">SUM</span> <span class="var">:N</span> ) / <span class="kw">COUNT</span> <span class="var">:N</span>       <span class="cmt">; → 12.2, the average</span></code></pre>
+
+  <p><code>REDUCE</code> does the same job with any operation: it combines the members
+  two by two. In its brackets, <code>:?1</code> is the result computed so far and
+  <code>:?2</code> the next member:</p>
 
   <pre><code><span class="kw">PRINT</span> <span class="kw">REDUCE</span> <span class="kw">READFILE</span> <span class="str">"SCORES.TXT</span> <span class="str">"INTEGERS</span> <span class="str">[:?1</span> + <span class="var">:?2]</span>   <span class="cmt">; → 61</span></code></pre>
 

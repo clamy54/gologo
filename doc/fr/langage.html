@@ -1167,9 +1167,19 @@ ZOE 14 11</code></pre>
 <span class="kw">ECRIS</span> <span class="kw">COMPTE</span> <span class="var">:B</span>                     <span class="cmt">; → 2 paquets</span>
 <span class="kw">ECRIS</span> <span class="kw">COMPTE</span> <span class="kw">PREM</span> <span class="var">:B</span>                <span class="cmt">; → 2 lignes dans le premier paquet</span></code></pre>
 
-  <p>Pour faire le total de tous les nombres du fichier, on les additionne deux à deux
-  avec <code>REDUIS</code>. Dans ses crochets, <code>:?1</code> est le total déjà calculé
-  et <code>:?2</code> le nombre suivant&nbsp;:</p>
+  <p>Pour faire le total de tous les nombres du fichier, on donne leur liste à
+  <code>SOMME</code>. Une liste en premier argument est le seul argument de
+  <code>SOMME</code> (et de <code>PRODUIT</code>)&nbsp;: pas besoin de parenthèses.
+  Pour calculer avec le résultat, par exemple une moyenne, on met
+  <code>SOMME</code> entre parenthèses&nbsp;:</p>
+
+  <pre><code><span class="kw">ECRIS</span> <span class="kw">SOMME</span> <span class="kw">LISFICHIER</span> <span class="str">"SCORES.TXT</span> <span class="str">"ENTIERS</span>   <span class="cmt">; → 61</span>
+<span class="kw">DONNE</span> <span class="str">"N</span> <span class="kw">LISFICHIER</span> <span class="str">"SCORES.TXT</span> <span class="str">"ENTIERS</span>
+<span class="kw">ECRIS</span> ( <span class="kw">SOMME</span> <span class="var">:N</span> ) / <span class="kw">COMPTE</span> <span class="var">:N</span>       <span class="cmt">; → 12.2, la moyenne</span></code></pre>
+
+  <p><code>REDUIS</code> fait le même travail avec n'importe quelle opération&nbsp;: il
+  combine les éléments deux à deux. Dans ses crochets, <code>:?1</code> est le résultat
+  déjà calculé et <code>:?2</code> l'élément suivant&nbsp;:</p>
 
   <pre><code><span class="kw">ECRIS</span> <span class="kw">REDUIS</span> <span class="kw">LISFICHIER</span> <span class="str">"SCORES.TXT</span> <span class="str">"ENTIERS</span> <span class="str">[:?1</span> + <span class="var">:?2]</span>   <span class="cmt">; → 61</span></code></pre>
 
