@@ -21,7 +21,7 @@ var categExtension = map[string]bool{
 	"DEVELOPPE": true, "FACTORISE": true, "RESOUS": true, "EVALUE": true,
 	"MAJUSCULE": true, "MINUSCULE": true, "TRIE": true, "MONTRE": true,
 	"LISMOT": true, "LOCAL": true, "COMPTEUR": true, "ATTENDS": true,
-	"TANTQUE": true, "REPETEPOUR": true, "SCENE": true, "EXECRESULTAT": true, "COPIE": true,
+	"TANTQUE": true, "REPETEPOUR": true, "SORS": true, "SUIVANT": true, "SCENE": true, "EXECRESULTAT": true, "COPIE": true,
 	"DONNEPROP": true, "PROP": true, "EFPROP": true, "LISTEPROP": true,
 	"DEFINIS": true, "TEXTE": true, "LIS": true,
 	"FCR": true, "CR": true, "PIOCHE": true,

@@ -374,18 +374,26 @@ func formeTantque(e *eval) (Value, error) {
 	if err != nil {
 		return Value{}, err
 	}
+	defer e.i.dansBoucle()()
 	for {
 		if e.i.brk.Load() { // Ctrl+C verifie meme quand le corps est vide
 			return Value{}, ErrInterrompu
 		}
-		v, err := e.i.evalCode(cond, false)
+		v, err := e.i.condition(cond) // la condition n'est pas dans la boucle
 		if err != nil {
 			return Value{}, err
 		}
 		if !v.IsTrue() {
 			return None, nil
 		}
-		if err := e.i.runSeq(body); err != nil {
+		err = e.i.runSeq(body)
+		if sors, ok := finTour(err); ok {
+			if sors {
+				return None, nil
+			}
+			continue // SUIVANT : la condition est reevaluee
+		}
+		if err != nil {
 			return Value{}, err
 		}
 	}
@@ -464,14 +472,19 @@ func formeRepetepour(e *eval) (Value, error) {
 	frame := map[string]Value{name: NumberValue(from)}
 	e.i.frames = append(e.i.frames, frame)
 	defer func() { e.i.frames = e.i.frames[:len(e.i.frames)-1] }()
+	defer e.i.dansBoucle()()
 	for v := from; (step > 0 && v <= to) || (step < 0 && v >= to); v += step {
 		if e.i.brk.Load() {
 			return Value{}, ErrInterrompu
 		}
 		frame[name] = NumberValue(v)
-		if err := e.i.runSeq(body); err != nil {
+		err := e.i.runSeq(body)
+		if sors, ok := finTour(err); ok && sors {
+			break
+		} else if !ok && err != nil {
 			return Value{}, err
 		}
+		// SUIVANT arrive ici aussi : la variable avance de son pas
 		if v+step == v {
 			break // pas trop petit devant v (au-dela de 2^53) : v n'avancerait plus jamais
 		}

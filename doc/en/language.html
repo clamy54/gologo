@@ -659,6 +659,30 @@
   <p>A quoted word followed by a single list stays the short form:
   <code>FOREACH "ABC [ PRINT :? ]</code> prints A, B and C.</p>
 
+  <h3 id="break">Leaving a loop: BREAK and CONTINUE</h3>
+
+  <p><code>BREAK</code> leaves the loop at once (<code>REPEAT</code>, <code>FOR</code>,
+  <code>WHILE</code> or <code>FOREACH</code>), and the program goes on after it. It is
+  handy to stop a search as soon as something is found:</p>
+
+  <pre><code><span class="kw">FOREACH</span> [ <span class="num">3</span> <span class="num">8</span> <span class="num">12</span> <span class="num">20</span> ] [
+  <span class="kw">IF</span> <span class="var">:?</span> &gt; <span class="num">5</span> [ <span class="kw">PRINT</span> <span class="var">:?</span> <span class="kw">BREAK</span> ]   <span class="cmt">; → 8, the first one greater than 5</span>
+]
+<span class="kw">WHILE</span> [ <span class="kw">TRUE</span> ] [ <span class="kw">BREAK</span> ] <span class="kw">PRINT</span> <span class="str">"OK</span>   <span class="cmt">; → OK</span></code></pre>
+
+  <p><code>CONTINUE</code> goes at once to the next round, skipping the end of the
+  current round. In <code>FOR</code>, the variable moves on by its step; in
+  <code>WHILE</code>, the condition is tested again:</p>
+
+  <pre><code><span class="kw">FOR</span> [ I <span class="num">1</span> <span class="num">5</span> ] [ <span class="kw">IF</span> <span class="var">:I</span> = <span class="num">3</span> [ <span class="kw">CONTINUE</span> ] <span class="kw">TYPE</span> <span class="var">:I</span> ]   <span class="cmt">; → 1245</span></code></pre>
+
+  <p>In nested loops, only the loop that contains <code>BREAK</code> or
+  <code>CONTINUE</code> is concerned. They do not cross a procedure call: in a procedure
+  called from a loop, they only work in the loops of that procedure. The templates of
+  <code>MAP</code>, <code>FILTER</code> or <code>REDUCE</code> are not loops. Elsewhere,
+  they give the error <code>BREAK CAN ONLY BE USED IN A LOOP</code>. To leave the whole
+  procedure, loop included, use <code>STOP</code> or <code>OUTPUT</code>.</p>
+
   <!-- ============================================================ -->
   <h2 id="conditionals">7. Conditionals</h2>
 
@@ -766,7 +790,9 @@
   <p>Three instructions let you leave a procedure while it is running&nbsp;:</p>
 
   <ul>
-    <li><code>STOP</code>&nbsp;: leaves the current procedure (for commands).</li>
+    <li><code>STOP</code>&nbsp;: leaves the current procedure (for commands), even in
+      the middle of a loop. To leave only the loop, see
+      <a href="#break"><code>BREAK</code></a>.</li>
     <li><code>OUTPUT <em>value</em></code>&nbsp;: leaves the procedure and returns a
       value (for operations).</li>
     <li><code>TOPLEVEL</code>&nbsp;: full stop, back to the REPL whatever the call

@@ -86,6 +86,8 @@ var errExact = map[string]string{
 	"L'EXPOSANT DOIT ETRE UN ENTIER POSITIF":                               "THE EXPONENT MUST BE A POSITIVE INTEGER",
 	"UNE EQUATION A UN SIGNE = (EXEMPLE [ 2x + 3 = 7 ])":                   "AN EQUATION HAS AN = SIGN (EXAMPLE [ 2x + 3 = 7 ])",
 	"UNE EQUATION DOIT AVOIR UN SEUL SIGNE = (EXEMPLE [ 2x + 3 = 7 ])":     "AN EQUATION MUST HAVE A SINGLE = SIGN (EXAMPLE [ 2x + 3 = 7 ])",
+	"SORS NE PEUT ETRE UTILISE QUE DANS UNE BOUCLE":                        "BREAK CAN ONLY BE USED IN A LOOP",
+	"SUIVANT NE PEUT ETRE UTILISE QUE DANS UNE BOUCLE":                     "CONTINUE CAN ONLY BE USED IN A LOOP",
 }
 
 // messages a partie variable en fin : prefixe FR -> prefixe EN, la suite est gardee

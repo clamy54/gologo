@@ -58,6 +58,7 @@ type Interp struct {
 	plists              map[string]*propList // listes de proprietes (PLIST/PPROP...), cle = nom en MAJUSCULES
 	frames              []map[string]Value   // pile des contextes locaux (appels de procs)
 	repStack            []int                // compteurs de boucle REPETE (COMPTEUR/REPCOUNT)
+	boucles             int                  // boucles ouvertes depuis la derniere frontiere (cf sansBoucle)
 	testResult, testSet bool                 // resultat du dernier TESTE (SIVRAI/SIFAUX)
 	brk                 atomic.Bool          // drapeau partage : interruption demandee (PAUSE)
 	runDepth            int                  // profondeur de RunString (CHARGE/ED imbriques)
@@ -243,9 +244,11 @@ type ctrl struct {
 type ctrlKind int
 
 const (
-	ctlStop   ctrlKind = iota // STOP : fin de la procedure (commande)
-	ctlOutput                 // RENDS : fin + une valeur (operation)
-	ctlLogo                   // LOGO : arret total, retour tout en haut
+	ctlStop    ctrlKind = iota // STOP : fin de la procedure (commande)
+	ctlOutput                  // RENDS : fin + une valeur (operation)
+	ctlLogo                    // LOGO : arret total, retour tout en haut
+	ctlSors                    // SORS : fin de la boucle la plus interieure
+	ctlSuivant                 // SUIVANT : tour suivant de la boucle la plus interieure
 )
 
 func (c *ctrl) Error() string { return "ctrl" }
@@ -290,6 +293,7 @@ func New(t *turtle.Turtle, out io.Writer) *Interp {
 	i.registerMusic()          // OCTAVE / DUREE / TEMPO / TIMBRE / JOUE
 	i.registerIterators()      // POURCHAQUE / APPLIQUE / FILTRE / REDUIS
 	i.registerControl2()       // PIEGE / LANCE / TESTE / SIVRAI / SIFAUX
+	i.registerBoucles()        // SORS / SUIVANT
 	i.registerHardwareCompat() // peripheriques d'origine en no-op
 	i.registerLang()           // FRANCAIS / ENGLISH
 	i.registerMultiTurtle()    // FIXETORTUE / TORTUE / NBTORTUES / DEMANDE / DISTORTUE
@@ -321,6 +325,8 @@ func (i *Interp) RunString(src string) (err error) {
 		i.brk.Store(false)
 	}
 	i.runDepth++
+	// un texte execute (RAMENE, ED) n'est pas dans la boucle qui l'a lance
+	defer i.sansBoucle()()
 	// filet de securite : une primitive ne devrait jamais paniquer, mais si ca arrive
 	// (entree pathologique...) on transforme la panique en erreur Logo au lieu de tuer
 	// toute l'appli. la panique a saute les depilements en cours : on remet les piles
@@ -353,6 +359,9 @@ func (i *Interp) RunString(src string) (err error) {
 		// ED) le signal continue de remonter. les autres signaux s'arretent ici
 		if c.kind == ctlLogo && i.runDepth > 1 {
 			return err
+		}
+		if c.kind == ctlSors || c.kind == ctlSuivant { // ne devrait pas arriver
+			return horsBoucle(c.kind)
 		}
 		return nil // tout en haut, les signaux de controle sont avales
 	}
@@ -675,6 +684,7 @@ const maxCallDepth = 5000
 // contextes de la chaine etaient restes empiles, et la pile ne grossit pas (au
 // plus une entree par nom de variable distinct)
 func (i *Interp) callProc(proc *userProc, args []Value) (Value, error) {
+	defer i.sansBoucle()() // SORS ne traverse pas un appel de procedure
 	// le trampoline aplatit la chaine d'appels terminaux ; on retient le dernier
 	// appel "commande" et le dernier "RENDS" pour rejouer, sur la valeur finale, le
 	// controle de type qu'aurait fait l'execution sans TCO :
@@ -758,6 +768,8 @@ func (i *Interp) finishProc(proc *userProc, err error) (Value, error) {
 			return c.val, nil
 		case ctlLogo:
 			return None, c // on laisse remonter jusqu'en haut
+		case ctlSors, ctlSuivant: // ne devrait pas arriver (cf sansBoucle)
+			return Value{}, &procErr{inner: horsBoucle(c.kind), proc: proc.name}
 		}
 	}
 	if err != nil {

@@ -1885,9 +1885,9 @@ LOCAL [ X Y ]</code></pre></div>
     <div class="cmd-header"><span class="cmd-name">STOP</span><span class="cmd-kind">commande</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Origine : Logo SOLI</div>
-      <p>Termine immédiatement la procédure courante.</p>
+      <p>Termine immédiatement la procédure courante, même au milieu d&#39;une boucle. Pour quitter seulement la boucle et continuer après elle, voir SORS.</p>
       <div class="cmd-example"><pre><code>SI :N = 0 [ STOP ]</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-rends">RENDS</a> <a href="#cmd-si">SI</a></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-rends">RENDS</a> <a href="#cmd-si">SI</a> <a href="#cmd-sors">SORS</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-proc?">
@@ -1967,7 +1967,7 @@ SI :N = 0 [ ECRIS &#34;ZERO ]</code></pre></div>
       <p>Répète l&#39;exécution de liste n fois (n entre 0 et 65535).</p>
       <div class="cmd-example"><pre><code>REPETE 4 [ AV 50 TD 90 ]
 REPETE 36 [ AV 20 TD 10 ]</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-repetepour">REPETEPOUR</a> <a href="#cmd-tantque">TANTQUE</a> <a href="#cmd-compteur">COMPTEUR</a></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-repetepour">REPETEPOUR</a> <a href="#cmd-tantque">TANTQUE</a> <a href="#cmd-compteur">COMPTEUR</a> <a href="#cmd-sors">SORS</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-compteur">
@@ -1988,7 +1988,7 @@ REPETE 36 [ AV 20 TD 10 ]</code></pre></div>
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : WHILE</div>
       <p>Exécute instr tant que l&#39;évaluation de cond rend VRAI (boucle while).</p>
       <div class="cmd-example"><pre><code>TANTQUE [ :N &gt; 0 ] [ AV 10 DONNE &#34;N :N - 1 ]</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-repete">REPETE</a> <a href="#cmd-si">SI</a></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-repete">REPETE</a> <a href="#cmd-si">SI</a> <a href="#cmd-sors">SORS</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-repetepour">
@@ -1998,6 +1998,33 @@ REPETE 36 [ AV 20 TD 10 ]</code></pre></div>
       <p>Boucle pour : var va de debut a fin (par pas, defaut 1) ; instr execute a chaque tour.</p>
       <div class="cmd-example"><pre><code>REPETEPOUR [ I 1 4 ] [ AV 50 TD 90 ]</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-repete">REPETE</a> <a href="#cmd-pourchaque">POURCHAQUE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-sors">
+    <div class="cmd-header"><span class="cmd-name">SORS</span><span class="cmd-kind">commande</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : BREAK</div>
+      <p>Quitte tout de suite la boucle la plus intérieure (REPETE, REPETEPOUR, TANTQUE ou POURCHAQUE) : le programme continue après elle. Pratique pour arrêter une recherche dès qu&#39;on a trouvé, comme dans le deuxième exemple qui écrit le premier nombre plus grand que 5. Dans des boucles imbriquées, seule la boucle qui contient SORS s&#39;arrête. SORS ne quitte pas la procédure (voir STOP et RENDS pour cela) et ne traverse pas un appel de procédure : dans une procédure appelée depuis une boucle, il ne sert que dans les boucles de cette procédure. Les gabarits d&#39;APPLIQUE, FILTRE, REDUIS, TRIE ou CHEMIN ne sont pas des boucles. Ailleurs, SORS donne l&#39;erreur SORS NE PEUT ETRE UTILISE QUE DANS UNE BOUCLE. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>REPETE 10 [ SI COMPTEUR = 4 [ SORS ] TAPE COMPTEUR ] ECRIS &#34;FIN
+  -&gt; 123FIN
+POURCHAQUE [ 3 8 12 20 ] [ SI :? &gt; 5 [ ECRIS :? SORS ] ]
+  -&gt; 8
+TANTQUE [ VRAI ] [ SORS ] ECRIS &#34;OK
+  -&gt; OK</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-suivant">SUIVANT</a> <a href="#cmd-stop">STOP</a> <a href="#cmd-tantque">TANTQUE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-suivant">
+    <div class="cmd-header"><span class="cmd-name">SUIVANT</span><span class="cmd-kind">commande</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : CONTINUE</div>
+      <p>Passe tout de suite au tour suivant de la boucle la plus intérieure, sans faire la fin du tour en cours. Dans REPETEPOUR, la variable avance de son pas ; dans TANTQUE, la condition est de nouveau testée ; dans REPETE et POURCHAQUE, on passe au tour ou à l&#39;élément suivant. Le second exemple saute les nombres négatifs. Mêmes règles que SORS : seulement dans une boucle, sans traverser un appel de procédure ni un gabarit ; ailleurs, erreur SUIVANT NE PEUT ETRE UTILISE QUE DANS UNE BOUCLE. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>REPETEPOUR [ I 1 5 ] [ SI :I = 3 [ SUIVANT ] TAPE :I ] ECRIS []
+  -&gt; 1245
+POURCHAQUE [ 4 -2 7 -1 ] [ SI :? &lt; 0 [ SUIVANT ] ECRIS :? ]
+  -&gt; 4
+     7</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-sors">SORS</a> <a href="#cmd-repetepour">REPETEPOUR</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-exec">
@@ -2435,7 +2462,7 @@ VOLUME 30</code></pre></div>
       <div class="cmd-aliases">Origine : Logo SOLI  ·  Alias : CONTENTS</div>
       <p>Retourne la liste de tous les mots connus (procédures et noms).</p>
       <div class="cmd-example"><pre><code>ECRIS CONTENU
-  -&gt; .CHB .DEP .EFT .EXA .RES .ROUT .SER ACCESSIBLES ACTUALISE AIDE AJOUTE ANGLAIS ANIME APPLIQUE ARC ARCTAN ARRONDI ASCII ATAN ATTENDS AV AVANCE AVANT? BC BC? BINAIRE BOUTON? CADENCE CAP CAR CATALOGUE CATALOGUEEX CC CERCLE CF CHARGE CHARGEEX CHEMIN CHEMINCOUT CHOSE CLOS COLLISION? COMPTE COMPTEUR CONTACT CONTACT? CONTENU COPIE COPIETABLEAU COS COSINUS CR CT DECALE DECOUPE DEF DEFILE DEFINIS DEFSPRITE DEMANDE DEPILE DEPUISBASE DER DERNIER DETRUIS DEVELOPPE DIF DIFF DISTANCE DISTORTUE DIV DIVISE DONNE DONNEPROP DUREE EC ECH ECRIS ED EFN EFP EFPROP EGAL? EMPILE ENFILE ENR ENT ENTIERS ENTREE ET ETBIT ETIQUETTE EVALUE EXEC EXECRESULTAT EXP FACTORISE FAUX FCAP FCB FCC FCFG FCFT FCR FCT FCURS FECH FEN FERME FERMETOUT FICHIERVERSTABLEAU FILTRE FIN FINFICHIER? FINLIGNE FIXE FIXEECRITURE FIXEFINLIGNE FIXEITEM FIXEITEMMD FIXELECTURE FIXEPOSECRITURE FIXEPOSLECTURE FIXETAILLECRAYON FIXETORTUE FLECTEUR FLI FLUXECRITURE FLUXLECTURE FORMATE FPOS FR FRANCAIS FREQUENCES FXY HASARD HEXA IM IMNS IMTOUT IMTS INIT INVERSE ITEM ITEMMD JOUE LANCE LANGUE LC LECTEUR LIS LISCAR LISCARS LISFICHIER LISLIGNE LISMOT LISTE LISTE? LISTEPROP LISTEVERSTABLEAU LL LN LOCAL LOG10 LOGO MAJUSCULE MANETTE MAX MAXIMUM MD ME MEMBRE MEMBRE? MEMORISE METSDERNIER METSPREMIER MIN MINIMUM MINUSCULE MODULO MOINS MONTRE MOT MOT? MP MT NBTORTUES NETTOIE NOM? NOMBRE? NON NONBIT OCTAVE ORDONNE ORIGINE OTE OTETOUT OU OUBIT OUEX OUVREAJOUT OUVREECRITURE OUVRELECTURE OUVREMAJ PGCD PH PHRASE PI PIEGE PIOCHE PLACE PLG? PLP? POINT POS POSECRITURE POSITION POSITIONS POSLECTURE POSOPT POUR POURCHAQUE PPCM PREM PREMIER PRIM? PROC? PROD PRODUIT PROP PUISSANCE QUITTE QUITTER QUOT RAC RACINE RAMENE RAMENEEX RAZ RC RE RECULE RECYCLE REDUIS REGLE REGROUPE REMPLACE REMPLIS RENDS REPETE REPETEPOUR RESOUDS RESOUS RESTE RET RETOURNE ROGNE ROGNEDEBUT ROGNEFIN SANSDOUBLONS SAUFDERNIER SAUFPREMIER SAUVE SAUVED SAUVEPNG SCENE SD SI SIFAUX SIN SINUS SISINON SIVRAI SOMME SORTIE SOURISPOS SOURISPRESSEE SOUSCHAINE? SP SPRITE STOP STOPANIME STOPTOUT SUBSTITUE TABLEAU TABLEAU? TABLEAUMD TABLEAUVERSLISTE TAN TANGENTE TANTQUE TAPE TD TEMPO TESTE TEXTE TG TIMBRE TORTUE TOUCHE? TOURNEDROITE TOURNEGAUCHE TOUSOUVERTS TRANCHE TRIE TRONQUE VALABS VE VERSBASE VERSCAP VIDE? VIDEMEMO VISIBLE? VOISINAGE VOISINS VOLUME VRAI VT XCOR YCOR</code></pre></div>
+  -&gt; .CHB .DEP .EFT .EXA .RES .ROUT .SER ACCESSIBLES ACTUALISE AIDE AJOUTE ANGLAIS ANIME APPLIQUE ARC ARCTAN ARRONDI ASCII ATAN ATTENDS AV AVANCE AVANT? BC BC? BINAIRE BOUTON? CADENCE CAP CAR CATALOGUE CATALOGUEEX CC CERCLE CF CHARGE CHARGEEX CHEMIN CHEMINCOUT CHOSE CLOS COLLISION? COMPTE COMPTEUR CONTACT CONTACT? CONTENU COPIE COPIETABLEAU COS COSINUS CR CT DECALE DECOUPE DEF DEFILE DEFINIS DEFSPRITE DEMANDE DEPILE DEPUISBASE DER DERNIER DETRUIS DEVELOPPE DIF DIFF DISTANCE DISTORTUE DIV DIVISE DONNE DONNEPROP DUREE EC ECH ECRIS ED EFN EFP EFPROP EGAL? EMPILE ENFILE ENR ENT ENTIERS ENTREE ET ETBIT ETIQUETTE EVALUE EXEC EXECRESULTAT EXP FACTORISE FAUX FCAP FCB FCC FCFG FCFT FCR FCT FCURS FECH FEN FERME FERMETOUT FICHIERVERSTABLEAU FILTRE FIN FINFICHIER? FINLIGNE FIXE FIXEECRITURE FIXEFINLIGNE FIXEITEM FIXEITEMMD FIXELECTURE FIXEPOSECRITURE FIXEPOSLECTURE FIXETAILLECRAYON FIXETORTUE FLECTEUR FLI FLUXECRITURE FLUXLECTURE FORMATE FPOS FR FRANCAIS FREQUENCES FXY HASARD HEXA IM IMNS IMTOUT IMTS INIT INVERSE ITEM ITEMMD JOUE LANCE LANGUE LC LECTEUR LIS LISCAR LISCARS LISFICHIER LISLIGNE LISMOT LISTE LISTE? LISTEPROP LISTEVERSTABLEAU LL LN LOCAL LOG10 LOGO MAJUSCULE MANETTE MAX MAXIMUM MD ME MEMBRE MEMBRE? MEMORISE METSDERNIER METSPREMIER MIN MINIMUM MINUSCULE MODULO MOINS MONTRE MOT MOT? MP MT NBTORTUES NETTOIE NOM? NOMBRE? NON NONBIT OCTAVE ORDONNE ORIGINE OTE OTETOUT OU OUBIT OUEX OUVREAJOUT OUVREECRITURE OUVRELECTURE OUVREMAJ PGCD PH PHRASE PI PIEGE PIOCHE PLACE PLG? PLP? POINT POS POSECRITURE POSITION POSITIONS POSLECTURE POSOPT POUR POURCHAQUE PPCM PREM PREMIER PRIM? PROC? PROD PRODUIT PROP PUISSANCE QUITTE QUITTER QUOT RAC RACINE RAMENE RAMENEEX RAZ RC RE RECULE RECYCLE REDUIS REGLE REGROUPE REMPLACE REMPLIS RENDS REPETE REPETEPOUR RESOUDS RESOUS RESTE RET RETOURNE ROGNE ROGNEDEBUT ROGNEFIN SANSDOUBLONS SAUFDERNIER SAUFPREMIER SAUVE SAUVED SAUVEPNG SCENE SD SI SIFAUX SIN SINUS SISINON SIVRAI SOMME SORS SORTIE SOURISPOS SOURISPRESSEE SOUSCHAINE? SP SPRITE STOP STOPANIME STOPTOUT SUBSTITUE SUIVANT TABLEAU TABLEAU? TABLEAUMD TABLEAUVERSLISTE TAN TANGENTE TANTQUE TAPE TD TEMPO TESTE TEXTE TG TIMBRE TORTUE TOUCHE? TOURNEDROITE TOURNEGAUCHE TOUSOUVERTS TRANCHE TRIE TRONQUE VALABS VE VERSBASE VERSCAP VIDE? VIDEMEMO VISIBLE? VOISINAGE VOISINS VOLUME VRAI VT XCOR YCOR</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-im">

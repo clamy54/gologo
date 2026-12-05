@@ -674,6 +674,32 @@
   <p>Un mot entre guillemets suivi d'une seule liste reste la forme courte&nbsp;:
   <code>POURCHAQUE "ABC [ ECRIS :? ]</code> écrit A, B et C.</p>
 
+  <h3 id="sors">Sortir d'une boucle&nbsp;: SORS et SUIVANT</h3>
+
+  <p><code>SORS</code> quitte tout de suite la boucle (<code>REPETE</code>,
+  <code>REPETEPOUR</code>, <code>TANTQUE</code> ou <code>POURCHAQUE</code>), et le
+  programme continue après elle. C'est pratique pour arrêter une recherche dès qu'on a
+  trouvé&nbsp;:</p>
+
+  <pre><code><span class="kw">POURCHAQUE</span> [ <span class="num">3</span> <span class="num">8</span> <span class="num">12</span> <span class="num">20</span> ] [
+  <span class="kw">SI</span> <span class="var">:?</span> &gt; <span class="num">5</span> [ <span class="kw">ECRIS</span> <span class="var">:?</span> <span class="kw">SORS</span> ]   <span class="cmt">; → 8, le premier plus grand que 5</span>
+]
+<span class="kw">TANTQUE</span> [ <span class="kw">VRAI</span> ] [ <span class="kw">SORS</span> ] <span class="kw">ECRIS</span> <span class="str">"OK</span>   <span class="cmt">; → OK</span></code></pre>
+
+  <p><code>SUIVANT</code> passe tout de suite au tour suivant, sans faire la fin du tour
+  en cours. Dans <code>REPETEPOUR</code>, la variable avance de son pas&nbsp;; dans
+  <code>TANTQUE</code>, la condition est testée de nouveau&nbsp;:</p>
+
+  <pre><code><span class="kw">REPETEPOUR</span> [ I <span class="num">1</span> <span class="num">5</span> ] [ <span class="kw">SI</span> <span class="var">:I</span> = <span class="num">3</span> [ <span class="kw">SUIVANT</span> ] <span class="kw">TAPE</span> <span class="var">:I</span> ]   <span class="cmt">; → 1245</span></code></pre>
+
+  <p>Dans des boucles imbriquées, seule la boucle qui contient <code>SORS</code> ou
+  <code>SUIVANT</code> est concernée. Ils ne traversent pas un appel de procédure&nbsp;:
+  dans une procédure appelée depuis une boucle, ils ne servent que dans les boucles de
+  cette procédure. Les gabarits d'<code>APPLIQUE</code>, <code>FILTRE</code> ou
+  <code>REDUIS</code> ne sont pas des boucles. Ailleurs, ils donnent l'erreur
+  <code>SORS NE PEUT ETRE UTILISE QUE DANS UNE BOUCLE</code>. Pour quitter toute la
+  procédure, boucle comprise, on utilise <code>STOP</code> ou <code>RENDS</code>.</p>
+
   <!-- ============================================================ -->
   <h2 id="conditions">7. Les conditions</h2>
 
@@ -785,7 +811,9 @@
   d'exécution&nbsp;:</p>
 
   <ul>
-    <li><code>STOP</code>&nbsp;: quitte la procédure courante (pour les commandes).</li>
+    <li><code>STOP</code>&nbsp;: quitte la procédure courante (pour les commandes),
+      même au milieu d'une boucle. Pour quitter seulement la boucle, voir
+      <a href="#sors"><code>SORS</code></a>.</li>
     <li><code>RENDS <em>valeur</em></code>&nbsp;: quitte la procédure et retourne une
       valeur (pour les opérations).</li>
     <li><code>LOGO</code>&nbsp;: arrêt total, remonte au REPL quelle que soit la

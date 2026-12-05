@@ -1885,9 +1885,9 @@ LOCAL [ X Y ]</code></pre></div>
     <div class="cmd-header"><span class="cmd-name">STOP</span><span class="cmd-kind">command</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Origin: SOLI Logo</div>
-      <p>Immediately ends the current procedure.</p>
+      <p>Immediately ends the current procedure, even in the middle of a loop. To leave only the loop and go on after it, see BREAK.</p>
       <div class="cmd-example"><pre><code>IF :N = 0 [ STOP ]</code></pre></div>
-      <div class="cmd-aliases">See also: <a href="#cmd-output">OUTPUT</a> <a href="#cmd-if">IF</a></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-output">OUTPUT</a> <a href="#cmd-if">IF</a> <a href="#cmd-break">BREAK</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-procedure?">
@@ -1967,7 +1967,7 @@ IF :N = 0 [ PRINT &#34;ZERO ]</code></pre></div>
       <p>Runs list n times (n between 0 and 65535).</p>
       <div class="cmd-example"><pre><code>REPEAT 4 [ FD 50 RT 90 ]
 REPEAT 36 [ FD 20 RT 10 ]</code></pre></div>
-      <div class="cmd-aliases">See also: <a href="#cmd-for">FOR</a> <a href="#cmd-while">WHILE</a> <a href="#cmd-repcount">REPCOUNT</a></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-for">FOR</a> <a href="#cmd-while">WHILE</a> <a href="#cmd-repcount">REPCOUNT</a> <a href="#cmd-break">BREAK</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-repcount">
@@ -1988,7 +1988,7 @@ REPEAT 36 [ FD 20 RT 10 ]</code></pre></div>
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: TANTQUE</div>
       <p>Runs instr while cond evaluates to TRUE (while loop).</p>
       <div class="cmd-example"><pre><code>WHILE [ :N &gt; 0 ] [ FD 10 MAKE &#34;N :N - 1 ]</code></pre></div>
-      <div class="cmd-aliases">See also: <a href="#cmd-repeat">REPEAT</a> <a href="#cmd-if">IF</a></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-repeat">REPEAT</a> <a href="#cmd-if">IF</a> <a href="#cmd-break">BREAK</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-for">
@@ -1998,6 +1998,33 @@ REPEAT 36 [ FD 20 RT 10 ]</code></pre></div>
       <p>For loop: var goes from start to end (by step, default 1); runs instr each time.</p>
       <div class="cmd-example"><pre><code>FOR [ I 1 4 ] [ FD 50 RT 90 ]</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-repeat">REPEAT</a> <a href="#cmd-foreach">FOREACH</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-break">
+    <div class="cmd-header"><span class="cmd-name">BREAK</span><span class="cmd-kind">command</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: SORS</div>
+      <p>Leaves the innermost loop at once (REPEAT, FOR, WHILE or FOREACH): the program goes on after it. Handy to stop a search as soon as something is found, as in the second example which prints the first number greater than 5. In nested loops, only the loop that contains BREAK stops. BREAK does not leave the procedure (see STOP and OUTPUT for that) and does not cross a procedure call: in a procedure called from a loop, it only works in the loops of that procedure. The templates of MAP, FILTER, REDUCE, SORT or PATH are not loops. Elsewhere, BREAK gives the error BREAK CAN ONLY BE USED IN A LOOP. gologo extension.</p>
+      <div class="cmd-example"><pre><code>REPEAT 10 [ IF REPCOUNT = 4 [ BREAK ] TYPE REPCOUNT ] PRINT &#34;FIN
+  -&gt; 123FIN
+FOREACH [ 3 8 12 20 ] [ IF :? &gt; 5 [ PRINT :? BREAK ] ]
+  -&gt; 8
+WHILE [ TRUE ] [ BREAK ] PRINT &#34;OK
+  -&gt; OK</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-continue">CONTINUE</a> <a href="#cmd-stop">STOP</a> <a href="#cmd-while">WHILE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-continue">
+    <div class="cmd-header"><span class="cmd-name">CONTINUE</span><span class="cmd-kind">command</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: SUIVANT</div>
+      <p>Goes at once to the next round of the innermost loop, skipping the end of the current round. In FOR, the variable moves on by its step; in WHILE, the condition is tested again; in REPEAT and FOREACH, the next round or member comes. The second example skips the negative numbers. Same rules as BREAK: only in a loop, without crossing a procedure call or a template; elsewhere, error CONTINUE CAN ONLY BE USED IN A LOOP. gologo extension.</p>
+      <div class="cmd-example"><pre><code>FOR [ I 1 5 ] [ IF :I = 3 [ CONTINUE ] TYPE :I ] PRINT []
+  -&gt; 1245
+FOREACH [ 4 -2 7 -1 ] [ IF :? &lt; 0 [ CONTINUE ] PRINT :? ]
+  -&gt; 4
+     7</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-break">BREAK</a> <a href="#cmd-for">FOR</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-run">
@@ -2435,7 +2462,7 @@ VOLUME 30</code></pre></div>
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: CONTENU</div>
       <p>Outputs the list of all known words (procedures and names).</p>
       <div class="cmd-example"><pre><code>PRINT CONTENTS
-  -&gt; .CHB .DEP .EXA .RES .ROUT .SER ABS ALLOPEN AND ANIMATE ARC ARCTAN ARRAY ARRAY? ARRAYP ARRAYTOLIST ASCII ASHIFT ASK BACK BACKGROUND BEFORE? BEFOREP BF BG BIN BITAND BITNOT BITOR BK BL BUTFIRST BUTLAST BUTTON? BUTTONP BYE CAT CATALOG CATALOGEX CATCH CATEX CHAR CHEAPESTPATH CIRCLE CLEAN CLEARMEMO CLEARSCREEN CLEARTEXT CLEARTURTLES CLOSE CLOSEALL CLS COLLIDE? COLLIDEP CONTENTS COPIE COPY COPYARRAY COS COUNT CS DEFINE DEFSPRITE DELETE DEQUEUE DIFFERENCE DISTANCE DOT DRIVE DURATION EDIT EDLOAD EDLOADEX EDSAVE EMPTY? EMPTYP EN END ENGLISH ENTREE EOF? EOFP EOL EQUAL? EQUALP ER ERALL ERASE ERASEFILE ERN ERNAME EVALUATE EXP EXPAND FACTOR FALSE FD FENCE FILETOARRAY FILL FILTER FIRST FLI FLOODCOLOR FOR FOREACH FORMAT FORWARD FPUT FRENCH FREQUENCIES FROMBASE GCD GOODBYE GPROP GREATER? GREATERP GROUPBY HEADING HELP HEX HIDETURTLE HOME HT IF IFELSE IFF IFFALSE IFT IFTRUE INSERTITEM INT INTEGERS INTQUOTIENT ITEM JOYSTICK KEY? KEYP LABEL LANGUAGE LAST LCM LEFT LESS? LESSP LIST LIST? LISTP LISTTOARRAY LN LOAD LOADEX LOCAL LOG10 LOWERCASE LPUT LT LTRIM MAKE MAP MAX MAXIMUM MDARRAY MDITEM MDSETITEM MEMBER MEMBER? MEMBERP MEMOIZE MIN MINIMUM MINUS MODULO MOUSEDOWN? MOUSEPOS NAME? NAMEP NEIGHBORHOOD NEIGHBORS NODES NOT NUMBER? NUMBERP OCTAVE OP OPENAPPEND OPENREAD OPENUPDATE OPENWRITE OR OUTPUT PATH PC PD PENCOLOR PENDOWN PENDOWN? PENDOWNP PENUP PI PICK PLAY PLIST PO POALL PONS POP POS POSITION POSITIONS POTS POWER PPROP PR PRIMITIVE? PRIMITIVEP PRINT PROCEDURE? PROCEDUREP PRODUCT PU PUSH QUEUE QUIT QUOTIENT RANDOM RCS REACHABLE READ READCHAR READCHARS READER READFILE READLIST READPOS READRAWLINE READWORD RECYCLE REDUCE REGLE REMAINDER REMDUP REMOVE REMPROP REPCOUNT REPEAT REPLACE RESET REVERSE RIGHT RL ROUND RT RTRIM RUN RUNRESULT RW SAVE SAVEPNG SCALE SCENE SE SENTENCE SETBACKGROUND SETBG SETBORDER SETCURSOR SETDRIVE SETEOL SETFC SETFLOODCOLOR SETFPS SETH SETHEADING SETITEM SETPC SETPENCOLOR SETPENSIZE SETPOS SETREAD SETREADPOS SETSCALE SETTEXTBACKGROUND SETTEXTCOLOR SETTEXTLINES SETTURTLE SETWRITE SETWRITEPOS SETXY SHOW SHOWN? SHOWNP SHOWTURTLE SIN SLICE SOLVE SORT SORTARRAY SORTIE SPLIT SPRITE SQRT ST STOP STOPALL STOPANIMATE SUBSTITUTE SUBSTRING? SUBSTRINGP SUM TAN TEMPO TEST TEXT THING THROW TIMBRE TO TOBASE TOPLEVEL TOWARDS TRIM TRUE TRUNCATE TURTLE TURTLES TYPE UPDATEPROP UPPERCASE VOLUME WAIT WHILE WINDOW WORD WORD? WORDP WRAP WRITEPOS WRITER XCOR XOR YCOR</code></pre></div>
+  -&gt; .CHB .DEP .EXA .RES .ROUT .SER ABS ALLOPEN AND ANIMATE ARC ARCTAN ARRAY ARRAY? ARRAYP ARRAYTOLIST ASCII ASHIFT ASK BACK BACKGROUND BEFORE? BEFOREP BF BG BIN BITAND BITNOT BITOR BK BL BREAK BUTFIRST BUTLAST BUTTON? BUTTONP BYE CAT CATALOG CATALOGEX CATCH CATEX CHAR CHEAPESTPATH CIRCLE CLEAN CLEARMEMO CLEARSCREEN CLEARTEXT CLEARTURTLES CLOSE CLOSEALL CLS COLLIDE? COLLIDEP CONTENTS CONTINUE COPIE COPY COPYARRAY COS COUNT CS DEFINE DEFSPRITE DELETE DEQUEUE DIFFERENCE DISTANCE DOT DRIVE DURATION EDIT EDLOAD EDLOADEX EDSAVE EMPTY? EMPTYP EN END ENGLISH ENTREE EOF? EOFP EOL EQUAL? EQUALP ER ERALL ERASE ERASEFILE ERN ERNAME EVALUATE EXP EXPAND FACTOR FALSE FD FENCE FILETOARRAY FILL FILTER FIRST FLI FLOODCOLOR FOR FOREACH FORMAT FORWARD FPUT FRENCH FREQUENCIES FROMBASE GCD GOODBYE GPROP GREATER? GREATERP GROUPBY HEADING HELP HEX HIDETURTLE HOME HT IF IFELSE IFF IFFALSE IFT IFTRUE INSERTITEM INT INTEGERS INTQUOTIENT ITEM JOYSTICK KEY? KEYP LABEL LANGUAGE LAST LCM LEFT LESS? LESSP LIST LIST? LISTP LISTTOARRAY LN LOAD LOADEX LOCAL LOG10 LOWERCASE LPUT LT LTRIM MAKE MAP MAX MAXIMUM MDARRAY MDITEM MDSETITEM MEMBER MEMBER? MEMBERP MEMOIZE MIN MINIMUM MINUS MODULO MOUSEDOWN? MOUSEPOS NAME? NAMEP NEIGHBORHOOD NEIGHBORS NODES NOT NUMBER? NUMBERP OCTAVE OP OPENAPPEND OPENREAD OPENUPDATE OPENWRITE OR OUTPUT PATH PC PD PENCOLOR PENDOWN PENDOWN? PENDOWNP PENUP PI PICK PLAY PLIST PO POALL PONS POP POS POSITION POSITIONS POTS POWER PPROP PR PRIMITIVE? PRIMITIVEP PRINT PROCEDURE? PROCEDUREP PRODUCT PU PUSH QUEUE QUIT QUOTIENT RANDOM RCS REACHABLE READ READCHAR READCHARS READER READFILE READLIST READPOS READRAWLINE READWORD RECYCLE REDUCE REGLE REMAINDER REMDUP REMOVE REMPROP REPCOUNT REPEAT REPLACE RESET REVERSE RIGHT RL ROUND RT RTRIM RUN RUNRESULT RW SAVE SAVEPNG SCALE SCENE SE SENTENCE SETBACKGROUND SETBG SETBORDER SETCURSOR SETDRIVE SETEOL SETFC SETFLOODCOLOR SETFPS SETH SETHEADING SETITEM SETPC SETPENCOLOR SETPENSIZE SETPOS SETREAD SETREADPOS SETSCALE SETTEXTBACKGROUND SETTEXTCOLOR SETTEXTLINES SETTURTLE SETWRITE SETWRITEPOS SETXY SHOW SHOWN? SHOWNP SHOWTURTLE SIN SLICE SOLVE SORT SORTARRAY SORTIE SPLIT SPRITE SQRT ST STOP STOPALL STOPANIMATE SUBSTITUTE SUBSTRING? SUBSTRINGP SUM TAN TEMPO TEST TEXT THING THROW TIMBRE TO TOBASE TOPLEVEL TOWARDS TRIM TRUE TRUNCATE TURTLE TURTLES TYPE UPDATEPROP UPPERCASE VOLUME WAIT WHILE WINDOW WORD WORD? WORDP WRAP WRITEPOS WRITER XCOR XOR YCOR</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-po">

@@ -388,12 +388,20 @@ func primRepete(in *Interp, a []Value) (Value, error) {
 	// compteur d'iteration empile pour COMPTEUR/REPCOUNT (depile meme si ca plante)
 	in.repStack = append(in.repStack, 0)
 	defer func() { in.repStack = in.repStack[:len(in.repStack)-1] }()
+	defer in.dansBoucle()()
 	for k := 0; k < n; k++ {
 		if in.brk.Load() { // interruptible meme avec un corps vide (REPETE 1e18 [])
 			return Value{}, ErrInterrompu
 		}
 		in.repStack[len(in.repStack)-1] = k + 1
-		if err := in.runSeq(a[1].List); err != nil {
+		err := in.runSeq(a[1].List)
+		if sors, ok := finTour(err); ok {
+			if sors {
+				break
+			}
+			continue
+		}
+		if err != nil {
 			return Value{}, err
 		}
 	}

@@ -12,6 +12,7 @@ import (
 // le gabarit est UNE expression qui rend une valeur : ce qui la suivrait serait
 // ignore sans un mot, et une commande muette donnerait un resultat vide
 func (i *Interp) evalExpr(data []Datum) (Value, error) {
+	defer i.sansBoucle()() // un gabarit (APPLIQUE...) n'est pas une boucle pour SORS
 	if err := i.enterEval(); err != nil {
 		return Value{}, err
 	}
@@ -37,6 +38,7 @@ func (i *Interp) popSlot()                     { i.frames = i.frames[:len(i.fram
 // execute body pour chaque element de items, l'element courant lie a varName
 // (slot local lu par ":varName"). interruptible via runSeq
 func (i *Interp) forEachSlot(varName string, items, body []Datum) error {
+	defer i.dansBoucle()()
 	for _, d := range items {
 		v, err := datumToValue(d)
 		if err != nil {
@@ -45,6 +47,12 @@ func (i *Interp) forEachSlot(varName string, items, body []Datum) error {
 		i.pushSlots(map[string]Value{varName: v})
 		err = i.runSeq(body)
 		i.popSlot()
+		if sors, ok := finTour(err); ok {
+			if sors {
+				break
+			}
+			continue
+		}
 		if err != nil {
 			return err
 		}
