@@ -1582,6 +1582,95 @@ PRINT SORT [3 1 2] [0 - :?]     ; → 1 2 3, then error: YOU DON'T SAY WHAT TO D
 <span class="kw">END</span>
 <span class="kw">SHOW</span> <span class="kw">ASTARPATH</span> <span class="str">"A</span> [ <span class="kw">GPROP</span> <span class="str">"ROADS</span> <span class="var">:?</span> ] [ <span class="var">:?</span> = <span class="str">"D</span> ] [ FAR <span class="var">:?</span> ]   <span class="cmt">; → [8 [A B D]] instead of [6 [A C B D]]</span></code></pre>
 
+  <h3 id="see-paths">Seeing the difference: CHEAPESTPATH and ASTARPATH</h3>
+
+  <p>To see how each method searches, let us draw a grid of 18 rows and 30 columns,
+  cut by a wall that forces a detour. The start is the green cell, on the left, the
+  goal the orange cell, on the right. The trick: the list of successors is used once
+  for each cell examined. The procedure <code>NEXTCELLS</code> takes this chance to
+  paint that cell blue before giving its neighbors. In the end, the drawing shows
+  every cell examined, and the path found in red.</p>
+
+  <pre><code><span class="kw">TO</span> XY <span class="var">:C</span>
+  <span class="kw">OUTPUT</span> ( <span class="kw">LIST</span> ( <span class="kw">LAST</span> <span class="var">:C</span> ) * <span class="num">50</span> - <span class="num">775</span> <span class="num">475</span> - ( <span class="kw">FIRST</span> <span class="var">:C</span> ) * <span class="num">50</span> )
+<span class="kw">END</span>
+<span class="kw">TO</span> CELL <span class="var">:C</span> <span class="var">:COL</span>
+  <span class="kw">LOCAL</span> <span class="str">"P</span> <span class="kw">MAKE</span> <span class="str">"P</span> XY <span class="var">:C</span>
+  <span class="kw">PU</span> <span class="kw">SETPOS</span> ( <span class="kw">LIST</span> ( <span class="kw">FIRST</span> <span class="var">:P</span> ) - <span class="num">23</span> ( <span class="kw">LAST</span> <span class="var">:P</span> ) - <span class="num">23</span> ) <span class="kw">SETH</span> <span class="num">0</span>
+  <span class="kw">SETPC</span> <span class="var">:COL</span> <span class="kw">PD</span> <span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">FD</span> <span class="num">46</span> <span class="kw">RT</span> <span class="num">90</span> ] <span class="kw">PU</span>
+  <span class="kw">SETPOS</span> <span class="var">:P</span> <span class="kw">SETFC</span> <span class="var">:COL</span> <span class="kw">FILL</span>
+<span class="kw">END</span>
+<span class="kw">TO</span> BOARD
+  <span class="kw">CS</span> <span class="kw">HT</span> <span class="kw">SETBG</span> [ <span class="num">255</span> <span class="num">255</span> <span class="num">255</span> ] <span class="kw">SETPENSIZE</span> <span class="num">1</span>
+  <span class="kw">CLEARSET</span> <span class="str">"WALLS</span>
+  <span class="kw">FOR</span> [ L <span class="num">4</span> <span class="num">18</span> ] [ <span class="kw">SETADD</span> <span class="str">"WALLS</span> ( <span class="kw">LIST</span> <span class="var">:L</span> <span class="num">16</span> ) ]
+  <span class="kw">FOR</span> [ L <span class="num">1</span> <span class="num">18</span> ] [ <span class="kw">FOR</span> [ C <span class="num">1</span> <span class="num">30</span> ] [ CELL ( <span class="kw">LIST</span> <span class="var">:L</span> <span class="var">:C</span> ) [ <span class="num">235</span> <span class="num">235</span> <span class="num">235</span> ] ] ]
+  <span class="kw">FOREACH</span> <span class="kw">SETMEMBERS</span> <span class="str">"WALLS</span> [ CELL <span class="var">:?</span> [ <span class="num">60</span> <span class="num">60</span> <span class="num">60</span> ] ]
+<span class="kw">END</span>
+<span class="kw">TO</span> NEXTCELLS <span class="var">:C</span>
+  CELL <span class="var">:C</span> [ <span class="num">150</span> <span class="num">190</span> <span class="num">255</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="kw">FILTER</span> <span class="kw">NEIGHBORS</span> <span class="var">:C</span> [ <span class="num">18</span> <span class="num">30</span> ] [ <span class="kw">NOT</span> <span class="kw">INSET?</span> <span class="str">"WALLS</span> <span class="var">:?</span> ] [ <span class="kw">LIST</span> <span class="var">:?</span> <span class="num">1</span> ]
+<span class="kw">END</span>
+<span class="kw">TO</span> GUESS <span class="var">:C</span>
+  <span class="kw">OUTPUT</span> ( <span class="kw">ABS</span> ( <span class="kw">FIRST</span> <span class="var">:C</span> ) - <span class="num">9</span> ) + <span class="kw">ABS</span> ( <span class="kw">LAST</span> <span class="var">:C</span> ) - <span class="num">28</span>
+<span class="kw">END</span>
+<span class="kw">TO</span> DRAWPATH <span class="var">:R</span>
+  CELL [ <span class="num">9</span> <span class="num">3</span> ] [ <span class="num">40</span> <span class="num">170</span> <span class="num">70</span> ]
+  CELL [ <span class="num">9</span> <span class="num">28</span> ] [ <span class="num">230</span> <span class="num">120</span> <span class="num">0</span> ]
+  <span class="kw">SETPC</span> [ <span class="num">210</span> <span class="num">30</span> <span class="num">30</span> ] <span class="kw">SETPENSIZE</span> <span class="num">8</span>
+  <span class="kw">PU</span> <span class="kw">SETPOS</span> XY <span class="kw">FIRST</span> <span class="kw">LAST</span> <span class="var">:R</span> <span class="kw">PD</span>
+  <span class="kw">FOREACH</span> <span class="kw">LAST</span> <span class="var">:R</span> [ <span class="kw">SETPOS</span> XY <span class="var">:?</span> ]
+  <span class="kw">PU</span> <span class="kw">SETPENSIZE</span> <span class="num">1</span>
+<span class="kw">END</span></code></pre>
+
+  <p><code>XY</code> turns a cell <code>[ row column ]</code> into a turtle position,
+  <code>CELL</code> paints a cell. <code>BOARD</code> draws the empty grid and stores
+  the cells of the wall in the set <code>WALLS</code>. <code>NEXTCELLS</code> paints
+  the cell examined and outputs its free neighbors, each with a cost of 1.
+  <code>GUESS</code> counts the steps that would be left to the goal if there were no
+  wall. <code>DRAWPATH</code> draws the start, the goal and the path.</p>
+
+  <p>First with <code>CHEAPESTPATH</code> (Dijkstra's algorithm):</p>
+
+  <pre><code>BOARD
+<span class="kw">MAKE</span> <span class="str">"R</span> <span class="kw">CHEAPESTPATH</span> [ <span class="num">9</span> <span class="num">3</span> ] [ NEXTCELLS <span class="var">:?</span> ] [ <span class="var">:?</span> = [ <span class="num">9</span> <span class="num">28</span> ] ]
+DRAWPATH <span class="var">:R</span>
+<span class="kw">PRINT</span> <span class="kw">FIRST</span> <span class="var">:R</span>   <span class="cmt">; → 37 steps</span>
+<span class="kw">PRINT</span> <span class="kw">EXPLORED</span>   <span class="cmt">; → 450 cells examined</span></code></pre>
+  <img class="shot" src="../images/ex-dijkstra.png" alt="CHEAPESTPATH: almost the whole grid is examined">
+  <p class="shot-cap">CHEAPESTPATH: 450 cells examined for a path of 37 steps.</p>
+
+  <p><code>CHEAPESTPATH</code> spreads like an ink stain: it examines the cells in the
+  order of their distance from the start, in every direction, even away from the
+  goal. It only stops when it reaches the goal, so every cell closer to the start
+  than the goal has been examined. Only the bottom right corner, farther than the
+  goal, is spared.</p>
+
+  <p>Then with <code>ASTARPATH</code> (the A* algorithm), on the same board:</p>
+
+  <pre><code>BOARD
+<span class="kw">MAKE</span> <span class="str">"R</span> <span class="kw">ASTARPATH</span> [ <span class="num">9</span> <span class="num">3</span> ] [ NEXTCELLS <span class="var">:?</span> ] [ <span class="var">:?</span> = [ <span class="num">9</span> <span class="num">28</span> ] ] [ GUESS <span class="var">:?</span> ]
+DRAWPATH <span class="var">:R</span>
+<span class="kw">PRINT</span> <span class="kw">FIRST</span> <span class="var">:R</span>   <span class="cmt">; → 37 steps</span>
+<span class="kw">PRINT</span> <span class="kw">EXPLORED</span>   <span class="cmt">; → 179 cells examined</span></code></pre>
+  <img class="shot" src="../images/ex-astar.png" alt="ASTARPATH: only the cells towards the goal are examined">
+  <p class="shot-cap">ASTARPATH: 179 cells examined for a path of 37 steps.</p>
+
+  <p><code>ASTARPATH</code> first examines the cells that seem closest to the goal:
+  the path already made, plus the estimate of what is left. It rushes to the right
+  and hits the wall. As the estimate ignores the wall, the cells in front of it all
+  seem close to the goal: it examines them one by one, then finds the way round at
+  the top and goes straight to the goal. The path has the same length, 37 steps, for
+  179 cells examined instead of 450. The two paths do not go the same way: there are
+  several paths of 37 steps, and each method keeps the one it finds first.</p>
+
+  <p>Things to try: move the wall, add more with <code>SETADD "WALLS</code>, or
+  replace <code>[ GUESS :? ]</code> with <code>[ 0 ]</code>. Without an estimate,
+  <code>ASTARPATH</code> does exactly what <code>CHEAPESTPATH</code> does: 450 cells.
+  With <code>[ 2 * GUESS :? ]</code>, the estimate overshoots: only 120 cells are
+  examined, and the path still has 37 steps here, but this is no longer guaranteed
+  (see the roads example above).</p>
+
   <h3>Integers and bits</h3>
 
   <p>The GCD of 12 and 18 is 6: the largest integer that divides both without remainder.
