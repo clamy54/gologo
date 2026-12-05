@@ -44,7 +44,7 @@ func gridOf(v Value) (gridShape, error) {
 			}
 		}
 	}
-	return gridShape{}, &badData{v.String()}
+	return gridShape{}, nAimePas(v)
 }
 
 // n dans [origin, origin+size) sans debordement d'entier
@@ -102,7 +102,7 @@ func posArg(v Value) (int, int, error) {
 			return r, c, nil
 		}
 	}
-	return 0, 0, &badData{v.String()}
+	return 0, 0, nAimePas(v)
 }
 
 // directions : 4, 8, ou une liste de deplacements [ [dligne dcolonne] ... ]
@@ -128,7 +128,7 @@ func dirsArg(v Value) ([][2]int, error) {
 	case err == nil && n == 8:
 		return dirs8, nil
 	}
-	return nil, &badData{v.String()}
+	return nil, nAimePas(v)
 }
 
 // (r, c) + (dr, dc), faux si ca deborde des entiers
@@ -152,7 +152,7 @@ func (i *Interp) successors(tmpl []Datum, v Value) ([]Value, error) {
 		return nil, err
 	}
 	if r.Kind != KList {
-		return nil, &badData{r.String()}
+		return nil, nAimePas(r)
 	}
 	out := make([]Value, len(r.List))
 	for k, d := range r.List {
@@ -277,7 +277,7 @@ func costPair(v Value) (Value, int64, error) {
 			return st, c.Int64(), nil
 		}
 	}
-	return Value{}, 0, &badData{v.String()}
+	return Value{}, 0, nAimePas(v)
 }
 
 // plus court chemin a couts positifs ou nuls (Dijkstra) : rend [cout chemin], ou
@@ -454,7 +454,7 @@ func (i *Interp) registerGrids() {
 	// diagonales
 	vop(2, func(in *Interp, a []Value) (Value, error) {
 		if a[0].Kind != KArray {
-			return Value{}, &badData{a[0].String()}
+			return Value{}, nAimePas(a[0])
 		}
 		g := gridShape{arr: snapshotGrid(a[0].Arr)}
 		tmpl, err := templateArg(a[1])
@@ -470,7 +470,7 @@ func (i *Interp) registerGrids() {
 		rows := make([]Value, len(g.arr.Items))
 		for k, row := range g.arr.Items {
 			if row.Kind != KArray {
-				return Value{}, &badData{row.String()}
+				return Value{}, nAimePas(row)
 			}
 			r := g.arr.Origin + k
 			cells := make([]Value, len(row.Arr.Items))
@@ -510,7 +510,7 @@ func (i *Interp) registerGrids() {
 		if len(a) == 3 {
 			n, ok := asIntOperand(a[2])
 			if !ok || n.Sign() < 0 || !n.IsInt64() {
-				return Value{}, &badData{a[2].String()}
+				return Value{}, nAimePas(a[2])
 			}
 			maxDist = n.Int64()
 		}

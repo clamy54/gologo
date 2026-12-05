@@ -454,7 +454,7 @@ func (i *Interp) setVar(name string, v Value) {
 func (i *Interp) setVars(names, vals Value) error {
 	items, ok := seqValues(vals)
 	if !ok {
-		return &badData{vals.String()}
+		return nAimePas(vals)
 	}
 	if len(items) != len(names.List) {
 		return fmt.Errorf("DONNE VEUT AUTANT DE NOMS QUE DE VALEURS")
@@ -466,7 +466,7 @@ func (i *Interp) setVars(names, vals Value) error {
 			return err
 		}
 		if keys[k], err = toWord(v); err != nil || keys[k] == "" {
-			return &badData{names.String()}
+			return nAimePas(names)
 		}
 	}
 	for k, name := range keys {
@@ -575,9 +575,14 @@ func (e *eval) statement() error {
 func (e *eval) invoke(name string, tail bool) (Value, error) {
 	up := strings.ToUpper(name)
 	v, err := e.invoke0(up, tail)
-	var bd *badData
-	if errors.As(err, &bd) {
-		return Value{}, fmt.Errorf("%s N'AIME PAS %s", up, bd.obj)
+	if err != nil {
+		var bd *badData
+		if errors.As(err, &bd) {
+			return Value{}, avecFormes(up, fmt.Errorf("%s N'AIME PAS %s", up, bd.obj))
+		}
+		if erreurDeDonnees(up, err) {
+			return Value{}, avecFormes(up, err)
+		}
 	}
 	return v, err
 }
@@ -843,6 +848,10 @@ func (e *eval) exprFrom(left Value, minPrec int) (Value, error) {
 		}
 		left, err = applyOp(d.Text, left, right)
 		if err != nil {
+			var bd *badData // l'operateur, pas la primitive qui l'entoure
+			if errors.As(err, &bd) {
+				return Value{}, fmt.Errorf("%s N'AIME PAS %s", d.Text, bd.obj)
+			}
 			return Value{}, err
 		}
 	}

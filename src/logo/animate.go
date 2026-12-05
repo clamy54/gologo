@@ -1,7 +1,6 @@
 package logo
 
 import (
-	"fmt"
 	"strings"
 
 	"beroot.com/logo/turtle"
@@ -31,7 +30,7 @@ func (i *Interp) registerAnimate() {
 			return err
 		}
 		if sp <= 0 {
-			return fmt.Errorf("ANIME N'AIME PAS %s", a[3].String())
+			return nAimePas(a[3])
 		}
 		mode, err := parseAnimMode(a[4])
 		if err != nil {
@@ -76,5 +75,5 @@ func parseAnimMode(v Value) (turtle.AnimMode, error) {
 	case "PINGPONG", "PING-PONG":
 		return turtle.PingPong, nil
 	}
-	return 0, fmt.Errorf("ANIME N'AIME PAS %s", v.String())
+	return 0, nAimePas(v)
 }

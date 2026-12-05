@@ -92,6 +92,10 @@ func iterDatums(v Value) []Datum {
 // la valeur de la forme courte est une liste, un tableau, ou un mot dont on
 // parcourt les caracteres (:MOT, LISFICHIER ...)
 func formePourchaque(e *eval) (Value, error) {
+	manque := fmt.Errorf("PAS ASSEZ DE DONNEES POUR POURCHAQUE")
+	if e.atEnd() {
+		return Value{}, manque
+	}
 	nomme := pourchaqueNomme(e.data, e.pos)
 	first, err := e.expr(0)
 	if err != nil {
@@ -100,13 +104,16 @@ func formePourchaque(e *eval) (Value, error) {
 	if !first.HasValue() {
 		return Value{}, fmt.Errorf("PAS ASSEZ DE DONNEES POUR POURCHAQUE")
 	}
+	if e.atEnd() {
+		return Value{}, manque
+	}
 	if !nomme {
 		tmpl, err := e.expr(0)
 		if err != nil {
 			return Value{}, err
 		}
 		if tmpl.Kind != KList {
-			return Value{}, &badData{tmpl.String()}
+			return Value{}, nAimePas(tmpl)
 		}
 		return None, e.i.forEachSlot("?", iterDatums(first), tmpl.List)
 	}
@@ -119,15 +126,15 @@ func formePourchaque(e *eval) (Value, error) {
 	if err != nil {
 		return Value{}, err
 	}
-	if !data.HasValue() {
-		return Value{}, fmt.Errorf("PAS ASSEZ DE DONNEES POUR POURCHAQUE")
+	if !data.HasValue() || e.atEnd() {
+		return Value{}, manque
 	}
 	body, err := e.expr(0)
 	if err != nil {
 		return Value{}, err
 	}
 	if body.Kind != KList {
-		return Value{}, &badData{body.String()}
+		return Value{}, nAimePas(body)
 	}
 	return None, e.i.forEachSlot(strings.ToUpper(varName), iterDatums(data), body.List)
 }
@@ -159,10 +166,10 @@ func (i *Interp) registerIterators() {
 	oplist := func(name string, fn func(in *Interp, list, tmpl []Datum) (Value, error)) {
 		i.register(&primitive{name: name, arity: 2, reporter: true, fn: func(in *Interp, a []Value) (Value, error) {
 			if a[0].Kind != KList {
-				return Value{}, &badData{a[0].String()}
+				return Value{}, nAimePas(a[0])
 			}
 			if a[1].Kind != KList {
-				return Value{}, &badData{a[1].String()}
+				return Value{}, nAimePas(a[1])
 			}
 			return fn(in, a[0].List, a[1].List)
 		}}, name)

@@ -1599,6 +1599,18 @@ PRINT SORT [3 1 2] [0 - :?]     ; → 1 2 3, then error: YOU DON'T SAY WHAT TO D
   <p>On an error, GoLogo also names the procedure at fault&nbsp;:
   <code>FD DOESN'T LIKE HELLO IN SQUARE</code>. This helps you locate the problem.</p>
 
+  <p>In a message, a list keeps its brackets and an empty value stays visible:
+  <code>SUM DOESN'T LIKE []</code>, <code>PICK DOESN'T LIKE ""</code>. A very long value
+  is cut with <code>...</code>. When the error comes from an operator, the operator is
+  named: <code>PRINT "B + 1</code> gives <code>+ DOESN'T LIKE B</code>.</p>
+
+  <p>The primitives that can be written in several ways remind you of their forms after
+  the error:</p>
+
+  <pre><code><span class="kw">FOREACH</span> [ <span class="num">1</span> <span class="num">2</span> ]
+<span class="cmt">; NOT ENOUGH INPUTS TO FOREACH ; FOREACH EXPECTS:</span>
+<span class="cmt">;   LIST [ INSTRUCTIONS WITH :? ]  OR  "VAR LIST [ INSTRUCTIONS WITH :VAR ]</span></code></pre>
+
 </main>
 </body>
 </html>

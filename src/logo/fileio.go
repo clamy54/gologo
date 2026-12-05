@@ -142,7 +142,7 @@ func dataName(name string) (string, error) {
 func wholeArg(v Value) (int64, error) {
 	b, ok := asIntOperand(v)
 	if !ok || b.Sign() < 0 || !b.IsInt64() {
-		return 0, &badData{v.String()}
+		return 0, nAimePas(v)
 	}
 	return b.Int64(), nil
 }
@@ -156,11 +156,11 @@ func wholeArg(v Value) (int64, error) {
 func intArg(v Value) (int, error) {
 	b, ok := asIntOperand(v)
 	if !ok || !b.IsInt64() {
-		return 0, &badData{v.String()}
+		return 0, nAimePas(v)
 	}
 	n := b.Int64()
 	if int64(int(n)) != n { // ne tient pas dans un int (plateforme 32 bits)
-		return 0, &badData{v.String()}
+		return 0, nAimePas(v)
 	}
 	return int(n), nil
 }
@@ -465,7 +465,7 @@ func (i *Interp) registerFileIO() {
 			return Value{}, err
 		}
 		if n < 0 {
-			return Value{}, &badData{a[0].String()}
+			return Value{}, nAimePas(a[0])
 		}
 		of := in.curReadStream()
 		if of == nil { // au clavier : lit n caracteres un a un

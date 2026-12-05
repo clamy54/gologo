@@ -13,7 +13,7 @@ const (
 // avant b dans la liste. n elements donnent n(n-1)/2 paires
 func paires(seq Value) (Value, error) {
 	if seq.Kind != KList && seq.Kind != KArray {
-		return Value{}, &badData{seq.String()}
+		return Value{}, nAimePas(seq)
 	}
 	n := uint64(longueur(seq)) // controle avant de convertir un tableau
 	if n < 2 {
@@ -53,7 +53,7 @@ func produitCartesien(a []Value) (Value, error) {
 	}
 	for _, v := range sources {
 		if v.Kind != KList && v.Kind != KArray {
-			return Value{}, &badData{v.String()}
+			return Value{}, nAimePas(v)
 		}
 	}
 	var k int          // elements par n-uplet
@@ -64,7 +64,7 @@ func produitCartesien(a []Value) (Value, error) {
 			return Value{}, err
 		}
 		if n < 0 {
-			return Value{}, &badData{a[1].String()}
+			return Value{}, nAimePas(a[1])
 		}
 		l := uint64(longueur(a[0]))
 		switch {

@@ -36,8 +36,8 @@ func TestPourchaqueFormes(t *testing.T) {
 	s.want(`POURCHAQUE {{1 2} {3 4}} [POURCHAQUE :? [TAPE :?]] ECRIS []`, "1234\n")
 	s.want(`DONNE "L [ A B ] POURCHAQUE :L [ ECRIS :? ]`, "A\nB\n")
 	// erreurs
-	s.want(`POURCHAQUE :M`, "ERR:OBJET MANQUANT")
-	s.want(`DONNE "L [ 1 ] POURCHAQUE "I :L "X`, "ERR:POURCHAQUE N'AIME PAS X")
+	s.want(`POURCHAQUE :M`, "ERR:PAS ASSEZ DE DONNEES POUR POURCHAQUE ; POURCHAQUE ATTEND : "+formesAttendues["POURCHAQUE"][0])
+	s.want(`DONNE "L [ 1 ] POURCHAQUE "I :L "X`, "ERR:POURCHAQUE N'AIME PAS X ; POURCHAQUE ATTEND : LISTE [ INSTRUCTIONS AVEC :? ]  OU  \"VAR LISTE [ INSTRUCTIONS AVEC :VAR ]")
 	// "mot [liste] sans 2e liste : forme courte, la liste est le gabarit
 	s.want(`POURCHAQUE "I [ 1 2 ] "X`, "ERR:QUE FAIRE DE 1")
 	// en anglais

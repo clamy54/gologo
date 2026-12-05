@@ -101,7 +101,7 @@ func (i *Interp) registerOperations() {
 			return Value{}, err
 		}
 		if x < 0 {
-			return Value{}, fmt.Errorf("RC N'AIME PAS %s", a[0].String())
+			return Value{}, nAimePas(a[0])
 		}
 		return numResult(math.Sqrt(x)), nil
 	}, "RC", "RACINE", "RAC")
@@ -118,7 +118,7 @@ func (i *Interp) registerOperations() {
 			return Value{}, err
 		}
 		if x <= 0 {
-			return Value{}, fmt.Errorf("LN N'AIME PAS %s", a[0].String())
+			return Value{}, nAimePas(a[0])
 		}
 		return numResult(math.Log(x)), nil
 	}, "LN")
@@ -146,11 +146,11 @@ func (i *Interp) registerOperations() {
 			// largeur calculee en non signe : hi - lo deborde en signe quand les
 			// bornes sont tres ecartees, et un intervalle inverse passerait pour valide
 			if hi < lo {
-				return Value{}, fmt.Errorf("HASARD N'AIME PAS %s", a[1].String())
+				return Value{}, nAimePas(a[1])
 			}
 			width := uint64(hi) - uint64(lo) + 1
 			if width == 0 || width > math.MaxInt { // tout l'espace des entiers, ou plus qu'un int
-				return Value{}, fmt.Errorf("HASARD N'AIME PAS %s", a[1].String())
+				return Value{}, nAimePas(a[1])
 			}
 			return intResultFromInt64(int64(lo) + int64(in.randN(int(width)))), nil
 		}
@@ -159,7 +159,7 @@ func (i *Interp) registerOperations() {
 			return Value{}, err
 		}
 		if n < 1 {
-			return Value{}, fmt.Errorf("HASARD N'AIME PAS %s", a[0].String())
+			return Value{}, nAimePas(a[0])
 		}
 		return intResultFromInt64(int64(in.randN(n))), nil
 	}, "HASARD").argRange(1, 2)
@@ -197,19 +197,19 @@ func (i *Interp) registerOperations() {
 	op(2, func(in *Interp, a []Value) (Value, error) {
 		bx, ok := asIntOperand(a[0])
 		if !ok {
-			return Value{}, &badData{a[0].String()}
+			return Value{}, nAimePas(a[0])
 		}
 		by, ok := asIntOperand(a[1])
 		if !ok {
-			return Value{}, &badData{a[1].String()}
+			return Value{}, nAimePas(a[1])
 		}
 		// contrat : entiers non negatifs (sinon le complement infini de big.Int
 		// donnerait un resultat negatif, contraire a la doc)
 		if bx.Sign() < 0 {
-			return Value{}, fmt.Errorf("OUEX N'AIME PAS %s", a[0].String())
+			return Value{}, nAimePas(a[0])
 		}
 		if by.Sign() < 0 {
-			return Value{}, fmt.Errorf("OUEX N'AIME PAS %s", a[1].String())
+			return Value{}, nAimePas(a[1])
 		}
 		if bx.IsInt64() && by.IsInt64() {
 			return intResultFromInt64(bx.Int64() ^ by.Int64()), nil
@@ -232,11 +232,11 @@ func (i *Interp) registerOperations() {
 		}
 		w, err := toWord(a[0])
 		if err != nil {
-			return Value{}, &badData{a[0].String()}
+			return Value{}, nAimePas(a[0])
 		}
 		z, ok := new(big.Int).SetString(strings.TrimSpace(w), base)
 		if !ok {
-			return Value{}, &badData{a[0].String()} // pas un nombre valide dans cette base
+			return Value{}, nAimePas(a[0]) // pas un nombre valide dans cette base
 		}
 		return intResult(z), nil
 	}, "DEPUISBASE")
@@ -287,7 +287,7 @@ func (i *Interp) registerOperations() {
 	}, "NOMBRE?")
 	op(2, func(in *Interp, a []Value) (Value, error) {
 		if a[1].Kind != KList {
-			return Value{}, fmt.Errorf("MEMBRE? N'AIME PAS %s", a[1].String())
+			return Value{}, nAimePas(a[1])
 		}
 		for _, d := range a[1].List {
 			ev, _ := datumToValue(d)
@@ -314,7 +314,7 @@ func (i *Interp) registerOperations() {
 		}
 		// point de code Unicode valide : pas de negatif, pas au-dela du max, pas de surrogate
 		if n < 0 || n > 0x10FFFF || (n >= 0xD800 && n <= 0xDFFF) {
-			return Value{}, fmt.Errorf("CAR N'AIME PAS %s", a[0].String())
+			return Value{}, nAimePas(a[0])
 		}
 		return WordValue(string(rune(n))), nil
 	}, "CAR")
@@ -363,18 +363,18 @@ func (i *Interp) registerOperations() {
 	// PIOCHE liste-ou-mot : un membre (ou caractere) tire au hasard (PICK FMSLogo)
 	op(1, func(in *Interp, a []Value) (Value, error) {
 		if a[0].Kind == KArray { // un tableau se pioche avec ITEM + HASARD
-			return Value{}, &badData{a[0].String()}
+			return Value{}, nAimePas(a[0])
 		}
 		if a[0].Kind == KList {
 			if len(a[0].List) == 0 {
-				return Value{}, &badData{a[0].String()}
+				return Value{}, nAimePas(a[0])
 			}
 			return datumToValue(a[0].List[in.randN(len(a[0].List))])
 		}
 		w := a[0].String()
 		n := nbCar(w)
 		if n == 0 {
-			return Value{}, &badData{w}
+			return Value{}, &badData{`""`}
 		}
 		c, _ := carA(w, in.randN(n)+1)
 		return WordValue(c), nil
@@ -419,13 +419,13 @@ func (i *Interp) registerOperations() {
 	}, "LISTE")
 	op(2, func(in *Interp, a []Value) (Value, error) {
 		if a[1].Kind != KList {
-			return Value{}, fmt.Errorf("MP N'AIME PAS %s", a[1].String())
+			return Value{}, nAimePas(a[1])
 		}
 		return ListValue(in.prependDatum(valueToDatum(a[0]), a[1].List)), nil
 	}, "MP", "METSPREMIER")
 	op(2, func(in *Interp, a []Value) (Value, error) {
 		if a[1].Kind != KList {
-			return Value{}, fmt.Errorf("MD N'AIME PAS %s", a[1].String())
+			return Value{}, nAimePas(a[1])
 		}
 		return ListValue(in.appendData(a[1].List, []Datum{valueToDatum(a[0])})), nil
 	}, "MD", "METSDERNIER")
@@ -454,7 +454,7 @@ func (i *Interp) registerOperations() {
 			return ArrayValue(&Array{Items: out, Origin: a[0].Arr.Origin}), nil
 		}
 		if a[0].Kind != KList {
-			return Value{}, fmt.Errorf("TRIE N'AIME PAS %s", a[0].String())
+			return Value{}, nAimePas(a[0])
 		}
 		items := append([]Datum(nil), a[0].List...)
 		if len(a) == 1 {
@@ -622,7 +622,7 @@ func (i *Interp) registerOperations() {
 	}}, "QUITTE", "QUITTER")
 	i.register(&primitive{name: "EXEC", arity: 1, reporter: true, fn: func(in *Interp, a []Value) (Value, error) {
 		if a[0].Kind != KList {
-			return Value{}, fmt.Errorf("EXEC N'AIME PAS %s", a[0].String())
+			return Value{}, nAimePas(a[0])
 		}
 		return in.evalCode(a[0].List, false)
 	}}, "EXEC")
@@ -632,7 +632,7 @@ func (i *Interp) registerOperations() {
 	// de distinguer "rien rendu" d'un resultat qui serait lui-meme une liste vide
 	i.register(&primitive{name: "EXECRESULTAT", arity: 1, reporter: true, fn: func(in *Interp, a []Value) (Value, error) {
 		if a[0].Kind != KList {
-			return Value{}, fmt.Errorf("EXECRESULTAT N'AIME PAS %s", a[0].String())
+			return Value{}, nAimePas(a[0])
 		}
 		v, err := in.evalCode(a[0].List, false)
 		if err != nil {
@@ -739,7 +739,7 @@ func (i *Interp) registerOperations() {
 			return err
 		}
 		if n < 0 {
-			return fmt.Errorf("ATTENDS N'AIME PAS %s", a[0].String())
+			return nAimePas(a[0])
 		}
 		if n > 1e12 { // plafond : des siecles, et le calcul en ms ne deborde pas
 			n = 1e12
@@ -795,7 +795,7 @@ func (e *eval) listArg(name string) ([]Datum, error) {
 	if d.Kind == DList || d.Kind == DGroup {
 		return d.List, nil
 	}
-	return nil, &badData{d.String()} // -> "SI N'AIME PAS ..." (nom ajoute par invoke)
+	return nil, &badData{apercuDatum(d)} // -> "SI N'AIME PAS ..." (nom ajoute par invoke)
 }
 
 // helpers numeriques / listes
@@ -853,7 +853,7 @@ func baseArg(v Value) (int, error) {
 		return 0, err
 	}
 	if b < 2 || b > 36 {
-		return 0, &badData{v.String()}
+		return 0, nAimePas(v)
 	}
 	return b, nil
 }
@@ -862,7 +862,7 @@ func baseArg(v Value) (int, error) {
 func toBaseWord(v Value, base int) (Value, error) {
 	b, ok := asIntOperand(v)
 	if !ok {
-		return Value{}, &badData{v.String()}
+		return Value{}, nAimePas(v)
 	}
 	return WordValue(strings.ToUpper(b.Text(base))), nil
 }
@@ -992,7 +992,7 @@ func isEmpty(v Value) bool {
 // premier (first=true) ou dernier element/caractere
 func firstLast(v Value, first bool) (Value, error) {
 	if v.Kind == KArray { // un tableau s'indexe avec ITEM, pas avec PREM/DER
-		return Value{}, &badData{v.String()}
+		return Value{}, nAimePas(v)
 	}
 	switch v.Kind {
 	case KList:
@@ -1015,7 +1015,7 @@ func firstLast(v Value, first bool) (Value, error) {
 // la liste/mot sans le premier (first=true) ou sans le dernier element
 func butFirstLast(v Value, first bool) (Value, error) {
 	if v.Kind == KArray { // pas de "sauf le premier" sur un tableau
-		return Value{}, &badData{v.String()}
+		return Value{}, nAimePas(v)
 	}
 	switch v.Kind {
 	case KList:

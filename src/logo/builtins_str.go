@@ -215,7 +215,7 @@ func cutAt(w string, pos Value) ([]string, error) {
 	for _, d := range pos.List {
 		p, ok := datumInt(d)
 		if !ok || p-1 <= prev || p-1 > len(rs) {
-			return nil, &badData{pos.String()}
+			return nil, nAimePas(pos)
 		}
 		parts = append(parts, string(rs[prev:p-1]))
 		prev = p - 1
@@ -516,7 +516,7 @@ func clampRange(debut, fin, n int) (int, int) {
 // seq avec l'element n remplace par arg (REMPLACE)
 func replaceItem(seq, nv, arg Value) (Value, error) {
 	if seq.Kind == KArray { // sur un tableau, c'est FIXEITEM (mutation en place)
-		return Value{}, &badData{seq.String()}
+		return Value{}, nAimePas(seq)
 	}
 	n, err := intArg(nv)
 	if err != nil {
@@ -545,7 +545,7 @@ func replaceItem(seq, nv, arg Value) (Value, error) {
 // arg insere en position n dans seq (AJOUTE) ; n va de 1 a longueur+1
 func insertItem(seq, nv, arg Value) (Value, error) {
 	if seq.Kind == KArray { // un tableau a une taille fixe : pas d'insertion
-		return Value{}, &badData{seq.String()}
+		return Value{}, nAimePas(seq)
 	}
 	n, err := intArg(nv)
 	if err != nil {
@@ -576,7 +576,7 @@ func insertItem(seq, nv, arg Value) (Value, error) {
 // ramenee proprement ; une longueur <= 0 ne retire rien
 func deleteRange(seq, debutv, longv Value) (Value, error) {
 	if seq.Kind == KArray { // un tableau a une taille fixe : pas de suppression
-		return Value{}, &badData{seq.String()}
+		return Value{}, nAimePas(seq)
 	}
 	debut, err := intArg(debutv)
 	if err != nil {

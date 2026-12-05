@@ -22,7 +22,7 @@ func (i *Interp) registerWorkspace() {
 		}
 		p := in.procs[strings.ToUpper(name)]
 		if p == nil {
-			return &badData{a[0].String()} // "IM N'AIME PAS ..."
+			return nAimePas(a[0]) // "IM N'AIME PAS ..."
 		}
 		src, err := p.sourceText()
 		if err != nil {

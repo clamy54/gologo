@@ -1645,6 +1645,19 @@ ECRIS TRIE [3 1 2] [0 - :?]    ; → 1 2 3, puis erreur : QUE FAIRE DE [0 - :?]<
   <p>En cas d'erreur, GoLogo précise aussi la procédure fautive&nbsp;:
   <code>… N'AIME PAS 42 DANS CARRE</code>. Cela aide à localiser le problème.</p>
 
+  <p>Dans un message, une liste garde ses crochets et une valeur vide reste
+  visible&nbsp;: <code>SOMME N'AIME PAS []</code>, <code>PIOCHE N'AIME PAS ""</code>. Une
+  très longue valeur est coupée par <code>...</code>. Quand l'erreur vient d'un
+  opérateur, c'est lui qui est nommé&nbsp;: <code>ECRIS "B + 1</code> donne
+  <code>+ N'AIME PAS B</code>.</p>
+
+  <p>Les primitives qui s'écrivent de plusieurs façons rappellent leurs formes à la
+  suite de l'erreur&nbsp;:</p>
+
+  <pre><code><span class="kw">POURCHAQUE</span> [ <span class="num">1</span> <span class="num">2</span> ]
+<span class="cmt">; PAS ASSEZ DE DONNEES POUR POURCHAQUE ; POURCHAQUE ATTEND :</span>
+<span class="cmt">;   LISTE [ INSTRUCTIONS AVEC :? ]  OU  "VAR LISTE [ INSTRUCTIONS AVEC :VAR ]</span></code></pre>
+
 </main>
 </body>
 </html>

@@ -21,7 +21,7 @@ func TestSommeListe(t *testing.T) {
 	s.want(`SI (SOMME [ 1 2 ]) > 2 [ ECRIS "OUI ] ECRIS SOMME [ 1 2 ] ECRIS "FIN`, "OUI\n3\nFIN\n")
 	// erreurs
 	s.want(`ECRIS SOMME [ 1 A ]`, "ERR:SOMME N'AIME PAS A")
-	s.want(`ECRIS PROD [ 2 [ 3 ] ]`, "ERR:PROD N'AIME PAS 3")
+	s.want(`ECRIS PROD [ 2 [ 3 ] ]`, "ERR:PROD N'AIME PAS [3]")
 	s.want(`ECRIS SOMME 1 "A`, "ERR:SOMME N'AIME PAS A")
 	s.want(`ECRIS SOMME`, "ERR:PAS ASSEZ DE DONNEES POUR SOMME")
 	s.want(`ECRIS SOMME 1`, "ERR:PAS ASSEZ DE DONNEES POUR SOMME")

@@ -52,10 +52,10 @@ func intervalle(a []Value) (Value, error) {
 // l'element) rend VRAI, ou la liste vide. on s'arrete au premier trouve
 func (in *Interp) trouve(seq, tmpl Value) (Value, error) {
 	if seq.Kind != KList && seq.Kind != KArray {
-		return Value{}, &badData{seq.String()}
+		return Value{}, nAimePas(seq)
 	}
 	if tmpl.Kind != KList {
-		return Value{}, &badData{tmpl.String()}
+		return Value{}, nAimePas(tmpl)
 	}
 	for _, d := range iterDatums(seq) {
 		if in.brk.Load() {

@@ -41,12 +41,12 @@ func (i *Interp) registerMultiTurtle() {
 	// (boites englobantes), FAUX sinon
 	i.register(&primitive{arity: 1, reporter: true, fn: func(in *Interp, a []Value) (Value, error) {
 		if a[0].Kind != KList || len(a[0].List) != 2 {
-			return Value{}, &badData{a[0].String()}
+			return Value{}, nAimePas(a[0])
 		}
 		na, oka := datumInt(a[0].List[0])
 		nb, okb := datumInt(a[0].List[1])
 		if !oka || !okb {
-			return Value{}, &badData{a[0].String()}
+			return Value{}, nAimePas(a[0])
 		}
 		return BoolValue(in.Turtle.Collide(na, nb)), nil
 	}}, "COLLISION?")
@@ -71,7 +71,7 @@ func datumInt(d Datum) (int, bool) {
 // bloc pour chacune puis on restaure l'active d'origine, meme si ca a plante
 func primDemande(in *Interp, a []Value) (Value, error) {
 	if a[1].Kind != KList {
-		return Value{}, &badData{a[1].String()} // -> "DEMANDE N'AIME PAS ..."
+		return Value{}, nAimePas(a[1]) // -> "DEMANDE N'AIME PAS ..."
 	}
 	body := a[1].List
 
@@ -81,7 +81,7 @@ func primDemande(in *Interp, a []Value) (Value, error) {
 		for _, d := range a[0].List {
 			n, ok := datumInt(d)
 			if !ok {
-				return Value{}, &badData{a[0].String()}
+				return Value{}, nAimePas(a[0])
 			}
 			nums = append(nums, n)
 		}

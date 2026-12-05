@@ -20,7 +20,7 @@ func (i *Interp) evalTemplate(tmpl []Datum, slots map[string]Value) (Value, erro
 // un gabarit doit etre une liste ([ ] compris : il echouera a l'evaluation)
 func templateArg(v Value) ([]Datum, error) {
 	if v.Kind != KList {
-		return nil, &badData{v.String()}
+		return nil, nAimePas(v)
 	}
 	if v.List == nil {
 		return []Datum{}, nil
@@ -125,7 +125,7 @@ func seqValues(v Value) ([]Value, bool) {
 func (i *Interp) sortByKey(seq, tmplVal Value) ([]int, error) {
 	items, ok := seqValues(seq)
 	if !ok {
-		return nil, &badData{seq.String()}
+		return nil, nAimePas(seq)
 	}
 	tmpl, err := templateArg(tmplVal)
 	if err != nil {
@@ -210,7 +210,7 @@ func writeKey(b *strings.Builder, v Value, depth int) error {
 		}
 	case KNumber, KInt:
 		if v.Kind == KNumber && math.IsNaN(v.Num) {
-			return &badData{v.String()}
+			return nAimePas(v)
 		}
 		b.WriteString("#" + v.String() + ";")
 	default:

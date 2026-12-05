@@ -219,7 +219,7 @@ func (i *Interp) registerBuiltins() {
 			return err
 		}
 		if name == "" { // une variable sans nom ne se relit ni ne se sauve
-			return &badData{`"`}
+			return &badData{`""`}
 		}
 		in.setVar(name, a[1]) // ecrit la locale si elle existe, sinon la globale
 		return nil
@@ -383,7 +383,7 @@ func primRepete(in *Interp, a []Value) (Value, error) {
 		return Value{}, err
 	}
 	if a[1].Kind != KList {
-		return Value{}, &badData{a[1].String()} // -> "REPETE N'AIME PAS ..."
+		return Value{}, nAimePas(a[1]) // -> "REPETE N'AIME PAS ..."
 	}
 	// compteur d'iteration empile pour COMPTEUR/REPCOUNT (depile meme si ca plante)
 	in.repStack = append(in.repStack, 0)
@@ -425,7 +425,7 @@ func toNumber(v Value) (float64, error) {
 			return n, nil
 		}
 	}
-	return 0, &badData{v.String()}
+	return 0, nAimePas(v)
 }
 
 // comme toNumber, mais refuse l'infini et NaN : pour tout ce qui regle la tortue,
@@ -438,7 +438,7 @@ func toFinite(v Value) (float64, error) {
 		return 0, err
 	}
 	if math.IsNaN(n) || math.IsInf(n, 0) {
-		return 0, &badData{v.String()}
+		return 0, nAimePas(v)
 	}
 	return n, nil
 }
@@ -467,7 +467,7 @@ func toWord(v Value) (string, error) {
 	case KBool:
 		return v.String(), nil // un booleen se lit aussi comme le mot VRAI ou FAUX
 	}
-	return "", &badData{v.String()}
+	return "", nAimePas(v)
 }
 
 func toColor(v Value) (turtle.Color, error) {
@@ -484,7 +484,7 @@ func penColor(v Value) (turtle.Color, error) {
 		return toColor(v)
 	}
 	if len(v.List) != 3 {
-		return 0, &badData{v.String()}
+		return 0, nAimePas(v)
 	}
 	var rgb [3]int
 	for i, d := range v.List {
@@ -497,7 +497,7 @@ func penColor(v Value) (turtle.Color, error) {
 			return 0, err
 		}
 		if n < 0 || n > 255 {
-			return 0, &badData{v.String()}
+			return 0, nAimePas(v)
 		}
 		rgb[i] = int(n)
 	}
@@ -509,7 +509,7 @@ func penColor(v Value) (turtle.Color, error) {
 func toCoordsList(v Value) ([][2]float64, error) {
 	if v.Kind != KList || len(v.List) < 2 || len(v.List)%2 != 0 {
 		// le nom de la primitive (FPOS ou POINT) est ajoute par invoke
-		return nil, &badData{v.String()}
+		return nil, nAimePas(v)
 	}
 	pts := make([][2]float64, 0, len(v.List)/2)
 	for i := 0; i < len(v.List); i += 2 {
@@ -538,7 +538,7 @@ func toCoordsList(v Value) ([][2]float64, error) {
 func toCoords(v Value) (x, y float64, err error) {
 	if v.Kind != KList || len(v.List) < 2 {
 		// le nom de la primitive est ajoute par invoke
-		return 0, 0, &badData{v.String()}
+		return 0, 0, nAimePas(v)
 	}
 	xv, err := datumToValue(v.List[0])
 	if err != nil {

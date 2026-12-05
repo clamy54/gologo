@@ -114,6 +114,9 @@ func localizeErr(msg string) string {
 	if en, ok := errExact[msg]; ok {
 		return en
 	}
+	if en, ok := localizeFormes(msg); ok {
+		return en
+	}
 	if rest, ok := strings.CutPrefix(msg, "PAS ASSEZ DE DONNEES POUR "); ok {
 		return "NOT ENOUGH INPUTS TO " + primNameEN(rest)
 	}

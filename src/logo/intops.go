@@ -100,7 +100,7 @@ func (i *Interp) registerIntOps() {
 	op(1, func(in *Interp, a []Value) (Value, error) {
 		n, ok := asIntOperand(a[0])
 		if !ok {
-			return Value{}, &badData{a[0].String()}
+			return Value{}, nAimePas(a[0])
 		}
 		return intResult(new(big.Int).Not(n)), nil
 	}, "NONBIT")
@@ -110,11 +110,11 @@ func (i *Interp) registerIntOps() {
 	op(2, func(in *Interp, a []Value) (Value, error) {
 		x, ok := asIntOperand(a[0])
 		if !ok {
-			return Value{}, &badData{a[0].String()}
+			return Value{}, nAimePas(a[0])
 		}
 		n, ok := asIntOperand(a[1])
 		if !ok || !n.IsInt64() {
-			return Value{}, &badData{a[1].String()}
+			return Value{}, nAimePas(a[1])
 		}
 		s := n.Int64()
 		switch {

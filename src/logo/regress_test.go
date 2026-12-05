@@ -97,7 +97,7 @@ func TestControle(t *testing.T) {
 	// formes entre parentheses : nombre d'arguments verifie
 	s.want(`ECRIS (TABLEAU)`, "ERR:PAS ASSEZ DE DONNEES POUR TABLEAU")
 	s.want(`ECRIS (HASARD 1 2 3)`, "ERR:TROP DE DONNEES POUR HASARD")
-	s.want(`ECRIS (TRANCHE [A])`, "ERR:PAS ASSEZ DE DONNEES POUR TRANCHE")
+	s.want(`ECRIS (TRANCHE [A])`, "ERR:PAS ASSEZ DE DONNEES POUR TRANCHE ; TRANCHE ATTEND : SEQUENCE DEBUT FIN  OU  ( TRANCHE SEQUENCE DEBUT )  OU  ( TRANCHE SEQUENCE DEBUT FIN PAS )")
 	s.want(`(STOPANIME) (ECRIS)`, "\n")
 	// gabarits : une expression, une seule, qui rend une valeur
 	s.want(`MONTRE APPLIQUE [1 2] [:? 999]`, "ERR:QUE FAIRE DE 999")
@@ -118,7 +118,7 @@ func TestValeurs(t *testing.T) {
 	s.want(`MONTRE TRANCHE {1 2 3} 2 9223372036854775807`, "{2 3}\n")
 	s.want(`FXY (1e308 * 10) - (1e308 * 10) 0`, "ERR:FXY N'AIME PAS NaN")
 	s.want(`OCTAVE 4.7`, "ERR:OCTAVE N'AIME PAS 4.7")
-	s.want(`ECRIS NOM? [A B]`, "ERR:NOM? N'AIME PAS A B")
+	s.want(`ECRIS NOM? [A B]`, "ERR:NOM? N'AIME PAS [A B]")
 	s.want(`FEN LC FXY 1000 0 ENR ECRIS POS`, "-600 0\n")
 	s.want(`VE DEMANDE 3 [VE] ECRIS NBTORTUES`, "1\n")
 	// profondeurs : erreur Logo, jamais de debordement de pile

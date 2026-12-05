@@ -29,7 +29,7 @@ func originArg(a []Value) (int, error) {
 		return 0, err
 	}
 	if o < -maxArrayOrigin || o > maxArrayOrigin {
-		return 0, &badData{a[1].String()}
+		return 0, nAimePas(a[1])
 	}
 	return o, nil
 }
@@ -92,7 +92,7 @@ func (i *Interp) registerArrays() {
 			return Value{}, err
 		}
 		if size < 0 {
-			return Value{}, fmt.Errorf("TABLEAU N'AIME PAS %s", a[0].String())
+			return Value{}, nAimePas(a[0])
 		}
 		if size > maxArrayCells {
 			return Value{}, fmt.Errorf("TABLEAU TROP GRAND")
@@ -134,7 +134,7 @@ func (i *Interp) registerArrays() {
 	// LISTEVERSTABLEAU liste / (... origine) : tableau ayant les memes elements
 	vop(1, func(in *Interp, a []Value) (Value, error) {
 		if a[0].Kind != KList {
-			return Value{}, fmt.Errorf("LISTEVERSTABLEAU N'AIME PAS %s", a[0].String())
+			return Value{}, nAimePas(a[0])
 		}
 		origin, err := originArg(a)
 		if err != nil {
@@ -155,7 +155,7 @@ func (i *Interp) registerArrays() {
 	// l'origine). copie de surface, pour traiter le tableau avec APPLIQUE etc.
 	op(1, func(in *Interp, a []Value) (Value, error) {
 		if a[0].Kind != KArray {
-			return Value{}, fmt.Errorf("TABLEAUVERSLISTE N'AIME PAS %s", a[0].String())
+			return Value{}, nAimePas(a[0])
 		}
 		out := make([]Datum, len(a[0].Arr.Items))
 		for k, v := range a[0].Arr.Items {
@@ -171,7 +171,7 @@ func (i *Interp) registerArrays() {
 	// (ORDONNE tableau [ cle ]) : selon la cle de chaque case (:?), comme TRIE
 	i.register(vcmd(1, func(in *Interp, a []Value) error {
 		if a[0].Kind != KArray {
-			return fmt.Errorf("ORDONNE N'AIME PAS %s", a[0].String())
+			return nAimePas(a[0])
 		}
 		items := a[0].Arr.Items
 		if len(a) == 1 {
@@ -192,7 +192,7 @@ func (i *Interp) registerArrays() {
 	// ITEMMD listeindices tableaumd : case d'un tableau multi-dimensionnel
 	op(2, func(in *Interp, a []Value) (Value, error) {
 		if a[1].Kind != KArray {
-			return Value{}, fmt.Errorf("ITEMMD N'AIME PAS %s", a[1].String())
+			return Value{}, nAimePas(a[1])
 		}
 		idxs, err := intList(a[0])
 		if err != nil {
@@ -216,7 +216,7 @@ func (i *Interp) registerArrays() {
 	// cycle (valeur ne doit pas contenir, meme en profondeur, le tableau modifie)
 	i.register(cmd(3, func(in *Interp, a []Value) error {
 		if a[1].Kind != KArray {
-			return fmt.Errorf("FIXEITEM N'AIME PAS %s", a[1].String())
+			return nAimePas(a[1])
 		}
 		arr := a[1].Arr
 		if reachesAnyArray(a[2], map[*Array]bool{arr: true}) {
@@ -237,7 +237,7 @@ func (i *Interp) registerArrays() {
 	// FIXEITEMMD listeindices tableaumd valeur : idem en multi-dimensionnel
 	i.register(cmd(3, func(in *Interp, a []Value) error {
 		if a[1].Kind != KArray {
-			return fmt.Errorf("FIXEITEMMD N'AIME PAS %s", a[1].String())
+			return nAimePas(a[1])
 		}
 		idxs, err := intList(a[0])
 		if err != nil {
@@ -281,7 +281,7 @@ func (i *Interp) registerArrays() {
 	// fois. extension gologo (aucun Logo n'a de copie de tableau native)
 	op(1, func(in *Interp, a []Value) (Value, error) {
 		if a[0].Kind != KArray {
-			return Value{}, fmt.Errorf("COPIETABLEAU N'AIME PAS %s", a[0].String())
+			return Value{}, nAimePas(a[0])
 		}
 		if tooDeep(a[0]) { // la copie est recursive : on refuse avant de s'y perdre
 			return Value{}, errTropProfond

@@ -430,7 +430,7 @@ func formeRepetepour(e *eval) (Value, error) {
 	if se.atEnd() {
 		return Value{}, &badData{"[]"} // "REPETEPOUR N'AIME PAS ..."
 	}
-	specText := Datum{Kind: DList, List: spec}.String()
+	specText := apercu(ListValue(spec))
 	nd := se.next() // la variable de boucle : un nom (nu ou "mot)
 	if (nd.Kind != DSymbol && nd.Kind != DWord) || nd.Text == "" {
 		return Value{}, &badData{specText}

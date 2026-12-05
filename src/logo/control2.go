@@ -42,7 +42,7 @@ func (i *Interp) registerControl2() {
 		}
 		tag = strings.ToUpper(tag)
 		if a[1].Kind != KList {
-			return &badData{a[1].String()}
+			return nAimePas(a[1])
 		}
 		err = in.runSeq(a[1].List)
 		if err == nil {
@@ -68,7 +68,7 @@ func (i *Interp) registerControl2() {
 	}), "TESTE")
 	i.register(cmd(1, func(in *Interp, a []Value) error {
 		if a[0].Kind != KList {
-			return &badData{a[0].String()}
+			return nAimePas(a[0])
 		}
 		if in.testSet && in.testResult {
 			return in.runSeq(a[0].List)
@@ -77,7 +77,7 @@ func (i *Interp) registerControl2() {
 	}), "SIVRAI")
 	i.register(cmd(1, func(in *Interp, a []Value) error {
 		if a[0].Kind != KList {
-			return &badData{a[0].String()}
+			return nAimePas(a[0])
 		}
 		if in.testSet && !in.testResult {
 			return in.runSeq(a[0].List)

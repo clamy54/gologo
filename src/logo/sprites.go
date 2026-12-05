@@ -39,7 +39,7 @@ func (i *Interp) registerSprites() {
 			return err
 		}
 		if n < turtle.SpriteCount || n >= turtle.MaxSprites {
-			return fmt.Errorf("DEFSPRITE N'AIME PAS %s", a[0].String())
+			return nAimePas(a[0])
 		}
 		rows, err := parseSprite(a[1])
 		if err != nil {
@@ -60,7 +60,7 @@ func (i *Interp) registerSprites() {
 // ('#' = plein, le reste = vide). refuse une grille trop grande
 func parseSprite(v Value) ([]string, error) {
 	if v.Kind != KList {
-		return nil, &badData{v.String()}
+		return nil, nAimePas(v)
 	}
 	if len(v.List) > spriteSize {
 		return nil, fmt.Errorf("SPRITE TROP GRAND (MAX %dx%d)", spriteSize, spriteSize)

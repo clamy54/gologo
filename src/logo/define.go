@@ -41,10 +41,10 @@ func formeDefinis(e *eval) (Value, error) {
 	}
 	nameU := strings.ToUpper(name)
 	if !validName(nameU) { // un nom qu'on ne pourrait ni appeler ni relire
-		return Value{}, &badData{args[0].String()}
+		return Value{}, nAimePas(args[0])
 	}
 	if args[1].Kind != KList {
-		return Value{}, &badData{args[1].String()}
+		return Value{}, nAimePas(args[1])
 	}
 	first := args[1].List
 
@@ -57,7 +57,7 @@ func formeDefinis(e *eval) (Value, error) {
 		}
 		for _, line := range first[1:] {
 			if !isDatumList(line) {
-				return Value{}, &badData{args[1].String()}
+				return Value{}, nAimePas(args[1])
 			}
 			body = append(body, line.List...)
 		}
@@ -71,7 +71,7 @@ func formeDefinis(e *eval) (Value, error) {
 			return Value{}, err
 		}
 		if more[0].Kind != KList {
-			return Value{}, &badData{more[0].String()}
+			return Value{}, nAimePas(more[0])
 		}
 		body = append(body, more[0].List...)
 	}
@@ -95,7 +95,7 @@ func (i *Interp) registerDefine() {
 		}
 		p := in.procs[strings.ToUpper(name)]
 		if p == nil {
-			return Value{}, &badData{a[0].String()}
+			return Value{}, nAimePas(a[0])
 		}
 		params := make([]Datum, len(p.params))
 		for k, par := range p.params {

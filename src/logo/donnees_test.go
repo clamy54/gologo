@@ -48,7 +48,7 @@ func TestClesDeTri(t *testing.T) {
 	s.want(`MONTRE TRIE {}`, "{}\n")
 	s.ok(`POUR CLETRI :V FIXEITEM 2 :TT 9 RENDS :V FIN`)
 	s.want(`DONNE "TT {3 1 2} MONTRE (TRIE :TT [CLETRI :?]) MONTRE :TT`, "{1 2 3}\n{3 9 2}\n")
-	s.want(`ECRIS TRIE "MOT`, "ERR:TRIE N'AIME PAS MOT")
+	s.want(`ECRIS TRIE "MOT`, "ERR:TRIE N'AIME PAS MOT ; TRIE ATTEND : LISTE  OU  ( TRIE LISTE [ CLE AVEC :? ] )")
 	s.want(`ECRIS MAXIMUM [3 9 2] ECRIS MIN [3 9 2] ECRIS (MAXIMUM [ab c defg] [COMPTE :?])`, "9\n2\ndefg\n")
 	// sans cle, l'ordre de TRIE ; une cle vide est une erreur, pas l'identite
 	s.want(`MONTRE TRIE [[2] [10]] MONTRE MAXIMUM [[2] [10]]`, "[[10] [2]]\n[2]\n")
@@ -102,7 +102,7 @@ func TestGrillesEtChemins(t *testing.T) {
 	s.want(`MONTRE CHEMINCOUT 1 [LISTE (LISTE :? + 1 1) (LISTE :? * 2 3)] [:? = 10]`, "[7 [1 2 3 4 5 10]]\n")
 	s.want(`MONTRE (ACCESSIBLES 0 [LISTE :? + 1 :? - 1] 2)`, "[[0 0] [1 1] [-1 1] [2 2] [-2 2]]\n")
 	s.want(`MONTRE CHEMIN 1 [(LISTE :? + 2)] [:? = 1] MONTRE CHEMIN 1 [[]] [:? = 2]`, "[1]\n[]\n")
-	s.want(`ECRIS CHEMINCOUT 1 [(LISTE (LISTE 2 -1))] [:? = 2]`, "ERR:CHEMINCOUT N'AIME PAS 2 -1")
+	s.want(`ECRIS CHEMINCOUT 1 [(LISTE (LISTE 2 -1))] [:? = 2]`, "ERR:CHEMINCOUT N'AIME PAS [2 -1] ; CHEMINCOUT ATTEND : DEPART [ [ SUCCESSEUR COUT ] ... DE :? ] [ BUT ATTEINT PAR :? ]")
 	s.fichier("lab.txt", "#####\n#S..#\n#.#.#\n#..E#\n#####\n")
 	s.ok(`DONNE "G LISFICHIER "lab.txt "GRILLE POUR LIBRES :P RENDS FILTRE VOISINS :P :G [(ITEMMD :? :G) <> "#] FIN`)
 	s.want(`ECRIS (COMPTE CHEMIN [2 2] [LIBRES :?] [(ITEMMD :? :G) = "E]) - 1 ECRIS COMPTE ACCESSIBLES [2 2] [LIBRES :?]`, "4\n8\n")
@@ -194,8 +194,8 @@ func TestDecoupe(t *testing.T) {
 	s.want(`MONTRE DECOUPE "R48 [2] MONTRE DECOUPE "2025-12-01 [5 6 8 9] MONTRE DECOUPE "abc [4]`, "[R 48]\n[2025 - 12 - 01]\n[abc ]\n")
 	s.want(`MONTRE (DECOUPE (MOT CAR 32 "a CAR 32 CAR 32 "b CAR 9))`, "[a b]\n")
 	s.want(`MONTRE DECOUPE "1-2--3 "-`, "[1 2  3]\n")
-	s.want(`MONTRE DECOUPE "abc [1]`, "ERR:DECOUPE N'AIME PAS 1")
-	s.want(`MONTRE DECOUPE "abc [3 2]`, "ERR:DECOUPE N'AIME PAS 3 2")
+	s.want(`MONTRE DECOUPE "abc [1]`, "ERR:DECOUPE N'AIME PAS [1] ; DECOUPE ATTEND : MOT \"SEPARATEUR  OU  MOT [ POSITIONS ]  OU  ( DECOUPE MOT )")
+	s.want(`MONTRE DECOUPE "abc [3 2]`, "ERR:DECOUPE N'AIME PAS [3 2] ; DECOUPE ATTEND : MOT \"SEPARATEUR  OU  MOT [ POSITIONS ]  OU  ( DECOUPE MOT )")
 	s.want(`MONTRE DECOUPE "abc "`, "ERR:DECOUPE VEUT UN SEPARATEUR NON VIDE")
 }
 
@@ -218,7 +218,7 @@ func TestDonnePlusieurs(t *testing.T) {
 	s.want(`POUR P LOCAL "U DONNE [U V] [1 2] ECRIS :U FIN P ECRIS :V ECRIS NOM? "U`, "1\n2\nFAUX\n")
 	s.want(`DONNE [X Y] [1 2 3]`, "ERR:DONNE VEUT AUTANT DE NOMS QUE DE VALEURS")
 	s.want(`DONNE [X Y] 5`, "ERR:DONNE N'AIME PAS 5")
-	s.want(`DONNE "Q 0 DONNE [Q [R]] [1 2] ECRIS :Q`, "ERR:DONNE N'AIME PAS Q [R]")
+	s.want(`DONNE "Q 0 DONNE [Q [R]] [1 2] ECRIS :Q`, "ERR:DONNE N'AIME PAS [Q [R]]")
 	s.want(`ECRIS :Q`, "0\n")
 	s.in.SetLang("EN")
 	s.want(`MAKE [A B] [1 2] PRINT :A + :B`, "3\n")

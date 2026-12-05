@@ -1,0 +1,88 @@
+package logo
+
+import (
+	"errors"
+	"fmt"
+	"strings"
+)
+
+// formes attendues des primitives a plusieurs formes, rappelees a la suite de
+// leurs erreurs de donnees : "<erreur> ; POURCHAQUE ATTEND : ..."
+var formesAttendues = map[string][2]string{
+	"POURCHAQUE": {`LISTE [ INSTRUCTIONS AVEC :? ]  OU  "VAR LISTE [ INSTRUCTIONS AVEC :VAR ]`,
+		`LIST [ INSTRUCTIONS WITH :? ]  OR  "VAR LIST [ INSTRUCTIONS WITH :VAR ]`},
+	"DECOUPE": {`MOT "SEPARATEUR  OU  MOT [ POSITIONS ]  OU  ( DECOUPE MOT )`,
+		`WORD "SEPARATOR  OR  WORD [ POSITIONS ]  OR  ( SPLIT WORD )`},
+	"TRIE": {`LISTE  OU  ( TRIE LISTE [ CLE AVEC :? ] )`,
+		`LIST  OR  ( SORT LIST [ KEY WITH :? ] )`},
+	"TRANCHE": {`SEQUENCE DEBUT FIN  OU  ( TRANCHE SEQUENCE DEBUT )  OU  ( TRANCHE SEQUENCE DEBUT FIN PAS )`,
+		`SEQUENCE START END  OR  ( SLICE SEQUENCE START )  OR  ( SLICE SEQUENCE START END STEP )`},
+	"ACCESSIBLES": {`DEPART [ SUCCESSEURS DE :? ]  OU  ( ACCESSIBLES DEPART [ SUCCESSEURS DE :? ] ETAPESMAX )`,
+		`START [ SUCCESSORS OF :? ]  OR  ( REACHABLE START [ SUCCESSORS OF :? ] MAXSTEPS )`},
+	"CHEMIN": {`DEPART [ SUCCESSEURS DE :? ] [ BUT ATTEINT PAR :? ]`,
+		`START [ SUCCESSORS OF :? ] [ GOAL REACHED BY :? ]`},
+	"CHEMINCOUT": {`DEPART [ [ SUCCESSEUR COUT ] ... DE :? ] [ BUT ATTEINT PAR :? ]`,
+		`START [ [ SUCCESSOR COST ] ... OF :? ] [ GOAL REACHED BY :? ]`},
+	"INTERVALLE": {`DEBUT FIN  OU  ( INTERVALLE DEBUT FIN PAS )`,
+		`START END  OR  ( RANGE START END STEP )`},
+	"PRODUITCARTESIEN": {`LISTE N  OU  ( PRODUITCARTESIEN LISTE1 LISTE2 ... )`,
+		`LIST N  OR  ( CARTESIAN LIST1 LIST2 ... )`},
+}
+
+const (
+	sepFormes   = " ; "
+	attendFr    = " ATTEND : "
+	attendEn    = " EXPECTS: "
+	pasAssezDe  = "PAS ASSEZ DE DONNEES POUR "
+	tropDeDonne = "TROP DE DONNEES POUR "
+)
+
+// erreur de donnees de la primitive up (nom tel qu'ecrit) : on rappelle ses formes
+func avecFormes(up string, err error) error {
+	fr, _, ok := lookupHelp(up)
+	if !ok {
+		return err
+	}
+	f, ok := formesAttendues[fr]
+	if !ok {
+		return err
+	}
+	return errors.New(err.Error() + sepFormes + up + attendFr + f[0])
+}
+
+// une erreur de cette primitive meme (et pas d'un appel imbrique), qu'elle
+// porte le nom ecrit ou le nom francais (FOREACH -> POURCHAQUE)
+func erreurDeDonnees(up string, err error) bool {
+	m := err.Error()
+	nom, ok := strings.CutPrefix(m, pasAssezDe)
+	if !ok {
+		if nom, ok = strings.CutPrefix(m, tropDeDonne); !ok {
+			return false
+		}
+	}
+	if nom == up {
+		return true
+	}
+	fr, _, ok := lookupHelp(up)
+	return ok && nom == fr
+}
+
+// "<erreur> ; X ATTEND : formes" -> anglais ; faux si le message n'a pas cette forme
+func localizeFormes(msg string) (string, bool) {
+	i := strings.LastIndex(msg, sepFormes)
+	if i < 0 {
+		return "", false
+	}
+	tete, queue := msg[:i], msg[i+len(sepFormes):]
+	j := strings.Index(queue, attendFr)
+	if j < 0 {
+		return "", false
+	}
+	nom, formes := queue[:j], queue[j+len(attendFr):]
+	for _, f := range formesAttendues {
+		if f[0] == formes {
+			return fmt.Sprintf("%s%s%s%s%s", localizeErr(tete), sepFormes, primNameEN(nom), attendEn, f[1]), true
+		}
+	}
+	return "", false
+}
