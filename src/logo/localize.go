@@ -88,6 +88,7 @@ var errExact = map[string]string{
 	"UNE EQUATION DOIT AVOIR UN SEUL SIGNE = (EXEMPLE [ 2x + 3 = 7 ])":     "AN EQUATION MUST HAVE A SINGLE = SIGN (EXAMPLE [ 2x + 3 = 7 ])",
 	"SORS NE PEUT ETRE UTILISE QUE DANS UNE BOUCLE":                        "BREAK CAN ONLY BE USED IN A LOOP",
 	"SUIVANT NE PEUT ETRE UTILISE QUE DANS UNE BOUCLE":                     "CONTINUE CAN ONLY BE USED IN A LOOP",
+	"INTERVALLE TROP GRAND":                                                "RANGE TOO BIG",
 }
 
 // messages a partie variable en fin : prefixe FR -> prefixe EN, la suite est gardee

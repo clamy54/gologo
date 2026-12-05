@@ -718,6 +718,22 @@ PRINT ITEM 2 &#34;CHAT
       <div class="cmd-aliases">See also: <a href="#cmd-word">WORD</a> <a href="#cmd-sentence">SENTENCE</a></div>
     </div>
   </div>
+  <div class="cmd-entry" id="cmd-range">
+    <div class="cmd-header"><span class="cmd-name">RANGE</span> <span class="cmd-params">start end</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: INTERVALLE</div>
+      <p>Outputs the list of the integers from debut to fin, both included: RANGE 1 5 gives [ 1 2 3 4 5 ]. In parentheses, a third number gives the step: ( RANGE 0 10 5 ) gives [ 0 5 10 ], and a negative step counts down. If fin is before debut in the direction of the step, the list is empty; a step of 0 is an error. Handy with FOREACH, MAP, FILTER, SUM or FIND. The whole list is built, with at most one million members: beyond that, FOR goes through the same numbers without building a list. gologo extension.</p>
+      <div class="cmd-example"><pre><code>SHOW RANGE 1 5
+  -&gt; [1 2 3 4 5]
+SHOW ( RANGE 0 10 5 )
+  -&gt; [0 5 10]
+SHOW ( RANGE 5 1 -1 )
+  -&gt; [5 4 3 2 1]
+PRINT SUM RANGE 1 100
+  -&gt; 5050</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-for">FOR</a> <a href="#cmd-find">FIND</a> <a href="#cmd-sum">SUM</a></div>
+    </div>
+  </div>
   <div class="cmd-entry" id="cmd-fput">
     <div class="cmd-header"><span class="cmd-name">FPUT</span> <span class="cmd-params">obj list</span><span class="cmd-kind">operation</span></div>
     <div class="cmd-body">
@@ -1997,7 +2013,7 @@ REPEAT 36 [ FD 20 RT 10 ]</code></pre></div>
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: REPETEPOUR</div>
       <p>For loop: var goes from start to end (by step, default 1); runs instr each time.</p>
       <div class="cmd-example"><pre><code>FOR [ I 1 4 ] [ FD 50 RT 90 ]</code></pre></div>
-      <div class="cmd-aliases">See also: <a href="#cmd-repeat">REPEAT</a> <a href="#cmd-foreach">FOREACH</a></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-repeat">REPEAT</a> <a href="#cmd-foreach">FOREACH</a> <a href="#cmd-range">RANGE</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-break">
@@ -2108,7 +2124,23 @@ FOREACH &#34;I [ 1 2 3 ] [ PRINT :I ]
       <p>Outputs the members of list for which the predicate (:?) is TRUE.</p>
       <div class="cmd-example"><pre><code>PRINT FILTER [ 1 2 3 4 ] [ :? &gt; 2 ]
   -&gt; 3 4</code></pre></div>
-      <div class="cmd-aliases">See also: <a href="#cmd-map">MAP</a> <a href="#cmd-reduce">REDUCE</a> <a href="#cmd-foreach">FOREACH</a></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-map">MAP</a> <a href="#cmd-reduce">REDUCE</a> <a href="#cmd-foreach">FOREACH</a> <a href="#cmd-find">FIND</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-find">
+    <div class="cmd-header"><span class="cmd-name">FIND</span> <span class="cmd-params">list [condition]</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: TROUVE</div>
+      <p>Outputs the first member of the list (or array) for which the condition in brackets is TRUE; in the condition, :? is the member. If none fits, outputs the empty list [ ]. FIND stops at the first member found: the next ones are not looked at, which matters when the condition takes long to compute. With RANGE, it looks for the smallest number that fits, as in the third example: the smallest integer whose square is over 50. To keep all the members that fit, see FILTER. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PRINT FIND [ 3 8 12 ] [ :? &gt; 5 ]
+  -&gt; 8
+SHOW FIND [ 1 2 ] [ :? &gt; 5 ]
+  -&gt; []
+PRINT FIND RANGE 1 100 [ ( :? * :? ) &gt; 50 ]
+  -&gt; 8
+PRINT FIND [ POMME KIWI ANANAS ] [ ( COUNT :? ) = 4 ]
+  -&gt; KIWI</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-filter">FILTER</a> <a href="#cmd-range">RANGE</a> <a href="#cmd-member?">MEMBER?</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-reduce">
@@ -2462,7 +2494,7 @@ VOLUME 30</code></pre></div>
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: CONTENU</div>
       <p>Outputs the list of all known words (procedures and names).</p>
       <div class="cmd-example"><pre><code>PRINT CONTENTS
-  -&gt; .CHB .DEP .EXA .RES .ROUT .SER ABS ALLOPEN AND ANIMATE ARC ARCTAN ARRAY ARRAY? ARRAYP ARRAYTOLIST ASCII ASHIFT ASK BACK BACKGROUND BEFORE? BEFOREP BF BG BIN BITAND BITNOT BITOR BK BL BREAK BUTFIRST BUTLAST BUTTON? BUTTONP BYE CAT CATALOG CATALOGEX CATCH CATEX CHAR CHEAPESTPATH CIRCLE CLEAN CLEARMEMO CLEARSCREEN CLEARTEXT CLEARTURTLES CLOSE CLOSEALL CLS COLLIDE? COLLIDEP CONTENTS CONTINUE COPIE COPY COPYARRAY COS COUNT CS DEFINE DEFSPRITE DELETE DEQUEUE DIFFERENCE DISTANCE DOT DRIVE DURATION EDIT EDLOAD EDLOADEX EDSAVE EMPTY? EMPTYP EN END ENGLISH ENTREE EOF? EOFP EOL EQUAL? EQUALP ER ERALL ERASE ERASEFILE ERN ERNAME EVALUATE EXP EXPAND FACTOR FALSE FD FENCE FILETOARRAY FILL FILTER FIRST FLI FLOODCOLOR FOR FOREACH FORMAT FORWARD FPUT FRENCH FREQUENCIES FROMBASE GCD GOODBYE GPROP GREATER? GREATERP GROUPBY HEADING HELP HEX HIDETURTLE HOME HT IF IFELSE IFF IFFALSE IFT IFTRUE INSERTITEM INT INTEGERS INTQUOTIENT ITEM JOYSTICK KEY? KEYP LABEL LANGUAGE LAST LCM LEFT LESS? LESSP LIST LIST? LISTP LISTTOARRAY LN LOAD LOADEX LOCAL LOG10 LOWERCASE LPUT LT LTRIM MAKE MAP MAX MAXIMUM MDARRAY MDITEM MDSETITEM MEMBER MEMBER? MEMBERP MEMOIZE MIN MINIMUM MINUS MODULO MOUSEDOWN? MOUSEPOS NAME? NAMEP NEIGHBORHOOD NEIGHBORS NODES NOT NUMBER? NUMBERP OCTAVE OP OPENAPPEND OPENREAD OPENUPDATE OPENWRITE OR OUTPUT PATH PC PD PENCOLOR PENDOWN PENDOWN? PENDOWNP PENUP PI PICK PLAY PLIST PO POALL PONS POP POS POSITION POSITIONS POTS POWER PPROP PR PRIMITIVE? PRIMITIVEP PRINT PROCEDURE? PROCEDUREP PRODUCT PU PUSH QUEUE QUIT QUOTIENT RANDOM RCS REACHABLE READ READCHAR READCHARS READER READFILE READLIST READPOS READRAWLINE READWORD RECYCLE REDUCE REGLE REMAINDER REMDUP REMOVE REMPROP REPCOUNT REPEAT REPLACE RESET REVERSE RIGHT RL ROUND RT RTRIM RUN RUNRESULT RW SAVE SAVEPNG SCALE SCENE SE SENTENCE SETBACKGROUND SETBG SETBORDER SETCURSOR SETDRIVE SETEOL SETFC SETFLOODCOLOR SETFPS SETH SETHEADING SETITEM SETPC SETPENCOLOR SETPENSIZE SETPOS SETREAD SETREADPOS SETSCALE SETTEXTBACKGROUND SETTEXTCOLOR SETTEXTLINES SETTURTLE SETWRITE SETWRITEPOS SETXY SHOW SHOWN? SHOWNP SHOWTURTLE SIN SLICE SOLVE SORT SORTARRAY SORTIE SPLIT SPRITE SQRT ST STOP STOPALL STOPANIMATE SUBSTITUTE SUBSTRING? SUBSTRINGP SUM TAN TEMPO TEST TEXT THING THROW TIMBRE TO TOBASE TOPLEVEL TOWARDS TRIM TRUE TRUNCATE TURTLE TURTLES TYPE UPDATEPROP UPPERCASE VOLUME WAIT WHILE WINDOW WORD WORD? WORDP WRAP WRITEPOS WRITER XCOR XOR YCOR</code></pre></div>
+  -&gt; .CHB .DEP .EXA .RES .ROUT .SER ABS ALLOPEN AND ANIMATE ARC ARCTAN ARRAY ARRAY? ARRAYP ARRAYTOLIST ASCII ASHIFT ASK BACK BACKGROUND BEFORE? BEFOREP BF BG BIN BITAND BITNOT BITOR BK BL BREAK BUTFIRST BUTLAST BUTTON? BUTTONP BYE CAT CATALOG CATALOGEX CATCH CATEX CHAR CHEAPESTPATH CIRCLE CLEAN CLEARMEMO CLEARSCREEN CLEARTEXT CLEARTURTLES CLOSE CLOSEALL CLS COLLIDE? COLLIDEP CONTENTS CONTINUE COPIE COPY COPYARRAY COS COUNT CS DEFINE DEFSPRITE DELETE DEQUEUE DIFFERENCE DISTANCE DOT DRIVE DURATION EDIT EDLOAD EDLOADEX EDSAVE EMPTY? EMPTYP EN END ENGLISH ENTREE EOF? EOFP EOL EQUAL? EQUALP ER ERALL ERASE ERASEFILE ERN ERNAME EVALUATE EXP EXPAND FACTOR FALSE FD FENCE FILETOARRAY FILL FILTER FIND FIRST FLI FLOODCOLOR FOR FOREACH FORMAT FORWARD FPUT FRENCH FREQUENCIES FROMBASE GCD GOODBYE GPROP GREATER? GREATERP GROUPBY HEADING HELP HEX HIDETURTLE HOME HT IF IFELSE IFF IFFALSE IFT IFTRUE INSERTITEM INT INTEGERS INTQUOTIENT ITEM JOYSTICK KEY? KEYP LABEL LANGUAGE LAST LCM LEFT LESS? LESSP LIST LIST? LISTP LISTTOARRAY LN LOAD LOADEX LOCAL LOG10 LOWERCASE LPUT LT LTRIM MAKE MAP MAX MAXIMUM MDARRAY MDITEM MDSETITEM MEMBER MEMBER? MEMBERP MEMOIZE MIN MINIMUM MINUS MODULO MOUSEDOWN? MOUSEPOS NAME? NAMEP NEIGHBORHOOD NEIGHBORS NODES NOT NUMBER? NUMBERP OCTAVE OP OPENAPPEND OPENREAD OPENUPDATE OPENWRITE OR OUTPUT PATH PC PD PENCOLOR PENDOWN PENDOWN? PENDOWNP PENUP PI PICK PLAY PLIST PO POALL PONS POP POS POSITION POSITIONS POTS POWER PPROP PR PRIMITIVE? PRIMITIVEP PRINT PROCEDURE? PROCEDUREP PRODUCT PU PUSH QUEUE QUIT QUOTIENT RANDOM RANGE RCS REACHABLE READ READCHAR READCHARS READER READFILE READLIST READPOS READRAWLINE READWORD RECYCLE REDUCE REGLE REMAINDER REMDUP REMOVE REMPROP REPCOUNT REPEAT REPLACE RESET REVERSE RIGHT RL ROUND RT RTRIM RUN RUNRESULT RW SAVE SAVEPNG SCALE SCENE SE SENTENCE SETBACKGROUND SETBG SETBORDER SETCURSOR SETDRIVE SETEOL SETFC SETFLOODCOLOR SETFPS SETH SETHEADING SETITEM SETPC SETPENCOLOR SETPENSIZE SETPOS SETREAD SETREADPOS SETSCALE SETTEXTBACKGROUND SETTEXTCOLOR SETTEXTLINES SETTURTLE SETWRITE SETWRITEPOS SETXY SHOW SHOWN? SHOWNP SHOWTURTLE SIN SLICE SOLVE SORT SORTARRAY SORTIE SPLIT SPRITE SQRT ST STOP STOPALL STOPANIMATE SUBSTITUTE SUBSTRING? SUBSTRINGP SUM TAN TEMPO TEST TEXT THING THROW TIMBRE TO TOBASE TOPLEVEL TOWARDS TRIM TRUE TRUNCATE TURTLE TURTLES TYPE UPDATEPROP UPPERCASE VOLUME WAIT WHILE WINDOW WORD WORD? WORDP WRAP WRITEPOS WRITER XCOR XOR YCOR</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-po">

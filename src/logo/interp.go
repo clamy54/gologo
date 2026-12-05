@@ -294,6 +294,7 @@ func New(t *turtle.Turtle, out io.Writer) *Interp {
 	i.registerIterators()      // POURCHAQUE / APPLIQUE / FILTRE / REDUIS
 	i.registerControl2()       // PIEGE / LANCE / TESTE / SIVRAI / SIFAUX
 	i.registerBoucles()        // SORS / SUIVANT
+	i.registerIntervalles()    // INTERVALLE / TROUVE
 	i.registerHardwareCompat() // peripheriques d'origine en no-op
 	i.registerLang()           // FRANCAIS / ENGLISH
 	i.registerMultiTurtle()    // FIXETORTUE / TORTUE / NBTORTUES / DEMANDE / DISTORTUE

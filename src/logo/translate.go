@@ -433,7 +433,7 @@ func (tr *translator) markCodeLists(k, to int, fr string) {
 		if codeList() {
 			codeList()
 		}
-	case "REPETE", "PIEGE", "DEMANDE", "APPLIQUE", "FILTRE", "REDUIS",
+	case "REPETE", "PIEGE", "DEMANDE", "APPLIQUE", "FILTRE", "REDUIS", "TROUVE",
 		"REGROUPE", "VOISINAGE", "ACCESSIBLES":
 		// un argument (nombre, etiquette, tortues, liste a parcourir), puis le bloc
 		if expr() {

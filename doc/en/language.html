@@ -1294,6 +1294,28 @@ PRINT SORT [3 1 2] [0 - :?]     ; → 1 2 3, then error: YOU DON'T SAY WHAT TO D
   <pre><code><span class="kw">PRINT</span> <span class="kw">MAXIMUM</span> <span class="str">[3</span> <span class="num">9</span> <span class="str">2]</span>                          <span class="cmt">; → 9</span>
 <span class="kw">SHOW</span> <span class="str">(MAXIMUM</span> <span class="str">[[ALICE</span> <span class="str">12]</span> <span class="str">[BOB</span> <span class="str">18]]</span> <span class="str">[LAST</span> <span class="var">:?])</span>  <span class="cmt">; → [BOB 18] (the best mark)</span></code></pre>
 
+  <h3>Finding the first one that fits: RANGE and FIND</h3>
+
+  <p><code>RANGE</code> builds the list of the integers from one number to another, both
+  included. In parentheses, a third number gives the step, which may be negative:</p>
+
+  <pre><code><span class="kw">SHOW</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">5</span>                <span class="cmt">; → [1 2 3 4 5]</span>
+<span class="kw">SHOW</span> ( <span class="kw">RANGE</span> <span class="num">0</span> <span class="num">10</span> <span class="num">5</span> )         <span class="cmt">; → [0 5 10]</span>
+<span class="kw">SHOW</span> ( <span class="kw">RANGE</span> <span class="num">5</span> <span class="num">1</span> <span class="num">-1</span> )         <span class="cmt">; → [5 4 3 2 1]</span>
+<span class="kw">PRINT</span> <span class="kw">SUM</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">100</span>          <span class="cmt">; → 5050</span></code></pre>
+
+  <p><code>FIND</code> outputs the first member of a list for which a condition is true
+  (<code>:?</code> is the member), or the empty list if none fits. It stops at the first
+  one found. With <code>RANGE</code>, it replaces the "try 1, then 2, then 3..." loop that
+  looks for the smallest number that works:</p>
+
+  <pre><code><span class="kw">PRINT</span> <span class="kw">FIND</span> [ <span class="num">3</span> <span class="num">8</span> <span class="num">12</span> ] [ <span class="var">:?</span> &gt; <span class="num">5</span> ]                 <span class="cmt">; → 8</span>
+<span class="kw">PRINT</span> <span class="kw">FIND</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">100</span> [ ( <span class="var">:?</span> * <span class="var">:?</span> ) &gt; <span class="num">50</span> ]   <span class="cmt">; → 8, the first square over 50</span></code></pre>
+
+  <p>In the condition, you can call your own operation, for example
+  <code>FIND RANGE 1 :N [ VALID? :? ]</code>: the numbers after the first one found are
+  not tried.</p>
+
   <h3>Counting and grouping</h3>
 
   <pre><code><span class="kw">SHOW</span> <span class="kw">FREQUENCIES</span> <span class="str">"BANANA</span>             <span class="cmt">; → [[B 1] [A 3] [N 2]]</span>
