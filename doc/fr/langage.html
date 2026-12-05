@@ -1642,6 +1642,62 @@ ECRIS TRIE [3 1 2] [0 - :?]    ; → 1 2 3, puis erreur : QUE FAIRE DE [0 - :?]<
 <span class="kw">ECRIS</span> <span class="kw">ETBIT</span> <span class="num">12</span> <span class="num">10</span>       <span class="cmt">; → 8</span>
 <span class="kw">ECRIS</span> <span class="kw">DECALE</span> <span class="num">1</span> <span class="num">10</span>       <span class="cmt">; → 1024</span></code></pre>
 
+  <h3 id="temps">Mesurer le temps</h3>
+
+  <p><code>MILLISECONDES</code> donne le nombre de millisecondes (millièmes de seconde)
+  écoulées depuis le démarrage de GoLogo. Notez-le dans une variable avant un morceau de
+  programme, relisez-le après&nbsp;: la différence est sa durée.</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">"T0</span> <span class="kw">MILLISECONDES</span>
+<span class="kw">DONNE</span> <span class="str">"S</span> <span class="num">0</span>
+<span class="kw">REPETEPOUR</span> [ I <span class="num">1</span> <span class="num">1000000</span> ] [ <span class="kw">DONNE</span> <span class="str">"S</span> <span class="var">:S</span> + <span class="var">:I</span> ]
+<span class="kw">ECRIS</span> <span class="kw">MILLISECONDES</span> - <span class="var">:T0</span>   <span class="cmt">; → par exemple 250</span></code></pre>
+
+  <p><code>CHRONOMETRE</code> fait les deux lectures à votre place&nbsp;: il exécute une
+  liste d'instructions et rend sa durée. Ce que la liste calcule est oublié, seule la
+  durée compte. De quoi comparer <code>CHEMINCOUT</code> et <code>CHEMINESTIME</code> en
+  temps, cette fois sur une grille de 100 sur 100&nbsp;:</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">"PAS</span> [ <span class="kw">APPLIQUE</span> <span class="kw">VOISINS</span> <span class="var">:?</span> [ <span class="num">100</span> <span class="num">100</span> ] [ <span class="kw">LISTE</span> <span class="var">:?</span> <span class="num">1</span> ] ]
+<span class="kw">DONNE</span> <span class="str">"BUT</span> [ <span class="var">:?</span> = [ <span class="num">100</span> <span class="num">100</span> ] ]
+<span class="kw">ECRIS</span> <span class="kw">CHRONOMETRE</span> [ <span class="kw">CHEMINCOUT</span> [ <span class="num">1</span> <span class="num">1</span> ] <span class="var">:PAS</span> <span class="var">:BUT</span> ]   <span class="cmt">; → par exemple 44</span>
+<span class="kw">ECRIS</span> <span class="kw">CHRONOMETRE</span> [ <span class="kw">CHEMINESTIME</span> [ <span class="num">1</span> <span class="num">1</span> ] <span class="var">:PAS</span> <span class="var">:BUT</span> [ ( <span class="num">100</span> - <span class="kw">PREM</span> <span class="var">:?</span> ) + ( <span class="num">100</span> - <span class="kw">DER</span> <span class="var">:?</span> ) ] ]   <span class="cmt">; → par exemple 1</span></code></pre>
+
+  <p>Les durées dépendent de l'ordinateur et de ce qu'il fait en même temps&nbsp;:
+  mesurez plusieurs fois avant de conclure. <code>TEXTEDUREE</code> écrit une durée en
+  heures, minutes, secondes et millisecondes&nbsp;:</p>
+
+  <pre><code><span class="kw">ECRIS</span> <span class="kw">TEXTEDUREE</span> <span class="num">83456</span>     <span class="cmt">; → 1 MIN 23 S 456 MS</span>
+<span class="kw">ECRIS</span> <span class="kw">TEXTEDUREE</span> <span class="num">3723004</span>   <span class="cmt">; → 1 H 2 MIN 3 S 4 MS</span></code></pre>
+
+  <p>Pour faire le calcul soi-même, il y a 60&nbsp;000 millisecondes dans une minute et
+  1&nbsp;000 dans une seconde&nbsp;: <code>QUOT</code> donne combien de fois elles
+  entrent, <code>RESTE</code> ce qui reste.</p>
+
+  <pre><code><span class="kw">POUR</span> MINSEC <span class="var">:MS</span>
+  <span class="kw">ECRIS</span> ( <span class="kw">PHRASE</span> <span class="kw">QUOT</span> <span class="var">:MS</span> <span class="num">60000</span> <span class="str">"MIN</span> <span class="kw">QUOT</span> <span class="kw">RESTE</span> <span class="var">:MS</span> <span class="num">60000</span> <span class="num">1000</span> <span class="str">"S</span> <span class="kw">RESTE</span> <span class="var">:MS</span> <span class="num">1000</span> <span class="str">"MS</span> )
+<span class="kw">FIN</span>
+MINSEC <span class="num">83456</span>   <span class="cmt">; → 1 MIN 23 S 456 MS</span></code></pre>
+
+  <p><code>HEURE</code> et <code>DATE</code> lisent l'horloge de l'ordinateur&nbsp;:
+  <code>ECRIS HEURE</code> affiche par exemple <code>18 48 22</code> (heures, minutes,
+  secondes) et <code>ECRIS DATE</code> <code>5 12 2026</code> (jour, mois, année). Ce
+  sont des listes&nbsp;: <code>PREM HEURE</code> donne les heures. De quoi dessiner une
+  horloge&nbsp;: l'aiguille des heures tourne de 30 degrés par heure et d'un demi-degré
+  par minute, celles des minutes et des secondes de 6 degrés par unité.</p>
+
+  <pre><code><span class="kw">POUR</span> AIGUILLE <span class="var">:ANGLE</span> <span class="var">:LONG</span>
+  <span class="kw">LC</span> <span class="kw">ORIGINE</span> <span class="kw">BC</span> <span class="kw">FCAP</span> <span class="var">:ANGLE</span> <span class="kw">AV</span> <span class="var">:LONG</span>
+<span class="kw">FIN</span>
+<span class="kw">DONNE</span> <span class="str">"H</span> <span class="kw">HEURE</span>
+<span class="kw">VE</span>
+AIGUILLE <span class="num">30</span> * ( <span class="kw">RESTE</span> <span class="kw">PREM</span> <span class="var">:H</span> <span class="num">12</span> ) + ( <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:H</span> ) / <span class="num">2</span> <span class="num">50</span>
+AIGUILLE <span class="num">6</span> * <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:H</span> <span class="num">80</span>
+AIGUILLE <span class="num">6</span> * <span class="kw">DER</span> <span class="var">:H</span> <span class="num">90</span></code></pre>
+
+  <p>Pour mesurer une durée, préférez <code>MILLISECONDES</code>&nbsp;: <code>HEURE</code>
+  ne compte qu'à la seconde près et saute au changement d'heure ou à minuit.</p>
+
   <!-- ============================================================ -->
   <h2 id="espacedetravail">18. Espace de travail</h2>
 

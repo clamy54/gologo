@@ -427,7 +427,7 @@ func (tr *translator) markCodeLists(k, to int, fr string) {
 		return ok
 	}
 	switch fr {
-	case "SCENE", "SIVRAI", "SIFAUX", "EXEC", "EXECRESULTAT":
+	case "SCENE", "SIVRAI", "SIFAUX", "EXEC", "EXECRESULTAT", "CHRONOMETRE":
 		codeList()
 	case "TANTQUE": // [condition] [instructions]
 		if codeList() {

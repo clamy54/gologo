@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"beroot.com/logo/turtle"
 )
@@ -94,6 +95,8 @@ type Interp struct {
 	ensElements, ensOctets int
 	// etats examines par la derniere recherche de chemin (EXPLORES)
 	explores int
+	// demarrage, origine de MILLISECONDES
+	debut time.Time
 }
 
 // bascule la langue (Ctrl+L dans le navigateur) ; rend les donnees regenerees et
@@ -285,6 +288,7 @@ func New(t *turtle.Turtle, out io.Writer) *Interp {
 		musOctave: octaveDefaut, musDuree: dureeDefaut, musTempo: tempoDefaut, musTimbre: timbreDefaut, musVolume: volumeDefaut,
 	}
 	i.ensembles = map[string]*ensemble{}
+	i.debut = time.Now()
 	i.registerBuiltins()
 	i.registerOperations()
 	i.registerStrings() // MEMBRE / SOUSCHAINE? / DECOUPE / ROGNE / SUBSTITUE / TRANCHE...
@@ -304,6 +308,7 @@ func New(t *turtle.Turtle, out io.Writer) *Interp {
 	i.registerIntervalles()    // INTERVALLE / TROUVE
 	i.registerEnsembles()      // AJOUTEENSEMBLE / DANSENSEMBLE? / ENSEMBLE...
 	i.registerCombinaisons()   // PAIRES / PRODUITCARTESIEN
+	i.registerTemps()          // MILLISECONDES / CHRONOMETRE / TEXTEDUREE / HEURE / DATE
 	i.registerHardwareCompat() // peripheriques d'origine en no-op
 	i.registerLang()           // FRANCAIS / ENGLISH
 	i.registerMultiTurtle()    // FIXETORTUE / TORTUE / NBTORTUES / DEMANDE / DISTORTUE

@@ -1594,6 +1594,62 @@ PRINT SORT [3 1 2] [0 - :?]     ; → 1 2 3, then error: YOU DON'T SAY WHAT TO D
 <span class="kw">PRINT</span> <span class="kw">BITAND</span> <span class="num">12</span> <span class="num">10</span>      <span class="cmt">; → 8</span>
 <span class="kw">PRINT</span> <span class="kw">ASHIFT</span> <span class="num">1</span> <span class="num">10</span>       <span class="cmt">; → 1024</span></code></pre>
 
+  <h3 id="time">Measuring time</h3>
+
+  <p><code>MILLISECONDS</code> outputs the number of milliseconds (thousandths of a
+  second) since GoLogo started. Store it in a variable before a piece of program, read it
+  again after: the difference is how long it took.</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">"T0</span> <span class="kw">MILLISECONDS</span>
+<span class="kw">MAKE</span> <span class="str">"S</span> <span class="num">0</span>
+<span class="kw">FOR</span> [ I <span class="num">1</span> <span class="num">1000000</span> ] [ <span class="kw">MAKE</span> <span class="str">"S</span> <span class="var">:S</span> + <span class="var">:I</span> ]
+<span class="kw">PRINT</span> <span class="kw">MILLISECONDS</span> - <span class="var">:T0</span>   <span class="cmt">; → for example 250</span></code></pre>
+
+  <p><code>STOPWATCH</code> takes both readings for you: it runs a list of instructions
+  and outputs how long it took. Whatever the list computes is forgotten, only the
+  duration counts. This lets you compare <code>CHEAPESTPATH</code> and
+  <code>ASTARPATH</code> in time, this time on a 100 by 100 grid:</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">"STEP</span> [ <span class="kw">MAP</span> <span class="kw">NEIGHBORS</span> <span class="var">:?</span> [ <span class="num">100</span> <span class="num">100</span> ] [ <span class="kw">LIST</span> <span class="var">:?</span> <span class="num">1</span> ] ]
+<span class="kw">MAKE</span> <span class="str">"GOAL</span> [ <span class="var">:?</span> = [ <span class="num">100</span> <span class="num">100</span> ] ]
+<span class="kw">PRINT</span> <span class="kw">STOPWATCH</span> [ <span class="kw">CHEAPESTPATH</span> [ <span class="num">1</span> <span class="num">1</span> ] <span class="var">:STEP</span> <span class="var">:GOAL</span> ]   <span class="cmt">; → for example 44</span>
+<span class="kw">PRINT</span> <span class="kw">STOPWATCH</span> [ <span class="kw">ASTARPATH</span> [ <span class="num">1</span> <span class="num">1</span> ] <span class="var">:STEP</span> <span class="var">:GOAL</span> [ ( <span class="num">100</span> - <span class="kw">FIRST</span> <span class="var">:?</span> ) + ( <span class="num">100</span> - <span class="kw">LAST</span> <span class="var">:?</span> ) ] ]   <span class="cmt">; → for example 1</span></code></pre>
+
+  <p>Durations depend on the computer and on what else it is doing: measure several
+  times before concluding. <code>DURATIONTEXT</code> writes a duration in hours,
+  minutes, seconds and milliseconds:</p>
+
+  <pre><code><span class="kw">PRINT</span> <span class="kw">DURATIONTEXT</span> <span class="num">83456</span>     <span class="cmt">; → 1 MIN 23 S 456 MS</span>
+<span class="kw">PRINT</span> <span class="kw">DURATIONTEXT</span> <span class="num">3723004</span>   <span class="cmt">; → 1 H 2 MIN 3 S 4 MS</span></code></pre>
+
+  <p>To do the computation yourself: there are 60,000 milliseconds in a minute and 1,000
+  in a second. <code>INTQUOTIENT</code> gives how many times they fit,
+  <code>REMAINDER</code> what is left.</p>
+
+  <pre><code><span class="kw">TO</span> MINSEC <span class="var">:MS</span>
+  <span class="kw">PRINT</span> ( <span class="kw">SENTENCE</span> <span class="kw">INTQUOTIENT</span> <span class="var">:MS</span> <span class="num">60000</span> <span class="str">"MIN</span> <span class="kw">INTQUOTIENT</span> <span class="kw">REMAINDER</span> <span class="var">:MS</span> <span class="num">60000</span> <span class="num">1000</span> <span class="str">"S</span> <span class="kw">REMAINDER</span> <span class="var">:MS</span> <span class="num">1000</span> <span class="str">"MS</span> )
+<span class="kw">END</span>
+MINSEC <span class="num">83456</span>   <span class="cmt">; → 1 MIN 23 S 456 MS</span></code></pre>
+
+  <p><code>TIME</code> and <code>DATE</code> read the computer's clock:
+  <code>PRINT TIME</code> shows for example <code>18 48 22</code> (hours, minutes,
+  seconds) and <code>PRINT DATE</code> <code>5 12 2026</code> (day, month, year). They are
+  lists: <code>FIRST TIME</code> gives the hours. Enough to draw a clock: the hour hand
+  turns 30 degrees per hour and half a degree per minute, the minute and second hands 6
+  degrees per unit.</p>
+
+  <pre><code><span class="kw">TO</span> HAND <span class="var">:ANGLE</span> <span class="var">:LENGTH</span>
+  <span class="kw">PU</span> <span class="kw">HOME</span> <span class="kw">PD</span> <span class="kw">SETH</span> <span class="var">:ANGLE</span> <span class="kw">FD</span> <span class="var">:LENGTH</span>
+<span class="kw">END</span>
+<span class="kw">MAKE</span> <span class="str">"H</span> <span class="kw">TIME</span>
+<span class="kw">CS</span>
+HAND <span class="num">30</span> * ( <span class="kw">REMAINDER</span> <span class="kw">FIRST</span> <span class="var">:H</span> <span class="num">12</span> ) + ( <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:H</span> ) / <span class="num">2</span> <span class="num">50</span>
+HAND <span class="num">6</span> * <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:H</span> <span class="num">80</span>
+HAND <span class="num">6</span> * <span class="kw">LAST</span> <span class="var">:H</span> <span class="num">90</span></code></pre>
+
+  <p>To measure a duration, prefer <code>MILLISECONDS</code>: <code>TIME</code> only
+  counts whole seconds and jumps when the clock changes or at midnight.</p>
+
   <!-- ============================================================ -->
   <h2 id="workspace">18. Workspace</h2>
 
