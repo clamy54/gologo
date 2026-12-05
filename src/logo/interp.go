@@ -92,6 +92,8 @@ type Interp struct {
 	// de tous les ensembles
 	ensembles              map[string]*ensemble
 	ensElements, ensOctets int
+	// etats examines par la derniere recherche de chemin (EXPLORES)
+	explores int
 }
 
 // bascule la langue (Ctrl+L dans le navigateur) ; rend les donnees regenerees et
@@ -311,7 +313,7 @@ func New(t *turtle.Turtle, out io.Writer) *Interp {
 	i.registerData()           // LISFICHIER / ENTIERS (donnees deja decoupees)
 	i.registerIntOps()         // PGCD / PPCM / ETBIT / OUBIT / NONBIT / DECALE
 	i.registerCollections()    // REGROUPE / FREQUENCES / MEMORISE / VIDEMEMO
-	i.registerGrids()          // VOISINS / VOISINAGE / ACCESSIBLES / CHEMIN / CHEMINCOUT
+	i.registerGrids()          // VOISINS / VOISINAGE / ACCESSIBLES / CHEMIN / CHEMINCOUT / CHEMINESTIME
 	i.registerEnglishAliases() // alias anglais (lus depuis helpData)
 	i.registerXLogoAliases()   // alias XLogo (noms longs francophones) ; n'ecrase rien
 	i.registerFMSLogoAliases() // alias FMSLogo (noms anglais Windows) ; n'ecrase rien
@@ -497,6 +499,7 @@ func (i *Interp) resetAll() {
 	i.memos = map[string]map[string]memoEntry{}
 	i.ensembles = map[string]*ensemble{}
 	i.ensElements, i.ensOctets = 0, 0
+	i.explores = 0
 	i.dropBufs()
 	i.spriteDefs = nil // RAZ efface aussi les sprites definis (VE les conserve)
 	i.testSet, i.testResult = false, false

@@ -200,7 +200,7 @@ var voirAussi = map[string][]string{
 	"POSITIONS":  {"POSITION", "ITEMMD", "VOISINS"},
 	"VOISINAGE":  {"VOISINS", "ITEMMD"},
 	"CHEMIN":     {"CHEMINCOUT", "ACCESSIBLES", "VOISINS"},
-	"CHEMINCOUT": {"CHEMIN", "ACCESSIBLES"},
+	"CHEMINCOUT": {"CHEMIN", "CHEMINESTIME", "ACCESSIBLES"},
 	"MAXIMUM":    {"MINIMUM", "TRIE"},
 	"MINIMUM":    {"MAXIMUM", "TRIE"},
 	"ORDONNE":    {"TRIE", "COPIETABLEAU", "LISTEVERSTABLEAU", "TABLEAU"},
@@ -216,7 +216,9 @@ var voirAussi = map[string][]string{
 	"HEXA":       {"BINAIRE", "VERSBASE", "DEPUISBASE"},
 	"BINAIRE":    {"HEXA", "VERSBASE", "DEPUISBASE"},
 
-	// combinaisons, ensembles nommes
+	// combinaisons, ensembles nommes, recherche estimee
+	"CHEMINESTIME":     {"CHEMINCOUT", "EXPLORES", "CHEMIN"},
+	"EXPLORES":         {"CHEMINESTIME", "CHEMINCOUT", "CHEMIN", "ACCESSIBLES"},
 	"PRODUITCARTESIEN": {"PAIRES", "FILTRE", "INTERVALLE"},
 	"AJOUTEENSEMBLE":   {"DANSENSEMBLE?", "ENSEMBLE", "VIDEENSEMBLE"},
 	"DANSENSEMBLE?":    {"AJOUTEENSEMBLE", "MEMBRE?", "TAILLEENSEMBLE"},

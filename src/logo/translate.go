@@ -448,6 +448,10 @@ func (tr *translator) markCodeLists(k, to int, fr string) {
 		if expr() && codeList() {
 			codeList()
 		}
+	case "CHEMINESTIME": // depart [successeurs] [but] [estimation]
+		if expr() && codeList() && codeList() {
+			codeList()
+		}
 	case "MEMORISE": // nom cle [expr]
 		if expr() && expr() {
 			codeList()

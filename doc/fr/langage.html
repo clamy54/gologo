@@ -1598,6 +1598,37 @@ ECRIS TRIE [3 1 2] [0 - :?]    ; → 1 2 3, puis erreur : QUE FAIRE DE [0 - :?]<
   <pre><code><span class="kw">MONTRE</span> <span class="kw">CHEMINCOUT</span> <span class="num">1</span> <span class="str">[LISTE</span> <span class="str">(LISTE</span> <span class="var">:?</span> + <span class="num">1</span> <span class="str">1)</span> <span class="str">(LISTE</span> <span class="var">:?</span> * <span class="num">2</span> <span class="str">3)]</span> <span class="str">[:?</span> = <span class="str">10]</span>
 <span class="cmt">; → [7 [1 2 3 4 5 10]]</span></code></pre>
 
+  <h3>Chercher du côté du but&nbsp;: CHEMINESTIME (A*)</h3>
+
+  <p><code>CHEMINCOUT</code> avance dans toutes les directions à la fois, comme une
+  tache d'encre&nbsp;: il examine tous les états moins chers que le but avant de
+  l'atteindre. <code>CHEMINESTIME</code> (l'algorithme A*, «&nbsp;A étoile&nbsp;») reçoit
+  une quatrième liste, une <em>estimation</em>&nbsp;: pour l'état <code>:?</code>, à peu
+  près ce qu'il reste à payer pour arriver au but. Il examine d'abord les états qui
+  semblent les plus près du but. <code>EXPLORES</code> donne le nombre d'états examinés
+  par la dernière recherche, de quoi comparer les deux méthodes. Sur une grille vide de
+  20 sur 20, chaque pas coûtant 1, l'estimation est le nombre de pas qui restent si rien
+  ne gêne&nbsp;:</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">"PAS</span> [ <span class="kw">APPLIQUE</span> <span class="kw">VOISINS</span> <span class="var">:?</span> [ <span class="num">20</span> <span class="num">20</span> ] [ <span class="kw">LISTE</span> <span class="var">:?</span> <span class="num">1</span> ] ]
+<span class="kw">DONNE</span> <span class="str">"BUT</span> [ <span class="var">:?</span> = [ <span class="num">20</span> <span class="num">20</span> ] ]
+<span class="kw">ECRIS</span> <span class="kw">PREM</span> <span class="kw">CHEMINCOUT</span> [ <span class="num">1</span> <span class="num">1</span> ] <span class="var">:PAS</span> <span class="var">:BUT</span>   <span class="cmt">; → 38 pas</span>
+<span class="kw">ECRIS</span> <span class="kw">EXPLORES</span>   <span class="cmt">; → 400 cases examinées</span>
+<span class="kw">ECRIS</span> <span class="kw">PREM</span> <span class="kw">CHEMINESTIME</span> [ <span class="num">1</span> <span class="num">1</span> ] <span class="var">:PAS</span> <span class="var">:BUT</span> [ ( <span class="num">20</span> - <span class="kw">PREM</span> <span class="var">:?</span> ) + ( <span class="num">20</span> - <span class="kw">DER</span> <span class="var">:?</span> ) ]   <span class="cmt">; → 38 pas</span>
+<span class="kw">ECRIS</span> <span class="kw">EXPLORES</span>   <span class="cmt">; → 39 cases examinées</span></code></pre>
+
+  <p>Même chemin, dix fois moins de travail. Le résultat reste le moins cher tant que
+  l'estimation ne dépasse <em>jamais</em> le vrai coût restant&nbsp;; une estimation de
+  0 partout redonne <code>CHEMINCOUT</code>. Si elle exagère, la recherche peut se
+  laisser détourner. Avec les routes de l'exemple précédent, prétendre que C est à 10
+  minutes de D fait choisir l'autre route&nbsp;:</p>
+
+  <pre><code><span class="kw">POUR</span> LOIN <span class="var">:V</span>
+  <span class="kw">SI</span> <span class="var">:V</span> = <span class="str">"C</span> [ <span class="kw">RENDS</span> <span class="num">10</span> ]                                            <span class="cmt">; en vrai, il reste 4 minutes depuis C</span>
+  <span class="kw">RENDS</span> <span class="num">0</span>
+<span class="kw">FIN</span>
+<span class="kw">MONTRE</span> <span class="kw">CHEMINESTIME</span> <span class="str">"A</span> [ <span class="kw">PROP</span> <span class="str">"ROUTES</span> <span class="var">:?</span> ] [ <span class="var">:?</span> = <span class="str">"D</span> ] [ LOIN <span class="var">:?</span> ]   <span class="cmt">; → [8 [A B D]] au lieu de [6 [A C B D]]</span></code></pre>
+
   <h3>Entiers et bits</h3>
 
   <p>Le PGCD de 12 et 18 est 6&nbsp;: le plus grand entier qui divise les deux sans reste.

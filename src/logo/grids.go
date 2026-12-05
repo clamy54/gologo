@@ -194,6 +194,7 @@ func pathTo(nodes []searchNode, k int) Value {
 // limite). goal (si non nil) arrete au premier etat qui le verifie, depart
 // compris : rend son rang, ou -1
 func (i *Interp) bfs(start Value, succ []Datum, maxDist int64, goal []Datum) ([]searchNode, int, error) {
+	i.explores = 0
 	k0, err := keyOf(start)
 	if err != nil {
 		return nil, -1, err
@@ -205,6 +206,7 @@ func (i *Interp) bfs(start Value, succ []Datum, maxDist int64, goal []Datum) ([]
 			return nil, -1, ErrInterrompu
 		}
 		n := nodes[head]
+		i.explores++
 		if goal != nil {
 			ok, err := i.predicate(goal, n.v)
 			if err != nil {
@@ -239,19 +241,26 @@ func (i *Interp) bfs(start Value, succ []Datum, maxDist int64, goal []Datum) ([]
 	return nodes, -1, nil
 }
 
-// file de priorite de CHEMINCOUT : (distance, ordre d'arrivee), le plus ancien
-// d'abord a distance egale (resultat reproductible)
+// file de priorite de CHEMINCOUT et CHEMINESTIME : estimation totale f = cout
+// deja fait + estimation du reste (f = cout pour CHEMINCOUT) ; a f egal, le plus
+// avance d'abord, puis le plus ancien (resultat reproductible)
 type pqItem struct {
-	dist int64
-	seq  int
-	node int
+	f, dist int64
+	seq     int
+	node    int
 }
 
 type pqueue []pqItem
 
 func (q pqueue) Len() int { return len(q) }
 func (q pqueue) Less(a, b int) bool {
-	return q[a].dist < q[b].dist || q[a].dist == q[b].dist && q[a].seq < q[b].seq
+	if q[a].f != q[b].f {
+		return q[a].f < q[b].f
+	}
+	if q[a].dist != q[b].dist {
+		return q[a].dist > q[b].dist
+	}
+	return q[a].seq < q[b].seq
 }
 func (q pqueue) Swap(a, b int) { q[a], q[b] = q[b], q[a] }
 func (q *pqueue) Push(x any)   { *q = append(*q, x.(pqItem)) }
@@ -280,17 +289,44 @@ func costPair(v Value) (Value, int64, error) {
 	return Value{}, 0, nAimePas(v)
 }
 
-// plus court chemin a couts positifs ou nuls (Dijkstra) : rend [cout chemin], ou
-// la liste vide si aucun etat ne verifie le but
-func (i *Interp) dijkstra(start Value, succ, goal []Datum) (Value, error) {
+// estimation du cout restant depuis v (gabarit de CHEMINESTIME) : entier >= 0
+func (i *Interp) estimation(tmpl []Datum, v Value) (int64, error) {
+	r, err := i.evalTemplate(tmpl, map[string]Value{"?": v})
+	if err != nil {
+		return 0, err
+	}
+	if c, ok := asIntOperand(r); ok && c.Sign() >= 0 && c.IsInt64() {
+		return c.Int64(), nil
+	}
+	return 0, nAimePas(r)
+}
+
+// chemin le moins couteux a couts positifs ou nuls : Dijkstra, ou A* si estime
+// (gabarit d'estimation du cout restant) n'est pas nil. un etat deja traite est
+// repris si on l'atteint ensuite moins cher : une estimation qui ne surestime
+// jamais donne encore le meilleur chemin. rend [cout chemin], ou la liste vide.
+// in.explores compte les etats examines
+func (i *Interp) cheminCout(start Value, succ, goal, estime []Datum) (Value, error) {
+	i.explores = 0
 	k0, err := keyOf(start)
+	if err != nil {
+		return Value{}, err
+	}
+	h := func(v Value) (int64, error) {
+		if estime == nil {
+			return 0, nil
+		}
+		return i.estimation(estime, v)
+	}
+	h0, err := h(start)
 	if err != nil {
 		return Value{}, err
 	}
 	nodes := []searchNode{{v: start, parent: -1}}
 	index := map[string]int{k0: 0}
 	done := []bool{false}
-	q := &pqueue{{dist: 0, seq: 0, node: 0}}
+	hs := []int64{h0}
+	q := &pqueue{{f: h0, dist: 0, seq: 0, node: 0}}
 	seq := 1
 	for q.Len() > 0 {
 		if i.brk.Load() {
@@ -302,6 +338,7 @@ func (i *Interp) dijkstra(start Value, succ, goal []Datum) (Value, error) {
 			continue // deja traite, ou une entree perimee
 		}
 		done[n] = true
+		i.explores++
 		ok, err := i.predicate(goal, nodes[n].v)
 		if err != nil {
 			return Value{}, err
@@ -327,20 +364,29 @@ func (i *Interp) dijkstra(start Value, succ, goal []Datum) (Value, error) {
 				return Value{}, err
 			}
 			m, seen := index[k]
-			if seen && (done[m] || nodes[m].dist <= d) {
+			if seen && nodes[m].dist <= d {
 				continue
 			}
 			if !seen {
 				if len(nodes) >= maxStates {
 					return Value{}, errTropDEtats
 				}
+				hv, err := h(v)
+				if err != nil {
+					return Value{}, err
+				}
 				m = len(nodes)
 				index[k] = m
 				nodes = append(nodes, searchNode{v: v})
 				done = append(done, false)
+				hs = append(hs, hv)
+			}
+			if hs[m] > math.MaxInt64-d {
+				return Value{}, fmt.Errorf("CALCUL TROP GROS")
 			}
 			nodes[m].parent, nodes[m].dist = n, d
-			heap.Push(q, pqItem{dist: d, seq: seq, node: m})
+			done[m] = false // moins cher que la premiere fois : on le reprend
+			heap.Push(q, pqItem{f: d + hs[m], dist: d, seq: seq, node: m})
 			seq++
 		}
 	}
@@ -559,6 +605,31 @@ func (i *Interp) registerGrids() {
 		if err != nil {
 			return Value{}, err
 		}
-		return in.dijkstra(a[0], succ, goal)
+		return in.cheminCout(a[0], succ, goal, nil)
 	}, "CHEMINCOUT")
+
+	// CHEMINESTIME depart [ successeurs ] [ but ] [ estimation ] : comme CHEMINCOUT,
+	// mais en cherchant d'abord du cote du but (A*) : l'estimation rend, pour :?, le
+	// cout qui reste a peu pres a faire (entier >= 0)
+	op(4, func(in *Interp, a []Value) (Value, error) {
+		succ, err := templateArg(a[1])
+		if err != nil {
+			return Value{}, err
+		}
+		goal, err := templateArg(a[2])
+		if err != nil {
+			return Value{}, err
+		}
+		estime, err := templateArg(a[3])
+		if err != nil {
+			return Value{}, err
+		}
+		return in.cheminCout(a[0], succ, goal, estime)
+	}, "CHEMINESTIME")
+
+	// EXPLORES : nombre d'etats examines par le dernier ACCESSIBLES, CHEMIN,
+	// CHEMINCOUT ou CHEMINESTIME
+	op(0, func(in *Interp, a []Value) (Value, error) {
+		return intResultFromInt64(int64(in.explores)), nil
+	}, "EXPLORES")
 }

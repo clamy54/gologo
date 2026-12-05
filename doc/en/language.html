@@ -1552,6 +1552,36 @@ PRINT SORT [3 1 2] [0 - :?]     ; → 1 2 3, then error: YOU DON'T SAY WHAT TO D
   <pre><code><span class="kw">SHOW</span> <span class="kw">CHEAPESTPATH</span> <span class="num">1</span> <span class="str">[LIST</span> <span class="str">(LIST</span> <span class="var">:?</span> + <span class="num">1</span> <span class="str">1)</span> <span class="str">(LIST</span> <span class="var">:?</span> * <span class="num">2</span> <span class="str">3)]</span> <span class="str">[:?</span> = <span class="str">10]</span>
 <span class="cmt">; → [7 [1 2 3 4 5 10]]</span></code></pre>
 
+  <h3>Searching towards the goal: ASTARPATH (A*)</h3>
+
+  <p><code>CHEAPESTPATH</code> moves in every direction at once, like an ink stain: it
+  looks at every state cheaper than the goal before reaching it. <code>ASTARPATH</code>
+  (the A* algorithm, «&nbsp;A star&nbsp;») gets a fourth list, an <em>estimate</em>: for
+  the state <code>:?</code>, roughly what is left to pay to reach the goal. It looks
+  first at the states that seem nearest to the goal. <code>EXPLORED</code> gives the
+  number of states looked at by the last search, so you can compare both methods. On an
+  empty 20 by 20 grid, each step costing 1, the estimate is the number of steps left if
+  nothing is in the way:</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">"STEPS</span> [ <span class="kw">MAP</span> <span class="kw">NEIGHBORS</span> <span class="var">:?</span> [ <span class="num">20</span> <span class="num">20</span> ] [ <span class="kw">LIST</span> <span class="var">:?</span> <span class="num">1</span> ] ]
+<span class="kw">MAKE</span> <span class="str">"GOAL</span> [ <span class="var">:?</span> = [ <span class="num">20</span> <span class="num">20</span> ] ]
+<span class="kw">PRINT</span> <span class="kw">FIRST</span> <span class="kw">CHEAPESTPATH</span> [ <span class="num">1</span> <span class="num">1</span> ] <span class="var">:STEPS</span> <span class="var">:GOAL</span>   <span class="cmt">; → 38 steps</span>
+<span class="kw">PRINT</span> <span class="kw">EXPLORED</span>   <span class="cmt">; → 400 cells looked at</span>
+<span class="kw">PRINT</span> <span class="kw">FIRST</span> <span class="kw">ASTARPATH</span> [ <span class="num">1</span> <span class="num">1</span> ] <span class="var">:STEPS</span> <span class="var">:GOAL</span> [ ( <span class="num">20</span> - <span class="kw">FIRST</span> <span class="var">:?</span> ) + ( <span class="num">20</span> - <span class="kw">LAST</span> <span class="var">:?</span> ) ]   <span class="cmt">; → 38 steps</span>
+<span class="kw">PRINT</span> <span class="kw">EXPLORED</span>   <span class="cmt">; → 39 cells looked at</span></code></pre>
+
+  <p>Same path, ten times less work. The result stays the cheapest as long as the
+  estimate is <em>never</em> more than the real cost left; an estimate of 0 everywhere
+  gives <code>CHEAPESTPATH</code> back. If it exaggerates, the search can be led astray.
+  With the roads of the previous example, pretending that C is 10 minutes from D makes
+  it choose the other road:</p>
+
+  <pre><code><span class="kw">TO</span> FAR <span class="var">:V</span>
+  <span class="kw">IF</span> <span class="var">:V</span> = <span class="str">"C</span> [ <span class="kw">OUTPUT</span> <span class="num">10</span> ]                                     <span class="cmt">; really, 4 minutes are left from C</span>
+  <span class="kw">OUTPUT</span> <span class="num">0</span>
+<span class="kw">END</span>
+<span class="kw">SHOW</span> <span class="kw">ASTARPATH</span> <span class="str">"A</span> [ <span class="kw">GPROP</span> <span class="str">"ROADS</span> <span class="var">:?</span> ] [ <span class="var">:?</span> = <span class="str">"D</span> ] [ FAR <span class="var">:?</span> ]   <span class="cmt">; → [8 [A B D]] instead of [6 [A C B D]]</span></code></pre>
+
   <h3>Integers and bits</h3>
 
   <p>The GCD of 12 and 18 is 6: the largest integer that divides both without remainder.
