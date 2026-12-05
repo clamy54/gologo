@@ -2021,11 +2021,15 @@ MONTRE EXECRESULTAT [ AV 50 ]
     <div class="cmd-header"><span class="cmd-name">POURCHAQUE</span> <span class="cmd-params">liste [instr]</span><span class="cmd-kind">commande</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : FOREACH</div>
-      <p>Exécute instr pour chaque élément de liste (ou caractère d&#39;un mot). Deux formes : notre forme POURCHAQUE liste [instr] avec l&#39;élément courant dans :? (liste peut aussi être un tableau, par exemple les lignes d&#39;une grille) ; ou la forme XLogo POURCHAQUE &#34;var liste-ou-mot [instr] avec une variable nommée (:var).</p>
+      <p>Exécute instr pour chaque élément d&#39;une liste, chaque case d&#39;un tableau (par exemple les lignes d&#39;une grille) ou chaque caractère d&#39;un mot. Deux formes. La forme courte POURCHAQUE liste [instr] met l&#39;élément courant dans :?. Sa liste peut être écrite telle quelle ou venir d&#39;une variable ou d&#39;une expression, et ce peut aussi être un mot : POURCHAQUE :MOT [ ECRIS :? ] écrit les lettres du mot, une par ligne, et POURCHAQUE LISFICHIER &#34;TEXTE.TXT &#34;TEXTE [ ... ] parcourt le texte d&#39;un fichier caractère par caractère. La forme XLogo POURCHAQUE &#34;var liste-ou-mot [instr] donne un nom à l&#39;élément courant (:var) : c&#39;est le guillemet &#34; devant le premier mot qui l&#39;annonce. Un mot entre guillemets suivi d&#39;une seule liste reste la forme courte : POURCHAQUE &#34;ABC [ ECRIS :? ] écrit A, B et C.</p>
       <div class="cmd-example"><pre><code>POURCHAQUE [ 1 2 3 ] [ ECRIS :? ]
   -&gt; 1
      2
      3
+DONNE &#34;MOT &#34;ABC POURCHAQUE :MOT [ ECRIS :? ]
+  -&gt; A
+     B
+     C
 POURCHAQUE &#34;I [ 1 2 3 ] [ ECRIS :I ]
   -&gt; 1
      2

@@ -160,6 +160,9 @@ type translator struct {
 	out   []string       // texte de remplacement d'un jeton ("" = inchange)
 	code  map[int]bool   // crochets ouvrants dont le contenu est du code
 	arity map[string]int // nombre de parametres des procedures definies dans le texte
+	// fermant d'une ligne de DEFINIS -> ouvrant de la ligne suivante (-1 : derniere).
+	// DEFINIS met ses lignes bout a bout : une instruction continue a la suivante
+	suiteDef map[int]int
 }
 
 // remplace dans src chaque nom de primitive par son equivalent dans la langue cible
@@ -174,7 +177,7 @@ type translator struct {
 // ne traduit pas la liste : c'est sans danger, les noms des deux langues marchent
 // toujours
 func (i *Interp) TranslateProgram(src string, toEN bool) string {
-	tr := &translator{i: i, src: src, lang: "FR", toks: lexSource(src), code: map[int]bool{}, arity: map[string]int{}}
+	tr := &translator{i: i, src: src, lang: "FR", toks: lexSource(src), code: map[int]bool{}, arity: map[string]int{}, suiteDef: map[int]int{}}
 	if toEN {
 		tr.lang = "EN"
 	}
@@ -279,6 +282,24 @@ func (tr *translator) skipBlank(m, to int) int {
 		m++
 	}
 	return m
+}
+
+// prochain jeton utile a partir de m, et la fin de sa ligne : au bout d'une
+// ligne de DEFINIS, on passe a la suivante. j >= fin : plus rien
+func (tr *translator) suivant(m, to int) (int, int) {
+	for {
+		j := tr.skipBlank(m, to)
+		next, ok := tr.suiteDef[to]
+		if j < to || !ok || next < 0 {
+			return j, to
+		}
+		m, to = next+1, tr.match[next]
+	}
+}
+
+// le jeton j ouvre-t-il une liste [ ... ] fermee avant to ?
+func (tr *translator) crochetAt(j, to int) bool {
+	return j < to && tr.toks[j].kind == tokOpen && tr.toks[j].s == "[" && tr.match[j] < to
 }
 
 // la liste [ ... ] qui commence en m (blancs sautes), ou ok=false
@@ -417,15 +438,30 @@ func (tr *translator) markCodeLists(k, to int, fr string) {
 			codeList()
 		}
 	case "POURCHAQUE":
-		// liste [gabarit], ou forme XLogo : "var liste_ou_mot [commande]
+		// meme regle que pourchaqueNomme : valeur [gabarit], ou forme XLogo
+		// "var liste_ou_mot [commande]. "mot [gabarit] sans 2e liste derriere et
+		// "mot suivi d'un operateur restent la forme courte
 		first := tr.skipBlank(m, to)
-		if !expr() {
-			return
+		if first < to && tr.toks[first].kind == tokQuoted {
+			j, to1 := tr.suivant(first+1, to)
+			if tr.crochetAt(j, to1) {
+				if k2, to2 := tr.suivant(tr.match[j]+1, to1); tr.crochetAt(k2, to2) {
+					tr.code[k2] = true // "var [donnees] [commande]
+				} else {
+					tr.code[j] = true // "mot [gabarit]
+				}
+				return
+			}
+			if j < to1 && tr.toks[j].kind != tokOp { // "var donnees [commande]
+				if expr() && expr() {
+					codeList()
+				}
+				return
+			}
 		}
-		if tr.toks[first].kind == tokQuoted && !expr() {
-			return
+		if expr() {
+			codeList()
 		}
-		codeList()
 	case "DEFINIS":
 		// "nom [ [params] [ligne1] [ligne2]... ] : les lignes sont du code ;
 		// "nom [params] [corps] : le corps
@@ -437,8 +473,12 @@ func (tr *translator) markCodeLists(k, to int, fr string) {
 			return
 		}
 		if subs := tr.sublists(l); len(subs) > 0 && tr.skipBlank(l+1, to) == subs[0] {
-			for _, s := range subs[1:] {
+			for n, s := range subs[1:] {
 				tr.code[s] = true
+				tr.suiteDef[tr.match[s]] = -1
+				if n+2 < len(subs) {
+					tr.suiteDef[tr.match[s]] = subs[n+2]
+				}
 			}
 			return
 		}

@@ -657,6 +657,23 @@
   <span class="kw">ECRIS</span> <span class="var">:?</span>
 ]</code></pre>
 
+  <p>La liste peut venir d'une variable ou d'une expression. Ce peut aussi être un
+  mot&nbsp;: <code>POURCHAQUE</code> parcourt alors ses caractères, un par un&nbsp;:</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">"MOT</span> <span class="str">"LOGO</span>
+<span class="kw">POURCHAQUE</span> <span class="var">:MOT</span> [ <span class="kw">ECRIS</span> <span class="var">:?</span> ]   <span class="cmt">; → L, O, G puis O, un par ligne</span>
+<span class="kw">POURCHAQUE</span> <span class="kw">LISFICHIER</span> <span class="str">"TEXTE.TXT</span> <span class="str">"TEXTE</span> [ <span class="kw">TAPE</span> <span class="var">:?</span> ]</code></pre>
+
+  <p>Pour donner un nom à l'élément courant, on écrit ce nom avec un guillemet devant,
+  puis la liste ou le mot à parcourir (forme XLogo). C'est le guillemet <code>"</code>
+  devant le premier mot qui annonce cette forme&nbsp;:</p>
+
+  <pre><code><span class="kw">POURCHAQUE</span> <span class="str">"LETTRE</span> <span class="var">:MOT</span> [ <span class="kw">ECRIS</span> <span class="var">:LETTRE</span> ]
+<span class="kw">POURCHAQUE</span> <span class="str">"N</span> [ <span class="num">1</span> <span class="num">2</span> <span class="num">3</span> ] [ <span class="kw">ECRIS</span> <span class="var">:N</span> * <span class="num">10</span> ]</code></pre>
+
+  <p>Un mot entre guillemets suivi d'une seule liste reste la forme courte&nbsp;:
+  <code>POURCHAQUE "ABC [ ECRIS :? ]</code> écrit A, B et C.</p>
+
   <!-- ============================================================ -->
   <h2 id="conditions">7. Les conditions</h2>
 

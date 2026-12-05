@@ -642,6 +642,23 @@
   <span class="kw">PRINT</span> <span class="var">:?</span>
 ]</code></pre>
 
+  <p>The list can come from a variable or an expression. It can also be a
+  word: <code>FOREACH</code> then walks through its characters, one by one&nbsp;:</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">"WORD</span> <span class="str">"LOGO</span>
+<span class="kw">FOREACH</span> <span class="var">:WORD</span> [ <span class="kw">PRINT</span> <span class="var">:?</span> ]   <span class="cmt">; → L, O, G then O, one per line</span>
+<span class="kw">FOREACH</span> <span class="kw">READFILE</span> <span class="str">"TEXT.TXT</span> <span class="str">"TEXT</span> [ <span class="kw">TYPE</span> <span class="var">:?</span> ]</code></pre>
+
+  <p>To give a name to the current item, write this name with a quote in front of it,
+  then the list or the word to walk through (XLogo form). The quote <code>"</code>
+  before the first word announces this form&nbsp;:</p>
+
+  <pre><code><span class="kw">FOREACH</span> <span class="str">"LETTER</span> <span class="var">:WORD</span> [ <span class="kw">PRINT</span> <span class="var">:LETTER</span> ]
+<span class="kw">FOREACH</span> <span class="str">"N</span> [ <span class="num">1</span> <span class="num">2</span> <span class="num">3</span> ] [ <span class="kw">PRINT</span> <span class="var">:N</span> * <span class="num">10</span> ]</code></pre>
+
+  <p>A quoted word followed by a single list stays the short form:
+  <code>FOREACH "ABC [ PRINT :? ]</code> prints A, B and C.</p>
+
   <!-- ============================================================ -->
   <h2 id="conditionals">7. Conditionals</h2>
 

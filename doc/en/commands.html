@@ -2021,11 +2021,15 @@ SHOW RUNRESULT [ FD 50 ]
     <div class="cmd-header"><span class="cmd-name">FOREACH</span> <span class="cmd-params">list [instr]</span><span class="cmd-kind">command</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: POURCHAQUE</div>
-      <p>Runs instr for each member of a list (or character of a word). Two forms: our form FOREACH list [instr] with the current item in :? (list can also be an array, for example the rows of a grid); or the XLogo form FOREACH &#34;var list-or-word [instr] with a named variable (:var).</p>
+      <p>Runs instr for each member of a list, each cell of an array (for example the rows of a grid) or each character of a word. Two forms. The short form FOREACH list [instr] puts the current item in :?. Its list can be written as is or come from a variable or an expression, and it can also be a word: FOREACH :WORD [ PRINT :? ] prints the letters of the word, one per line, and FOREACH READFILE &#34;TEXT.TXT &#34;TEXT [ ... ] walks through the text of a file character by character. The XLogo form FOREACH &#34;var list-or-word [instr] gives a name to the current item (:var): the quote &#34; before the first word announces it. A quoted word followed by a single list stays the short form: FOREACH &#34;ABC [ PRINT :? ] prints A, B and C.</p>
       <div class="cmd-example"><pre><code>FOREACH [ 1 2 3 ] [ PRINT :? ]
   -&gt; 1
      2
      3
+MAKE &#34;WORD &#34;ABC FOREACH :WORD [ PRINT :? ]
+  -&gt; A
+     B
+     C
 FOREACH &#34;I [ 1 2 3 ] [ PRINT :I ]
   -&gt; 1
      2

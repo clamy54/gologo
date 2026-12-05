@@ -53,7 +53,7 @@ func (i *Interp) forEachSlot(varName string, items, body []Datum) error {
 }
 
 // elements a parcourir : membres d'une liste, ou caracteres d'un mot/nombre
-// (la forme XLogo de POURCHAQUE accepte liste OU mot)
+// (POURCHAQUE accepte liste, tableau ou mot)
 func iterDatums(v Value) []Datum {
 	switch v.Kind {
 	case KList:
@@ -75,11 +75,16 @@ func iterDatums(v Value) []Datum {
 	return nil
 }
 
-// POURCHAQUE a deux formes, devinees au type du 1er argument :
+// POURCHAQUE a deux formes, reconnues a l'ecriture du 1er argument (pas a sa
+// valeur, comme markCodeLists a la traduction) :
 //
-//	liste ou tableau en tete -> notre forme : POURCHAQUE liste [ gabarit avec :? ]
-//	mot en tete   -> forme XLogo : POURCHAQUE "var liste_ou_mot [ commande avec :var ]
+//	"var en tete -> forme XLogo : POURCHAQUE "var liste_ou_mot [ commande avec :var ]
+//	sinon        -> forme courte : POURCHAQUE valeur [ gabarit avec :? ]
+//
+// la valeur de la forme courte est une liste, un tableau, ou un mot dont on
+// parcourt les caracteres (:MOT, LISFICHIER ...)
 func formePourchaque(e *eval) (Value, error) {
+	nomme := pourchaqueNomme(e.data, e.pos)
 	first, err := e.expr(0)
 	if err != nil {
 		return Value{}, err
@@ -87,9 +92,7 @@ func formePourchaque(e *eval) (Value, error) {
 	if !first.HasValue() {
 		return Value{}, fmt.Errorf("PAS ASSEZ DE DONNEES POUR POURCHAQUE")
 	}
-	// notre forme (:?) : une liste, ou un tableau (une grille de LISFICHIER...),
-	// qui ne peut pas etre un nom de variable
-	if first.Kind == KList || first.Kind == KArray {
+	if !nomme {
 		tmpl, err := e.expr(0)
 		if err != nil {
 			return Value{}, err
@@ -119,6 +122,25 @@ func formePourchaque(e *eval) (Value, error) {
 		return Value{}, &badData{body.String()}
 	}
 	return None, e.i.forEachSlot(strings.ToUpper(varName), iterDatums(data), body.List)
+}
+
+// forme XLogo : 1er argument ecrit "var. restent la forme courte : "mot [gabarit]
+// sans 2e liste derriere (caracteres du mot), et "mot suivi d'un operateur (une
+// expression, "12 + 1)
+func pourchaqueNomme(data []Datum, k int) bool {
+	if k >= len(data) || data[k].Kind != DWord {
+		return false
+	}
+	if k+1 >= len(data) {
+		return true
+	}
+	switch data[k+1].Kind {
+	case DOp:
+		return data[k+1].Unary // un moins unaire ouvre le 2e argument : "I -:N
+	case DList:
+		return k+2 < len(data) && data[k+2].Kind == DList
+	}
+	return true
 }
 
 func (i *Interp) registerIterators() {
