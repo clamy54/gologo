@@ -3,17 +3,46 @@ package logo
 import "strings"
 
 // ensembles nommes, globaux comme les listes de proprietes : des elements sans
-// doublon, compares comme EGAL? (casse ignoree, nombres par valeur : cle keyOf,
-// la meme que MEMORISE et ACCESSIBLES). appartenance en temps constant, ordre
-// d'ajout garde. RAZ les vide, VE non
+// doublon, compares par la cle keyOf (celle de MEMORISE et ACCESSIBLES : casse
+// ignoree, nombres par valeur, listes element par element, un tableau seul par
+// identite). appartenance en temps constant, ordre d'ajout garde. RAZ les vide,
+// VE non
 type ensemble struct {
-	index map[string]bool
-	items []Value
+	index    map[string]bool
+	items    []Value
+	octets   int  // taille des cles, pour le budget commun
+	tableaux bool // un element est une liste contenant un tableau
 }
 
-// au-dela, un ensemble a sans doute perdu le controle : on s'arrete avant de
-// remplir la memoire (meme plafond que MEMORISE)
-const maxEnsemble = maxArrayCells
+// budget commun a tous les ensembles : au-dela, un programme a sans doute perdu
+// le controle, on s'arrete avant de remplir la memoire
+const (
+	maxEnsemble        = maxArrayCells // elements
+	maxOctetsEnsembles = 256 << 20     // octets de cles
+)
+
+// une liste qui contient un tableau (a n'importe quelle profondeur) : sa cle
+// suit le contenu du tableau, que FIXEITEM peut changer
+func listeAvecTableau(ds []Datum, depth int) bool {
+	if depth >= maxDataDepth {
+		return false
+	}
+	for _, d := range ds {
+		switch {
+		case d.Kind == DArray && d.Arr != nil:
+			return true
+		case d.Kind == DList && listeAvecTableau(d.List, depth+1):
+			return true
+		}
+	}
+	return false
+}
+
+// copie dont les tableaux contenus sont recopies : l'ensemble garde l'etat vu a
+// l'ajout, et ce qu'il rend ne permet pas de le modifier
+func figeListe(v Value) Value {
+	return ListValue(deepCopyDatums(v.List, map[*Array]*Array{}))
+}
 
 func (i *Interp) registerEnsembles() {
 	nomEnsemble := func(v Value) (string, error) {
@@ -42,11 +71,18 @@ func (i *Interp) registerEnsembles() {
 		if e.index[key] {
 			return nil
 		}
-		if len(e.items) >= maxEnsemble {
+		if in.ensElements >= maxEnsemble || in.ensOctets+len(key) > maxOctetsEnsembles {
 			return errPlusDePlace
 		}
+		v := a[1]
+		if v.Kind == KList && listeAvecTableau(v.List, 0) {
+			v, e.tableaux = figeListe(v), true
+		}
 		e.index[key] = true
-		e.items = append(e.items, a[1])
+		e.items = append(e.items, v)
+		e.octets += len(key)
+		in.ensElements++
+		in.ensOctets += len(key)
 		return nil
 	}), "AJOUTEENSEMBLE")
 
@@ -74,7 +110,17 @@ func (i *Interp) registerEnsembles() {
 		if e == nil {
 			return ListValue(nil), nil
 		}
-		return valuesToList(e.items), nil
+		if !e.tableaux {
+			return valuesToList(e.items), nil
+		}
+		items := make([]Value, len(e.items))
+		for k, v := range e.items {
+			if v.Kind == KList && listeAvecTableau(v.List, 0) {
+				v = figeListe(v)
+			}
+			items[k] = v
+		}
+		return valuesToList(items), nil
 	}}, "ENSEMBLE")
 
 	// TAILLEENSEMBLE nom : le nombre d'elements
@@ -96,7 +142,11 @@ func (i *Interp) registerEnsembles() {
 		if err != nil {
 			return err
 		}
-		delete(in.ensembles, name)
+		if e := in.ensembles[name]; e != nil {
+			in.ensElements -= len(e.items)
+			in.ensOctets -= e.octets
+			delete(in.ensembles, name)
+		}
 		return nil
 	}), "VIDEENSEMBLE")
 }

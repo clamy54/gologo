@@ -1393,9 +1393,9 @@ PRINT SORT [3 1 2] [0 - :?]     ; → 1 2 3, then error: YOU DON'T SAY WHAT TO D
 <span class="kw">SHOW</span> <span class="kw">SETMEMBERS</span> <span class="str">"SEEN</span>      <span class="cmt">; → [[2 3] [5 1]]</span>
 <span class="kw">CLEARSET</span> <span class="str">"SEEN</span>             <span class="cmt">; forget all the values</span></code></pre>
 
-  <p>Values are compared as with <code>EQUAL?</code>: upper and lower case are the same,
-  so are <code>7</code> and <code>7.0</code>, and a list like <code>[2 3]</code> counts as
-  one value. <code>SETMEMBERS</code> outputs the values in the order they were added. Sets
+  <p>Upper and lower case are the same, so are <code>7</code> and <code>7.0</code>, and a
+  list like <code>[2 3]</code> counts as one value, equal to any list of the same
+  members. <code>SETMEMBERS</code> outputs the values in the order they were added. Sets
   are global, like property lists: <code>CLEARSCREEN</code> keeps them, <code>RESET</code>
   empties them. To find the first value that comes back:</p>
 

@@ -88,8 +88,10 @@ type Interp struct {
 	growNext int
 
 	memos map[string]map[string]memoEntry // caches de MEMORISE, par nom puis par cle (keyOf)
-	// ensembles nommes (AJOUTEENSEMBLE...), par nom
-	ensembles map[string]*ensemble
+	// ensembles nommes (AJOUTEENSEMBLE...), par nom ; elements et octets de cles
+	// de tous les ensembles
+	ensembles              map[string]*ensemble
+	ensElements, ensOctets int
 }
 
 // bascule la langue (Ctrl+L dans le navigateur) ; rend les donnees regenerees et
@@ -494,6 +496,7 @@ func (i *Interp) resetAll() {
 	i.plists = map[string]*propList{}
 	i.memos = map[string]map[string]memoEntry{}
 	i.ensembles = map[string]*ensemble{}
+	i.ensElements, i.ensOctets = 0, 0
 	i.dropBufs()
 	i.spriteDefs = nil // RAZ efface aussi les sprites definis (VE les conserve)
 	i.testSet, i.testResult = false, false

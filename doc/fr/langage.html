@@ -1433,9 +1433,9 @@ ECRIS TRIE [3 1 2] [0 - :?]    ; → 1 2 3, puis erreur : QUE FAIRE DE [0 - :?]<
 <span class="kw">MONTRE</span> <span class="kw">ENSEMBLE</span> <span class="str">"VUS</span>             <span class="cmt">; → [[2 3] [5 1]]</span>
 <span class="kw">VIDEENSEMBLE</span> <span class="str">"VUS</span>                <span class="cmt">; oublie toutes les valeurs</span></code></pre>
 
-  <p>Les valeurs sont comparées comme avec <code>EGAL?</code>&nbsp;: les majuscules et les
-  minuscules sont confondues, <code>7</code> et <code>7.0</code> aussi, et une liste comme
-  <code>[2 3]</code> compte comme une seule valeur. <code>ENSEMBLE</code> rend les valeurs
+  <p>Les majuscules et les minuscules sont confondues, <code>7</code> et <code>7.0</code>
+  aussi, et une liste comme <code>[2 3]</code> compte comme une seule valeur, égale à toute
+  liste de mêmes éléments. <code>ENSEMBLE</code> rend les valeurs
   dans l'ordre où elles ont été ajoutées. Les ensembles sont globaux, comme les listes de
   propriétés&nbsp;: <code>VE</code> les garde, <code>RAZ</code> les vide. Pour trouver la
   première valeur qui revient&nbsp;:</p>

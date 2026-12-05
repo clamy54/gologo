@@ -1255,7 +1255,7 @@ REPEAT 3 [ MAKE &#34;X MEMOIZE &#34;C 1 [ REPCOUNT ] ] PRINT :X
     <div class="cmd-header"><span class="cmd-name">SETADD</span> <span class="cmd-params">name value</span><span class="cmd-kind">command</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: AJOUTEENSEMBLE</div>
-      <p>Adds valeur to the set named nom, which is created if it does not exist. A set keeps no duplicate: if the value is already there, nothing changes. Values are compared as with EQUAL?: upper and lower case are the same (&#34;APPLE and &#34;apple are the same value), and so are 7 and 7.0; a list like [ 2 3 ] is one value. INSET? then tells in constant time whether a value is there, even among hundreds of thousands: it is the right way to remember the positions already visited in a search. Sets are global, like property lists: CLEARSCREEN keeps them, RESET empties them. A set holds at most 10 million values. gologo extension.</p>
+      <p>Adds valeur to the set named nom, which is created if it does not exist. A set keeps no duplicate: if the value is already there, nothing changes. Upper and lower case are the same (&#34;APPLE and &#34;apple are the same value), and so are 7 and 7.0; a list like [ 2 3 ] is one value, equal to another list of the same members; an array is equal only to itself. A list that contains an array is kept as it is when added: changing the array afterwards with SETITEM does not change the set. INSET? then tells in constant time whether a value is there, even among hundreds of thousands: it is the right way to remember the positions already visited in a search. Sets are global, like property lists: CLEARSCREEN keeps them, RESET empties them. All the sets together hold at most 10 million values. gologo extension.</p>
       <div class="cmd-example"><pre><code>SETADD &#34;VUS [ 2 3 ]
 SETADD &#34;VUS 7 SETADD &#34;VUS 7.0 PRINT SETCOUNT &#34;VUS
   -&gt; 1</code></pre></div>
@@ -1266,7 +1266,7 @@ SETADD &#34;VUS 7 SETADD &#34;VUS 7.0 PRINT SETCOUNT &#34;VUS
     <div class="cmd-header"><span class="cmd-name">INSET?</span> <span class="cmd-params">name value</span><span class="cmd-kind">predicate</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: DANSENSEMBLE? INSETP</div>
-      <p>Outputs TRUE if valeur is in the set named nom, FALSE otherwise (or if the set does not exist). The answer takes the same time whatever the size of the set, unlike MEMBER? which goes through a list. Values are compared as with EQUAL?. gologo extension.</p>
+      <p>Outputs TRUE if valeur is in the set named nom, FALSE otherwise (or if the set does not exist). The answer takes the same time whatever the size of the set, unlike MEMBER? which goes through a list. Values are compared as by SETADD. gologo extension.</p>
       <div class="cmd-example"><pre><code>SETADD &#34;VUS [ 2 3 ] PRINT INSET? &#34;VUS [ 2 3 ]
   -&gt; TRUE
 PRINT INSET? &#34;VUS [ 3 2 ]

@@ -1255,7 +1255,7 @@ REPETE 3 [ DONNE &#34;X MEMORISE &#34;C 1 [ COMPTEUR ] ] ECRIS :X
     <div class="cmd-header"><span class="cmd-name">AJOUTEENSEMBLE</span> <span class="cmd-params">nom valeur</span><span class="cmd-kind">commande</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : SETADD</div>
-      <p>Ajoute valeur à l&#39;ensemble nommé nom, qui est créé s&#39;il n&#39;existe pas. Un ensemble ne garde pas de doublon : si la valeur y est déjà, rien ne change. Les valeurs sont comparées comme avec EGAL? : majuscules et minuscules sont confondues (&#34;POMME et &#34;pomme sont la même valeur), ainsi que 7 et 7.0 ; une liste comme [ 2 3 ] est une seule valeur. DANSENSEMBLE? dit ensuite en un temps constant si une valeur y est, même parmi des centaines de milliers : c&#39;est la bonne façon de retenir les positions déjà visitées dans un parcours. Les ensembles sont globaux, comme les listes de propriétés : VE les garde, RAZ les vide. Un ensemble contient au plus 10 millions de valeurs. Extension gologo.</p>
+      <p>Ajoute valeur à l&#39;ensemble nommé nom, qui est créé s&#39;il n&#39;existe pas. Un ensemble ne garde pas de doublon : si la valeur y est déjà, rien ne change. Majuscules et minuscules sont confondues (&#34;POMME et &#34;pomme sont la même valeur), 7 et 7.0 aussi ; une liste comme [ 2 3 ] est une seule valeur, égale à une autre liste de mêmes éléments ; un tableau n&#39;est égal qu&#39;à lui-même. Une liste qui contient un tableau est gardée telle qu&#39;elle est au moment de l&#39;ajout : changer ensuite le tableau avec FIXEITEM ne change pas l&#39;ensemble. DANSENSEMBLE? dit ensuite en un temps constant si une valeur y est, même parmi des centaines de milliers : c&#39;est la bonne façon de retenir les positions déjà visitées dans un parcours. Les ensembles sont globaux, comme les listes de propriétés : VE les garde, RAZ les vide. Tous les ensembles réunis contiennent au plus 10 millions de valeurs. Extension gologo.</p>
       <div class="cmd-example"><pre><code>AJOUTEENSEMBLE &#34;VUS [ 2 3 ]
 AJOUTEENSEMBLE &#34;VUS 7 AJOUTEENSEMBLE &#34;VUS 7.0 ECRIS TAILLEENSEMBLE &#34;VUS
   -&gt; 1</code></pre></div>
@@ -1266,7 +1266,7 @@ AJOUTEENSEMBLE &#34;VUS 7 AJOUTEENSEMBLE &#34;VUS 7.0 ECRIS TAILLEENSEMBLE &#34;
     <div class="cmd-header"><span class="cmd-name">DANSENSEMBLE?</span> <span class="cmd-params">nom valeur</span><span class="cmd-kind">prédicat</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : INSET? INSETP</div>
-      <p>Retourne VRAI si valeur est dans l&#39;ensemble nommé nom, FAUX sinon (ou si l&#39;ensemble n&#39;existe pas). La réponse prend le même temps quelle que soit la taille de l&#39;ensemble, contrairement à MEMBRE? qui parcourt une liste. Les valeurs sont comparées comme avec EGAL?. Extension gologo.</p>
+      <p>Retourne VRAI si valeur est dans l&#39;ensemble nommé nom, FAUX sinon (ou si l&#39;ensemble n&#39;existe pas). La réponse prend le même temps quelle que soit la taille de l&#39;ensemble, contrairement à MEMBRE? qui parcourt une liste. Les valeurs sont comparées comme par AJOUTEENSEMBLE. Extension gologo.</p>
       <div class="cmd-example"><pre><code>AJOUTEENSEMBLE &#34;VUS [ 2 3 ] ECRIS DANSENSEMBLE? &#34;VUS [ 2 3 ]
   -&gt; VRAI
 ECRIS DANSENSEMBLE? &#34;VUS [ 3 2 ]
