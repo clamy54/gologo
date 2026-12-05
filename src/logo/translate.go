@@ -297,6 +297,25 @@ func (tr *translator) suivant(m, to int) (int, int) {
 	}
 }
 
+// origine collee a l'accolade fermante d'un tableau ({a b}@0, {a b}@-2) : le
+// lecteur la lit avec le tableau. rend l'indice qui la suit
+func (tr *translator) skipOrigin(m, to int) int {
+	if m >= to || tr.toks[m].kind != tokWord || !strings.HasPrefix(tr.toks[m].s, "@") {
+		return m
+	}
+	if tr.toks[m].s != "@" { // @0 en un seul jeton
+		return m + 1
+	}
+	m++
+	if m < to && tr.toks[m].kind == tokOp && tr.toks[m].s == "-" {
+		m++
+	}
+	if m < to && tr.toks[m].kind == tokWord {
+		m++
+	}
+	return m
+}
+
 // le jeton j ouvre-t-il une liste [ ... ] fermee avant to ?
 func (tr *translator) crochetAt(j, to int) bool {
 	return j < to && tr.toks[j].kind == tokOpen && tr.toks[j].s == "[" && tr.match[j] < to
@@ -353,6 +372,9 @@ func (tr *translator) skipTerm(m, to, depth int) (int, bool) {
 	case tokOpen:
 		if tr.match[m] >= to {
 			return m, false
+		}
+		if t.s == "{" {
+			return tr.skipOrigin(tr.match[m]+1, to), true
 		}
 		return tr.match[m] + 1, true
 	case tokQuoted, tokVar:

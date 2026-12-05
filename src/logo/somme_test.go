@@ -37,6 +37,10 @@ func TestSommeListeTraduction(t *testing.T) {
 		{`REPETE SOMME 1 2 [AV 10]`, `REPEAT SUM 1 2 [FORWARD 10]`},
 		{`SI (SOMME {1 2}) > 2 [AV 10]`, `IF (SUM {1 2}) > 2 [FORWARD 10]`},
 		{`ECRIS SOMME [1 2] REPETE 2 [AV 10]`, `PRINT SUM [1 2] REPEAT 2 [FORWARD 10]`},
+		// origine collee au tableau : un seul terme
+		{`REPETE SOMME {1 2}@0 [AV 10]`, `REPEAT SUM {1 2}@0 [FORWARD 10]`},
+		{`REPETE SOMME {1 2}@-7 [AV 10]`, `REPEAT SUM {1 2}@-7 [FORWARD 10]`},
+		{`REPETE ITEM 0 {3 4}@0 [AV 10]`, `REPEAT ITEM 0 {3 4}@0 [FORWARD 10]`},
 	}
 	for _, c := range cas {
 		if got := s.in.TranslateProgram(c[0], true); got != c[1] {
