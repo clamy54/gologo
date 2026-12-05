@@ -1362,7 +1362,7 @@ ECRIS TRIE [3 1 2] [0 - :?]    ; → 1 2 3, puis erreur : QUE FAIRE DE [0 - :?]<
   <code>TROUVE INTERVALLE 1 :N [ VALIDE? :? ]</code>&nbsp;: les nombres après le premier
   trouvé ne sont pas essayés.</p>
 
-  <h3>Comparer chaque élément aux autres&nbsp;: PAIRES</h3>
+  <h3>Paires et combinaisons&nbsp;: PAIRES et PRODUITCARTESIEN</h3>
 
   <p><code>PAIRES</code> rend toutes les paires d'éléments pris à deux positions
   différentes d'une liste, dans l'ordre de la liste. Elle remplace deux boucles
@@ -1377,6 +1377,18 @@ ECRIS TRIE [3 1 2] [0 - :?]    ; → 1 2 3, puis erreur : QUE FAIRE DE [0 - :?]<
   <p>Une liste de n éléments donne n × (n - 1) / 2 paires&nbsp;: 45 pour 10 éléments,
   près de 500&nbsp;000 pour 1000. Au-delà d'un million de paires, <code>PAIRES</code>
   s'arrête sur une erreur.</p>
+
+  <p>Pour essayer toutes les combinaisons, <code>PRODUITCARTESIEN</code> fabrique les
+  n-uplets formés avec les éléments d'une liste, ou, entre parenthèses, en prenant un
+  élément dans chaque liste. Le troisième exemple garde les lancers de deux dés dont la
+  somme fait 7&nbsp;:</p>
+
+  <pre><code><span class="kw">MONTRE</span> <span class="kw">PRODUITCARTESIEN</span> [ A B ] <span class="num">2</span>                                      <span class="cmt">; → [[A A] [A B] [B A] [B B]]</span>
+<span class="kw">MONTRE</span> ( <span class="kw">PRODUITCARTESIEN</span> [ <span class="num">1</span> <span class="num">2</span> ] [ X Y ] )                            <span class="cmt">; → [[1 X] [1 Y] [2 X] [2 Y]]</span>
+<span class="kw">MONTRE</span> <span class="kw">FILTRE</span> <span class="kw">PRODUITCARTESIEN</span> <span class="kw">INTERVALLE</span> <span class="num">1</span> <span class="num">6</span> <span class="num">2</span> [ ( <span class="kw">SOMME</span> <span class="var">:?</span> ) = <span class="num">7</span> ]   <span class="cmt">; → [[1 6] [2 5] [3 4] [4 3] [5 2] [6 1]]</span></code></pre>
+
+  <p>Le nombre de n-uplets grandit très vite&nbsp;: 6 éléments pris 8 fois en donnent déjà
+  plus d'un million, la limite.</p>
 
   <h3>Compter et regrouper</h3>
 

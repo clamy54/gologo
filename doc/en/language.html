@@ -1326,7 +1326,7 @@ PRINT SORT [3 1 2] [0 - :?]     ; → 1 2 3, then error: YOU DON'T SAY WHAT TO D
   <code>FIND RANGE 1 :N [ VALID? :? ]</code>: the numbers after the first one found are
   not tried.</p>
 
-  <h3>Comparing each member with the others: PAIRS</h3>
+  <h3>Pairs and combinations: PAIRS and CARTESIAN</h3>
 
   <p><code>PAIRS</code> outputs all the pairs of members taken at two different positions
   of a list, in the order of the list. It replaces two nested loops that compare each
@@ -1339,6 +1339,17 @@ PRINT SORT [3 1 2] [0 - :?]     ; → 1 2 3, then error: YOU DON'T SAY WHAT TO D
 
   <p>A list of n members gives n × (n - 1) / 2 pairs: 45 for 10 members, nearly 500,000
   for 1000. Beyond one million pairs, <code>PAIRS</code> stops with an error.</p>
+
+  <p>To try all the combinations, <code>CARTESIAN</code> builds the tuples made with the
+  members of a list, or, in parentheses, by taking one member from each list. The third
+  example keeps the throws of two dice whose sum is 7:</p>
+
+  <pre><code><span class="kw">SHOW</span> <span class="kw">CARTESIAN</span> [ A B ] <span class="num">2</span>                               <span class="cmt">; → [[A A] [A B] [B A] [B B]]</span>
+<span class="kw">SHOW</span> ( <span class="kw">CARTESIAN</span> [ <span class="num">1</span> <span class="num">2</span> ] [ X Y ] )                     <span class="cmt">; → [[1 X] [1 Y] [2 X] [2 Y]]</span>
+<span class="kw">SHOW</span> <span class="kw">FILTER</span> <span class="kw">CARTESIAN</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">6</span> <span class="num">2</span> [ ( <span class="kw">SUM</span> <span class="var">:?</span> ) = <span class="num">7</span> ]   <span class="cmt">; → [[1 6] [2 5] [3 4] [4 3] [5 2] [6 1]]</span></code></pre>
+
+  <p>The number of tuples grows very fast: 6 members taken 8 times already give more than
+  one million, the limit.</p>
 
   <h3>Counting and grouping</h3>
 
