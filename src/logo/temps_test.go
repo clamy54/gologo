@@ -34,6 +34,32 @@ func TestTexteDuree(t *testing.T) {
 	s.want(`PRINT DURATIONTEXT 83456`, "1 MIN 23 S 456 MS\n")
 }
 
+func TestDureeHMS(t *testing.T) {
+	s := newSession(t)
+	cas := [][2]string{
+		{"0", "00:00:00.000"},
+		{"42", "00:00:00.042"},
+		{"83456", "00:01:23.456"},
+		{"3723004", "01:02:03.004"},
+		{"28800000", "08:00:00.000"},
+		{"86399999", "23:59:59.999"},
+		{"108000000", "30:00:00.000"},
+		{"360000000", "100:00:00.000"},
+		{"1500.9", "00:00:01.500"},
+		{"1E15", "277777777:46:40.000"},
+	}
+	for _, c := range cas {
+		s.want(`ECRIS DUREEHMS `+c[0], c[1]+"\n")
+	}
+	// un seul mot
+	s.want(`ECRIS MOT? DUREEHMS 83456 ECRIS COMPTE DUREEHMS 83456`, "VRAI\n12\n")
+	s.want(`ECRIS DUREEHMS -1`, "ERR:DUREEHMS N'AIME PAS -1")
+	s.want(`ECRIS DUREEHMS "ABC`, "ERR:DUREEHMS N'AIME PAS ABC")
+	s.want(`ECRIS DUREEHMS 1E16`, "ERR:DUREEHMS N'AIME PAS 10000000000000000")
+	s.in.SetLang("EN")
+	s.want(`PRINT DURATIONHMS 83456`, "00:01:23.456\n")
+}
+
 func TestMillisecondes(t *testing.T) {
 	s := newSession(t)
 	s.want(`DONNE "A MILLISECONDES ATTENDS 3 DONNE "B MILLISECONDES ECRIS :B >= :A + 40 ECRIS :A >= 0`, "VRAI\nVRAI\n")
@@ -78,8 +104,8 @@ func TestHeureDate(t *testing.T) {
 
 func TestTraduitChronometre(t *testing.T) {
 	s := newSession(t)
-	c := [2]string{`ECRIS TEXTEDUREE CHRONOMETRE [REPETE 3 [AVANCE 10]] MONTRE HEURE MONTRE DATE ECRIS MILLISECONDES`,
-		`PRINT DURATIONTEXT STOPWATCH [REPEAT 3 [FORWARD 10]] SHOW TIME SHOW DATE PRINT MILLISECONDS`}
+	c := [2]string{`ECRIS TEXTEDUREE CHRONOMETRE [REPETE 3 [AVANCE 10]] ECRIS DUREEHMS 0 MONTRE HEURE MONTRE DATE ECRIS MILLISECONDES`,
+		`PRINT DURATIONTEXT STOPWATCH [REPEAT 3 [FORWARD 10]] PRINT DURATIONHMS 0 SHOW TIME SHOW DATE PRINT MILLISECONDS`}
 	if got := s.in.TranslateProgram(c[0], true); got != c[1] {
 		t.Errorf("obtenu  %q\nattendu %q", got, c[1])
 	}

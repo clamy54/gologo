@@ -217,9 +217,10 @@ var voirAussi = map[string][]string{
 	"BINAIRE":    {"HEXA", "VERSBASE", "DEPUISBASE"},
 
 	// combinaisons, ensembles nommes, recherche estimee, temps
-	"MILLISECONDES":    {"CHRONOMETRE", "TEXTEDUREE", "HEURE"},
-	"CHRONOMETRE":      {"MILLISECONDES", "TEXTEDUREE", "EXEC"},
-	"TEXTEDUREE":       {"MILLISECONDES", "CHRONOMETRE", "QUOT", "RESTE"},
+	"MILLISECONDES":    {"CHRONOMETRE", "DUREEHMS", "TEXTEDUREE", "HEURE"},
+	"CHRONOMETRE":      {"MILLISECONDES", "DUREEHMS", "EXEC"},
+	"TEXTEDUREE":       {"DUREEHMS", "MILLISECONDES", "QUOT", "RESTE"},
+	"DUREEHMS":         {"TEXTEDUREE", "MILLISECONDES", "CHRONOMETRE"},
 	"HEURE":            {"DATE", "MILLISECONDES"},
 	"DATE":             {"HEURE"},
 	"CHEMINESTIME":     {"CHEMINCOUT", "EXPLORES", "CHEMIN"},

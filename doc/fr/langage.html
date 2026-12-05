@@ -1664,11 +1664,15 @@ ECRIS TRIE [3 1 2] [0 - :?]    ; → 1 2 3, puis erreur : QUE FAIRE DE [0 - :?]<
 <span class="kw">ECRIS</span> <span class="kw">CHRONOMETRE</span> [ <span class="kw">CHEMINESTIME</span> [ <span class="num">1</span> <span class="num">1</span> ] <span class="var">:PAS</span> <span class="var">:BUT</span> [ ( <span class="num">100</span> - <span class="kw">PREM</span> <span class="var">:?</span> ) + ( <span class="num">100</span> - <span class="kw">DER</span> <span class="var">:?</span> ) ] ]   <span class="cmt">; → par exemple 1</span></code></pre>
 
   <p>Les durées dépendent de l'ordinateur et de ce qu'il fait en même temps&nbsp;:
-  mesurez plusieurs fois avant de conclure. <code>TEXTEDUREE</code> écrit une durée en
-  heures, minutes, secondes et millisecondes&nbsp;:</p>
+  mesurez plusieurs fois avant de conclure. Pour lire une durée, <code>DUREEHMS</code>
+  l'écrit comme un chronomètre, heures:minutes:secondes.millièmes, et
+  <code>TEXTEDUREE</code> en donne une liste dont on peut prendre les morceaux&nbsp;:</p>
 
-  <pre><code><span class="kw">ECRIS</span> <span class="kw">TEXTEDUREE</span> <span class="num">83456</span>     <span class="cmt">; → 1 MIN 23 S 456 MS</span>
-<span class="kw">ECRIS</span> <span class="kw">TEXTEDUREE</span> <span class="num">3723004</span>   <span class="cmt">; → 1 H 2 MIN 3 S 4 MS</span></code></pre>
+  <pre><code><span class="kw">ECRIS</span> <span class="kw">DUREEHMS</span> <span class="num">83456</span>        <span class="cmt">; → 00:01:23.456</span>
+<span class="kw">ECRIS</span> <span class="kw">DUREEHMS</span> <span class="num">28800000</span>     <span class="cmt">; → 08:00:00.000 : huit heures</span>
+<span class="kw">ECRIS</span> <span class="kw">DUREEHMS</span> <span class="kw">MILLISECONDES</span> - <span class="var">:T0</span>
+<span class="kw">ECRIS</span> <span class="kw">TEXTEDUREE</span> <span class="num">83456</span>      <span class="cmt">; → 1 MIN 23 S 456 MS</span>
+<span class="kw">ECRIS</span> <span class="kw">TEXTEDUREE</span> <span class="num">3723004</span>    <span class="cmt">; → 1 H 2 MIN 3 S 4 MS</span></code></pre>
 
   <p>Pour faire le calcul soi-même, il y a 60&nbsp;000 millisecondes dans une minute et
   1&nbsp;000 dans une seconde&nbsp;: <code>QUOT</code> donne combien de fois elles

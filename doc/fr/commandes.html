@@ -2209,7 +2209,7 @@ MONTRE EXECRESULTAT [ AV 50 ]
       <p>Retourne le nombre de millisecondes (millièmes de seconde) écoulées depuis le démarrage de GoLogo. Seule la différence entre deux lectures a un sens : on note MILLISECONDES dans une variable avant un morceau de programme, et MILLISECONDES - :T0 après donne sa durée, comme dans les exemples. ECRIS TEXTEDUREE MILLISECONDES - :T0 l&#39;affiche en minutes, secondes et millisecondes. Cette horloge ne fait qu&#39;avancer : elle ne saute pas au changement d&#39;heure ni à minuit. Pour l&#39;heure du jour, voir HEURE. Extension gologo.</p>
       <div class="cmd-example"><pre><code>DONNE &#34;T0 MILLISECONDES
 REPETE 360 [ AV 1 TD 1 ] DONNE &#34;DUREE MILLISECONDES - :T0</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-chronometre">CHRONOMETRE</a> <a href="#cmd-texteduree">TEXTEDUREE</a> <a href="#cmd-heure">HEURE</a></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-chronometre">CHRONOMETRE</a> <a href="#cmd-dureehms">DUREEHMS</a> <a href="#cmd-texteduree">TEXTEDUREE</a> <a href="#cmd-heure">HEURE</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-chronometre">
@@ -2218,21 +2218,35 @@ REPETE 360 [ AV 1 TD 1 ] DONNE &#34;DUREE MILLISECONDES - :T0</code></pre></div>
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : STOPWATCH</div>
       <p>Exécute la liste d&#39;instructions et retourne sa durée en millisecondes. Si la liste rend une valeur, par exemple CHRONOMETRE [ CHEMINCOUT ... ], elle est oubliée : seule la durée compte. Pratique pour comparer deux façons de faire le même calcul : ECRIS CHRONOMETRE [ ... ] pour chacune. Une erreur ou un STOP dans la liste passe comme avec EXEC, sans durée. La durée dépend de l&#39;ordinateur et de ce qu&#39;il fait en même temps : mesurez plusieurs fois avant de conclure. Extension gologo.</p>
       <div class="cmd-example"><pre><code>DONNE &#34;D CHRONOMETRE [ REPETE 360 [ AV 1 TD 1 ] ]</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-millisecondes">MILLISECONDES</a> <a href="#cmd-texteduree">TEXTEDUREE</a> <a href="#cmd-exec">EXEC</a></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-millisecondes">MILLISECONDES</a> <a href="#cmd-dureehms">DUREEHMS</a> <a href="#cmd-exec">EXEC</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-texteduree">
     <div class="cmd-header"><span class="cmd-name">TEXTEDUREE</span> <span class="cmd-params">ms</span><span class="cmd-kind">opération</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : DURATIONTEXT</div>
-      <p>Retourne la durée ms (en millisecondes) en heures, minutes, secondes et millisecondes, sous forme de liste : TEXTEDUREE 83456 donne [ 1 MIN 23 S 456 MS ]. La liste commence à la plus grande unité utile. Les millièmes en trop d&#39;un nombre décimal sont ignorés ; une durée négative est une erreur. Pour faire le calcul soi-même : QUOT :MS 60000 donne les minutes, QUOT RESTE :MS 60000 1000 les secondes, RESTE :MS 1000 les millisecondes. Extension gologo.</p>
+      <p>Retourne la durée ms (en millisecondes) en heures, minutes, secondes et millisecondes, sous forme de liste : TEXTEDUREE 83456 donne [ 1 MIN 23 S 456 MS ]. La liste commence à la plus grande unité utile. Les millièmes en trop d&#39;un nombre décimal sont ignorés ; une durée négative est une erreur. Pour un mot comme 00:01:23.456, voir DUREEHMS. Pour faire le calcul soi-même : QUOT :MS 60000 donne les minutes, QUOT RESTE :MS 60000 1000 les secondes, RESTE :MS 1000 les millisecondes. Extension gologo.</p>
       <div class="cmd-example"><pre><code>ECRIS TEXTEDUREE 83456
   -&gt; 1 MIN 23 S 456 MS
 ECRIS TEXTEDUREE 3723004
   -&gt; 1 H 2 MIN 3 S 4 MS
 MONTRE TEXTEDUREE 42
   -&gt; [42 MS]</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-millisecondes">MILLISECONDES</a> <a href="#cmd-chronometre">CHRONOMETRE</a> <a href="#cmd-quot">QUOT</a> <a href="#cmd-reste">RESTE</a></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-dureehms">DUREEHMS</a> <a href="#cmd-millisecondes">MILLISECONDES</a> <a href="#cmd-quot">QUOT</a> <a href="#cmd-reste">RESTE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-dureehms">
+    <div class="cmd-header"><span class="cmd-name">DUREEHMS</span> <span class="cmd-params">ms</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : DURATIONHMS</div>
+      <p>Retourne la durée ms (en millisecondes) sous forme d&#39;un mot heures:minutes:secondes.millièmes, comme sur un chronomètre : DUREEHMS 83456 donne 00:01:23.456. Les heures ont au moins deux chiffres et continuent après 24 : huit heures donnent 08:00:00.000, trente heures 30:00:00.000. Les millièmes en trop d&#39;un nombre décimal sont ignorés ; une durée négative est une erreur. Typiquement : ECRIS DUREEHMS MILLISECONDES - :T0. Pour une liste dont on peut prendre les morceaux, voir TEXTEDUREE. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>ECRIS DUREEHMS 83456
+  -&gt; 00:01:23.456
+ECRIS DUREEHMS 3723004
+  -&gt; 01:02:03.004
+ECRIS DUREEHMS 108000000
+  -&gt; 30:00:00.000</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-texteduree">TEXTEDUREE</a> <a href="#cmd-millisecondes">MILLISECONDES</a> <a href="#cmd-chronometre">CHRONOMETRE</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-heure">
@@ -2662,7 +2676,7 @@ VOLUME 30</code></pre></div>
       <div class="cmd-aliases">Origine : Logo SOLI  ·  Alias : CONTENTS</div>
       <p>Retourne la liste de tous les mots connus (procédures et noms).</p>
       <div class="cmd-example"><pre><code>ECRIS CONTENU
-  -&gt; .CHB .DEP .EFT .EXA .RES .ROUT .SER ACCESSIBLES ACTUALISE AIDE AJOUTE AJOUTEENSEMBLE ANGLAIS ANIME APPLIQUE ARC ARCTAN ARRONDI ASCII ATAN ATTENDS AV AVANCE AVANT? BC BC? BINAIRE BOUTON? CADENCE CAP CAR CATALOGUE CATALOGUEEX CC CERCLE CF CHARGE CHARGEEX CHEMIN CHEMINCOUT CHEMINESTIME CHOSE CHRONOMETRE CLOS COLLISION? COMPTE COMPTEUR CONTACT CONTACT? CONTENU COPIE COPIETABLEAU COS COSINUS CR CT DANSENSEMBLE? DATE DECALE DECOUPE DEF DEFILE DEFINIS DEFSPRITE DEMANDE DEPILE DEPUISBASE DER DERNIER DETRUIS DEVELOPPE DIF DIFF DISTANCE DISTORTUE DIV DIVISE DONNE DONNEPROP DUREE EC ECH ECRIS ED EFN EFP EFPROP EGAL? EMPILE ENFILE ENR ENSEMBLE ENT ENTIERS ENTREE ET ETBIT ETIQUETTE EVALUE EXEC EXECRESULTAT EXP EXPLORES FACTORISE FAUX FCAP FCB FCC FCFG FCFT FCR FCT FCURS FECH FEN FERME FERMETOUT FICHIERVERSTABLEAU FILTRE FIN FINFICHIER? FINLIGNE FIXE FIXEECRITURE FIXEFINLIGNE FIXEITEM FIXEITEMMD FIXELECTURE FIXEPOSECRITURE FIXEPOSLECTURE FIXETAILLECRAYON FIXETORTUE FLECTEUR FLI FLUXECRITURE FLUXLECTURE FORMATE FPOS FR FRANCAIS FREQUENCES FXY HASARD HEURE HEXA IM IMNS IMTOUT IMTS INIT INTERVALLE INVERSE ITEM ITEMMD JOUE LANCE LANGUE LC LECTEUR LIS LISCAR LISCARS LISFICHIER LISLIGNE LISMOT LISTE LISTE? LISTEPROP LISTEVERSTABLEAU LL LN LOCAL LOG10 LOGO MAJUSCULE MANETTE MAX MAXIMUM MD ME MEMBRE MEMBRE? MEMORISE METSDERNIER METSPREMIER MILLISECONDES MIN MINIMUM MINUSCULE MODULO MOINS MONTRE MOT MOT? MP MT NBTORTUES NETTOIE NOM? NOMBRE? NON NONBIT OCTAVE ORDONNE ORIGINE OTE OTETOUT OU OUBIT OUEX OUVREAJOUT OUVREECRITURE OUVRELECTURE OUVREMAJ PAIRES PGCD PH PHRASE PI PIEGE PIOCHE PLACE PLG? PLP? POINT POS POSECRITURE POSITION POSITIONS POSLECTURE POSOPT POUR POURCHAQUE PPCM PREM PREMIER PRIM? PROC? PROD PRODUIT PRODUITCARTESIEN PROP PUISSANCE QUITTE QUITTER QUOT RAC RACINE RAMENE RAMENEEX RAZ RC RE RECULE RECYCLE REDUIS REGLE REGROUPE REMPLACE REMPLIS RENDS REPETE REPETEPOUR RESOUDS RESOUS RESTE RET RETOURNE ROGNE ROGNEDEBUT ROGNEFIN SANSDOUBLONS SAUFDERNIER SAUFPREMIER SAUVE SAUVED SAUVEPNG SCENE SD SI SIFAUX SIN SINUS SISINON SIVRAI SOMME SORS SORTIE SOURISPOS SOURISPRESSEE SOUSCHAINE? SP SPRITE STOP STOPANIME STOPTOUT SUBSTITUE SUIVANT TABLEAU TABLEAU? TABLEAUMD TABLEAUVERSLISTE TAILLEENSEMBLE TAN TANGENTE TANTQUE TAPE TD TEMPO TESTE TEXTE TEXTEDUREE TG TIMBRE TORTUE TOUCHE? TOURNEDROITE TOURNEGAUCHE TOUSOUVERTS TRANCHE TRIE TRONQUE TROUVE VALABS VE VERSBASE VERSCAP VIDE? VIDEENSEMBLE VIDEMEMO VISIBLE? VOISINAGE VOISINS VOLUME VRAI VT XCOR YCOR</code></pre></div>
+  -&gt; .CHB .DEP .EFT .EXA .RES .ROUT .SER ACCESSIBLES ACTUALISE AIDE AJOUTE AJOUTEENSEMBLE ANGLAIS ANIME APPLIQUE ARC ARCTAN ARRONDI ASCII ATAN ATTENDS AV AVANCE AVANT? BC BC? BINAIRE BOUTON? CADENCE CAP CAR CATALOGUE CATALOGUEEX CC CERCLE CF CHARGE CHARGEEX CHEMIN CHEMINCOUT CHEMINESTIME CHOSE CHRONOMETRE CLOS COLLISION? COMPTE COMPTEUR CONTACT CONTACT? CONTENU COPIE COPIETABLEAU COS COSINUS CR CT DANSENSEMBLE? DATE DECALE DECOUPE DEF DEFILE DEFINIS DEFSPRITE DEMANDE DEPILE DEPUISBASE DER DERNIER DETRUIS DEVELOPPE DIF DIFF DISTANCE DISTORTUE DIV DIVISE DONNE DONNEPROP DUREE DUREEHMS EC ECH ECRIS ED EFN EFP EFPROP EGAL? EMPILE ENFILE ENR ENSEMBLE ENT ENTIERS ENTREE ET ETBIT ETIQUETTE EVALUE EXEC EXECRESULTAT EXP EXPLORES FACTORISE FAUX FCAP FCB FCC FCFG FCFT FCR FCT FCURS FECH FEN FERME FERMETOUT FICHIERVERSTABLEAU FILTRE FIN FINFICHIER? FINLIGNE FIXE FIXEECRITURE FIXEFINLIGNE FIXEITEM FIXEITEMMD FIXELECTURE FIXEPOSECRITURE FIXEPOSLECTURE FIXETAILLECRAYON FIXETORTUE FLECTEUR FLI FLUXECRITURE FLUXLECTURE FORMATE FPOS FR FRANCAIS FREQUENCES FXY HASARD HEURE HEXA IM IMNS IMTOUT IMTS INIT INTERVALLE INVERSE ITEM ITEMMD JOUE LANCE LANGUE LC LECTEUR LIS LISCAR LISCARS LISFICHIER LISLIGNE LISMOT LISTE LISTE? LISTEPROP LISTEVERSTABLEAU LL LN LOCAL LOG10 LOGO MAJUSCULE MANETTE MAX MAXIMUM MD ME MEMBRE MEMBRE? MEMORISE METSDERNIER METSPREMIER MILLISECONDES MIN MINIMUM MINUSCULE MODULO MOINS MONTRE MOT MOT? MP MT NBTORTUES NETTOIE NOM? NOMBRE? NON NONBIT OCTAVE ORDONNE ORIGINE OTE OTETOUT OU OUBIT OUEX OUVREAJOUT OUVREECRITURE OUVRELECTURE OUVREMAJ PAIRES PGCD PH PHRASE PI PIEGE PIOCHE PLACE PLG? PLP? POINT POS POSECRITURE POSITION POSITIONS POSLECTURE POSOPT POUR POURCHAQUE PPCM PREM PREMIER PRIM? PROC? PROD PRODUIT PRODUITCARTESIEN PROP PUISSANCE QUITTE QUITTER QUOT RAC RACINE RAMENE RAMENEEX RAZ RC RE RECULE RECYCLE REDUIS REGLE REGROUPE REMPLACE REMPLIS RENDS REPETE REPETEPOUR RESOUDS RESOUS RESTE RET RETOURNE ROGNE ROGNEDEBUT ROGNEFIN SANSDOUBLONS SAUFDERNIER SAUFPREMIER SAUVE SAUVED SAUVEPNG SCENE SD SI SIFAUX SIN SINUS SISINON SIVRAI SOMME SORS SORTIE SOURISPOS SOURISPRESSEE SOUSCHAINE? SP SPRITE STOP STOPANIME STOPTOUT SUBSTITUE SUIVANT TABLEAU TABLEAU? TABLEAUMD TABLEAUVERSLISTE TAILLEENSEMBLE TAN TANGENTE TANTQUE TAPE TD TEMPO TESTE TEXTE TEXTEDUREE TG TIMBRE TORTUE TOUCHE? TOURNEDROITE TOURNEGAUCHE TOUSOUVERTS TRANCHE TRIE TRONQUE TROUVE VALABS VE VERSBASE VERSCAP VIDE? VIDEENSEMBLE VIDEMEMO VISIBLE? VOISINAGE VOISINS VOLUME VRAI VT XCOR YCOR</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-im">

@@ -1616,11 +1616,15 @@ PRINT SORT [3 1 2] [0 - :?]     ; → 1 2 3, then error: YOU DON'T SAY WHAT TO D
 <span class="kw">PRINT</span> <span class="kw">STOPWATCH</span> [ <span class="kw">ASTARPATH</span> [ <span class="num">1</span> <span class="num">1</span> ] <span class="var">:STEP</span> <span class="var">:GOAL</span> [ ( <span class="num">100</span> - <span class="kw">FIRST</span> <span class="var">:?</span> ) + ( <span class="num">100</span> - <span class="kw">LAST</span> <span class="var">:?</span> ) ] ]   <span class="cmt">; → for example 1</span></code></pre>
 
   <p>Durations depend on the computer and on what else it is doing: measure several
-  times before concluding. <code>DURATIONTEXT</code> writes a duration in hours,
-  minutes, seconds and milliseconds:</p>
+  times before concluding. To read a duration, <code>DURATIONHMS</code> writes it as a
+  stopwatch does, hours:minutes:seconds.thousandths, and <code>DURATIONTEXT</code> gives
+  a list you can take apart:</p>
 
-  <pre><code><span class="kw">PRINT</span> <span class="kw">DURATIONTEXT</span> <span class="num">83456</span>     <span class="cmt">; → 1 MIN 23 S 456 MS</span>
-<span class="kw">PRINT</span> <span class="kw">DURATIONTEXT</span> <span class="num">3723004</span>   <span class="cmt">; → 1 H 2 MIN 3 S 4 MS</span></code></pre>
+  <pre><code><span class="kw">PRINT</span> <span class="kw">DURATIONHMS</span> <span class="num">83456</span>        <span class="cmt">; → 00:01:23.456</span>
+<span class="kw">PRINT</span> <span class="kw">DURATIONHMS</span> <span class="num">28800000</span>     <span class="cmt">; → 08:00:00.000: eight hours</span>
+<span class="kw">PRINT</span> <span class="kw">DURATIONHMS</span> <span class="kw">MILLISECONDS</span> - <span class="var">:T0</span>
+<span class="kw">PRINT</span> <span class="kw">DURATIONTEXT</span> <span class="num">83456</span>       <span class="cmt">; → 1 MIN 23 S 456 MS</span>
+<span class="kw">PRINT</span> <span class="kw">DURATIONTEXT</span> <span class="num">3723004</span>     <span class="cmt">; → 1 H 2 MIN 3 S 4 MS</span></code></pre>
 
   <p>To do the computation yourself: there are 60,000 milliseconds in a minute and 1,000
   in a second. <code>INTQUOTIENT</code> gives how many times they fit,

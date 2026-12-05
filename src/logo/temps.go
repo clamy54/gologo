@@ -1,6 +1,7 @@
 package logo
 
 import (
+	"fmt"
 	"strconv"
 	"time"
 )
@@ -14,14 +15,31 @@ func (i *Interp) millisecondes() int64 {
 	return time.Since(i.debut).Milliseconds()
 }
 
+// duree en millisecondes entieres : positive, au plus 1e15 (31 000 ans)
+func dureeMs(v Value) (int64, error) {
+	n, err := toNumber(v)
+	if err != nil || n < 0 || n != n || n > 1e15 {
+		return 0, nAimePas(v)
+	}
+	return int64(n), nil
+}
+
+// DUREEHMS ms : 08:00:00.000 ; les heures ne repartent pas a 0 apres 24
+func dureeHMS(v Value) (Value, error) {
+	ms, err := dureeMs(v)
+	if err != nil {
+		return Value{}, err
+	}
+	return WordValue(fmt.Sprintf("%02d:%02d:%02d.%03d", ms/3600000, ms/60000%60, ms/1000%60, ms%1000)), nil
+}
+
 // TEXTEDUREE ms : [1 MIN 23 S 456 MS], de la plus grande unite non nulle jusqu'aux
 // millisecondes
 func texteDuree(v Value) (Value, error) {
-	n, err := toNumber(v)
-	if err != nil || n < 0 || n != n || n > 1e15 {
-		return Value{}, nAimePas(v)
+	ms, err := dureeMs(v)
+	if err != nil {
+		return Value{}, err
 	}
-	ms := int64(n)
 	unites := []struct {
 		nom string
 		val int64
@@ -68,6 +86,9 @@ func (i *Interp) registerTemps() {
 	i.register(&primitive{arity: 1, reporter: true, fn: func(in *Interp, a []Value) (Value, error) {
 		return texteDuree(a[0])
 	}}, "TEXTEDUREE")
+	i.register(&primitive{arity: 1, reporter: true, fn: func(in *Interp, a []Value) (Value, error) {
+		return dureeHMS(a[0])
+	}}, "DUREEHMS")
 
 	// HEURE : [heures minutes secondes] ; DATE : [jour mois annee]
 	i.register(&primitive{arity: 0, reporter: true, fn: func(in *Interp, a []Value) (Value, error) {
