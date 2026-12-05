@@ -540,9 +540,16 @@ FCR [ 255 128 0 ]</code></pre></div>
     <div class="cmd-header"><span class="cmd-name">EGAL?</span> <span class="cmd-params">obj1 obj2</span><span class="cmd-kind">prédicat</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Origine : Logo SOLI  ·  Alias : EQUAL? EQUALP</div>
-      <p>Retourne VRAI si obj1 et obj2 sont égaux. Opérateur infixe : =. La comparaison de mots ignore la casse (EGAL? &#34;a &#34;A rend VRAI) ; quand la casse compte, comparer les codes : EGAL? ASCII :c1 ASCII :c2.</p>
+      <p>Retourne VRAI si obj1 et obj2 sont égaux. Opérateurs infixes : = (égal) et &lt;&gt; (différent, le contraire de =). Mots, nombres et listes se comparent ; les nombres par leur valeur (7 = 7.0 rend VRAI). La comparaison de mots ignore la casse (EGAL? &#34;a &#34;A rend VRAI, &#34;a &lt;&gt; &#34;A rend FAUX) ; quand la casse compte, comparer les codes : EGAL? ASCII :c1 ASCII :c2.</p>
       <div class="cmd-example"><pre><code>ECRIS EGAL? 2 2
-  -&gt; VRAI</code></pre></div>
+  -&gt; VRAI
+ECRIS 3 = 3
+  -&gt; VRAI
+ECRIS &#34;A &lt;&gt; &#34;B
+  -&gt; VRAI
+ECRIS ( MINUSCULE &#34;A ) &lt;&gt; &#34;A
+  -&gt; FAUX</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-plp?">PLP?</a> <a href="#cmd-plg?">PLG?</a> <a href="#cmd-avant?">AVANT?</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-vide?">
@@ -1370,18 +1377,28 @@ ECRIS ( OU FAUX FAUX VRAI )
     <div class="cmd-header"><span class="cmd-name">PLP?</span> <span class="cmd-params">n1 n2</span><span class="cmd-kind">prédicat</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Origine : Logo SOLI  ·  Alias : LESS? LESSP</div>
-      <p>Retourne VRAI si n1 &lt; n2. Opérateur infixe : &lt;.</p>
+      <p>Retourne VRAI si n1 &lt; n2. Opérateurs infixes : &lt; (strictement plus petit) et &lt;= (plus petit ou égal) : écrire :I &lt;= :N plutôt que :I &lt; :N + 1. Ils comparent des nombres ; pour ranger des mots, voir AVANT?.</p>
       <div class="cmd-example"><pre><code>ECRIS PLP? 3 5
+  -&gt; VRAI
+ECRIS 3 &lt; 3
+  -&gt; FAUX
+ECRIS 3 &lt;= 3
   -&gt; VRAI</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-plg?">PLG?</a> <a href="#cmd-egal?">EGAL?</a> <a href="#cmd-avant?">AVANT?</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-plg?">
     <div class="cmd-header"><span class="cmd-name">PLG?</span> <span class="cmd-params">n1 n2</span><span class="cmd-kind">prédicat</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Origine : Logo SOLI  ·  Alias : GREATER? GREATERP</div>
-      <p>Retourne VRAI si n1 &gt; n2. Opérateur infixe : &gt;.</p>
+      <p>Retourne VRAI si n1 &gt; n2. Opérateurs infixes : &gt; (strictement plus grand) et &gt;= (plus grand ou égal). Ils comparent des nombres ; pour ranger des mots, voir AVANT?.</p>
       <div class="cmd-example"><pre><code>ECRIS PLG? 5 3
-  -&gt; VRAI</code></pre></div>
+  -&gt; VRAI
+ECRIS 4 &gt; 5
+  -&gt; FAUX
+ECRIS 4 &gt;= 5
+  -&gt; FAUX</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-plp?">PLP?</a> <a href="#cmd-egal?">EGAL?</a> <a href="#cmd-avant?">AVANT?</a></div>
     </div>
   </div>
 

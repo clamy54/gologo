@@ -688,6 +688,26 @@
   <p>La forme à deux listes est équivalente à un si/sinon. L'alias
   <code>SISINON</code> exprime la même chose de manière plus explicite.</p>
 
+  <h3>Comparer deux valeurs</h3>
+
+  <p>Six opérateurs comparent deux valeurs et rendent <code>VRAI</code> ou
+  <code>FAUX</code>&nbsp;:</p>
+
+  <pre><code><span class="kw">ECRIS</span> <span class="num">3</span> = <span class="num">3</span>      <span class="cmt">; égal → VRAI</span>
+<span class="kw">ECRIS</span> <span class="str">"A</span> &lt;&gt; <span class="str">"B</span>   <span class="cmt">; différent → VRAI</span>
+<span class="kw">ECRIS</span> <span class="num">2</span> &lt; <span class="num">5</span>      <span class="cmt">; plus petit → VRAI</span>
+<span class="kw">ECRIS</span> <span class="num">5</span> &gt; <span class="num">8</span>      <span class="cmt">; plus grand → FAUX</span>
+<span class="kw">ECRIS</span> <span class="num">3</span> &lt;= <span class="num">3</span>     <span class="cmt">; plus petit ou égal → VRAI</span>
+<span class="kw">ECRIS</span> <span class="num">4</span> &gt;= <span class="num">5</span>     <span class="cmt">; plus grand ou égal → FAUX</span></code></pre>
+
+  <p><code>=</code> et <code>&lt;&gt;</code> comparent des mots, des nombres ou des
+  listes. <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code> et
+  <code>&gt;=</code> comparent des nombres. Pour «&nbsp;jusqu'à N compris&nbsp;»,
+  écrivez <code>:I &lt;= :N</code> plutôt que <code>:I &lt; :N + 1</code>&nbsp;:</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">"I</span> <span class="num">1</span>
+<span class="kw">TANTQUE</span> [ <span class="var">:I</span> &lt;= <span class="num">3</span> ] [ <span class="kw">ECRIS</span> <span class="var">:I</span> <span class="kw">DONNE</span> <span class="str">"I</span> <span class="var">:I</span> + <span class="num">1</span> ]   <span class="cmt">; → 1, 2 puis 3</span></code></pre>
+
   <h3>Les prédicats</h3>
 
   <p>Un <em>prédicat</em> est une opération qui retourne <code>VRAI</code> ou

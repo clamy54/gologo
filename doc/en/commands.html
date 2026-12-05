@@ -539,9 +539,16 @@ SETFLOODCOLOR [ 255 128 0 ]</code></pre></div>
     <div class="cmd-header"><span class="cmd-name">EQUAL?</span> <span class="cmd-params">obj1 obj2</span><span class="cmd-kind">predicate</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: EGAL? EQUALP</div>
-      <p>Outputs TRUE if obj1 and obj2 are equal. Infix operator: =. Word comparison ignores letter case (EQUAL? &#34;a &#34;A is TRUE); when case matters, compare codes: EQUAL? ASCII :c1 ASCII :c2.</p>
+      <p>Outputs TRUE if obj1 and obj2 are equal. Infix operators: = (equal) and &lt;&gt; (not equal, the opposite of =). Words, numbers and lists can be compared; numbers by value (7 = 7.0 is TRUE). Word comparison ignores letter case (EQUAL? &#34;a &#34;A is TRUE, &#34;a &lt;&gt; &#34;A is FALSE); when case matters, compare codes: EQUAL? ASCII :c1 ASCII :c2.</p>
       <div class="cmd-example"><pre><code>PRINT EQUAL? 2 2
-  -&gt; TRUE</code></pre></div>
+  -&gt; TRUE
+PRINT 3 = 3
+  -&gt; TRUE
+PRINT &#34;A &lt;&gt; &#34;B
+  -&gt; TRUE
+PRINT ( LOWERCASE &#34;A ) &lt;&gt; &#34;A
+  -&gt; FALSE</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-less?">LESS?</a> <a href="#cmd-greater?">GREATER?</a> <a href="#cmd-before?">BEFORE?</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-empty?">
@@ -1370,18 +1377,28 @@ PRINT ( OR FALSE FALSE TRUE )
     <div class="cmd-header"><span class="cmd-name">LESS?</span> <span class="cmd-params">n1 n2</span><span class="cmd-kind">predicate</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: LESSP PLP?</div>
-      <p>Outputs TRUE if n1 &lt; n2. Infix operator: &lt;.</p>
+      <p>Outputs TRUE if n1 &lt; n2. Infix operators: &lt; (strictly less) and &lt;= (less or equal): write :I &lt;= :N rather than :I &lt; :N + 1. They compare numbers; to order words, see BEFORE?.</p>
       <div class="cmd-example"><pre><code>PRINT LESS? 3 5
+  -&gt; TRUE
+PRINT 3 &lt; 3
+  -&gt; FALSE
+PRINT 3 &lt;= 3
   -&gt; TRUE</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-greater?">GREATER?</a> <a href="#cmd-equal?">EQUAL?</a> <a href="#cmd-before?">BEFORE?</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-greater?">
     <div class="cmd-header"><span class="cmd-name">GREATER?</span> <span class="cmd-params">n1 n2</span><span class="cmd-kind">predicate</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: GREATERP PLG?</div>
-      <p>Outputs TRUE if n1 &gt; n2. Infix operator: &gt;.</p>
+      <p>Outputs TRUE if n1 &gt; n2. Infix operators: &gt; (strictly greater) and &gt;= (greater or equal). They compare numbers; to order words, see BEFORE?.</p>
       <div class="cmd-example"><pre><code>PRINT GREATER? 5 3
-  -&gt; TRUE</code></pre></div>
+  -&gt; TRUE
+PRINT 4 &gt; 5
+  -&gt; FALSE
+PRINT 4 &gt;= 5
+  -&gt; FALSE</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-less?">LESS?</a> <a href="#cmd-equal?">EQUAL?</a> <a href="#cmd-before?">BEFORE?</a></div>
     </div>
   </div>
 

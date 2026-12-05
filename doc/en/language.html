@@ -673,6 +673,26 @@
   <p>The two-list form is an if/else. The alias <code>IFELSE</code> says the same thing
   more explicitly.</p>
 
+  <h3>Comparing two values</h3>
+
+  <p>Six operators compare two values and output <code>TRUE</code> or
+  <code>FALSE</code>&nbsp;:</p>
+
+  <pre><code><span class="kw">PRINT</span> <span class="num">3</span> = <span class="num">3</span>      <span class="cmt">; equal → TRUE</span>
+<span class="kw">PRINT</span> <span class="str">"A</span> &lt;&gt; <span class="str">"B</span>   <span class="cmt">; not equal → TRUE</span>
+<span class="kw">PRINT</span> <span class="num">2</span> &lt; <span class="num">5</span>      <span class="cmt">; less → TRUE</span>
+<span class="kw">PRINT</span> <span class="num">5</span> &gt; <span class="num">8</span>      <span class="cmt">; greater → FALSE</span>
+<span class="kw">PRINT</span> <span class="num">3</span> &lt;= <span class="num">3</span>     <span class="cmt">; less or equal → TRUE</span>
+<span class="kw">PRINT</span> <span class="num">4</span> &gt;= <span class="num">5</span>     <span class="cmt">; greater or equal → FALSE</span></code></pre>
+
+  <p><code>=</code> and <code>&lt;&gt;</code> compare words, numbers or lists.
+  <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code> and <code>&gt;=</code>
+  compare numbers. For "up to N included", write <code>:I &lt;= :N</code> rather
+  than <code>:I &lt; :N + 1</code>&nbsp;:</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">"I</span> <span class="num">1</span>
+<span class="kw">WHILE</span> [ <span class="var">:I</span> &lt;= <span class="num">3</span> ] [ <span class="kw">PRINT</span> <span class="var">:I</span> <span class="kw">MAKE</span> <span class="str">"I</span> <span class="var">:I</span> + <span class="num">1</span> ]   <span class="cmt">; → 1, 2 then 3</span></code></pre>
+
   <h3>Predicates</h3>
 
   <p>A <em>predicate</em> is an operation that returns <code>TRUE</code> or

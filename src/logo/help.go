@@ -118,7 +118,7 @@ var helpData = map[string]helpEntry{
 	"ETIQUETTE":        {en: "LABEL", params: "obj", kind: "C", exemples: []string{"ETIQUETTE \"BONJOUR"}, descFr: "Écrit obj dans le champ graphique, à la position de la tortue (couleur du crayon).", descEn: "Writes obj in the graphics field at the turtle's position (pen color)."},
 
 	// mots et listes : examiner
-	"EGAL?":   {en: "EQUAL?", enAliases: []string{"EQUALP"}, params: "obj1 obj2", kind: "P", exemples: []string{"ECRIS EGAL? 2 2"}, descFr: "Retourne VRAI si obj1 et obj2 sont égaux. Opérateur infixe : =. La comparaison de mots ignore la casse (EGAL? \"a \"A rend VRAI) ; quand la casse compte, comparer les codes : EGAL? ASCII :c1 ASCII :c2.", descEn: "Outputs TRUE if obj1 and obj2 are equal. Infix operator: =. Word comparison ignores letter case (EQUAL? \"a \"A is TRUE); when case matters, compare codes: EQUAL? ASCII :c1 ASCII :c2."},
+	"EGAL?":   {en: "EQUAL?", enAliases: []string{"EQUALP"}, params: "obj1 obj2", kind: "P", exemples: []string{"ECRIS EGAL? 2 2", "ECRIS 3 = 3", "ECRIS \"A <> \"B", "ECRIS ( MINUSCULE \"A ) <> \"A"}, descFr: "Retourne VRAI si obj1 et obj2 sont égaux. Opérateurs infixes : = (égal) et <> (différent, le contraire de =). Mots, nombres et listes se comparent ; les nombres par leur valeur (7 = 7.0 rend VRAI). La comparaison de mots ignore la casse (EGAL? \"a \"A rend VRAI, \"a <> \"A rend FAUX) ; quand la casse compte, comparer les codes : EGAL? ASCII :c1 ASCII :c2.", descEn: "Outputs TRUE if obj1 and obj2 are equal. Infix operators: = (equal) and <> (not equal, the opposite of =). Words, numbers and lists can be compared; numbers by value (7 = 7.0 is TRUE). Word comparison ignores letter case (EQUAL? \"a \"A is TRUE, \"a <> \"A is FALSE); when case matters, compare codes: EQUAL? ASCII :c1 ASCII :c2."},
 	"VIDE?":   {en: "EMPTY?", enAliases: []string{"EMPTYP"}, params: "obj", kind: "P", exemples: []string{"ECRIS VIDE? [ ]"}, descFr: "Retourne VRAI si obj est le mot vide ou la liste vide.", descEn: "Outputs TRUE if obj is the empty word or empty list."},
 	"LISTE?":  {en: "LIST?", enAliases: []string{"LISTP"}, params: "obj", kind: "P", exemples: []string{"ECRIS LISTE? [ A B ]"}, descFr: "Retourne VRAI si obj est une liste.", descEn: "Outputs TRUE if obj is a list."},
 	"MOT?":    {en: "WORD?", enAliases: []string{"WORDP"}, params: "obj", kind: "P", exemples: []string{"ECRIS MOT? \"BONJOUR"}, descFr: "Retourne VRAI si obj est un mot.", descEn: "Outputs TRUE if obj is a word."},
@@ -232,8 +232,8 @@ var helpData = map[string]helpEntry{
 	"QUOT":   {en: "INTQUOTIENT", params: "n1 n2", kind: "O", exemples: []string{"ECRIS QUOT 17 5"}, descFr: "Quotient entier de n1 par n2 (n2 different de 0).", descEn: "Integer quotient of n1 by n2 (n2 not 0)."},
 	"RESTE":  {en: "REMAINDER", params: "n1 n2", kind: "O", exemples: []string{"ECRIS RESTE 17 5"}, descFr: "Reste de la division entière de n1 par n2 (n2 different de 0).", descEn: "Remainder of the integer division of n1 by n2 (n2 not 0)."},
 	"MODULO": {en: "MODULO", params: "n1 n2", kind: "O", exemples: []string{"ECRIS MODULO -17 5"}, descFr: "Reste de la division de n1 par n2, du signe de n2 (différent de RESTE pour les négatifs).", descEn: "Remainder of n1 divided by n2, with the sign of n2 (differs from REMAINDER for negatives)."},
-	"PLP?":   {en: "LESS?", enAliases: []string{"LESSP"}, params: "n1 n2", kind: "P", exemples: []string{"ECRIS PLP? 3 5"}, descFr: "Retourne VRAI si n1 < n2. Opérateur infixe : <.", descEn: "Outputs TRUE if n1 < n2. Infix operator: <."},
-	"PLG?":   {en: "GREATER?", enAliases: []string{"GREATERP"}, params: "n1 n2", kind: "P", exemples: []string{"ECRIS PLG? 5 3"}, descFr: "Retourne VRAI si n1 > n2. Opérateur infixe : >.", descEn: "Outputs TRUE if n1 > n2. Infix operator: >."},
+	"PLP?":   {en: "LESS?", enAliases: []string{"LESSP"}, params: "n1 n2", kind: "P", exemples: []string{"ECRIS PLP? 3 5", "ECRIS 3 < 3", "ECRIS 3 <= 3"}, descFr: "Retourne VRAI si n1 < n2. Opérateurs infixes : < (strictement plus petit) et <= (plus petit ou égal) : écrire :I <= :N plutôt que :I < :N + 1. Ils comparent des nombres ; pour ranger des mots, voir AVANT?.", descEn: "Outputs TRUE if n1 < n2. Infix operators: < (strictly less) and <= (less or equal): write :I <= :N rather than :I < :N + 1. They compare numbers; to order words, see BEFORE?."},
+	"PLG?":   {en: "GREATER?", enAliases: []string{"GREATERP"}, params: "n1 n2", kind: "P", exemples: []string{"ECRIS PLG? 5 3", "ECRIS 4 > 5", "ECRIS 4 >= 5"}, descFr: "Retourne VRAI si n1 > n2. Opérateurs infixes : > (strictement plus grand) et >= (plus grand ou égal). Ils comparent des nombres ; pour ranger des mots, voir AVANT?.", descEn: "Outputs TRUE if n1 > n2. Infix operators: > (strictly greater) and >= (greater or equal). They compare numbers; to order words, see BEFORE?."},
 	"ENT":    {en: "INT", params: "n", kind: "O", exemples: []string{"ECRIS ENT 3.7"}, descFr: "Partie entière de n (arrondi vers le bas : ENT -1.5 = -2).", descEn: "Integer part of n (rounded down: INT -1.5 = -2)."},
 	"HASARD": {en: "RANDOM", params: "n", kind: "O", exemples: []string{"ECRIS HASARD 6", "ECRIS ( HASARD 1 6 )"}, descFr: "Retourne un entier aléatoire entre 0 et n-1 (n >= 1). Entre parenthèses, (HASARD debut fin) tire entre debut et fin inclus.", descEn: "Outputs a random integer between 0 and n-1 (n >= 1). In parentheses, (RANDOM start end) picks between start and end inclusive."},
 	"SIN":    {en: "SIN", frAliases: []string{"SINUS"}, params: "n", kind: "O", exemples: []string{"ECRIS SIN 30"}, descFr: "Sinus de n (n en degrés).", descEn: "Sine of n (n in degrees)."},
@@ -463,6 +463,12 @@ func aideNames(lang string, extended bool) []string {
 
 // trouve la cle FR et l'entree d'un nom (FR ou EN, principal ou alias, alias XLogo
 // inclus qui renvoient vers la fiche de leur cible)
+// operateurs infixes -> fiche qui les decrit (AIDE, index de la doc)
+var aideOperateurs = map[string]string{
+	"+": "SOMME", "-": "DIFF", "*": "PROD", "/": "DIV",
+	"=": "EGAL?", "<>": "EGAL?", "<": "PLP?", "<=": "PLP?", ">": "PLG?", ">=": "PLG?",
+}
+
 func lookupHelp(name string) (string, helpEntry, bool) {
 	name = strings.ToUpper(name)
 	for fr, e := range helpData {
@@ -851,9 +857,13 @@ func formeAide(e *eval) (Value, error) {
 	names, details, lang, switchLang := in.HelpOpen(true) // AIDE ouvre l'aide complete
 	start := ""
 	if !e.atEnd() {
-		if d := e.data[e.pos]; d.Kind == DSymbol || d.Kind == DWord {
+		if d := e.data[e.pos]; d.Kind == DSymbol || d.Kind == DWord || d.Kind == DOp {
 			e.pos++
-			frKey, entry, ok := lookupHelp(d.Text)
+			name := d.Text
+			if cle, op := aideOperateurs[name]; op { // AIDE <= : fiche de PLP?
+				name = cle
+			}
+			frKey, entry, ok := lookupHelp(name)
 			if !ok {
 				// erreur produite en FR, ErrorText la traduira si on est en EN
 				return Value{}, fmt.Errorf("JE N'AI PAS D'AIDE POUR %s", strings.ToUpper(d.Text))
