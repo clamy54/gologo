@@ -1316,6 +1316,20 @@ PRINT SORT [3 1 2] [0 - :?]     ; → 1 2 3, then error: YOU DON'T SAY WHAT TO D
   <code>FIND RANGE 1 :N [ VALID? :? ]</code>: the numbers after the first one found are
   not tried.</p>
 
+  <h3>Comparing each member with the others: PAIRS</h3>
+
+  <p><code>PAIRS</code> outputs all the pairs of members taken at two different positions
+  of a list, in the order of the list. It replaces two nested loops that compare each
+  member with all those after it. With <code>FILTER</code> you keep the pairs that fit,
+  with <code>FIND</code> the first one:</p>
+
+  <pre><code><span class="kw">SHOW</span> <span class="kw">PAIRS</span> [ A B C ]                                  <span class="cmt">; → [[A B] [A C] [B C]]</span>
+<span class="kw">SHOW</span> <span class="kw">FILTER</span> <span class="kw">PAIRS</span> [ <span class="num">1</span> <span class="num">5</span> <span class="num">3</span> <span class="num">7</span> ] [ ( <span class="kw">SUM</span> <span class="var">:?</span> ) = <span class="num">8</span> ]      <span class="cmt">; → [[1 7] [5 3]]</span>
+<span class="kw">SHOW</span> <span class="kw">FIND</span> <span class="kw">PAIRS</span> [ <span class="num">4</span> <span class="num">9</span> <span class="num">6</span> <span class="num">2</span> ] [ ( <span class="kw">PRODUCT</span> <span class="var">:?</span> ) = <span class="num">12</span> ]   <span class="cmt">; → [6 2]</span></code></pre>
+
+  <p>A list of n members gives n × (n - 1) / 2 pairs: 45 for 10 members, nearly 500,000
+  for 1000. Beyond one million pairs, <code>PAIRS</code> stops with an error.</p>
+
   <h3>Counting and grouping</h3>
 
   <pre><code><span class="kw">SHOW</span> <span class="kw">FREQUENCIES</span> <span class="str">"BANANA</span>             <span class="cmt">; → [[B 1] [A 3] [N 2]]</span>

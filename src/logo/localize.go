@@ -89,6 +89,7 @@ var errExact = map[string]string{
 	"SORS NE PEUT ETRE UTILISE QUE DANS UNE BOUCLE":                        "BREAK CAN ONLY BE USED IN A LOOP",
 	"SUIVANT NE PEUT ETRE UTILISE QUE DANS UNE BOUCLE":                     "CONTINUE CAN ONLY BE USED IN A LOOP",
 	"INTERVALLE TROP GRAND":                                                "RANGE TOO BIG",
+	"TROP DE PAIRES":                                                       "TOO MANY PAIRS",
 }
 
 // messages a partie variable en fin : prefixe FR -> prefixe EN, la suite est gardee

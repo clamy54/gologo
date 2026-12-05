@@ -86,6 +86,7 @@ var voirAussi = map[string][]string{
 	"FILTRE":       {"APPLIQUE", "REDUIS", "POURCHAQUE", "TROUVE"},
 	"TROUVE":       {"FILTRE", "INTERVALLE", "MEMBRE?"},
 	"INTERVALLE":   {"REPETEPOUR", "TROUVE", "SOMME"},
+	"PAIRES":       {"POURCHAQUE", "FILTRE", "INTERVALLE"},
 	"REDUIS":       {"APPLIQUE", "FILTRE", "SOMME"},
 	"PIEGE":        {"LANCE"},
 	"LANCE":        {"PIEGE"},

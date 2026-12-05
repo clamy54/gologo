@@ -1351,6 +1351,22 @@ ECRIS TRIE [3 1 2] [0 - :?]    ; → 1 2 3, puis erreur : QUE FAIRE DE [0 - :?]<
   <code>TROUVE INTERVALLE 1 :N [ VALIDE? :? ]</code>&nbsp;: les nombres après le premier
   trouvé ne sont pas essayés.</p>
 
+  <h3>Comparer chaque élément aux autres&nbsp;: PAIRES</h3>
+
+  <p><code>PAIRES</code> rend toutes les paires d'éléments pris à deux positions
+  différentes d'une liste, dans l'ordre de la liste. Elle remplace deux boucles
+  imbriquées qui comparent chaque élément à tous ceux qui le suivent. Avec
+  <code>FILTRE</code> on garde les paires qui conviennent, avec <code>TROUVE</code> la
+  première&nbsp;:</p>
+
+  <pre><code><span class="kw">MONTRE</span> <span class="kw">PAIRES</span> [ A B C ]                                 <span class="cmt">; → [[A B] [A C] [B C]]</span>
+<span class="kw">MONTRE</span> <span class="kw">FILTRE</span> <span class="kw">PAIRES</span> [ <span class="num">1</span> <span class="num">5</span> <span class="num">3</span> <span class="num">7</span> ] [ ( <span class="kw">SOMME</span> <span class="var">:?</span> ) = <span class="num">8</span> ]   <span class="cmt">; → [[1 7] [5 3]]</span>
+<span class="kw">MONTRE</span> <span class="kw">TROUVE</span> <span class="kw">PAIRES</span> [ <span class="num">4</span> <span class="num">9</span> <span class="num">6</span> <span class="num">2</span> ] [ ( <span class="kw">PROD</span> <span class="var">:?</span> ) = <span class="num">12</span> ]   <span class="cmt">; → [6 2]</span></code></pre>
+
+  <p>Une liste de n éléments donne n × (n - 1) / 2 paires&nbsp;: 45 pour 10 éléments,
+  près de 500&nbsp;000 pour 1000. Au-delà d'un million de paires, <code>PAIRES</code>
+  s'arrête sur une erreur.</p>
+
   <h3>Compter et regrouper</h3>
 
   <pre><code><span class="kw">MONTRE</span> <span class="kw">FREQUENCES</span> <span class="str">"BANANE</span>          <span class="cmt">; → [[B 1] [A 2] [N 2] [E 1]]</span>
