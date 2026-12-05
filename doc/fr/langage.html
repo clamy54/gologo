@@ -292,7 +292,7 @@
 <span class="kw">ECRIS</span> <span class="kw">COS</span> <span class="num">60</span>         <span class="cmt">; cosinus de 60° → 0.5</span>
 <span class="kw">ECRIS</span> <span class="kw">PI</span>             <span class="cmt">; constante π → 3.14159...</span></code></pre>
 
-  <div class="note">
+  <div class="note" id="priorite">
     <strong>Priorité&nbsp;: une fonction «&nbsp;avale&nbsp;» l'expression qui la suit.</strong>
     Une fonction préfixée (comme <code>COMPTE</code>, <code>ENT</code>,
     <code>VALABS</code>, <code>RC</code>...) prend pour argument <em>toute</em>
@@ -763,7 +763,7 @@
   <pre><code><span class="kw">SI</span> <span class="kw">ET</span> <span class="kw">PLG?</span> <span class="var">:N</span> <span class="num">0</span> <span class="kw">PLP?</span> <span class="var">:N</span> <span class="num">100</span> [ <span class="kw">ECRIS</span> <span class="str">"ENTRE_0_ET_100</span> ]
 <span class="kw">SI</span> <span class="kw">NON</span> <span class="kw">VIDE?</span> <span class="var">:LISTE</span> [ <span class="kw">ECRIS</span> <span class="kw">PREM</span> <span class="var">:LISTE</span> ]</code></pre>
 
-  <h3>Comparaisons et casse</h3>
+  <h3 id="casse">Comparaisons et casse</h3>
 
   <p>Les comparaisons de mots <strong>ignorent la casse</strong>&nbsp;:
   <code>EGAL? MINUSCULE "A "A</code> rend <code>VRAI</code>. Il en va de même pour
@@ -1657,6 +1657,82 @@ ECRIS TRIE [3 1 2] [0 - :?]    ; → 1 2 3, puis erreur : QUE FAIRE DE [0 - :?]<
   <pre><code><span class="kw">POURCHAQUE</span> [ <span class="num">1</span> <span class="num">2</span> ]
 <span class="cmt">; PAS ASSEZ DE DONNEES POUR POURCHAQUE ; POURCHAQUE ATTEND :</span>
 <span class="cmt">;   LISTE [ INSTRUCTIONS AVEC :? ]  OU  "VAR LISTE [ INSTRUCTIONS AVEC :VAR ]</span></code></pre>
+
+  <!-- ============================================================ -->
+  <h2 id="pieges">20. Pièges courants</h2>
+
+  <p>Quelques façons d'écrire qui ne font pas ce qu'on croit, et comment les éviter.</p>
+
+  <h3>Une fonction avale tout ce qui suit</h3>
+
+  <p>Une fonction préfixée prend pour argument toute l'expression à sa droite,
+  opérateurs compris (voir la <a href="#priorite">note sur la priorité</a>)&nbsp;:
+  <code>COMPTE :MOT - 1</code> se lit <code>COMPTE ( :MOT - 1 )</code>. Le message
+  d'erreur nomme l'opérateur qui a reçu la mauvaise valeur&nbsp;:</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">"MOT</span> <span class="str">"LOGO</span>
+<span class="kw">ECRIS</span> <span class="kw">COMPTE</span> <span class="var">:MOT</span> - <span class="num">1</span>       <span class="cmt">; erreur : - N'AIME PAS LOGO</span>
+<span class="kw">ECRIS</span> ( <span class="kw">COMPTE</span> <span class="var">:MOT</span> ) - <span class="num">1</span>   <span class="cmt">; → 3</span></code></pre>
+
+  <h3>ITEM dans ITEM, et quand mettre des parenthèses</h3>
+
+  <p><code>ITEM :J ITEM :L :M</code> n'a pas besoin de parenthèses&nbsp;: chaque
+  <code>ITEM</code> lit exactement deux données. Il se lit de droite à gauche&nbsp;:
+  d'abord la ligne <code>:L</code> de <code>:M</code>, puis l'élément <code>:J</code>
+  de cette ligne. Les parenthèses deviennent nécessaires quand un opérateur
+  <em>suit</em> l'appel, car il s'applique alors à la dernière donnée&nbsp;:</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">"M</span> [ [ A B ] [ C D ] ]
+<span class="kw">ECRIS</span> <span class="kw">ITEM</span> <span class="num">2</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:M</span>    <span class="cmt">; → B : colonne 2 de la ligne 1</span>
+<span class="kw">DONNE</span> <span class="str">"L</span> [ <span class="num">10</span> <span class="num">20</span> ]
+<span class="kw">ECRIS</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:L</span> + <span class="num">1</span>       <span class="cmt">; erreur : + N'AIME PAS [10 20]</span>
+<span class="kw">ECRIS</span> ( <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:L</span> ) + <span class="num">1</span>   <span class="cmt">; → 11</span></code></pre>
+
+  <h3>MODULO et RESTE avec des nombres négatifs</h3>
+
+  <p>Les deux donnent le même résultat pour des nombres positifs, pas pour des
+  négatifs. <code>RESTE</code> prend le signe du nombre divisé, <code>MODULO</code>
+  celui du diviseur&nbsp;:</p>
+
+  <pre><code><span class="kw">ECRIS</span> <span class="kw">RESTE</span> <span class="num">-7</span> <span class="num">3</span>    <span class="cmt">; → -1</span>
+<span class="kw">ECRIS</span> <span class="kw">MODULO</span> <span class="num">-7</span> <span class="num">3</span>   <span class="cmt">; → 2</span></code></pre>
+
+  <p>Pour tourner en rond dans une liste ou sur un cadran (après la dernière case, on
+  revient à la première, même en reculant), c'est <code>MODULO</code> qu'il faut.</p>
+
+  <h3>Les deux formes de POURCHAQUE et le guillemet</h3>
+
+  <p><code>POURCHAQUE</code> regarde comment sa première donnée est écrite. Un mot avec
+  un guillemet suivi de <em>deux</em> listes est le nom de la variable&nbsp;; sinon, la
+  première donnée est ce qu'on parcourt, et <code>:?</code> en est l'élément. Un mot
+  seul se parcourt caractère par caractère&nbsp;: oublier la liste des instructions
+  donne donc une erreur surprenante.</p>
+
+  <pre><code><span class="kw">POURCHAQUE</span> [ <span class="num">1</span> <span class="num">2</span> ] [ <span class="kw">TAPE</span> <span class="var">:?</span> ]      <span class="cmt">; → 12 : forme courte, :? est l'élément</span>
+<span class="kw">POURCHAQUE</span> <span class="str">"I</span> [ <span class="num">1</span> <span class="num">2</span> ] [ <span class="kw">TAPE</span> <span class="var">:I</span> ]   <span class="cmt">; → 12 : forme nommée, :I est l'élément</span>
+<span class="kw">POURCHAQUE</span> <span class="str">"ABC</span> [ <span class="kw">TAPE</span> <span class="var">:?</span> ]         <span class="cmt">; → ABC : un mot, caractère par caractère</span>
+<span class="kw">POURCHAQUE</span> <span class="str">"I</span> [ <span class="num">1</span> <span class="num">2</span> ]               <span class="cmt">; erreur : QUE FAIRE DE 1</span></code></pre>
+
+  <h3>STOP quitte la procédure, pas la boucle</h3>
+
+  <p>Dans une boucle, <code>STOP</code> (comme <code>RENDS</code>) quitte toute la
+  procédure&nbsp;: la suite n'est pas exécutée. Pour sortir seulement de la boucle,
+  utilisez <a href="#sors"><code>SORS</code></a>&nbsp;; pour passer au tour suivant,
+  <code>SUIVANT</code>.</p>
+
+  <pre><code><span class="kw">POUR</span> P
+  <span class="kw">REPETE</span> <span class="num">5</span> [ <span class="kw">SI</span> <span class="kw">COMPTEUR</span> = <span class="num">3</span> [ <span class="kw">STOP</span> ] <span class="kw">TAPE</span> <span class="kw">COMPTEUR</span> ]
+  <span class="kw">ECRIS</span> <span class="str">"FINI</span>   <span class="cmt">; jamais écrit : STOP quitte P</span>
+<span class="kw">FIN</span></code></pre>
+
+  <h3>Les comparaisons ignorent la casse</h3>
+
+  <p><code>=</code>, <code>EGAL?</code>, <code>MEMBRE?</code> et les autres comparaisons
+  confondent majuscules et minuscules. Quand la différence compte, comparez les codes des
+  caractères (voir <a href="#casse">Comparaisons et casse</a>)&nbsp;:</p>
+
+  <pre><code><span class="kw">ECRIS</span> ( <span class="kw">MINUSCULE</span> <span class="str">"A</span> ) = <span class="str">"A</span>                   <span class="cmt">; → VRAI</span>
+<span class="kw">ECRIS</span> ( <span class="kw">ASCII</span> <span class="kw">MINUSCULE</span> <span class="str">"A</span> ) = ( <span class="kw">ASCII</span> <span class="str">"A</span> )   <span class="cmt">; → FAUX</span></code></pre>
 
 </main>
 </body>

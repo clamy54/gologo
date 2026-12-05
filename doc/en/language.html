@@ -288,7 +288,7 @@
 <span class="kw">PRINT</span> <span class="kw">COS</span> <span class="num">60</span>         <span class="cmt">; cosine of 60 degrees -> 0.5</span>
 <span class="kw">PRINT</span> <span class="kw">PI</span>             <span class="cmt">; the constant pi -> 3.14159...</span></code></pre>
 
-  <div class="note">
+  <div class="note" id="precedence">
     <strong>Precedence: a function «&nbsp;swallows&nbsp;» the expression that follows it.</strong>
     A prefix function (such as <code>COUNT</code>, <code>INT</code>,
     <code>ABS</code>, <code>SQRT</code>...) takes as its argument the <em>whole</em>
@@ -745,7 +745,7 @@
   <pre><code><span class="kw">IF</span> <span class="kw">AND</span> <span class="kw">LESS?</span> <span class="num">0</span> <span class="var">:N</span> <span class="kw">GREATER?</span> <span class="num">100</span> <span class="var">:N</span> [ <span class="kw">PRINT</span> <span class="str">"BETWEEN_0_AND_100</span> ]
 <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EMPTY?</span> <span class="var">:LIST</span> [ <span class="kw">PRINT</span> <span class="kw">FIRST</span> <span class="var">:LIST</span> ]</code></pre>
 
-  <h3>Comparisons and letter case</h3>
+  <h3 id="case">Comparisons and letter case</h3>
 
   <p>Word comparisons <strong>ignore letter case</strong>:
   <code>EQUAL? LOWERCASE "A "A</code> returns <code>TRUE</code>. The same holds for
@@ -1610,6 +1610,81 @@ PRINT SORT [3 1 2] [0 - :?]     ; → 1 2 3, then error: YOU DON'T SAY WHAT TO D
   <pre><code><span class="kw">FOREACH</span> [ <span class="num">1</span> <span class="num">2</span> ]
 <span class="cmt">; NOT ENOUGH INPUTS TO FOREACH ; FOREACH EXPECTS:</span>
 <span class="cmt">;   LIST [ INSTRUCTIONS WITH :? ]  OR  "VAR LIST [ INSTRUCTIONS WITH :VAR ]</span></code></pre>
+
+  <!-- ============================================================ -->
+  <h2 id="pitfalls">20. Common pitfalls</h2>
+
+  <p>A few ways of writing that do not do what you think, and how to avoid them.</p>
+
+  <h3>A function swallows everything after it</h3>
+
+  <p>A prefix function takes as its input the whole expression on its right, operators
+  included (see the <a href="#precedence">note on precedence</a>):
+  <code>COUNT :WORD - 1</code> reads <code>COUNT ( :WORD - 1 )</code>. The error message
+  names the operator that got the wrong value:</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">"WORD</span> <span class="str">"LOGO</span>
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="var">:WORD</span> - <span class="num">1</span>       <span class="cmt">; error: - DOESN'T LIKE LOGO</span>
+<span class="kw">PRINT</span> ( <span class="kw">COUNT</span> <span class="var">:WORD</span> ) - <span class="num">1</span>   <span class="cmt">; → 3</span></code></pre>
+
+  <h3>ITEM inside ITEM, and when to add parentheses</h3>
+
+  <p><code>ITEM :J ITEM :L :M</code> needs no parentheses: each <code>ITEM</code> reads
+  exactly two inputs. It reads from right to left: first row <code>:L</code> of
+  <code>:M</code>, then member <code>:J</code> of that row. Parentheses become necessary
+  when an operator <em>follows</em> the call, because it then applies to the last
+  input:</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">"M</span> [ [ A B ] [ C D ] ]
+<span class="kw">PRINT</span> <span class="kw">ITEM</span> <span class="num">2</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:M</span>    <span class="cmt">; → B: column 2 of row 1</span>
+<span class="kw">MAKE</span> <span class="str">"L</span> [ <span class="num">10</span> <span class="num">20</span> ]
+<span class="kw">PRINT</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:L</span> + <span class="num">1</span>       <span class="cmt">; error: + DOESN'T LIKE [10 20]</span>
+<span class="kw">PRINT</span> ( <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:L</span> ) + <span class="num">1</span>   <span class="cmt">; → 11</span></code></pre>
+
+  <h3>MODULO and REMAINDER with negative numbers</h3>
+
+  <p>Both give the same result for positive numbers, not for negative ones.
+  <code>REMAINDER</code> takes the sign of the number divided, <code>MODULO</code> that
+  of the divisor:</p>
+
+  <pre><code><span class="kw">PRINT</span> <span class="kw">REMAINDER</span> <span class="num">-7</span> <span class="num">3</span>   <span class="cmt">; → -1</span>
+<span class="kw">PRINT</span> <span class="kw">MODULO</span> <span class="num">-7</span> <span class="num">3</span>      <span class="cmt">; → 2</span></code></pre>
+
+  <p>To go round in a list or on a dial (after the last cell you come back to the first,
+  even going backwards), <code>MODULO</code> is the one you need.</p>
+
+  <h3>The two forms of FOREACH and the quote</h3>
+
+  <p><code>FOREACH</code> looks at how its first input is written. A word with a quote
+  followed by <em>two</em> lists is the name of the variable; otherwise the first input is
+  what you go through, and <code>:?</code> is its member. A word alone is gone through
+  character by character: forgetting the list of instructions therefore gives a
+  surprising error.</p>
+
+  <pre><code><span class="kw">FOREACH</span> [ <span class="num">1</span> <span class="num">2</span> ] [ <span class="kw">TYPE</span> <span class="var">:?</span> ]      <span class="cmt">; → 12: short form, :? is the member</span>
+<span class="kw">FOREACH</span> <span class="str">"I</span> [ <span class="num">1</span> <span class="num">2</span> ] [ <span class="kw">TYPE</span> <span class="var">:I</span> ]   <span class="cmt">; → 12: named form, :I is the member</span>
+<span class="kw">FOREACH</span> <span class="str">"ABC</span> [ <span class="kw">TYPE</span> <span class="var">:?</span> ]         <span class="cmt">; → ABC: a word, character by character</span>
+<span class="kw">FOREACH</span> <span class="str">"I</span> [ <span class="num">1</span> <span class="num">2</span> ]               <span class="cmt">; error: YOU DON'T SAY WHAT TO DO WITH 1</span></code></pre>
+
+  <h3>STOP leaves the procedure, not the loop</h3>
+
+  <p>In a loop, <code>STOP</code> (like <code>OUTPUT</code>) leaves the whole procedure:
+  the rest is not run. To leave only the loop, use <a href="#break"><code>BREAK</code></a>;
+  to go to the next round, <code>CONTINUE</code>.</p>
+
+  <pre><code><span class="kw">TO</span> P
+  <span class="kw">REPEAT</span> <span class="num">5</span> [ <span class="kw">IF</span> <span class="kw">REPCOUNT</span> = <span class="num">3</span> [ <span class="kw">STOP</span> ] <span class="kw">TYPE</span> <span class="kw">REPCOUNT</span> ]
+  <span class="kw">PRINT</span> <span class="str">"DONE</span>   <span class="cmt">; never printed: STOP leaves P</span>
+<span class="kw">END</span></code></pre>
+
+  <h3>Comparisons ignore letter case</h3>
+
+  <p><code>=</code>, <code>EQUAL?</code>, <code>MEMBER?</code> and the other comparisons
+  treat upper and lower case as the same. When the difference matters, compare the
+  codes of the characters (see <a href="#case">Comparisons and letter case</a>):</p>
+
+  <pre><code><span class="kw">PRINT</span> ( <span class="kw">LOWERCASE</span> <span class="str">"A</span> ) = <span class="str">"A</span>                   <span class="cmt">; → TRUE</span>
+<span class="kw">PRINT</span> ( <span class="kw">ASCII</span> <span class="kw">LOWERCASE</span> <span class="str">"A</span> ) = ( <span class="kw">ASCII</span> <span class="str">"A</span> )   <span class="cmt">; → FALSE</span></code></pre>
 
 </main>
 </body>
