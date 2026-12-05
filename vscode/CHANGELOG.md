@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.4
+
+- Highlighting: the primitives added in GoLogo 3.4, in French and in English, among
+  them `BREAK`, `CONTINUE`, `SUM`, `PRODUCT`, `RANGE`, `FIND`, the named sets
+  (`SETADD`, `INSET?`…), `PAIRS`, `CARTESIAN`, `ASTARPATH`, `EXPLORED`,
+  `MILLISECONDS`, `STOPWATCH`, `DURATIONTEXT`, `DURATIONHMS`, `TIME`, `DATE` and `OCT`.
+
 ## 0.1.3
 
 - The Run button in the editor title bar works again.
