@@ -993,6 +993,41 @@ func (i *Interp) evalGroupValue(data []Datum) (Value, error) {
 
 // execute data : si ca commence par une operation ou une valeur, on evalue et on
 // rend le resultat ; sinon on execute une suite d'instructions et on rend None
+// evalCodeValeur : comme evalCode, mais la derniere instruction peut etre une
+// operation quelconque, proc utilisateur comprise (EXECRESULTAT, CHRONOMETRE).
+// une valeur suivie d'autres instructions reste une erreur
+func (i *Interp) evalCodeValeur(data []Datum) (Value, error) {
+	if len(data) == 0 {
+		return None, nil
+	}
+	if err := i.enterEval(); err != nil {
+		return Value{}, err
+	}
+	defer func() { i.evalDepth-- }()
+	ev := &eval{i: i, data: data}
+	v := None
+	for !ev.atEnd() {
+		if i.brk.Load() {
+			return Value{}, ErrInterrompu
+		}
+		if v.HasValue() {
+			return Value{}, fmt.Errorf("QUE FAIRE DE %s", v.String())
+		}
+		d := data[ev.pos]
+		if startsWithPrimCommand(i, data[ev.pos:]) || d.Kind == DGroup && startsWithPrimCommand(i, d.List) {
+			if err := ev.statement(); err != nil {
+				return Value{}, err
+			}
+			continue
+		}
+		var err error
+		if v, err = ev.expr(0); err != nil {
+			return Value{}, err
+		}
+	}
+	return v, nil
+}
+
 func (i *Interp) evalCode(data []Datum, group bool) (Value, error) {
 	if len(data) == 0 {
 		return None, nil

@@ -77,7 +77,7 @@ func (i *Interp) registerTemps() {
 			return Value{}, nAimePas(a[0])
 		}
 		t0 := time.Now()
-		if _, err := in.evalCode(a[0].List, false); err != nil {
+		if _, err := in.evalCodeValeur(a[0].List); err != nil {
 			return Value{}, err
 		}
 		return intResultFromInt64(time.Since(t0).Milliseconds()), nil

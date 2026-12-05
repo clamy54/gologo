@@ -636,7 +636,7 @@ func (i *Interp) registerOperations() {
 		if a[0].Kind != KList {
 			return Value{}, nAimePas(a[0])
 		}
-		v, err := in.evalCode(a[0].List, false)
+		v, err := in.evalCodeValeur(a[0].List)
 		if err != nil {
 			return Value{}, err
 		}

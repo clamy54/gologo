@@ -194,7 +194,8 @@ func pathTo(nodes []searchNode, k int) Value {
 // limite). goal (si non nil) arrete au premier etat qui le verifie, depart
 // compris : rend son rang, ou -1
 func (i *Interp) bfs(start Value, succ []Datum, maxDist int64, goal []Datum) ([]searchNode, int, error) {
-	i.explores = 0
+	vus := 0 // local : une recherche lancee par un gabarit ne fausse pas le compte
+	defer func() { i.explores = vus }()
 	k0, err := keyOf(start)
 	if err != nil {
 		return nil, -1, err
@@ -206,7 +207,7 @@ func (i *Interp) bfs(start Value, succ []Datum, maxDist int64, goal []Datum) ([]
 			return nil, -1, ErrInterrompu
 		}
 		n := nodes[head]
-		i.explores++
+		vus++
 		if goal != nil {
 			ok, err := i.predicate(goal, n.v)
 			if err != nil {
@@ -307,7 +308,8 @@ func (i *Interp) estimation(tmpl []Datum, v Value) (int64, error) {
 // jamais donne encore le meilleur chemin. rend [cout chemin], ou la liste vide.
 // in.explores compte les etats examines
 func (i *Interp) cheminCout(start Value, succ, goal, estime []Datum) (Value, error) {
-	i.explores = 0
+	vus := 0
+	defer func() { i.explores = vus }()
 	k0, err := keyOf(start)
 	if err != nil {
 		return Value{}, err
@@ -338,7 +340,7 @@ func (i *Interp) cheminCout(start Value, succ, goal, estime []Datum) (Value, err
 			continue // deja traite, ou une entree perimee
 		}
 		done[n] = true
-		i.explores++
+		vus++
 		ok, err := i.predicate(goal, nodes[n].v)
 		if err != nil {
 			return Value{}, err

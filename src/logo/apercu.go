@@ -1,6 +1,7 @@
 package logo
 
 import (
+	"math/big"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -50,6 +51,8 @@ func apercu(v Value) string {
 		w.liste(v.List, 0, "[", "]")
 	case KArray:
 		w.tableau(v.Arr, 0)
+	case KInt:
+		w.ecris(texteEntier(v.Int))
 	default:
 		w.ecris(v.String())
 	}
@@ -90,6 +93,10 @@ func (w *apercuW) datum(d Datum, depth int) {
 			w.ecris("@" + strconv.Itoa(d.Origin))
 		}
 	default:
+		if d.Kind == DNumber && d.Big != nil {
+			w.ecris(texteEntier(d.Big))
+			return
+		}
 		w.ecris(d.str(depth))
 	}
 }
@@ -120,6 +127,8 @@ func (w *apercuW) tableau(a *Array, depth int) {
 					return
 				}
 			}
+		case KInt:
+			w.ecris(texteEntier(e.Int))
 		default:
 			w.ecris(e.String())
 		}
@@ -143,3 +152,21 @@ func apercuDatum(d Datum) string {
 
 // "N'AIME PAS" avec l'apercu de la valeur
 func nAimePas(v Value) *badData { return &badData{apercu(v)} }
+
+// au-dela, ecrire l'entier en decimal coute trop pour un apercu : on ne garde
+// que ses derniers chiffres, exacts et rapides a obtenir
+const maxBitsApercu = 1 << 20
+
+var dixPuissance40 = new(big.Int).Exp(big.NewInt(10), big.NewInt(40), nil)
+
+func texteEntier(b *big.Int) string {
+	if b.BitLen() <= maxBitsApercu {
+		return b.String()
+	}
+	r := new(big.Int).Rem(new(big.Int).Abs(b), dixPuissance40).String()
+	signe := ""
+	if b.Sign() < 0 {
+		signe = "-"
+	}
+	return signe + "..." + strings.Repeat("0", 40-len(r)) + r
+}

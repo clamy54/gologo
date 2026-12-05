@@ -113,3 +113,19 @@ func TestTraduitChronometre(t *testing.T) {
 		t.Errorf("retour  %q\nattendu %q", got, c[0])
 	}
 }
+
+// une proc utilisateur qui rend une valeur, en derniere instruction
+func TestChronometreOperation(t *testing.T) {
+	s := newSession(t)
+	s.ok(`POUR CALCUL RENDS 7 FIN POUR P AV 1 FIN`)
+	s.want(`ECRIS ( CHRONOMETRE [ CALCUL ] ) < 1000 ECRIS ( CHRONOMETRE [ P CALCUL ] ) < 1000`, "VRAI\nVRAI\n")
+	s.want(`MONTRE EXECRESULTAT [ CALCUL ] MONTRE EXECRESULTAT [ CALCUL + 1 ] MONTRE EXECRESULTAT [ P CALCUL ] MONTRE EXECRESULTAT [ P ]`, "[7]\n[8]\n[7]\n[]\n")
+	s.want(`MONTRE EXECRESULTAT [ ( AV 1 TD 2 ) 5 ] MONTRE EXECRESULTAT [ ] MONTRE EXECRESULTAT [ 3 + 4 ]`, "[5]\n[]\n[7]\n")
+	// une valeur suivie d'autres instructions reste une erreur
+	s.want(`MONTRE EXECRESULTAT [ CALCUL P ]`, "ERR:QUE FAIRE DE 7")
+	s.want(`ECRIS CHRONOMETRE [ CALCUL P ]`, "ERR:QUE FAIRE DE 7")
+	s.want(`MONTRE EXECRESULTAT [ 3 4 ]`, "ERR:QUE FAIRE DE 3")
+	// recursion profonde dans le bloc
+	s.ok(`POUR R :N SI :N = 0 [ STOP ] R :N - 1 FIN`)
+	s.want(`ECRIS ( CHRONOMETRE [ R 100000 ] ) >= 0`, "VRAI\n")
+}

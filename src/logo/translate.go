@@ -426,11 +426,18 @@ func (tr *translator) markCodeLists(k, to int, fr string) {
 		m, ok = tr.skipExpr(m, to, 0)
 		return ok
 	}
+	// liste ecrite : du code ; sinon (:VAR, operation) on passe l'argument
+	codeOuExpr := func() bool {
+		if _, ok := tr.listAt(m, to); ok {
+			return codeList()
+		}
+		return expr()
+	}
 	switch fr {
 	case "SCENE", "SIVRAI", "SIFAUX", "EXEC", "EXECRESULTAT", "CHRONOMETRE":
 		codeList()
 	case "TANTQUE": // [condition] [instructions]
-		if codeList() {
+		if codeOuExpr() {
 			codeList()
 		}
 	case "REPETE", "PIEGE", "DEMANDE", "APPLIQUE", "FILTRE", "REDUIS", "TROUVE",
@@ -445,11 +452,11 @@ func (tr *translator) markCodeLists(k, to int, fr string) {
 			codeList()
 		}
 	case "CHEMIN", "CHEMINCOUT": // depart [successeurs] [but]
-		if expr() && codeList() {
+		if expr() && codeOuExpr() {
 			codeList()
 		}
 	case "CHEMINESTIME": // depart [successeurs] [but] [estimation]
-		if expr() && codeList() && codeList() {
+		if expr() && codeOuExpr() && codeOuExpr() {
 			codeList()
 		}
 	case "MEMORISE": // nom cle [expr]
