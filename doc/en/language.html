@@ -1133,6 +1133,41 @@
     <code>MDITEM</code> / <code>MDSETITEM</code>.
   </div>
 
+  <h3 id="vectors">Computing with points: VADD, VSUB, VMUL</h3>
+
+  <p>A point of the plane is often written as a list of two numbers,
+  <code>[ x y ]</code>, and a grid cell as <code>[ row column ]</code>. The
+  <code>+</code> sign does not add two lists: <code>[ 1 2 ] + [ 3 4 ]</code> gives an
+  error. <code>VADD</code>, <code>VSUB</code> and <code>VMUL</code> compute item by
+  item, on lists of any length: two numbers for the plane, three for a point in
+  space, and so on.</p>
+
+  <pre><code><span class="kw">SHOW</span> <span class="kw">VADD</span> [ <span class="num">1</span> <span class="num">2</span> ] [ <span class="num">3</span> <span class="num">4</span> ]     <span class="cmt">; → [4 6]</span>
+<span class="kw">SHOW</span> <span class="kw">VSUB</span> [ <span class="num">5</span> <span class="num">7</span> ] [ <span class="num">1</span> <span class="num">2</span> ]     <span class="cmt">; → [4 5]: the move from [ 1 2 ] to [ 5 7 ]</span>
+<span class="kw">SHOW</span> <span class="kw">VMUL</span> <span class="num">3</span> [ <span class="num">1</span> <span class="num">-2</span> ]          <span class="cmt">; → [3 -6]</span>
+<span class="kw">SHOW</span> ( <span class="kw">VADD</span> [ <span class="num">1</span> <span class="num">0</span> <span class="num">0</span> ] [ <span class="num">0</span> <span class="num">2</span> <span class="num">0</span> ] [ <span class="num">0</span> <span class="num">0</span> <span class="num">3</span> ] )   <span class="cmt">; → [1 2 3]</span></code></pre>
+
+  <p>In parentheses, <code>VADD</code> adds as many lists as you like, as
+  <code>SUM</code> does. <code>VMUL</code> also takes the list first:
+  <code>VMUL [ 1 -2 ] 3</code>. Each item is computed as with <code>+</code>,
+  <code>-</code> and <code>*</code>: exact integers, decimals and big numbers. Two
+  lists of different lengths give an error.</p>
+
+  <p>In a grid, moving means adding a direction to the position. With
+  <code>VMUL</code>, you take several steps at once:</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">"POS</span> [ <span class="num">2</span> <span class="num">3</span> ]
+<span class="kw">MAKE</span> <span class="str">"RIGHT</span> [ <span class="num">0</span> <span class="num">1</span> ]
+<span class="kw">SHOW</span> <span class="kw">VADD</span> <span class="var">:POS</span> <span class="var">:RIGHT</span>           <span class="cmt">; → [2 4]</span>
+<span class="kw">SHOW</span> <span class="kw">VADD</span> <span class="var">:POS</span> <span class="kw">VMUL</span> <span class="num">4</span> <span class="var">:RIGHT</span>    <span class="cmt">; → [2 7]</span></code></pre>
+
+  <p>The three of them work together to change the frame of reference. Starting from
+  point A, you go 2 times in the direction from A to B, then 3 times in the direction
+  from A to C:</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">"A</span> [ <span class="num">1</span> <span class="num">1</span> ] <span class="kw">MAKE</span> <span class="str">"B</span> [ <span class="num">4</span> <span class="num">1</span> ] <span class="kw">MAKE</span> <span class="str">"C</span> [ <span class="num">1</span> <span class="num">5</span> ]
+<span class="kw">SHOW</span> <span class="kw">VADD</span> <span class="var">:A</span> <span class="kw">VADD</span> <span class="kw">VMUL</span> <span class="num">2</span> <span class="kw">VSUB</span> <span class="var">:B</span> <span class="var">:A</span> <span class="kw">VMUL</span> <span class="num">3</span> <span class="kw">VSUB</span> <span class="var">:C</span> <span class="var">:A</span>   <span class="cmt">; → [7 13]</span></code></pre>
+
   <!-- ============================================================ -->
   <h2 id="processing">17. Processing data</h2>
 
@@ -1326,6 +1361,70 @@ PRINT SORT [3 1 2] [0 - :?]     ; → 1 2 3, then error: YOU DON'T SAY WHAT TO D
   <code>FIND RANGE 1 :N [ VALID? :? ]</code>: the numbers after the first one found are
   not tried.</p>
 
+  <h3 id="firsttrue">Searching very fast among many numbers: FIRSTTRUE</h3>
+
+  <p><code>FIND</code> tries the numbers one by one. When the condition, once true,
+  stays true for all the following numbers (such as "the square is above 50"),
+  <code>FIRSTTRUE</code> is much faster. It tries the middle number, keeps the half
+  where the answer is, and starts again: this is binary search, the one of the
+  "higher, lower" game. <code>EXPLORED</code> gives the number of tries:</p>
+
+  <pre><code><span class="kw">PRINT</span> <span class="kw">FIRSTTRUE</span> <span class="num">1</span> <span class="num">100</span> [ <span class="var">:?</span> * <span class="var">:?</span> &gt; <span class="num">50</span> ]          <span class="cmt">; → 8, as with FIND</span>
+<span class="kw">PRINT</span> <span class="kw">EXPLORED</span>                                  <span class="cmt">; → 7 tries</span>
+<span class="kw">PRINT</span> <span class="kw">FIRSTTRUE</span> <span class="num">1</span> <span class="num">1000000000</span> [ <span class="var">:?</span> * <span class="var">:?</span> &gt; <span class="num">50</span> ]   <span class="cmt">; → 8</span>
+<span class="kw">PRINT</span> <span class="kw">EXPLORED</span>                                  <span class="cmt">; → 30 tries for a billion numbers</span>
+<span class="kw">SHOW</span> <span class="kw">FIRSTTRUE</span> <span class="num">1</span> <span class="num">5</span> [ <span class="var">:?</span> * <span class="var">:?</span> &gt; <span class="num">50</span> ]             <span class="cmt">; → []  (none fits)</span></code></pre>
+
+  <p>The condition must be <code>FALSE</code> for small numbers, then
+  <code>TRUE</code> and never <code>FALSE</code> again. For a condition that keeps
+  changing, such as "the number is even", keep using <code>FIND</code>.</p>
+
+  <h3 id="editdistance">Words that look alike: EDITDISTANCE</h3>
+
+  <p><code>EDITDISTANCE</code> counts the smallest number of letters to add, remove
+  or replace to go from one word to another. The smaller the number, the more the
+  words look alike; 0 means they are equal.</p>
+
+  <pre><code><span class="kw">PRINT</span> <span class="kw">EDITDISTANCE</span> <span class="str">"HOUSE</span> <span class="str">"HOUSE</span>    <span class="cmt">; → 0</span>
+<span class="kw">PRINT</span> <span class="kw">EDITDISTANCE</span> <span class="str">"HOUSE</span> <span class="str">"MOUSE</span>    <span class="cmt">; → 1  (H becomes M)</span>
+<span class="kw">PRINT</span> <span class="kw">EDITDISTANCE</span> <span class="str">"KITTEN</span> <span class="str">"SITTING</span> <span class="cmt">; → 3</span></code></pre>
+
+  <p>Enough to write a small spelling checker: among the known words, keep the one
+  closest to the misspelt word.</p>
+
+  <pre><code><span class="kw">TO</span> NEAREST <span class="var">:WORD</span> <span class="var">:KNOWN</span>
+  <span class="kw">OUTPUT</span> <span class="kw">FIRST</span> ( <span class="kw">SORT</span> <span class="var">:KNOWN</span> [ <span class="kw">EDITDISTANCE</span> <span class="var">:?</span> <span class="var">:WORD</span> ] )
+<span class="kw">END</span>
+<span class="kw">PRINT</span> NEAREST <span class="str">"HOWSE</span> [ <span class="kw">CAT</span> HORSES HOUSE GARDEN ]   <span class="cmt">; → HOUSE</span></code></pre>
+
+  <h3 id="runningsums">Sums that add up and pieces that slide: RUNNINGSUMS and WINDOWS</h3>
+
+  <p><code>RUNNINGSUMS</code> outputs the sums as they grow: the first number, then
+  the first two added, then the first three, and so on. With a start, in
+  parentheses, the list begins with that start.</p>
+
+  <pre><code><span class="kw">SHOW</span> <span class="kw">RUNNINGSUMS</span> [ <span class="num">3</span> <span class="num">1</span> <span class="num">4</span> <span class="num">1</span> <span class="num">5</span> ]          <span class="cmt">; → [3 4 8 9 14]</span>
+<span class="kw">SHOW</span> ( <span class="kw">RUNNINGSUMS</span> [ <span class="num">3</span> <span class="num">1</span> <span class="num">4</span> <span class="num">1</span> <span class="num">5</span> ] <span class="num">0</span> )    <span class="cmt">; → [0 3 4 8 9 14]</span></code></pre>
+
+  <p>With the start 0, the sum of a piece takes a single subtraction, without adding
+  again: the numbers from place 2 to place 4 give item 5 minus item 2.</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">"C</span> ( <span class="kw">RUNNINGSUMS</span> [ <span class="num">3</span> <span class="num">1</span> <span class="num">4</span> <span class="num">1</span> <span class="num">5</span> ] <span class="num">0</span> )
+<span class="kw">PRINT</span> ( <span class="kw">ITEM</span> <span class="num">5</span> <span class="var">:C</span> ) - <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:C</span>         <span class="cmt">; → 6, that is 1 + 4 + 1</span></code></pre>
+
+  <p><code>WINDOWS</code> cuts a list into pieces of the same size that follow each
+  other, moving one item each time, like a sliding window. A word is cut into pieces
+  of letters.</p>
+
+  <pre><code><span class="kw">SHOW</span> <span class="kw">WINDOWS</span> [ <span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> ] <span class="num">2</span>              <span class="cmt">; → [[1 2] [2 3] [3 4]]</span>
+<span class="kw">SHOW</span> <span class="kw">WINDOWS</span> <span class="str">"HELLO</span> <span class="num">3</span>                   <span class="cmt">; → [HEL ELL LLO]</span></code></pre>
+
+  <p>Use it with <code>MAP</code> or <code>FILTER</code>: the largest sum of three
+  numbers in a row, or the number of times it goes up.</p>
+
+  <pre><code><span class="kw">PRINT</span> <span class="kw">MAX</span> <span class="kw">MAP</span> <span class="kw">WINDOWS</span> [ <span class="num">4</span> <span class="num">8</span> <span class="num">1</span> <span class="num">9</span> <span class="num">2</span> ] <span class="num">3</span> [ <span class="kw">SUM</span> <span class="var">:?</span> ]                  <span class="cmt">; → 18</span>
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="kw">FILTER</span> <span class="kw">WINDOWS</span> [ <span class="num">1</span> <span class="num">3</span> <span class="num">2</span> <span class="num">4</span> <span class="num">5</span> ] <span class="num">2</span> [ ( <span class="kw">FIRST</span> <span class="var">:?</span> ) &lt; <span class="kw">LAST</span> <span class="var">:?</span> ]   <span class="cmt">; → 3</span></code></pre>
+
   <h3>Pairs and combinations: PAIRS and CARTESIAN</h3>
 
   <p><code>PAIRS</code> outputs all the pairs of members taken at two different positions
@@ -1411,6 +1510,36 @@ PRINT SORT [3 1 2] [0 - :?]     ; → 1 2 3, then error: YOU DON'T SAY WHAT TO D
   empties them. To find the first value that comes back:</p>
 
   <pre><code><span class="kw">FOREACH</span> <span class="str">[3</span> <span class="num">1</span> <span class="num">4</span> <span class="num">1</span> <span class="str">5]</span> <span class="str">[IF</span> <span class="kw">INSET?</span> <span class="str">"SEEN</span> <span class="var">:?</span> <span class="str">[PRINT</span> <span class="var">:?</span> <span class="str">BREAK]</span> <span class="kw">SETADD</span> <span class="str">"SEEN</span> <span class="var">:?]</span>   <span class="cmt">; → 1</span></code></pre>
+
+  <h3 id="groups">Groups that grow: JOIN</h3>
+
+  <p><code>COMPONENTS</code> sorts at once places that are all known already. When the
+  links come one by one, and you want to know each time where you stand, use named
+  groups (union-find structure, or <em>Disjoint Set Union</em>).
+  <code>JOIN "FRIENDS "ANNE "BOB</code> puts Anne and Bob in the same group, with all
+  those already joined to them. Groups never split: they can only be merged.</p>
+
+  <pre><code><span class="kw">JOIN</span> <span class="str">"FRIENDS</span> <span class="str">"ANNE</span> <span class="str">"BOB</span>
+<span class="kw">JOIN</span> <span class="str">"FRIENDS</span> <span class="str">"BOB</span> <span class="str">"CLARA</span>
+<span class="kw">JOIN</span> <span class="str">"FRIENDS</span> <span class="str">"DAVID</span> <span class="str">"EMMA</span>
+<span class="kw">SHOW</span> <span class="kw">GROUPS</span> <span class="str">"FRIENDS</span>                     <span class="cmt">; → [[ANNE BOB CLARA] [DAVID EMMA]]</span>
+<span class="kw">PRINT</span> <span class="kw">SAMEGROUP?</span> <span class="str">"FRIENDS</span> <span class="str">"ANNE</span> <span class="str">"CLARA</span>   <span class="cmt">; → TRUE, through Bob</span>
+<span class="kw">PRINT</span> <span class="kw">SAMEGROUP?</span> <span class="str">"FRIENDS</span> <span class="str">"ANNE</span> <span class="str">"EMMA</span>    <span class="cmt">; → FALSE</span>
+<span class="kw">SHOW</span> <span class="kw">GROUPOF</span> <span class="str">"FRIENDS</span> <span class="str">"BOB</span>               <span class="cmt">; → [ANNE BOB CLARA]</span>
+<span class="kw">PRINT</span> <span class="kw">GROUPSIZE</span> <span class="str">"FRIENDS</span> <span class="str">"DAVID</span>          <span class="cmt">; → 2</span>
+<span class="kw">PRINT</span> <span class="kw">GROUPCOUNT</span> <span class="str">"FRIENDS</span>                <span class="cmt">; → 2</span></code></pre>
+
+  <p>Each <code>JOIN</code> that merges two different groups makes
+  <code>GROUPCOUNT</code> go down by 1. To know which link finally joined everything,
+  add the links one by one and stop when only one group is left:</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">"LINKS</span> [ [ A B ] [ C D ] [ A C ] [ B D ] [ D E ] ]
+<span class="kw">JOIN</span> <span class="str">"R</span> <span class="str">"A</span> <span class="str">"A</span> <span class="kw">JOIN</span> <span class="str">"R</span> <span class="str">"E</span> <span class="str">"E</span>
+<span class="kw">FOREACH</span> <span class="var">:LINKS</span> [ <span class="kw">JOIN</span> <span class="str">"R</span> <span class="kw">FIRST</span> <span class="var">:?</span> <span class="kw">LAST</span> <span class="var">:?</span> <span class="kw">IF</span> ( <span class="kw">GROUPCOUNT</span> <span class="str">"R</span> ) = <span class="num">1</span> [ <span class="kw">SHOW</span> <span class="var">:?</span> <span class="kw">BREAK</span> ] ]
+<span class="cmt">; → [D E]</span></code></pre>
+
+  <p>Like sets, groups stay after <code>CLEARTEXT</code> and are cleared by
+  <code>RESET</code>; <code>CLEARGROUPS "FRIENDS</code> forgets them.</p>
 
   <h3>Grids</h3>
 
@@ -1507,6 +1636,19 @@ PRINT SORT [3 1 2] [0 - :?]     ; → 1 2 3, then error: YOU DON'T SAY WHAT TO D
   <pre><code><span class="kw">SHOW</span> <span class="kw">REACHABLE</span> <span class="str">"BEDROOM</span> <span class="str">[GPROP</span> <span class="str">"DOORS</span> <span class="var">:?]</span>
 <span class="cmt">; → [[BEDROOM 0] [HALL 1] [KITCHEN 2] [LIVING 3] [PANTRY 3] [GARDEN 4]]</span></code></pre>
 
+
+  <p>To find the distance of a room quickly, <code>RECORDDISTANCES</code> makes the
+  same walk and stores each distance in a notebook, as <code>PPROP</code> would.
+  Then <code>GPROP</code> gives it at once; a room you cannot reach gives the empty
+  list. The notebook is not emptied first: its other properties stay. In
+  parentheses, a last number limits the steps, as for <code>REACHABLE</code>:</p>
+
+  <pre><code><span class="kw">RECORDDISTANCES</span> <span class="str">"FAR</span> <span class="str">"BEDROOM</span> [ <span class="kw">GPROP</span> <span class="str">"DOORS</span> <span class="var">:?</span> ]
+<span class="kw">PRINT</span> <span class="kw">GPROP</span> <span class="str">"FAR</span> <span class="str">"KITCHEN</span>     <span class="cmt">; → 2</span>
+<span class="kw">PRINT</span> <span class="kw">GPROP</span> <span class="str">"FAR</span> <span class="str">"GARDEN</span>      <span class="cmt">; → 4</span>
+<span class="kw">SHOW</span> <span class="kw">GPROP</span> <span class="str">"FAR</span> <span class="str">"ATTIC</span>        <span class="cmt">; → []  (no attic)</span>
+( <span class="kw">RECORDDISTANCES</span> <span class="str">"NEAR</span> <span class="str">"BEDROOM</span> [ <span class="kw">GPROP</span> <span class="str">"DOORS</span> <span class="var">:?</span> ] <span class="num">1</span> )
+<span class="kw">SHOW</span> <span class="kw">PLIST</span> <span class="str">"NEAR</span>              <span class="cmt">; → [BEDROOM 0 HALL 1]</span></code></pre>
   <p>In a grid, a step is a position, and the places you can go to are the
   neighbouring cells that are not walls. The <code>FREE</code> procedure computes them;
   <code>PATH</code> then finds the way out of the maze. On the picture, S is the start
@@ -1523,6 +1665,13 @@ PRINT SORT [3 1 2] [0 - :?]     ; → 1 2 3, then error: YOU DON'T SAY WHAT TO D
 <span class="kw">PRINT</span> <span class="str">(COUNT</span> <span class="var">:C)</span> - <span class="num">1</span>       <span class="cmt">; → 4 steps</span>
 <span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="kw">REACHABLE</span> <span class="str">[2</span> <span class="str">2]</span> <span class="str">[FREE</span> <span class="var">:?]</span>   <span class="cmt">; → 8 cells you can get to</span></code></pre>
 
+
+  <p>In a grid, <code>RECORDDISTANCES</code> records positions: <code>GPROP</code>
+  finds the distance of a cell from its position.</p>
+
+  <pre><code><span class="kw">RECORDDISTANCES</span> <span class="str">"D</span> [ <span class="num">2</span> <span class="num">2</span> ] [ FREE <span class="var">:?</span> ]
+<span class="kw">PRINT</span> <span class="kw">GPROP</span> <span class="str">"D</span> [ <span class="num">4</span> <span class="num">4</span> ]    <span class="cmt">; → 4 steps to the exit</span>
+<span class="kw">PRINT</span> <span class="kw">GPROP</span> <span class="str">"D</span> [ <span class="num">4</span> <span class="num">2</span> ]    <span class="cmt">; → 2</span></code></pre>
   <h3>When steps have a cost: CHEAPESTPATH</h3>
 
   <p>Sometimes the steps do not all have the same length: one road is slower than
@@ -1670,6 +1819,78 @@ DRAWPATH <span class="var">:R</span>
   With <code>[ 2 * GUESS :? ]</code>, the estimate overshoots: only 120 cells are
   examined, and the path still has 37 steps here, but this is no longer guaranteed
   (see the roads example above).</p>
+
+  <h3 id="components">Linked groups: COMPONENTS</h3>
+
+  <p>Islands are linked by bridges. Which ones can you reach from each other?
+  <code>COMPONENTS</code> sorts the places into groups: in a group, you can go from
+  each one to each other, directly or through others. As for
+  <code>REACHABLE</code>, you write in brackets where you can go from
+  <code>:?</code>; a bridge counts both ways.</p>
+
+  <pre><code><span class="kw">PPROP</span> <span class="str">"BRIDGES</span> <span class="str">"A</span> [ B ]
+<span class="kw">PPROP</span> <span class="str">"BRIDGES</span> <span class="str">"B</span> [ C ]
+<span class="kw">PPROP</span> <span class="str">"BRIDGES</span> <span class="str">"D</span> [ E ]
+<span class="kw">SHOW</span> <span class="kw">COMPONENTS</span> [ A B C D E F ] [ <span class="kw">GPROP</span> <span class="str">"BRIDGES</span> <span class="var">:?</span> ]   <span class="cmt">; → [[A B C] [D E] [F]]</span>
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="kw">COMPONENTS</span> [ A B C D E F ] [ <span class="kw">GPROP</span> <span class="str">"BRIDGES</span> <span class="var">:?</span> ]   <span class="cmt">; → 3 groups</span></code></pre>
+
+  <p>In a grid, neighboring cells with the same letter make a group. To count the
+  islands of <code>X</code> on a map:</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">"SEA</span> { { X X . . } { . . . X } { X . X X } }
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="kw">COMPONENTS</span> <span class="kw">POSITIONS</span> <span class="str">"X</span> <span class="var">:SEA</span> [ <span class="kw">FILTER</span> <span class="kw">NEIGHBORS</span> <span class="var">:?</span> <span class="var">:SEA</span> [ ( <span class="kw">MDITEM</span> <span class="var">:?</span> <span class="var">:SEA</span> ) = <span class="str">"X</span> ] ]
+<span class="cmt">; → 3 islands</span></code></pre>
+
+  <h3 id="spanningtree">Connecting everything for the least cost: SPANNINGTREE</h3>
+
+  <p>Four villages must be connected by cables, and the price of each possible cable
+  is known, written <code>[ a b price ]</code>. <code>SPANNINGTREE</code> picks the
+  ones that connect all the villages for the lowest total price, and outputs
+  <code>[ total [ cables kept ] ]</code>:</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">"CABLES</span> [ [ A B <span class="num">4</span> ] [ B C <span class="num">1</span> ] [ A C <span class="num">2</span> ] [ C D <span class="num">7</span> ] [ B D <span class="num">5</span> ] ]
+<span class="kw">SHOW</span> <span class="kw">SPANNINGTREE</span> <span class="var">:CABLES</span>   <span class="cmt">; → [8 [[B C 1] [A C 2] [B D 5]]]</span></code></pre>
+
+  <p>It takes the cables from the cheapest to the most expensive (Kruskal's method)
+  and keeps each one that connects something new: B-C, then A-C. A-B is no longer
+  needed, since A and B are already connected through C. Then B-D, and C-D is no
+  longer needed.</p>
+
+  <h3 id="toposort">Putting things in order: TOPOSORT</h3>
+
+  <p>In the morning, you wake up before taking a shower and having breakfast, and
+  you get dressed before leaving. The <code>NEXT</code> notebook tells what must
+  follow each step. <code>TOPOSORT</code> finds an order where each step comes before
+  the ones that must follow it; when several are possible, the first one in the list
+  goes first:</p>
+
+  <pre><code><span class="kw">PPROP</span> <span class="str">"NEXT</span> <span class="str">"WAKE</span> [ SHOWER BREAKFAST ]
+<span class="kw">PPROP</span> <span class="str">"NEXT</span> <span class="str">"SHOWER</span> [ DRESS ]
+<span class="kw">PPROP</span> <span class="str">"NEXT</span> <span class="str">"DRESS</span> [ LEAVE ]
+<span class="kw">PPROP</span> <span class="str">"NEXT</span> <span class="str">"BREAKFAST</span> [ LEAVE ]
+<span class="kw">SHOW</span> <span class="kw">TOPOSORT</span> [ LEAVE DRESS BREAKFAST SHOWER WAKE ] [ <span class="kw">GPROP</span> <span class="str">"NEXT</span> <span class="var">:?</span> ]
+<span class="cmt">; → [WAKE BREAKFAST SHOWER DRESS LEAVE]</span></code></pre>
+
+  <p>If the links go round in a circle (A before B, and B before A), no order is
+  possible: <code>TOPOSORT</code> reports it with an error.</p>
+
+  <h3 id="alldistances">All the distances at once: ALLDISTANCES</h3>
+
+  <p><code>CHEAPESTPATH</code> looks for one trip at a time. When you need many
+  distances, <code>ALLDISTANCES</code> computes them all at once (Floyd-Warshall
+  method) and stores them in a notebook: <code>GPROP</code> then gives the distance
+  of a pair <code>[ start end ]</code>. With the roads of
+  <code>CHEAPESTPATH</code>:</p>
+
+  <pre><code><span class="kw">ALLDISTANCES</span> <span class="str">"TRIPS</span> [ A B C D ] [ <span class="kw">GPROP</span> <span class="str">"ROADS</span> <span class="var">:?</span> ]
+<span class="kw">PRINT</span> <span class="kw">GPROP</span> <span class="str">"TRIPS</span> [ A D ]    <span class="cmt">; → 6, as with CHEAPESTPATH</span>
+<span class="kw">PRINT</span> <span class="kw">GPROP</span> <span class="str">"TRIPS</span> [ A B ]    <span class="cmt">; → 3, through C</span>
+<span class="kw">PRINT</span> <span class="kw">GPROP</span> <span class="str">"TRIPS</span> [ C D ]    <span class="cmt">; → 4</span>
+<span class="kw">SHOW</span> <span class="kw">GPROP</span> <span class="str">"TRIPS</span> [ D A ]     <span class="cmt">; → []  (the roads are one-way)</span></code></pre>
+
+  <p>The costs are integers, and they can be negative, unless a round trip back to its
+  starting point has a negative total cost. The work grows fast with the number of
+  places: it is meant for small graphs, up to 2000 places.</p>
 
   <h3>Integers and bits</h3>
 

@@ -93,6 +93,8 @@ type Interp struct {
 	// de tous les ensembles
 	ensembles              map[string]*ensemble
 	ensElements, ensOctets int
+	// groupes nommes (REUNIS...), par nom ; meme budget que les ensembles
+	groupes map[string]*groupesNommes
 	// etats examines par la derniere recherche de chemin (EXPLORES)
 	explores int
 	// demarrage, origine de MILLISECONDES
@@ -288,6 +290,7 @@ func New(t *turtle.Turtle, out io.Writer) *Interp {
 		musOctave: octaveDefaut, musDuree: dureeDefaut, musTempo: tempoDefaut, musTimbre: timbreDefaut, musVolume: volumeDefaut,
 	}
 	i.ensembles = map[string]*ensemble{}
+	i.groupes = map[string]*groupesNommes{}
 	i.debut = time.Now()
 	i.registerBuiltins()
 	i.registerOperations()
@@ -309,6 +312,10 @@ func New(t *turtle.Turtle, out io.Writer) *Interp {
 	i.registerEnsembles()      // AJOUTEENSEMBLE / DANSENSEMBLE? / ENSEMBLE...
 	i.registerCombinaisons()   // PAIRES / PRODUITCARTESIEN
 	i.registerTemps()          // MILLISECONDES / CHRONOMETRE / TEXTEDUREE / HEURE / DATE
+	i.registerVecteurs()       // VSOMME / VDIFF / VFOIS
+	i.registerAlgorithmes()    // DISTANCEEDITION / PREMIERVRAI
+	i.registerGraphes()        // COMPOSANTES / TRITOPOLOGIQUE / TOUTESDISTANCES / ARBRECOUVRANT
+	i.registerGroupes()        // REUNIS / MEMEGROUPE? / GROUPE / GROUPES / NBGROUPES...
 	i.registerHardwareCompat() // peripheriques d'origine en no-op
 	i.registerLang()           // FRANCAIS / ENGLISH
 	i.registerMultiTurtle()    // FIXETORTUE / TORTUE / NBTORTUES / DEMANDE / DISTORTUE
@@ -318,7 +325,7 @@ func New(t *turtle.Turtle, out io.Writer) *Interp {
 	i.registerData()           // LISFICHIER / ENTIERS (donnees deja decoupees)
 	i.registerIntOps()         // PGCD / PPCM / ETBIT / OUBIT / NONBIT / DECALE
 	i.registerCollections()    // REGROUPE / FREQUENCES / MEMORISE / VIDEMEMO
-	i.registerGrids()          // VOISINS / VOISINAGE / ACCESSIBLES / CHEMIN / CHEMINCOUT / CHEMINESTIME
+	i.registerGrids()          // VOISINS / VOISINAGE / ACCESSIBLES / NOTEDISTANCES / CHEMIN...
 	i.registerEnglishAliases() // alias anglais (lus depuis helpData)
 	i.registerXLogoAliases()   // alias XLogo (noms longs francophones) ; n'ecrase rien
 	i.registerFMSLogoAliases() // alias FMSLogo (noms anglais Windows) ; n'ecrase rien
@@ -503,6 +510,7 @@ func (i *Interp) resetAll() {
 	i.plists = map[string]*propList{}
 	i.memos = map[string]map[string]memoEntry{}
 	i.ensembles = map[string]*ensemble{}
+	i.groupes = map[string]*groupesNommes{}
 	i.ensElements, i.ensOctets = 0, 0
 	i.explores = 0
 	i.dropBufs()

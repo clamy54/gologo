@@ -766,6 +766,34 @@ PRINT COUNT FILTER CARTESIAN RANGE 1 6 2 [ ( SUM :? ) = 7 ]
       <div class="cmd-aliases">See also: <a href="#cmd-pairs">PAIRS</a> <a href="#cmd-filter">FILTER</a> <a href="#cmd-range">RANGE</a></div>
     </div>
   </div>
+  <div class="cmd-entry" id="cmd-runningsums">
+    <div class="cmd-header"><span class="cmd-name">RUNNINGSUMS</span> <span class="cmd-params">list</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: CUMULS</div>
+      <p>Outputs the running sums of the list: the first number, then the sum of the first two, then of the first three, and so on. RUNNINGSUMS [ 3 1 4 1 5 ] outputs [ 3 4 8 9 14 ]. In parentheses, ( RUNNINGSUMS list start ) begins with start: with 0, you get [ 0 3 4 8 9 14 ]. This form gives at once the sum of any piece of the list, with a mere subtraction: the sum of members 2 to 4 is ( ITEM 5 :C ) - ITEM 2 :C, that is 9 - 3 = 6, as in the last example (prefix sums technique). Each sum is computed as with +: exact integers, decimals, big numbers. With an array, outputs an array. gologo extension.</p>
+      <div class="cmd-example"><pre><code>SHOW RUNNINGSUMS [ 3 1 4 1 5 ]
+  -&gt; [3 4 8 9 14]
+SHOW ( RUNNINGSUMS [ 3 1 4 1 5 ] 0 )
+  -&gt; [0 3 4 8 9 14]
+MAKE &#34;C ( RUNNINGSUMS [ 3 1 4 1 5 ] 0 ) PRINT ( ITEM 5 :C ) - ITEM 2 :C
+  -&gt; 6</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-sum">SUM</a> <a href="#cmd-reduce">REDUCE</a> <a href="#cmd-windows">WINDOWS</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-windows">
+    <div class="cmd-header"><span class="cmd-name">WINDOWS</span> <span class="cmd-params">list n</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: FENETRES</div>
+      <p>Outputs all the pieces of n members that follow each other in the list, moving one member at a time, like a window sliding over the list. WINDOWS [ 1 2 3 4 ] 2 outputs [ [ 1 2 ] [ 2 3 ] [ 3 4 ] ]. With a word, outputs the pieces of n letters. The empty list if the list has fewer than n members. With MAP, you compute something on each window: the last example sums each group of 3 numbers that follow each other. Not to be confused with WINDOW, which sets the turtle screen. gologo extension.</p>
+      <div class="cmd-example"><pre><code>SHOW WINDOWS [ 1 2 3 4 ] 2
+  -&gt; [[1 2] [2 3] [3 4]]
+SHOW WINDOWS &#34;HELLO 3
+  -&gt; [HEL ELL LLO]
+SHOW MAP WINDOWS [ 4 8 1 9 2 ] 3 [ SUM :? ]
+  -&gt; [13 18 12]</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-runningsums">RUNNINGSUMS</a> <a href="#cmd-slice">SLICE</a> <a href="#cmd-pairs">PAIRS</a></div>
+    </div>
+  </div>
   <div class="cmd-entry" id="cmd-fput">
     <div class="cmd-header"><span class="cmd-name">FPUT</span> <span class="cmd-params">obj list</span><span class="cmd-kind">operation</span></div>
     <div class="cmd-body">
@@ -1069,6 +1097,20 @@ PRINT ( SLICE &#34;BONJOUR 7 1 -1 )
       <div class="cmd-aliases">See also: <a href="#cmd-item">ITEM</a> <a href="#cmd-first">FIRST</a> <a href="#cmd-last">LAST</a> <a href="#cmd-split">SPLIT</a></div>
     </div>
   </div>
+  <div class="cmd-entry" id="cmd-editdistance">
+    <div class="cmd-header"><span class="cmd-name">EDITDISTANCE</span> <span class="cmd-params">a b</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: DISTANCEEDITION</div>
+      <p>Counts the smallest number of letters to add, remove or replace to go from word a to word b (Levenshtein distance). EDITDISTANCE &#34;KITTEN &#34;SITTING outputs 3: K becomes S, E becomes I, then G is added. 0 means the two words are equal; as for =, an upper case letter and a lower case letter count the same. With two lists, counts the members instead of the letters: the last example removes one word. Handy for a spelling checker: the dictionary word closest to a misspelt word is the one with the smallest distance. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PRINT EDITDISTANCE &#34;KITTEN &#34;SITTING
+  -&gt; 3
+PRINT EDITDISTANCE &#34;HOUSE &#34;HOUSES
+  -&gt; 1
+PRINT EDITDISTANCE [ THE LITTLE CAT ] [ THE CAT ]
+  -&gt; 1</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-substring?">SUBSTRING?</a> <a href="#cmd-position">POSITION</a> <a href="#cmd-member?">MEMBER?</a></div>
+    </div>
+  </div>
 
   <h2 id="tableaux">Arrays, stacks and queues</h2>
   <div class="cmd-entry" id="cmd-array">
@@ -1319,6 +1361,88 @@ PRINT INSET? &#34;VUS [ 3 2 ]
       <div class="cmd-aliases">See also: <a href="#cmd-setadd">SETADD</a> <a href="#cmd-clearmemo">CLEARMEMO</a></div>
     </div>
   </div>
+  <div class="cmd-entry" id="cmd-join">
+    <div class="cmd-header"><span class="cmd-name">JOIN</span> <span class="cmd-params">name a b</span><span class="cmd-kind">command</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: REUNIS</div>
+      <p>Puts a and b in the same group, among the groups named nom, together with all those already joined to one or the other (union-find structure, or Disjoint Set Union). The groups named nom are created by the first JOIN. In the example, Anne is a friend of Bob, and Bob of Clara: Anne, Bob and Clara make a group, David and Emma another one. Groups never split, they can only be merged. Handy to follow, step by step, who is joined to whom: friends, islands linked by bridges, cells of a grid. JOIN &#34;nom a a adds a alone in its group. Values are compared as in sets: case does not matter, numbers by their value, lists member by member. Like sets, groups stay after CLEARTEXT and are cleared by RESET. gologo extension.</p>
+      <div class="cmd-example"><pre><code>JOIN &#34;FRIENDS &#34;ANNE &#34;BOB JOIN &#34;FRIENDS &#34;BOB &#34;CLARA JOIN &#34;FRIENDS &#34;DAVID &#34;EMMA SHOW GROUPS &#34;FRIENDS
+  -&gt; [[ANNE BOB CLARA] [DAVID EMMA]]
+PRINT SAMEGROUP? &#34;FRIENDS &#34;ANNE &#34;CLARA
+  -&gt; TRUE</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-samegroup?">SAMEGROUP?</a> <a href="#cmd-groups">GROUPS</a> <a href="#cmd-groupcount">GROUPCOUNT</a> <a href="#cmd-components">COMPONENTS</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-samegroup?">
+    <div class="cmd-header"><span class="cmd-name">SAMEGROUP?</span> <span class="cmd-params">name a b</span><span class="cmd-kind">predicate</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: MEMEGROUPE? SAMEGROUPP</div>
+      <p>Outputs TRUE if a and b are in the same group, among the groups named nom: joined by JOIN, directly or through others. A value is always in the same group as itself. In the example, Anne and Clara are joined through Bob, but not Anne and Emma. gologo extension.</p>
+      <div class="cmd-example"><pre><code>JOIN &#34;FRIENDS &#34;ANNE &#34;BOB JOIN &#34;FRIENDS &#34;BOB &#34;CLARA JOIN &#34;FRIENDS &#34;DAVID &#34;EMMA PRINT SAMEGROUP? &#34;FRIENDS &#34;ANNE &#34;CLARA
+  -&gt; TRUE
+PRINT SAMEGROUP? &#34;FRIENDS &#34;ANNE &#34;EMMA
+  -&gt; FALSE</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-join">JOIN</a> <a href="#cmd-groupof">GROUPOF</a> <a href="#cmd-inset?">INSET?</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-groupof">
+    <div class="cmd-header"><span class="cmd-name">GROUPOF</span> <span class="cmd-params">name a</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: GROUPE</div>
+      <p>Outputs the list of the members of a&#39;s group, among the groups named nom, in the order they came in. A value never joined is alone in its group: GROUPOF then outputs [ a ], as for Zoe in the example. gologo extension.</p>
+      <div class="cmd-example"><pre><code>JOIN &#34;FRIENDS &#34;ANNE &#34;BOB JOIN &#34;FRIENDS &#34;BOB &#34;CLARA JOIN &#34;FRIENDS &#34;DAVID &#34;EMMA SHOW GROUPOF &#34;FRIENDS &#34;BOB
+  -&gt; [ANNE BOB CLARA]
+SHOW GROUPOF &#34;FRIENDS &#34;ZOE
+  -&gt; [ZOE]</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-join">JOIN</a> <a href="#cmd-groupsize">GROUPSIZE</a> <a href="#cmd-groups">GROUPS</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-groupsize">
+    <div class="cmd-header"><span class="cmd-name">GROUPSIZE</span> <span class="cmd-params">name a</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: TAILLEGROUPE</div>
+      <p>Outputs the number of members of a&#39;s group, among the groups named nom: 1 if a was never joined. The answer is immediate, even for a very big group. gologo extension.</p>
+      <div class="cmd-example"><pre><code>JOIN &#34;FRIENDS &#34;ANNE &#34;BOB JOIN &#34;FRIENDS &#34;BOB &#34;CLARA JOIN &#34;FRIENDS &#34;DAVID &#34;EMMA PRINT GROUPSIZE &#34;FRIENDS &#34;BOB
+  -&gt; 3
+PRINT GROUPSIZE &#34;FRIENDS &#34;ZOE
+  -&gt; 1</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-groupof">GROUPOF</a> <a href="#cmd-join">JOIN</a> <a href="#cmd-groupcount">GROUPCOUNT</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-groups">
+    <div class="cmd-header"><span class="cmd-name">GROUPS</span> <span class="cmd-params">name</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: GROUPES</div>
+      <p>Outputs all the groups named nom: a list of groups, each one the list of its members in the order they came in. The groups are in the order of their first member. The empty list if there is no group with this name. gologo extension.</p>
+      <div class="cmd-example"><pre><code>JOIN &#34;FRIENDS &#34;ANNE &#34;BOB JOIN &#34;FRIENDS &#34;BOB &#34;CLARA JOIN &#34;FRIENDS &#34;DAVID &#34;EMMA SHOW GROUPS &#34;FRIENDS
+  -&gt; [[ANNE BOB CLARA] [DAVID EMMA]]
+PRINT COUNT GROUPS &#34;FRIENDS
+  -&gt; 2</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-join">JOIN</a> <a href="#cmd-groupof">GROUPOF</a> <a href="#cmd-groupcount">GROUPCOUNT</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-groupcount">
+    <div class="cmd-header"><span class="cmd-name">GROUPCOUNT</span> <span class="cmd-params">name</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: NBGROUPES</div>
+      <p>Outputs the number of groups named nom. Each JOIN that merges two different groups makes it go down by 1: when it is 1, everybody is joined, as at the end of the example. gologo extension.</p>
+      <div class="cmd-example"><pre><code>JOIN &#34;FRIENDS &#34;ANNE &#34;BOB JOIN &#34;FRIENDS &#34;BOB &#34;CLARA JOIN &#34;FRIENDS &#34;DAVID &#34;EMMA PRINT GROUPCOUNT &#34;FRIENDS
+  -&gt; 2
+JOIN &#34;FRIENDS &#34;CLARA &#34;DAVID PRINT GROUPCOUNT &#34;FRIENDS
+  -&gt; 1</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-join">JOIN</a> <a href="#cmd-groups">GROUPS</a> <a href="#cmd-cleargroups">CLEARGROUPS</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-cleargroups">
+    <div class="cmd-header"><span class="cmd-name">CLEARGROUPS</span> <span class="cmd-params">name</span><span class="cmd-kind">command</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: VIDEGROUPES</div>
+      <p>Forgets all the groups named nom. No effect if there are none. gologo extension.</p>
+      <div class="cmd-example"><pre><code>JOIN &#34;FRIENDS &#34;ANNE &#34;BOB JOIN &#34;FRIENDS &#34;BOB &#34;CLARA JOIN &#34;FRIENDS &#34;DAVID &#34;EMMA CLEARGROUPS &#34;FRIENDS PRINT GROUPCOUNT &#34;FRIENDS
+  -&gt; 0</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-join">JOIN</a> <a href="#cmd-clearset">CLEARSET</a></div>
+    </div>
+  </div>
 
   <h2 id="grilles">Grids and paths</h2>
   <div class="cmd-entry" id="cmd-positions">
@@ -1386,7 +1510,23 @@ PRINT COUNT REACHABLE &#34;PANTRY [ GPROP &#34;DOORS :? ]
   -&gt; 6
 SHOW ( REACHABLE &#34;BEDROOM [ GPROP &#34;DOORS :? ] 2 )
   -&gt; [[BEDROOM 0] [HALL 1] [KITCHEN 2]]</code></pre></div>
-      <div class="cmd-aliases">See also: <a href="#cmd-path">PATH</a> <a href="#cmd-neighbors">NEIGHBORS</a></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-path">PATH</a> <a href="#cmd-neighbors">NEIGHBORS</a> <a href="#cmd-recorddistances">RECORDDISTANCES</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-recorddistances">
+    <div class="cmd-header"><span class="cmd-name">RECORDDISTANCES</span> <span class="cmd-params">carnet start [successors]</span><span class="cmd-kind">command</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: NOTEDISTANCES</div>
+      <p>Makes the same search as REACHABLE and stores the distance of each place reached in the notebook: for each place, it is like PPROP &#34;notebook place distance. Then GPROP &#34;notebook place gives the distance of a place at once, and the empty list [ ] for a place you cannot reach. The notebook is not emptied first: its other properties stay. A place can be a word, a number or a position [ row column ] in a grid. The examples use the house of PATH again. The first one fills the DOORS notebook. The second one records in the FAR notebook the distance of each room from the bedroom, then finds the kitchen&#39;s: 2. In parentheses, (RECORDDISTANCES &#34;notebook start [successors] n) goes no further than n steps: the third example only records the bedroom and the hall. The last one records the distances of the cells of a grid with 3 rows and 3 columns from the corner [ 1 1 ]: the opposite corner is 4 steps away. Like the other searches, it updates EXPLORED. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PPROP &#34;DOORS &#34;BEDROOM [ HALL ] PPROP &#34;DOORS &#34;HALL [ BEDROOM KITCHEN ] PPROP &#34;DOORS &#34;KITCHEN [ HALL LIVING PANTRY ] PPROP &#34;DOORS &#34;PANTRY [ KITCHEN ] PPROP &#34;DOORS &#34;LIVING [ KITCHEN GARDEN ] PPROP &#34;DOORS &#34;GARDEN [ LIVING ] PRINT GPROP &#34;DOORS &#34;KITCHEN
+  -&gt; HALL LIVING PANTRY
+RECORDDISTANCES &#34;FAR &#34;BEDROOM [ GPROP &#34;DOORS :? ] PRINT GPROP &#34;FAR &#34;KITCHEN
+  -&gt; 2
+( RECORDDISTANCES &#34;NEAR &#34;BEDROOM [ GPROP &#34;DOORS :? ] 1 ) SHOW PLIST &#34;NEAR
+  -&gt; [BEDROOM 0 HALL 1]
+RECORDDISTANCES &#34;D [ 1 1 ] [ NEIGHBORS :? [ 3 3 ] ] PRINT GPROP &#34;D [ 3 3 ]
+  -&gt; 4</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-reachable">REACHABLE</a> <a href="#cmd-gprop">GPROP</a> <a href="#cmd-pprop">PPROP</a> <a href="#cmd-alldistances">ALLDISTANCES</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-path">
@@ -1441,11 +1581,64 @@ PRINT FIRST ASTARPATH [ 1 1 ] [ MAP NEIGHBORS :? [ 20 20 ] [ LIST :? 1 ] ] [ :? 
     <div class="cmd-header"><span class="cmd-name">EXPLORED</span><span class="cmd-kind">operation</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: EXPLORES</div>
-      <p>Outputs the number of states looked at by the last search: REACHABLE, PATH, CHEAPESTPATH or ASTARPATH. A state is looked at when the search takes it to check whether it is the goal, then to find its successors. Handy to compare the work of two methods that find the same path, such as CHEAPESTPATH and ASTARPATH. It is 0 before any search and after RESET. gologo extension.</p>
+      <p>Outputs the number of states looked at by the last search: REACHABLE, RECORDDISTANCES, PATH, CHEAPESTPATH or ASTARPATH. After FIRSTTRUE, it is the number of numbers tried. A state is looked at when the search takes it to check whether it is the goal, then to find its successors. Handy to compare the work of two methods that find the same path, such as CHEAPESTPATH and ASTARPATH. It is 0 before any search and after RESET. gologo extension.</p>
       <div class="cmd-example"><pre><code>PRINT COUNT PATH 1 [ LIST :? + 1 :? * 2 ] [ :? = 10 ] PRINT EXPLORED
   -&gt; 5
      10</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-astarpath">ASTARPATH</a> <a href="#cmd-cheapestpath">CHEAPESTPATH</a> <a href="#cmd-path">PATH</a> <a href="#cmd-reachable">REACHABLE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-components">
+    <div class="cmd-header"><span class="cmd-name">COMPONENTS</span> <span class="cmd-params">list [voisins]</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: COMPOSANTES</div>
+      <p>Sorts into groups the places of the list that are linked together, directly or through others. As for REACHABLE, you write in brackets where you can go from the place :?; a link counts both ways. The places reached this way also join the groups, even if they are not in the list. The result is a list of groups, each one a list of places, in the order of the list. In the first example, bridges link islands: A, B and C make a group, D and E another one, and F stays alone. COUNT gives the number of groups. The last example counts the islands of X in a grid: neighboring X cells, without the diagonals, make one island. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PPROP &#34;BRIDGES &#34;A [ B ] PPROP &#34;BRIDGES &#34;B [ C ] PPROP &#34;BRIDGES &#34;D [ E ] SHOW COMPONENTS [ A B C D E F ] [ GPROP &#34;BRIDGES :? ]
+  -&gt; [[A B C] [D E] [F]]
+PRINT COUNT COMPONENTS [ A B C D E F ] [ GPROP &#34;BRIDGES :? ]
+  -&gt; 3
+MAKE &#34;G { { X X . } { . . X } { X . X } } PRINT COUNT COMPONENTS POSITIONS &#34;X :G [ FILTER NEIGHBORS :? :G [ ( MDITEM :? :G ) = &#34;X ] ]
+  -&gt; 3</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-reachable">REACHABLE</a> <a href="#cmd-neighbors">NEIGHBORS</a> <a href="#cmd-spanningtree">SPANNINGTREE</a> <a href="#cmd-join">JOIN</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-spanningtree">
+    <div class="cmd-header"><span class="cmd-name">SPANNINGTREE</span> <span class="cmd-params">liens</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: ARBRECOUVRANT</div>
+      <p>Picks, among the links, the ones that connect all the places for the smallest total cost (Kruskal&#39;s algorithm). Each link is written [ a b cost ] and counts both ways: a cable, a road, a pipe between two places. The result is [ total [ links kept ] ], the links kept from the cheapest to the most expensive. In the example, connecting the towns A, B, C and D costs 8 by keeping B-C, A-C and B-D: the links A-B and C-D are no longer needed. A link that connects nothing new is left aside. If some places cannot be connected to the others, each group is connected on its own. The costs can be integers or decimals, even negative. gologo extension.</p>
+      <div class="cmd-example"><pre><code>SHOW SPANNINGTREE [ [ A B 4 ] [ B C 1 ] [ A C 2 ] [ C D 7 ] [ B D 5 ] ]
+  -&gt; [8 [[B C 1] [A C 2] [B D 5]]]
+PRINT FIRST SPANNINGTREE [ [ A B 4 ] [ B C 1 ] [ A C 2 ] [ C D 7 ] [ B D 5 ] ]
+  -&gt; 8</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-components">COMPONENTS</a> <a href="#cmd-cheapestpath">CHEAPESTPATH</a> <a href="#cmd-sort">SORT</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-toposort">
+    <div class="cmd-header"><span class="cmd-name">TOPOSORT</span> <span class="cmd-params">list [suivants]</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: TRITOPOLOGIQUE</div>
+      <p>Puts tasks in an order where each one comes before the ones that must follow it (topological sort). In brackets, you write what must come after task :?. The tasks reached this way are also in the result, even if they are not in the list. When several tasks are ready at the same time, the first one in the list goes first. In the first example, the NEXT notebook tells what follows each step of the morning, and TOPOSORT puts the steps back in a possible order. The second one only starts from WAKE and finds all the steps. If the links go round in a circle, for example A before B and B before A, no order is possible: this is an error. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PPROP &#34;NEXT &#34;WAKE [ SHOWER BREAKFAST ] PPROP &#34;NEXT &#34;SHOWER [ DRESS ] PPROP &#34;NEXT &#34;DRESS [ LEAVE ] PPROP &#34;NEXT &#34;BREAKFAST [ LEAVE ] SHOW TOPOSORT [ LEAVE DRESS BREAKFAST SHOWER WAKE ] [ GPROP &#34;NEXT :? ]
+  -&gt; [WAKE BREAKFAST SHOWER DRESS LEAVE]
+SHOW TOPOSORT [ WAKE ] [ GPROP &#34;NEXT :? ]
+  -&gt; [WAKE SHOWER BREAKFAST DRESS LEAVE]</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-reachable">REACHABLE</a> <a href="#cmd-sort">SORT</a> <a href="#cmd-components">COMPONENTS</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-alldistances">
+    <div class="cmd-header"><span class="cmd-name">ALLDISTANCES</span> <span class="cmd-params">carnet list [successors]</span><span class="cmd-kind">command</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: TOUTESDISTANCES</div>
+      <p>Computes the shortest distance from each place to each other one (Floyd-Warshall algorithm) and stores it in the notebook: for each pair, it is like PPROP &#34;notebook [ start end ] distance. Then GPROP &#34;notebook [ start end ] gives the distance at once, and the empty list when you cannot go from one to the other. As for CHEAPESTPATH, you write in brackets the pairs [ place cost ] you can go to from :?, with integer costs. Here they can also be negative, but a round trip back to its starting point with a negative total cost is an error. The places reached also take part, even if they are not in the list. The examples use the roads of CHEAPESTPATH again: from A to D, the shortest costs 6 through C and B, from C to D it costs 4, and you cannot go from D to A. The notebook is not emptied first. Handy when you need many distances in a small graph: 2000 places at most. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PPROP &#34;ROADS &#34;A [ [ B 5 ] [ C 2 ] ] PPROP &#34;ROADS &#34;C [ [ B 1 ] [ D 7 ] ] PPROP &#34;ROADS &#34;B [ [ D 3 ] ] PRINT GPROP &#34;ROADS &#34;A
+  -&gt; [B 5] [C 2]
+ALLDISTANCES &#34;DIST [ A B C D ] [ GPROP &#34;ROADS :? ] PRINT GPROP &#34;DIST [ A D ]
+  -&gt; 6
+PRINT GPROP &#34;DIST [ C D ] SHOW GPROP &#34;DIST [ D A ]
+  -&gt; 4
+     []</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-cheapestpath">CHEAPESTPATH</a> <a href="#cmd-recorddistances">RECORDDISTANCES</a> <a href="#cmd-gprop">GPROP</a></div>
     </div>
   </div>
 
@@ -1547,7 +1740,7 @@ PRINT SUM [ 10 20 30 ]
   -&gt; 60
 MAKE &#34;NOTES [ 12 15 9 ] PRINT ( SUM :NOTES ) / COUNT :NOTES
   -&gt; 12</code></pre></div>
-      <div class="cmd-aliases">See also: <a href="#cmd-difference">DIFFERENCE</a> <a href="#cmd-product">PRODUCT</a> <a href="#cmd-quotient">QUOTIENT</a> <a href="#cmd-reduce">REDUCE</a></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-difference">DIFFERENCE</a> <a href="#cmd-product">PRODUCT</a> <a href="#cmd-quotient">QUOTIENT</a> <a href="#cmd-reduce">REDUCE</a> <a href="#cmd-vadd">VADD</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-difference">
@@ -1911,6 +2104,46 @@ PRINT ( OCT 7 3 )
 PRINT ( BIN 5 8 )
   -&gt; 00000101</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-hex">HEX</a> <a href="#cmd-oct">OCT</a> <a href="#cmd-tobase">TOBASE</a> <a href="#cmd-frombase">FROMBASE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-vadd">
+    <div class="cmd-header"><span class="cmd-name">VADD</span> <span class="cmd-params">list1 list2</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: VSOMME</div>
+      <p>Adds two lists of numbers item by item: VADD [ 1 2 ] [ 3 4 ] outputs [ 4 6 ]. Handy to move a point [ x y ] or a position [ row column ] in a grid: in the last example, adding [ -1 0 ] moves up one row. The lists can have any length, 3 for a point in space for example, but all the same one. In parentheses, adds as many lists as you like, as SUM does. Each item is computed as with +: exact integers, decimals and big numbers. gologo extension.</p>
+      <div class="cmd-example"><pre><code>SHOW VADD [ 1 2 ] [ 3 4 ]
+  -&gt; [4 6]
+SHOW ( VADD [ 1 2 3 ] [ 10 20 30 ] [ 100 200 300 ] )
+  -&gt; [111 222 333]
+MAKE &#34;P [ 5 5 ] MAKE &#34;P VADD :P [ -1 0 ] SHOW :P
+  -&gt; [4 5]</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-sum">SUM</a> <a href="#cmd-vsub">VSUB</a> <a href="#cmd-vmul">VMUL</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-vsub">
+    <div class="cmd-header"><span class="cmd-name">VSUB</span> <span class="cmd-params">list1 list2</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: VDIFF</div>
+      <p>Subtracts two lists of numbers item by item: VSUB [ 5 7 ] [ 1 2 ] outputs [ 4 5 ], that is the move that leads from point [ 1 2 ] to point [ 5 7 ]. Both lists must have the same length. Each item is computed as with - . gologo extension.</p>
+      <div class="cmd-example"><pre><code>SHOW VSUB [ 5 7 ] [ 1 2 ]
+  -&gt; [4 5]
+SHOW VSUB [ 1 2 3 ] [ 1 1 1 ]
+  -&gt; [0 1 2]</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-vadd">VADD</a> <a href="#cmd-vmul">VMUL</a> <a href="#cmd-difference">DIFFERENCE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-vmul">
+    <div class="cmd-header"><span class="cmd-name">VMUL</span> <span class="cmd-params">n list</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: VFOIS</div>
+      <p>Multiplies each number of the list by n: VMUL 3 [ 1 -2 ] outputs [ 3 -6 ]. You can also give the list first: VMUL [ 1 -2 ] 3. With VADD and VSUB, it lets you take several steps in the same direction: the last example starts from cell [ 2 3 ] and moves 4 cells to the right. Each item is computed as with * . gologo extension.</p>
+      <div class="cmd-example"><pre><code>SHOW VMUL 3 [ 1 -2 ]
+  -&gt; [3 -6]
+SHOW VMUL [ 1 -2 ] 3
+  -&gt; [3 -6]
+SHOW VADD [ 2 3 ] VMUL 4 [ 0 1 ]
+  -&gt; [2 7]</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-vadd">VADD</a> <a href="#cmd-vsub">VSUB</a> <a href="#cmd-product">PRODUCT</a></div>
     </div>
   </div>
 
@@ -2351,6 +2584,21 @@ PRINT FIND [ POMME KIWI ANANAS ] [ ( COUNT :? ) = 4 ]
       <div class="cmd-aliases">See also: <a href="#cmd-filter">FILTER</a> <a href="#cmd-range">RANGE</a> <a href="#cmd-member?">MEMBER?</a></div>
     </div>
   </div>
+  <div class="cmd-entry" id="cmd-firsttrue">
+    <div class="cmd-header"><span class="cmd-name">FIRSTTRUE</span> <span class="cmd-params">start end [condition]</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: PREMIERVRAI</div>
+      <p>Looks for the smallest integer, from debut to fin, that meets the condition written in brackets, with :? for the number being tried. The condition must be FALSE for small numbers, then TRUE from some number on and never FALSE again: that number is the one FIRSTTRUE finds. Instead of trying the numbers one by one, it cuts the range in two at each try (binary search). The first example finds the smallest number whose square reaches 500: 23. In the second one, 20 tries are enough for a million numbers: EXPLORED counts the tries. Outputs the empty list if even fin does not meet the condition, as in the last example. Also works with negative numbers and very big integers. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PRINT FIRSTTRUE 1 1000 [ :? * :? &gt;= 500 ]
+  -&gt; 23
+PRINT FIRSTTRUE 1 1000000 [ :? * :? &gt;= 500000 ] PRINT EXPLORED
+  -&gt; 708
+     20
+SHOW FIRSTTRUE 1 10 [ :? &gt; 100 ]
+  -&gt; []</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-find">FIND</a> <a href="#cmd-range">RANGE</a> <a href="#cmd-explored">EXPLORED</a></div>
+    </div>
+  </div>
   <div class="cmd-entry" id="cmd-reduce">
     <div class="cmd-header"><span class="cmd-name">REDUCE</span> <span class="cmd-params">list [expr]</span><span class="cmd-kind">operation</span></div>
     <div class="cmd-body">
@@ -2702,7 +2950,7 @@ VOLUME 30</code></pre></div>
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: CONTENU</div>
       <p>Outputs the list of all known words (procedures and names).</p>
       <div class="cmd-example"><pre><code>PRINT CONTENTS
-  -&gt; .CHB .DEP .EXA .RES .ROUT .SER ABS ALLOPEN AND ANIMATE ARC ARCTAN ARRAY ARRAY? ARRAYP ARRAYTOLIST ASCII ASHIFT ASK ASTARPATH BACK BACKGROUND BEFORE? BEFOREP BF BG BIN BITAND BITNOT BITOR BK BL BREAK BUTFIRST BUTLAST BUTTON? BUTTONP BYE CARTESIAN CAT CATALOG CATALOGEX CATCH CATEX CHAR CHEAPESTPATH CIRCLE CLEAN CLEARMEMO CLEARSCREEN CLEARSET CLEARTEXT CLEARTURTLES CLOSE CLOSEALL CLS COLLIDE? COLLIDEP CONTENTS CONTINUE COPIE COPY COPYARRAY COS COUNT CS DATE DEFINE DEFSPRITE DELETE DEQUEUE DIFFERENCE DISTANCE DOT DRIVE DURATION DURATIONHMS DURATIONTEXT EDIT EDLOAD EDLOADEX EDSAVE EMPTY? EMPTYP EN END ENGLISH ENTREE EOF? EOFP EOL EQUAL? EQUALP ER ERALL ERASE ERASEFILE ERN ERNAME EVALUATE EXP EXPAND EXPLORED FACTOR FALSE FD FENCE FILETOARRAY FILL FILTER FIND FIRST FLI FLOODCOLOR FOR FOREACH FORMAT FORWARD FPUT FRENCH FREQUENCIES FROMBASE GCD GOODBYE GPROP GREATER? GREATERP GROUPBY HEADING HELP HEX HIDETURTLE HOME HT IF IFELSE IFF IFFALSE IFT IFTRUE INSERTITEM INSET? INSETP INT INTEGERS INTQUOTIENT ITEM JOYSTICK KEY? KEYP LABEL LANGUAGE LAST LCM LEFT LESS? LESSP LIST LIST? LISTP LISTTOARRAY LN LOAD LOADEX LOCAL LOG10 LOWERCASE LPUT LT LTRIM MAKE MAP MAX MAXIMUM MDARRAY MDITEM MDSETITEM MEMBER MEMBER? MEMBERP MEMOIZE MILLISECONDS MIN MINIMUM MINUS MODULO MOUSEDOWN? MOUSEPOS NAME? NAMEP NEIGHBORHOOD NEIGHBORS NODES NOT NUMBER? NUMBERP OCT OCTAVE OP OPENAPPEND OPENREAD OPENUPDATE OPENWRITE OR OUTPUT PAIRS PATH PC PD PENCOLOR PENDOWN PENDOWN? PENDOWNP PENUP PI PICK PLAY PLIST PO POALL PONS POP POS POSITION POSITIONS POTS POWER PPROP PR PRIMITIVE? PRIMITIVEP PRINT PROCEDURE? PROCEDUREP PRODUCT PU PUSH QUEUE QUIT QUOTIENT RANDOM RANGE RCS REACHABLE READ READCHAR READCHARS READER READFILE READLIST READPOS READRAWLINE READWORD RECYCLE REDUCE REGLE REMAINDER REMDUP REMOVE REMPROP REPCOUNT REPEAT REPLACE RESET REVERSE RIGHT RL ROUND RT RTRIM RUN RUNRESULT RW SAVE SAVEPNG SCALE SCENE SE SENTENCE SETADD SETBACKGROUND SETBG SETBORDER SETCOUNT SETCURSOR SETDRIVE SETEOL SETFC SETFLOODCOLOR SETFPS SETH SETHEADING SETITEM SETMEMBERS SETPC SETPENCOLOR SETPENSIZE SETPOS SETREAD SETREADPOS SETSCALE SETTEXTBACKGROUND SETTEXTCOLOR SETTEXTLINES SETTURTLE SETWRITE SETWRITEPOS SETXY SHOW SHOWN? SHOWNP SHOWTURTLE SIN SLICE SOLVE SORT SORTARRAY SORTIE SPLIT SPRITE SQRT ST STOP STOPALL STOPANIMATE STOPWATCH SUBSTITUTE SUBSTRING? SUBSTRINGP SUM TAN TEMPO TEST TEXT THING THROW TIMBRE TIME TO TOBASE TOPLEVEL TOWARDS TRIM TRUE TRUNCATE TURTLE TURTLES TYPE UPDATEPROP UPPERCASE VOLUME WAIT WHILE WINDOW WORD WORD? WORDP WRAP WRITEPOS WRITER XCOR XOR YCOR</code></pre></div>
+  -&gt; .CHB .DEP .EXA .RES .ROUT .SER ABS ALLDISTANCES ALLOPEN AND ANIMATE ARC ARCTAN ARRAY ARRAY? ARRAYP ARRAYTOLIST ASCII ASHIFT ASK ASTARPATH BACK BACKGROUND BEFORE? BEFOREP BF BG BIN BITAND BITNOT BITOR BK BL BREAK BUTFIRST BUTLAST BUTTON? BUTTONP BYE CARTESIAN CAT CATALOG CATALOGEX CATCH CATEX CHAR CHEAPESTPATH CIRCLE CLEAN CLEARGROUPS CLEARMEMO CLEARSCREEN CLEARSET CLEARTEXT CLEARTURTLES CLOSE CLOSEALL CLS COLLIDE? COLLIDEP COMPONENTS CONTENTS CONTINUE COPIE COPY COPYARRAY COS COUNT CS DATE DEFINE DEFSPRITE DELETE DEQUEUE DIFFERENCE DISTANCE DOT DRIVE DURATION DURATIONHMS DURATIONTEXT EDIT EDITDISTANCE EDLOAD EDLOADEX EDSAVE EMPTY? EMPTYP EN END ENGLISH ENTREE EOF? EOFP EOL EQUAL? EQUALP ER ERALL ERASE ERASEFILE ERN ERNAME EVALUATE EXP EXPAND EXPLORED FACTOR FALSE FD FENCE FILETOARRAY FILL FILTER FIND FIRST FIRSTTRUE FLI FLOODCOLOR FOR FOREACH FORMAT FORWARD FPUT FRENCH FREQUENCIES FROMBASE GCD GOODBYE GPROP GREATER? GREATERP GROUPBY GROUPCOUNT GROUPOF GROUPS GROUPSIZE HEADING HELP HEX HIDETURTLE HOME HT IF IFELSE IFF IFFALSE IFT IFTRUE INSERTITEM INSET? INSETP INT INTEGERS INTQUOTIENT ITEM JOIN JOYSTICK KEY? KEYP LABEL LANGUAGE LAST LCM LEFT LESS? LESSP LIST LIST? LISTP LISTTOARRAY LN LOAD LOADEX LOCAL LOG10 LOWERCASE LPUT LT LTRIM MAKE MAP MAX MAXIMUM MDARRAY MDITEM MDSETITEM MEMBER MEMBER? MEMBERP MEMOIZE MILLISECONDS MIN MINIMUM MINUS MODULO MOUSEDOWN? MOUSEPOS NAME? NAMEP NEIGHBORHOOD NEIGHBORS NODES NOT NUMBER? NUMBERP OCT OCTAVE OP OPENAPPEND OPENREAD OPENUPDATE OPENWRITE OR OUTPUT PAIRS PATH PC PD PENCOLOR PENDOWN PENDOWN? PENDOWNP PENUP PI PICK PLAY PLIST PO POALL PONS POP POS POSITION POSITIONS POTS POWER PPROP PR PRIMITIVE? PRIMITIVEP PRINT PROCEDURE? PROCEDUREP PRODUCT PU PUSH QUEUE QUIT QUOTIENT RANDOM RANGE RCS REACHABLE READ READCHAR READCHARS READER READFILE READLIST READPOS READRAWLINE READWORD RECORDDISTANCES RECYCLE REDUCE REGLE REMAINDER REMDUP REMOVE REMPROP REPCOUNT REPEAT REPLACE RESET REVERSE RIGHT RL ROUND RT RTRIM RUN RUNNINGSUMS RUNRESULT RW SAMEGROUP? SAMEGROUPP SAVE SAVEPNG SCALE SCENE SE SENTENCE SETADD SETBACKGROUND SETBG SETBORDER SETCOUNT SETCURSOR SETDRIVE SETEOL SETFC SETFLOODCOLOR SETFPS SETH SETHEADING SETITEM SETMEMBERS SETPC SETPENCOLOR SETPENSIZE SETPOS SETREAD SETREADPOS SETSCALE SETTEXTBACKGROUND SETTEXTCOLOR SETTEXTLINES SETTURTLE SETWRITE SETWRITEPOS SETXY SHOW SHOWN? SHOWNP SHOWTURTLE SIN SLICE SOLVE SORT SORTARRAY SORTIE SPANNINGTREE SPLIT SPRITE SQRT ST STOP STOPALL STOPANIMATE STOPWATCH SUBSTITUTE SUBSTRING? SUBSTRINGP SUM TAN TEMPO TEST TEXT THING THROW TIMBRE TIME TO TOBASE TOPLEVEL TOPOSORT TOWARDS TRIM TRUE TRUNCATE TURTLE TURTLES TYPE UPDATEPROP UPPERCASE VADD VMUL VOLUME VSUB WAIT WHILE WINDOW WINDOWS WORD WORD? WORDP WRAP WRITEPOS WRITER XCOR XOR YCOR</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-po">

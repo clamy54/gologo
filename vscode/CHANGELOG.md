@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.5
+
+- Highlighting: the primitives added in GoLogo 3.5, in French and in English, among
+  them `VADD`, `VSUB`, `VMUL`, `RECORDDISTANCES`, `EDITDISTANCE`, `FIRSTTRUE`,
+  `RUNNINGSUMS`, `WINDOWS`, `COMPONENTS`, `TOPOSORT`, `ALLDISTANCES`, `SPANNINGTREE`
+  and the named groups (`JOIN`, `SAMEGROUP?`, `GROUPOF`, `GROUPSIZE`, `GROUPS`,
+  `GROUPCOUNT`, `CLEARGROUPS`).
+
 ## 0.1.4
 
 - Highlighting: the primitives added in GoLogo 3.4, in French and in English, among

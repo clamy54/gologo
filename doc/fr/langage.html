@@ -1165,6 +1165,40 @@
     <code>TABLEAUMD</code> / <code>ITEMMD</code> / <code>FIXEITEMMD</code>.
   </div>
 
+  <h3 id="vecteurs">Calculer sur des points&nbsp;: VSOMME, VDIFF, VFOIS</h3>
+
+  <p>Un point du plan s'écrit souvent comme une liste de deux nombres,
+  <code>[ x y ]</code>, et une case de grille comme <code>[ ligne colonne ]</code>. Le
+  signe <code>+</code> n'additionne pas deux listes&nbsp;: <code>[ 1 2 ] + [ 3 4 ]</code>
+  donne une erreur. <code>VSOMME</code>, <code>VDIFF</code> et <code>VFOIS</code>
+  calculent case par case, sur des listes de n'importe quelle longueur&nbsp;: deux
+  nombres pour le plan, trois pour un point dans l'espace, et ainsi de suite.</p>
+
+  <pre><code><span class="kw">MONTRE</span> <span class="kw">VSOMME</span> [ <span class="num">1</span> <span class="num">2</span> ] [ <span class="num">3</span> <span class="num">4</span> ]     <span class="cmt">; → [4 6]</span>
+<span class="kw">MONTRE</span> <span class="kw">VDIFF</span> [ <span class="num">5</span> <span class="num">7</span> ] [ <span class="num">1</span> <span class="num">2</span> ]      <span class="cmt">; → [4 5] : le déplacement de [ 1 2 ] à [ 5 7 ]</span>
+<span class="kw">MONTRE</span> <span class="kw">VFOIS</span> <span class="num">3</span> [ <span class="num">1</span> <span class="num">-2</span> ]           <span class="cmt">; → [3 -6]</span>
+<span class="kw">MONTRE</span> ( <span class="kw">VSOMME</span> [ <span class="num">1</span> <span class="num">0</span> <span class="num">0</span> ] [ <span class="num">0</span> <span class="num">2</span> <span class="num">0</span> ] [ <span class="num">0</span> <span class="num">0</span> <span class="num">3</span> ] )   <span class="cmt">; → [1 2 3]</span></code></pre>
+
+  <p>Entre parenthèses, <code>VSOMME</code> additionne autant de listes qu'on veut,
+  comme <code>SOMME</code>. <code>VFOIS</code> accepte aussi la liste en premier&nbsp;:
+  <code>VFOIS [ 1 -2 ] 3</code>. Chaque case se calcule comme avec <code>+</code>,
+  <code>-</code> et <code>*</code>&nbsp;: entiers exacts, décimaux et grands nombres.
+  Deux listes de longueurs différentes donnent une erreur.</p>
+
+  <p>Dans une grille, se déplacer revient à ajouter une direction à la position. Avec
+  <code>VFOIS</code>, on fait plusieurs pas d'un coup&nbsp;:</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">"POS</span> [ <span class="num">2</span> <span class="num">3</span> ]
+<span class="kw">DONNE</span> <span class="str">"DROITE</span> [ <span class="num">0</span> <span class="num">1</span> ]
+<span class="kw">MONTRE</span> <span class="kw">VSOMME</span> <span class="var">:POS</span> <span class="var">:DROITE</span>            <span class="cmt">; → [2 4]</span>
+<span class="kw">MONTRE</span> <span class="kw">VSOMME</span> <span class="var">:POS</span> <span class="kw">VFOIS</span> <span class="num">4</span> <span class="var">:DROITE</span>    <span class="cmt">; → [2 7]</span></code></pre>
+
+  <p>Les trois se combinent pour changer de repère. En partant du point A, on va 2 fois
+  dans la direction de A vers B, puis 3 fois dans la direction de A vers C&nbsp;:</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">"A</span> [ <span class="num">1</span> <span class="num">1</span> ] <span class="kw">DONNE</span> <span class="str">"B</span> [ <span class="num">4</span> <span class="num">1</span> ] <span class="kw">DONNE</span> <span class="str">"C</span> [ <span class="num">1</span> <span class="num">5</span> ]
+<span class="kw">MONTRE</span> <span class="kw">VSOMME</span> <span class="var">:A</span> <span class="kw">VSOMME</span> <span class="kw">VFOIS</span> <span class="num">2</span> <span class="kw">VDIFF</span> <span class="var">:B</span> <span class="var">:A</span> <span class="kw">VFOIS</span> <span class="num">3</span> <span class="kw">VDIFF</span> <span class="var">:C</span> <span class="var">:A</span>   <span class="cmt">; → [7 13]</span></code></pre>
+
   <!-- ============================================================ -->
   <h2 id="traitement">17. Traiter des données</h2>
 
@@ -1362,6 +1396,74 @@ ECRIS TRIE [3 1 2] [0 - :?]    ; → 1 2 3, puis erreur : QUE FAIRE DE [0 - :?]<
   <code>TROUVE INTERVALLE 1 :N [ VALIDE? :? ]</code>&nbsp;: les nombres après le premier
   trouvé ne sont pas essayés.</p>
 
+  <h3 id="premiervrai">Chercher très vite parmi beaucoup de nombres&nbsp;: PREMIERVRAI</h3>
+
+  <p><code>TROUVE</code> essaie les nombres un par un. Quand la condition, une fois
+  vraie, le reste pour tous les nombres suivants (comme «&nbsp;le carré dépasse
+  50&nbsp;»), <code>PREMIERVRAI</code> va beaucoup plus vite. Il essaie le nombre du
+  milieu, garde la moitié où se trouve la réponse, et recommence&nbsp;: c'est la
+  recherche dichotomique, celle du jeu «&nbsp;plus grand, plus petit&nbsp;».
+  <code>EXPLORES</code> donne le nombre d'essais&nbsp;:</p>
+
+  <pre><code><span class="kw">ECRIS</span> <span class="kw">PREMIERVRAI</span> <span class="num">1</span> <span class="num">100</span> [ <span class="var">:?</span> * <span class="var">:?</span> &gt; <span class="num">50</span> ]          <span class="cmt">; → 8, comme TROUVE</span>
+<span class="kw">ECRIS</span> <span class="kw">EXPLORES</span>                                    <span class="cmt">; → 7 essais</span>
+<span class="kw">ECRIS</span> <span class="kw">PREMIERVRAI</span> <span class="num">1</span> <span class="num">1000000000</span> [ <span class="var">:?</span> * <span class="var">:?</span> &gt; <span class="num">50</span> ]   <span class="cmt">; → 8</span>
+<span class="kw">ECRIS</span> <span class="kw">EXPLORES</span>                                    <span class="cmt">; → 30 essais pour un milliard de nombres</span>
+<span class="kw">MONTRE</span> <span class="kw">PREMIERVRAI</span> <span class="num">1</span> <span class="num">5</span> [ <span class="var">:?</span> * <span class="var">:?</span> &gt; <span class="num">50</span> ]           <span class="cmt">; → []  (aucun ne convient)</span></code></pre>
+
+  <p>La condition doit être <code>FAUX</code> pour les petits nombres, puis
+  <code>VRAI</code> sans jamais redevenir <code>FAUX</code>. Pour une condition qui
+  change sans arrêt, comme «&nbsp;le nombre est pair&nbsp;», il faut garder
+  <code>TROUVE</code>.</p>
+
+  <h3 id="distanceedition">Des mots qui se ressemblent&nbsp;: DISTANCEEDITION</h3>
+
+  <p><code>DISTANCEEDITION</code> compte le plus petit nombre de lettres à ajouter,
+  enlever ou remplacer pour passer d'un mot à un autre. Plus le nombre est petit,
+  plus les mots se ressemblent&nbsp;; 0 veut dire qu'ils sont égaux.</p>
+
+  <pre><code><span class="kw">ECRIS</span> <span class="kw">DISTANCEEDITION</span> <span class="str">"CHAT</span> <span class="str">"CHAT</span>     <span class="cmt">; → 0</span>
+<span class="kw">ECRIS</span> <span class="kw">DISTANCEEDITION</span> <span class="str">"CHAT</span> <span class="str">"CHAR</span>     <span class="cmt">; → 1  (T devient R)</span>
+<span class="kw">ECRIS</span> <span class="kw">DISTANCEEDITION</span> <span class="str">"CHAT</span> <span class="str">"CHIEN</span>    <span class="cmt">; → 3</span></code></pre>
+
+  <p>De quoi écrire un petit correcteur&nbsp;: parmi les mots connus, on garde celui
+  qui est le plus proche du mot mal écrit.</p>
+
+  <pre><code><span class="kw">POUR</span> PLUSPROCHE <span class="var">:MOT</span> <span class="var">:CONNUS</span>
+  <span class="kw">RENDS</span> <span class="kw">PREM</span> ( <span class="kw">TRIE</span> <span class="var">:CONNUS</span> [ <span class="kw">DISTANCEEDITION</span> <span class="var">:?</span> <span class="var">:MOT</span> ] )
+<span class="kw">FIN</span>
+<span class="kw">ECRIS</span> PLUSPROCHE <span class="str">"CHEVEL</span> [ CHAT CHEVAL <span class="kw">CHEMIN</span> CHIEN ]   <span class="cmt">; → CHEVAL</span></code></pre>
+
+  <h3 id="cumuls">Sommes qui s'accumulent et morceaux qui glissent&nbsp;: CUMULS et FENETRES</h3>
+
+  <p><code>CUMULS</code> rend les sommes au fur et à mesure&nbsp;: le premier nombre,
+  puis les deux premiers ajoutés, puis les trois premiers, et ainsi de suite. Avec un
+  départ, entre parenthèses, la liste commence par ce départ.</p>
+
+  <pre><code><span class="kw">MONTRE</span> <span class="kw">CUMULS</span> [ <span class="num">3</span> <span class="num">1</span> <span class="num">4</span> <span class="num">1</span> <span class="num">5</span> ]          <span class="cmt">; → [3 4 8 9 14]</span>
+<span class="kw">MONTRE</span> ( <span class="kw">CUMULS</span> [ <span class="num">3</span> <span class="num">1</span> <span class="num">4</span> <span class="num">1</span> <span class="num">5</span> ] <span class="num">0</span> )    <span class="cmt">; → [0 3 4 8 9 14]</span></code></pre>
+
+  <p>Avec le départ 0, la somme d'un morceau se lit en une seule soustraction, sans
+  refaire l'addition&nbsp;: les nombres de la place 2 à la place 4 donnent
+  l'élément 5 moins l'élément 2.</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">"C</span> ( <span class="kw">CUMULS</span> [ <span class="num">3</span> <span class="num">1</span> <span class="num">4</span> <span class="num">1</span> <span class="num">5</span> ] <span class="num">0</span> )
+<span class="kw">ECRIS</span> ( <span class="kw">ITEM</span> <span class="num">5</span> <span class="var">:C</span> ) - <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:C</span>      <span class="cmt">; → 6, soit 1 + 4 + 1</span></code></pre>
+
+  <p><code>FENETRES</code> découpe une liste en morceaux de même taille qui se
+  suivent, en avançant d'un élément à chaque fois, comme une fenêtre qui glisse. Un
+  mot est découpé en morceaux de lettres.</p>
+
+  <pre><code><span class="kw">MONTRE</span> <span class="kw">FENETRES</span> [ <span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> ] <span class="num">2</span>        <span class="cmt">; → [[1 2] [2 3] [3 4]]</span>
+<span class="kw">MONTRE</span> <span class="kw">FENETRES</span> <span class="str">"BONJOUR</span> <span class="num">3</span>           <span class="cmt">; → [BON ONJ NJO JOU OUR]</span></code></pre>
+
+  <p>On l'utilise avec <code>APPLIQUE</code> ou <code>FILTRE</code>&nbsp;: la plus
+  grande somme de trois nombres qui se suivent, ou le nombre de fois où l'on
+  monte.</p>
+
+  <pre><code><span class="kw">ECRIS</span> <span class="kw">MAX</span> <span class="kw">APPLIQUE</span> <span class="kw">FENETRES</span> [ <span class="num">4</span> <span class="num">8</span> <span class="num">1</span> <span class="num">9</span> <span class="num">2</span> ] <span class="num">3</span> [ <span class="kw">SOMME</span> <span class="var">:?</span> ]                <span class="cmt">; → 18</span>
+<span class="kw">ECRIS</span> <span class="kw">COMPTE</span> <span class="kw">FILTRE</span> <span class="kw">FENETRES</span> [ <span class="num">1</span> <span class="num">3</span> <span class="num">2</span> <span class="num">4</span> <span class="num">5</span> ] <span class="num">2</span> [ ( <span class="kw">PREM</span> <span class="var">:?</span> ) &lt; <span class="kw">DER</span> <span class="var">:?</span> ]   <span class="cmt">; → 3</span></code></pre>
+
   <h3>Paires et combinaisons&nbsp;: PAIRES et PRODUITCARTESIEN</h3>
 
   <p><code>PAIRES</code> rend toutes les paires d'éléments pris à deux positions
@@ -1453,6 +1555,37 @@ ECRIS TRIE [3 1 2] [0 - :?]    ; → 1 2 3, puis erreur : QUE FAIRE DE [0 - :?]<
   première valeur qui revient&nbsp;:</p>
 
   <pre><code><span class="kw">POURCHAQUE</span> <span class="str">[3</span> <span class="num">1</span> <span class="num">4</span> <span class="num">1</span> <span class="str">5]</span> <span class="str">[SI</span> <span class="kw">DANSENSEMBLE?</span> <span class="str">"VUS</span> <span class="var">:?</span> <span class="str">[ECRIS</span> <span class="var">:?</span> <span class="str">SORS]</span> <span class="kw">AJOUTEENSEMBLE</span> <span class="str">"VUS</span> <span class="var">:?]</span>   <span class="cmt">; → 1</span></code></pre>
+
+  <h3 id="groupes">Des groupes qui grandissent&nbsp;: REUNIS</h3>
+
+  <p><code>COMPOSANTES</code> range d'un coup des endroits déjà tous connus. Quand les
+  liens arrivent un par un, et qu'on veut savoir à chaque fois où l'on en est, on
+  utilise des groupes nommés (structure union-find, ou <em>Disjoint Set
+  Union</em>). <code>REUNIS "AMIS "ANNE "BOB</code> met Anne et Bob dans le même
+  groupe, avec tous ceux qui leur étaient déjà reliés. Les groupes ne se séparent
+  jamais&nbsp;: on peut seulement les réunir.</p>
+
+  <pre><code><span class="kw">REUNIS</span> <span class="str">"AMIS</span> <span class="str">"ANNE</span> <span class="str">"BOB</span>
+<span class="kw">REUNIS</span> <span class="str">"AMIS</span> <span class="str">"BOB</span> <span class="str">"CLARA</span>
+<span class="kw">REUNIS</span> <span class="str">"AMIS</span> <span class="str">"DAVID</span> <span class="str">"EMMA</span>
+<span class="kw">MONTRE</span> <span class="kw">GROUPES</span> <span class="str">"AMIS</span>                     <span class="cmt">; → [[ANNE BOB CLARA] [DAVID EMMA]]</span>
+<span class="kw">ECRIS</span> <span class="kw">MEMEGROUPE?</span> <span class="str">"AMIS</span> <span class="str">"ANNE</span> <span class="str">"CLARA</span>     <span class="cmt">; → VRAI, en passant par Bob</span>
+<span class="kw">ECRIS</span> <span class="kw">MEMEGROUPE?</span> <span class="str">"AMIS</span> <span class="str">"ANNE</span> <span class="str">"EMMA</span>      <span class="cmt">; → FAUX</span>
+<span class="kw">MONTRE</span> <span class="kw">GROUPE</span> <span class="str">"AMIS</span> <span class="str">"BOB</span>                 <span class="cmt">; → [ANNE BOB CLARA]</span>
+<span class="kw">ECRIS</span> <span class="kw">TAILLEGROUPE</span> <span class="str">"AMIS</span> <span class="str">"DAVID</span>          <span class="cmt">; → 2</span>
+<span class="kw">ECRIS</span> <span class="kw">NBGROUPES</span> <span class="str">"AMIS</span>                    <span class="cmt">; → 2</span></code></pre>
+
+  <p>Chaque <code>REUNIS</code> qui rassemble deux groupes différents fait baisser
+  <code>NBGROUPES</code> de 1. Pour savoir quel lien a enfin tout relié, on ajoute les
+  liens un par un et l'on s'arrête quand il ne reste qu'un groupe&nbsp;:</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">"LIENS</span> [ [ A B ] [ C D ] [ A C ] [ B D ] [ D E ] ]
+<span class="kw">REUNIS</span> <span class="str">"R</span> <span class="str">"A</span> <span class="str">"A</span> <span class="kw">REUNIS</span> <span class="str">"R</span> <span class="str">"E</span> <span class="str">"E</span>
+<span class="kw">POURCHAQUE</span> <span class="var">:LIENS</span> [ <span class="kw">REUNIS</span> <span class="str">"R</span> <span class="kw">PREM</span> <span class="var">:?</span> <span class="kw">DER</span> <span class="var">:?</span> <span class="kw">SI</span> ( <span class="kw">NBGROUPES</span> <span class="str">"R</span> ) = <span class="num">1</span> [ <span class="kw">MONTRE</span> <span class="var">:?</span> <span class="kw">SORS</span> ] ]
+<span class="cmt">; → [D E]</span></code></pre>
+
+  <p>Comme les ensembles, les groupes restent après <code>VE</code> et disparaissent
+  avec <code>RAZ</code>&nbsp;; <code>VIDEGROUPES "AMIS</code> les oublie.</p>
 
   <h3>Les grilles</h3>
 
@@ -1553,6 +1686,20 @@ ECRIS TRIE [3 1 2] [0 - :?]    ; → 1 2 3, puis erreur : QUE FAIRE DE [0 - :?]<
   <pre><code><span class="kw">MONTRE</span> <span class="kw">ACCESSIBLES</span> <span class="str">"CHAMBRE</span> <span class="str">[PROP</span> <span class="str">"PORTES</span> <span class="var">:?]</span>
 <span class="cmt">; → [[CHAMBRE 0] [COULOIR 1] [CUISINE 2] [SALON 3] [CELLIER 3] [JARDIN 4]]</span></code></pre>
 
+
+  <p>Pour retrouver vite la distance d'une pièce, <code>NOTEDISTANCES</code> fait le
+  même parcours et range chaque distance dans un carnet, comme le ferait
+  <code>DONNEPROP</code>. Ensuite, <code>PROP</code> la donne tout de suite&nbsp;; une
+  pièce qu'on ne peut pas atteindre donne la liste vide. Le carnet n'est pas vidé
+  avant&nbsp;: ses autres propriétés restent. Entre parenthèses, un dernier nombre
+  limite les étapes, comme pour <code>ACCESSIBLES</code>&nbsp;:</p>
+
+  <pre><code><span class="kw">NOTEDISTANCES</span> <span class="str">"LOIN</span> <span class="str">"CHAMBRE</span> [ <span class="kw">PROP</span> <span class="str">"PORTES</span> <span class="var">:?</span> ]
+<span class="kw">ECRIS</span> <span class="kw">PROP</span> <span class="str">"LOIN</span> <span class="str">"CUISINE</span>     <span class="cmt">; → 2</span>
+<span class="kw">ECRIS</span> <span class="kw">PROP</span> <span class="str">"LOIN</span> <span class="str">"JARDIN</span>      <span class="cmt">; → 4</span>
+<span class="kw">MONTRE</span> <span class="kw">PROP</span> <span class="str">"LOIN</span> <span class="str">"GRENIER</span>    <span class="cmt">; → []  (pas de grenier)</span>
+( <span class="kw">NOTEDISTANCES</span> <span class="str">"PRES</span> <span class="str">"CHAMBRE</span> [ <span class="kw">PROP</span> <span class="str">"PORTES</span> <span class="var">:?</span> ] <span class="num">1</span> )
+<span class="kw">MONTRE</span> <span class="kw">LISTEPROP</span> <span class="str">"PRES</span>        <span class="cmt">; → [CHAMBRE 0 COULOIR 1]</span></code></pre>
   <p>Dans une grille, une étape est une position, et les endroits où l'on peut aller
   sont les cases voisines qui ne sont pas des murs. La procédure <code>LIBRES</code> les
   calcule&nbsp;; <code>CHEMIN</code> trouve alors la sortie du labyrinthe. Sur le schéma,
@@ -1569,6 +1716,13 @@ ECRIS TRIE [3 1 2] [0 - :?]    ; → 1 2 3, puis erreur : QUE FAIRE DE [0 - :?]<
 <span class="kw">ECRIS</span> <span class="str">(COMPTE</span> <span class="var">:C)</span> - <span class="num">1</span>      <span class="cmt">; → 4 pas</span>
 <span class="kw">ECRIS</span> <span class="kw">COMPTE</span> <span class="kw">ACCESSIBLES</span> <span class="str">[2</span> <span class="str">2]</span> <span class="str">[LIBRES</span> <span class="var">:?]</span>   <span class="cmt">; → 8 cases où l'on peut aller</span></code></pre>
 
+
+  <p>Dans une grille, <code>NOTEDISTANCES</code> note des positions&nbsp;:
+  <code>PROP</code> retrouve la distance d'une case à partir de sa position.</p>
+
+  <pre><code><span class="kw">NOTEDISTANCES</span> <span class="str">"D</span> [ <span class="num">2</span> <span class="num">2</span> ] [ LIBRES <span class="var">:?</span> ]
+<span class="kw">ECRIS</span> <span class="kw">PROP</span> <span class="str">"D</span> [ <span class="num">4</span> <span class="num">4</span> ]    <span class="cmt">; → 4 pas jusqu'à la sortie</span>
+<span class="kw">ECRIS</span> <span class="kw">PROP</span> <span class="str">"D</span> [ <span class="num">4</span> <span class="num">2</span> ]    <span class="cmt">; → 2</span></code></pre>
   <h3>Quand les étapes ont un coût&nbsp;: CHEMINCOUT</h3>
 
   <p>Parfois, les étapes n'ont pas toutes la même longueur&nbsp;: une route est plus
@@ -1721,6 +1875,78 @@ TRACE <span class="var">:R</span>
   cases. Avec <code>[ 2 * ESTIME :? ]</code>, l'estimation exagère&nbsp;: il ne reste
   que 120 cases examinées, et le chemin fait encore 37 pas ici, mais ce n'est plus
   garanti (voir l'exemple des routes plus haut).</p>
+
+  <h3 id="composantes">Des groupes reliés&nbsp;: COMPOSANTES</h3>
+
+  <p>Des îles sont reliées par des ponts. Lesquelles peut-on atteindre les unes depuis
+  les autres&nbsp;? <code>COMPOSANTES</code> range les endroits en groupes&nbsp;: dans
+  un groupe, on peut aller de chacun à chacun, directement ou en passant par d'autres.
+  Comme pour <code>ACCESSIBLES</code>, on écrit entre crochets où l'on peut aller
+  depuis <code>:?</code>&nbsp;; un pont compte dans les deux sens.</p>
+
+  <pre><code><span class="kw">DONNEPROP</span> <span class="str">"PONTS</span> <span class="str">"A</span> [ B ]
+<span class="kw">DONNEPROP</span> <span class="str">"PONTS</span> <span class="str">"B</span> [ C ]
+<span class="kw">DONNEPROP</span> <span class="str">"PONTS</span> <span class="str">"D</span> [ E ]
+<span class="kw">MONTRE</span> <span class="kw">COMPOSANTES</span> [ A B C D E F ] [ <span class="kw">PROP</span> <span class="str">"PONTS</span> <span class="var">:?</span> ]   <span class="cmt">; → [[A B C] [D E] [F]]</span>
+<span class="kw">ECRIS</span> <span class="kw">COMPTE</span> <span class="kw">COMPOSANTES</span> [ A B C D E F ] [ <span class="kw">PROP</span> <span class="str">"PONTS</span> <span class="var">:?</span> ]   <span class="cmt">; → 3 groupes</span></code></pre>
+
+  <p>Dans une grille, les cases voisines qui portent la même lettre forment un
+  groupe. Pour compter les îles de <code>X</code> d'une carte&nbsp;:</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">"CARTE</span> { { X X . . } { . . . X } { X . X X } }
+<span class="kw">ECRIS</span> <span class="kw">COMPTE</span> <span class="kw">COMPOSANTES</span> <span class="kw">POSITIONS</span> <span class="str">"X</span> <span class="var">:CARTE</span> [ <span class="kw">FILTRE</span> <span class="kw">VOISINS</span> <span class="var">:?</span> <span class="var">:CARTE</span> [ ( <span class="kw">ITEMMD</span> <span class="var">:?</span> <span class="var">:CARTE</span> ) = <span class="str">"X</span> ] ]
+<span class="cmt">; → 3 îles</span></code></pre>
+
+  <h3 id="arbrecouvrant">Relier tout au moindre coût&nbsp;: ARBRECOUVRANT</h3>
+
+  <p>On veut relier quatre villages par des câbles, et l'on connaît le prix de chaque
+  câble possible, écrit <code>[ a b prix ]</code>. <code>ARBRECOUVRANT</code> choisit
+  ceux qui relient tous les villages pour le prix total le plus bas, et rend
+  <code>[ total [ câbles gardés ] ]</code>&nbsp;:</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">"CABLES</span> [ [ A B <span class="num">4</span> ] [ B C <span class="num">1</span> ] [ A C <span class="num">2</span> ] [ C D <span class="num">7</span> ] [ B D <span class="num">5</span> ] ]
+<span class="kw">MONTRE</span> <span class="kw">ARBRECOUVRANT</span> <span class="var">:CABLES</span>   <span class="cmt">; → [8 [[B C 1] [A C 2] [B D 5]]]</span></code></pre>
+
+  <p>Il prend les câbles du moins cher au plus cher (méthode de Kruskal) et garde
+  chacun qui relie quelque chose de nouveau&nbsp;: B-C, puis A-C. A-B ne sert plus,
+  car A et B sont déjà reliés en passant par C. Puis B-D, et C-D ne sert plus.</p>
+
+  <h3 id="tritopologique">Mettre dans l'ordre&nbsp;: TRITOPOLOGIQUE</h3>
+
+  <p>Le matin, on se lève avant de se doucher et de déjeuner, et l'on s'habille
+  avant de partir. Le carnet <code>APRES</code> dit ce qui doit suivre chaque
+  étape. <code>TRITOPOLOGIQUE</code> trouve un ordre où chaque étape vient avant
+  celles qui doivent la suivre&nbsp;; quand plusieurs sont possibles, la première de
+  la liste passe d'abord&nbsp;:</p>
+
+  <pre><code><span class="kw">DONNEPROP</span> <span class="str">"APRES</span> <span class="str">"LEVER</span> [ DOUCHE DEJEUNER ]
+<span class="kw">DONNEPROP</span> <span class="str">"APRES</span> <span class="str">"DOUCHE</span> [ HABILLER ]
+<span class="kw">DONNEPROP</span> <span class="str">"APRES</span> <span class="str">"HABILLER</span> [ PARTIR ]
+<span class="kw">DONNEPROP</span> <span class="str">"APRES</span> <span class="str">"DEJEUNER</span> [ PARTIR ]
+<span class="kw">MONTRE</span> <span class="kw">TRITOPOLOGIQUE</span> [ PARTIR HABILLER DEJEUNER DOUCHE LEVER ] [ <span class="kw">PROP</span> <span class="str">"APRES</span> <span class="var">:?</span> ]
+<span class="cmt">; → [LEVER DEJEUNER DOUCHE HABILLER PARTIR]</span></code></pre>
+
+  <p>Si les liens tournent en rond (A avant B, et B avant A), aucun ordre n'est
+  possible&nbsp;: <code>TRITOPOLOGIQUE</code> le signale par une erreur.</p>
+
+  <h3 id="toutesdistances">Toutes les distances d'un coup&nbsp;: TOUTESDISTANCES</h3>
+
+  <p><code>CHEMINCOUT</code> cherche un trajet à la fois. Quand on a besoin de
+  beaucoup de distances, <code>TOUTESDISTANCES</code> les calcule toutes en une fois
+  (méthode de Floyd-Warshall) et les range dans un carnet&nbsp;: <code>PROP</code>
+  donne ensuite la distance d'une paire <code>[ départ arrivée ]</code>. Avec les
+  routes de <code>CHEMINCOUT</code>&nbsp;:</p>
+
+  <pre><code><span class="kw">TOUTESDISTANCES</span> <span class="str">"TRAJETS</span> [ A B C D ] [ <span class="kw">PROP</span> <span class="str">"ROUTES</span> <span class="var">:?</span> ]
+<span class="kw">ECRIS</span> <span class="kw">PROP</span> <span class="str">"TRAJETS</span> [ A D ]    <span class="cmt">; → 6, comme CHEMINCOUT</span>
+<span class="kw">ECRIS</span> <span class="kw">PROP</span> <span class="str">"TRAJETS</span> [ A B ]    <span class="cmt">; → 3, en passant par C</span>
+<span class="kw">ECRIS</span> <span class="kw">PROP</span> <span class="str">"TRAJETS</span> [ C D ]    <span class="cmt">; → 4</span>
+<span class="kw">MONTRE</span> <span class="kw">PROP</span> <span class="str">"TRAJETS</span> [ D A ]   <span class="cmt">; → []  (les routes sont à sens unique)</span></code></pre>
+
+  <p>Les coûts sont des entiers, et ils peuvent être négatifs, sauf si un tour
+  revient à son point de départ avec un coût total négatif. Le calcul grandit vite avec
+  le nombre d'endroits&nbsp;: il est fait pour les petits graphes, jusqu'à 2000
+  endroits.</p>
 
   <h3>Entiers et bits</h3>
 

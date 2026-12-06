@@ -128,6 +128,15 @@ func localizeErr(msg string) string {
 			return pre[1] + rest
 		}
 	}
+	if rest, ok := strings.CutSuffix(msg, " : LES LIENS FORMENT UN CYCLE"); ok {
+		return primNameEN(rest) + ": THE LINKS FORM A CYCLE"
+	}
+	if rest, ok := strings.CutSuffix(msg, " : CYCLE DE COUT NEGATIF"); ok {
+		return primNameEN(rest) + ": NEGATIVE COST CYCLE"
+	}
+	if rest, ok := strings.CutSuffix(msg, " : LES DEUX LISTES N'ONT PAS LA MEME TAILLE"); ok {
+		return primNameEN(rest) + ": THE TWO LISTS ARE NOT THE SAME SIZE"
+	}
 	if rest, ok := strings.CutSuffix(msg, " VEUT UNE EXPRESSION, PAS UNE EGALITE"); ok {
 		return primNameEN(rest) + " WANTS AN EXPRESSION, NOT AN EQUATION"
 	}

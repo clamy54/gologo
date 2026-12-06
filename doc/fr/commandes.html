@@ -767,6 +767,34 @@ ECRIS COMPTE FILTRE PRODUITCARTESIEN INTERVALLE 1 6 2 [ ( SOMME :? ) = 7 ]
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-paires">PAIRES</a> <a href="#cmd-filtre">FILTRE</a> <a href="#cmd-intervalle">INTERVALLE</a></div>
     </div>
   </div>
+  <div class="cmd-entry" id="cmd-cumuls">
+    <div class="cmd-header"><span class="cmd-name">CUMULS</span> <span class="cmd-params">liste</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : RUNNINGSUMS</div>
+      <p>Rend les sommes cumulées de la liste : le premier nombre, puis la somme des deux premiers, puis des trois premiers, et ainsi de suite. CUMULS [ 3 1 4 1 5 ] rend [ 3 4 8 9 14 ]. Entre parenthèses, ( CUMULS liste depart ) commence par depart : avec 0, on obtient [ 0 3 4 8 9 14 ]. Cette forme permet de calculer tout de suite la somme de n&#39;importe quel morceau de la liste, par une simple soustraction : la somme des éléments 2 à 4 est ( ITEM 5 :C ) - ITEM 2 :C, c&#39;est-à-dire 9 - 3 = 6, comme dans le dernier exemple (technique des sommes préfixes). Chaque somme se calcule comme avec + : entiers exacts, décimaux, grands nombres. Avec un tableau, rend un tableau. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>MONTRE CUMULS [ 3 1 4 1 5 ]
+  -&gt; [3 4 8 9 14]
+MONTRE ( CUMULS [ 3 1 4 1 5 ] 0 )
+  -&gt; [0 3 4 8 9 14]
+DONNE &#34;C ( CUMULS [ 3 1 4 1 5 ] 0 ) ECRIS ( ITEM 5 :C ) - ITEM 2 :C
+  -&gt; 6</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-somme">SOMME</a> <a href="#cmd-reduis">REDUIS</a> <a href="#cmd-fenetres">FENETRES</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-fenetres">
+    <div class="cmd-header"><span class="cmd-name">FENETRES</span> <span class="cmd-params">liste n</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : WINDOWS</div>
+      <p>Rend tous les morceaux de n éléments qui se suivent dans la liste, en avançant d&#39;un élément à chaque fois, comme une fenêtre qui glisse sur la liste. FENETRES [ 1 2 3 4 ] 2 rend [ [ 1 2 ] [ 2 3 ] [ 3 4 ] ]. Avec un mot, rend les morceaux de n lettres. La liste vide si la liste a moins de n éléments. Avec APPLIQUE, on calcule quelque chose sur chaque fenêtre : le dernier exemple fait la somme de chaque groupe de 3 nombres qui se suivent. À ne pas confondre avec FEN, qui règle l&#39;écran de la tortue. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>MONTRE FENETRES [ 1 2 3 4 ] 2
+  -&gt; [[1 2] [2 3] [3 4]]
+MONTRE FENETRES &#34;BONJOUR 3
+  -&gt; [BON ONJ NJO JOU OUR]
+MONTRE APPLIQUE FENETRES [ 4 8 1 9 2 ] 3 [ SOMME :? ]
+  -&gt; [13 18 12]</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-cumuls">CUMULS</a> <a href="#cmd-tranche">TRANCHE</a> <a href="#cmd-paires">PAIRES</a></div>
+    </div>
+  </div>
   <div class="cmd-entry" id="cmd-mp">
     <div class="cmd-header"><span class="cmd-name">MP</span> <span class="cmd-params">obj liste</span><span class="cmd-kind">opération</span></div>
     <div class="cmd-body">
@@ -1069,6 +1097,20 @@ ECRIS ( TRANCHE &#34;BONJOUR 7 1 -1 )
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-item">ITEM</a> <a href="#cmd-prem">PREM</a> <a href="#cmd-der">DER</a> <a href="#cmd-decoupe">DECOUPE</a></div>
     </div>
   </div>
+  <div class="cmd-entry" id="cmd-distanceedition">
+    <div class="cmd-header"><span class="cmd-name">DISTANCEEDITION</span> <span class="cmd-params">a b</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : EDITDISTANCE</div>
+      <p>Compte le plus petit nombre de lettres à ajouter, enlever ou remplacer pour passer du mot a au mot b (distance de Levenshtein). DISTANCEEDITION &#34;CHAT &#34;CHIEN rend 3 : on remplace A par I, T par E, puis on ajoute N. 0 veut dire que les deux mots sont égaux ; comme pour =, une majuscule et une minuscule comptent pareil. Avec deux listes, compte les éléments plutôt que les lettres : le dernier exemple enlève un mot. Pratique pour un correcteur d&#39;orthographe : le mot du dictionnaire le plus proche d&#39;un mot mal écrit est celui qui a la plus petite distance. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>ECRIS DISTANCEEDITION &#34;CHAT &#34;CHIEN
+  -&gt; 3
+ECRIS DISTANCEEDITION &#34;MAISON &#34;MAISONS
+  -&gt; 1
+ECRIS DISTANCEEDITION [ LE PETIT CHAT ] [ LE CHAT ]
+  -&gt; 1</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-souschaine?">SOUSCHAINE?</a> <a href="#cmd-position">POSITION</a> <a href="#cmd-membre?">MEMBRE?</a></div>
+    </div>
+  </div>
 
   <h2 id="tableaux">Tableaux, piles et files</h2>
   <div class="cmd-entry" id="cmd-tableau">
@@ -1319,6 +1361,88 @@ ECRIS DANSENSEMBLE? &#34;VUS [ 3 2 ]
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-ajouteensemble">AJOUTEENSEMBLE</a> <a href="#cmd-vidememo">VIDEMEMO</a></div>
     </div>
   </div>
+  <div class="cmd-entry" id="cmd-reunis">
+    <div class="cmd-header"><span class="cmd-name">REUNIS</span> <span class="cmd-params">nom a b</span><span class="cmd-kind">commande</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : JOIN</div>
+      <p>Met a et b dans le même groupe, parmi les groupes nommés nom, avec tous ceux qui étaient déjà reliés à l&#39;un ou à l&#39;autre (structure union-find, ou Disjoint Set Union). Les groupes nommés nom sont créés au premier REUNIS. Dans l&#39;exemple, Anne est amie avec Bob, et Bob avec Clara : Anne, Bob et Clara forment un groupe, David et Emma un autre. Les groupes ne se séparent jamais, on peut seulement les réunir. Pratique pour suivre au fur et à mesure qui est relié à qui : des amis, des îles reliées par des ponts, des cases d&#39;une grille. REUNIS &#34;nom a a ajoute a seule dans son groupe. Les valeurs se comparent comme dans les ensembles : la casse ne compte pas, les nombres par leur valeur, les listes élément par élément. Comme les ensembles, les groupes restent après VE et disparaissent avec RAZ. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>REUNIS &#34;AMIS &#34;ANNE &#34;BOB REUNIS &#34;AMIS &#34;BOB &#34;CLARA REUNIS &#34;AMIS &#34;DAVID &#34;EMMA MONTRE GROUPES &#34;AMIS
+  -&gt; [[ANNE BOB CLARA] [DAVID EMMA]]
+ECRIS MEMEGROUPE? &#34;AMIS &#34;ANNE &#34;CLARA
+  -&gt; VRAI</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-memegroupe?">MEMEGROUPE?</a> <a href="#cmd-groupes">GROUPES</a> <a href="#cmd-nbgroupes">NBGROUPES</a> <a href="#cmd-composantes">COMPOSANTES</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-memegroupe?">
+    <div class="cmd-header"><span class="cmd-name">MEMEGROUPE?</span> <span class="cmd-params">nom a b</span><span class="cmd-kind">prédicat</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : SAMEGROUP? SAMEGROUPP</div>
+      <p>Rend VRAI si a et b sont dans le même groupe, parmi les groupes nommés nom : reliés par REUNIS, directement ou en passant par d&#39;autres. Une valeur est toujours dans le même groupe qu&#39;elle-même. Dans l&#39;exemple, Anne et Clara sont reliées en passant par Bob, mais pas Anne et Emma. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>REUNIS &#34;AMIS &#34;ANNE &#34;BOB REUNIS &#34;AMIS &#34;BOB &#34;CLARA REUNIS &#34;AMIS &#34;DAVID &#34;EMMA ECRIS MEMEGROUPE? &#34;AMIS &#34;ANNE &#34;CLARA
+  -&gt; VRAI
+ECRIS MEMEGROUPE? &#34;AMIS &#34;ANNE &#34;EMMA
+  -&gt; FAUX</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-reunis">REUNIS</a> <a href="#cmd-groupe">GROUPE</a> <a href="#cmd-dansensemble?">DANSENSEMBLE?</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-groupe">
+    <div class="cmd-header"><span class="cmd-name">GROUPE</span> <span class="cmd-params">nom a</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : GROUPOF</div>
+      <p>Rend la liste des membres du groupe de a, parmi les groupes nommés nom, dans l&#39;ordre où ils sont arrivés. Une valeur jamais reliée est seule dans son groupe : GROUPE rend alors [ a ], comme pour Zoé dans l&#39;exemple. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>REUNIS &#34;AMIS &#34;ANNE &#34;BOB REUNIS &#34;AMIS &#34;BOB &#34;CLARA REUNIS &#34;AMIS &#34;DAVID &#34;EMMA MONTRE GROUPE &#34;AMIS &#34;BOB
+  -&gt; [ANNE BOB CLARA]
+MONTRE GROUPE &#34;AMIS &#34;ZOE
+  -&gt; [ZOE]</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-reunis">REUNIS</a> <a href="#cmd-taillegroupe">TAILLEGROUPE</a> <a href="#cmd-groupes">GROUPES</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-taillegroupe">
+    <div class="cmd-header"><span class="cmd-name">TAILLEGROUPE</span> <span class="cmd-params">nom a</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : GROUPSIZE</div>
+      <p>Rend le nombre de membres du groupe de a, parmi les groupes nommés nom : 1 si a n&#39;a jamais été relié. La réponse est immédiate, même pour un très grand groupe. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>REUNIS &#34;AMIS &#34;ANNE &#34;BOB REUNIS &#34;AMIS &#34;BOB &#34;CLARA REUNIS &#34;AMIS &#34;DAVID &#34;EMMA ECRIS TAILLEGROUPE &#34;AMIS &#34;BOB
+  -&gt; 3
+ECRIS TAILLEGROUPE &#34;AMIS &#34;ZOE
+  -&gt; 1</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-groupe">GROUPE</a> <a href="#cmd-reunis">REUNIS</a> <a href="#cmd-nbgroupes">NBGROUPES</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-groupes">
+    <div class="cmd-header"><span class="cmd-name">GROUPES</span> <span class="cmd-params">nom</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : GROUPS</div>
+      <p>Rend tous les groupes nommés nom : une liste de groupes, chacun la liste de ses membres dans l&#39;ordre d&#39;arrivée. Les groupes sont rangés dans l&#39;ordre de leur premier membre. La liste vide s&#39;il n&#39;y a aucun groupe de ce nom. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>REUNIS &#34;AMIS &#34;ANNE &#34;BOB REUNIS &#34;AMIS &#34;BOB &#34;CLARA REUNIS &#34;AMIS &#34;DAVID &#34;EMMA MONTRE GROUPES &#34;AMIS
+  -&gt; [[ANNE BOB CLARA] [DAVID EMMA]]
+ECRIS COMPTE GROUPES &#34;AMIS
+  -&gt; 2</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-reunis">REUNIS</a> <a href="#cmd-groupe">GROUPE</a> <a href="#cmd-nbgroupes">NBGROUPES</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-nbgroupes">
+    <div class="cmd-header"><span class="cmd-name">NBGROUPES</span> <span class="cmd-params">nom</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : GROUPCOUNT</div>
+      <p>Rend le nombre de groupes nommés nom. Chaque REUNIS qui rassemble deux groupes différents le fait baisser de 1 : quand il vaut 1, tout le monde est relié, comme à la fin de l&#39;exemple. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>REUNIS &#34;AMIS &#34;ANNE &#34;BOB REUNIS &#34;AMIS &#34;BOB &#34;CLARA REUNIS &#34;AMIS &#34;DAVID &#34;EMMA ECRIS NBGROUPES &#34;AMIS
+  -&gt; 2
+REUNIS &#34;AMIS &#34;CLARA &#34;DAVID ECRIS NBGROUPES &#34;AMIS
+  -&gt; 1</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-reunis">REUNIS</a> <a href="#cmd-groupes">GROUPES</a> <a href="#cmd-videgroupes">VIDEGROUPES</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-videgroupes">
+    <div class="cmd-header"><span class="cmd-name">VIDEGROUPES</span> <span class="cmd-params">nom</span><span class="cmd-kind">commande</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : CLEARGROUPS</div>
+      <p>Oublie tous les groupes nommés nom. Sans effet s&#39;il n&#39;y en a pas. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>REUNIS &#34;AMIS &#34;ANNE &#34;BOB REUNIS &#34;AMIS &#34;BOB &#34;CLARA REUNIS &#34;AMIS &#34;DAVID &#34;EMMA VIDEGROUPES &#34;AMIS ECRIS NBGROUPES &#34;AMIS
+  -&gt; 0</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-reunis">REUNIS</a> <a href="#cmd-videensemble">VIDEENSEMBLE</a></div>
+    </div>
+  </div>
 
   <h2 id="grilles">Grilles et chemins</h2>
   <div class="cmd-entry" id="cmd-positions">
@@ -1386,7 +1510,23 @@ ECRIS COMPTE ACCESSIBLES &#34;CELLIER [ PROP &#34;PORTES :? ]
   -&gt; 6
 MONTRE ( ACCESSIBLES &#34;CHAMBRE [ PROP &#34;PORTES :? ] 2 )
   -&gt; [[CHAMBRE 0] [COULOIR 1] [CUISINE 2]]</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-chemin">CHEMIN</a> <a href="#cmd-voisins">VOISINS</a></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-chemin">CHEMIN</a> <a href="#cmd-voisins">VOISINS</a> <a href="#cmd-notedistances">NOTEDISTANCES</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-notedistances">
+    <div class="cmd-header"><span class="cmd-name">NOTEDISTANCES</span> <span class="cmd-params">carnet depart [successeurs]</span><span class="cmd-kind">commande</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : RECORDDISTANCES</div>
+      <p>Fait le même parcours qu&#39;ACCESSIBLES et range la distance de chaque endroit atteint dans le carnet : pour chaque endroit, c&#39;est comme DONNEPROP &#34;carnet endroit distance. Ensuite, PROP &#34;carnet endroit donne tout de suite la distance d&#39;un endroit, et la liste vide [ ] pour un endroit qu&#39;on ne peut pas atteindre. Le carnet n&#39;est pas vidé avant : ses autres propriétés restent. Un endroit peut être un mot, un nombre ou une position [ ligne colonne ] dans une grille. Les exemples reprennent la maison de CHEMIN. Le premier remplit le carnet PORTES. Le deuxième note dans le carnet LOIN la distance de chaque pièce depuis la chambre, puis retrouve celle de la cuisine : 2. Entre parenthèses, (NOTEDISTANCES &#34;carnet depart [successeurs] n) ne va pas plus loin que n étapes : le troisième exemple ne note que la chambre et le couloir. Le dernier note les distances des cases d&#39;une grille de 3 lignes et 3 colonnes depuis le coin [ 1 1 ] : le coin opposé est à 4 pas. Comme les autres recherches, met à jour EXPLORES. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>DONNEPROP &#34;PORTES &#34;CHAMBRE [ COULOIR ] DONNEPROP &#34;PORTES &#34;COULOIR [ CHAMBRE CUISINE ] DONNEPROP &#34;PORTES &#34;CUISINE [ COULOIR SALON CELLIER ] DONNEPROP &#34;PORTES &#34;CELLIER [ CUISINE ] DONNEPROP &#34;PORTES &#34;SALON [ CUISINE JARDIN ] DONNEPROP &#34;PORTES &#34;JARDIN [ SALON ] ECRIS PROP &#34;PORTES &#34;CUISINE
+  -&gt; COULOIR SALON CELLIER
+NOTEDISTANCES &#34;LOIN &#34;CHAMBRE [ PROP &#34;PORTES :? ] ECRIS PROP &#34;LOIN &#34;CUISINE
+  -&gt; 2
+( NOTEDISTANCES &#34;PRES &#34;CHAMBRE [ PROP &#34;PORTES :? ] 1 ) MONTRE LISTEPROP &#34;PRES
+  -&gt; [CHAMBRE 0 COULOIR 1]
+NOTEDISTANCES &#34;D [ 1 1 ] [ VOISINS :? [ 3 3 ] ] ECRIS PROP &#34;D [ 3 3 ]
+  -&gt; 4</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-accessibles">ACCESSIBLES</a> <a href="#cmd-prop">PROP</a> <a href="#cmd-donneprop">DONNEPROP</a> <a href="#cmd-toutesdistances">TOUTESDISTANCES</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-chemin">
@@ -1441,11 +1581,64 @@ ECRIS PREM CHEMINESTIME [ 1 1 ] [ APPLIQUE VOISINS :? [ 20 20 ] [ LISTE :? 1 ] ]
     <div class="cmd-header"><span class="cmd-name">EXPLORES</span><span class="cmd-kind">opération</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : EXPLORED</div>
-      <p>Retourne le nombre d&#39;états examinés par la dernière recherche : ACCESSIBLES, CHEMIN, CHEMINCOUT ou CHEMINESTIME. Un état est examiné quand la recherche le prend pour regarder s&#39;il est le but, puis chercher ses successeurs. Pratique pour comparer le travail de deux méthodes qui trouvent le même chemin, comme CHEMINCOUT et CHEMINESTIME. Vaut 0 avant toute recherche et après RAZ. Extension gologo.</p>
+      <p>Retourne le nombre d&#39;états examinés par la dernière recherche : ACCESSIBLES, NOTEDISTANCES, CHEMIN, CHEMINCOUT ou CHEMINESTIME. Après PREMIERVRAI, c&#39;est le nombre de nombres essayés. Un état est examiné quand la recherche le prend pour regarder s&#39;il est le but, puis chercher ses successeurs. Pratique pour comparer le travail de deux méthodes qui trouvent le même chemin, comme CHEMINCOUT et CHEMINESTIME. Vaut 0 avant toute recherche et après RAZ. Extension gologo.</p>
       <div class="cmd-example"><pre><code>ECRIS COMPTE CHEMIN 1 [ LISTE :? + 1 :? * 2 ] [ :? = 10 ] ECRIS EXPLORES
   -&gt; 5
      10</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-cheminestime">CHEMINESTIME</a> <a href="#cmd-chemincout">CHEMINCOUT</a> <a href="#cmd-chemin">CHEMIN</a> <a href="#cmd-accessibles">ACCESSIBLES</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-composantes">
+    <div class="cmd-header"><span class="cmd-name">COMPOSANTES</span> <span class="cmd-params">liste [voisins]</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : COMPONENTS</div>
+      <p>Range en groupes les endroits de la liste qui sont reliés entre eux, directement ou en passant par d&#39;autres. Comme pour ACCESSIBLES, on écrit entre crochets où l&#39;on peut aller depuis l&#39;endroit :? ; un lien compte dans les deux sens. Les endroits qu&#39;on atteint ainsi entrent aussi dans les groupes, même s&#39;ils ne sont pas dans la liste. Le résultat est une liste de groupes, chacun une liste d&#39;endroits, dans l&#39;ordre de la liste. Dans le premier exemple, des ponts relient des îles : A, B et C forment un groupe, D et E un autre, et F reste seule. COMPTE donne le nombre de groupes. Le dernier exemple compte les îles de X dans une grille : des X voisins, sans les diagonales, forment une même île. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>DONNEPROP &#34;PONTS &#34;A [ B ] DONNEPROP &#34;PONTS &#34;B [ C ] DONNEPROP &#34;PONTS &#34;D [ E ] MONTRE COMPOSANTES [ A B C D E F ] [ PROP &#34;PONTS :? ]
+  -&gt; [[A B C] [D E] [F]]
+ECRIS COMPTE COMPOSANTES [ A B C D E F ] [ PROP &#34;PONTS :? ]
+  -&gt; 3
+DONNE &#34;G { { X X . } { . . X } { X . X } } ECRIS COMPTE COMPOSANTES POSITIONS &#34;X :G [ FILTRE VOISINS :? :G [ ( ITEMMD :? :G ) = &#34;X ] ]
+  -&gt; 3</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-accessibles">ACCESSIBLES</a> <a href="#cmd-voisins">VOISINS</a> <a href="#cmd-arbrecouvrant">ARBRECOUVRANT</a> <a href="#cmd-reunis">REUNIS</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-arbrecouvrant">
+    <div class="cmd-header"><span class="cmd-name">ARBRECOUVRANT</span> <span class="cmd-params">liens</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : SPANNINGTREE</div>
+      <p>Choisit, parmi les liens, ceux qui relient tous les endroits pour le coût total le plus petit (algorithme de Kruskal). Chaque lien s&#39;écrit [ a b coût ] et compte dans les deux sens : un câble, une route, un tuyau entre deux endroits. Le résultat est [ total [ liens gardés ] ], les liens gardés du moins cher au plus cher. Dans l&#39;exemple, relier les villes A, B, C et D coûte 8 en gardant B-C, A-C et B-D : les liens A-B et C-D ne servent plus à rien. Un lien qui ne relie rien de nouveau est laissé de côté. Si certains endroits ne peuvent pas être reliés aux autres, chaque groupe est relié à part. Les coûts peuvent être entiers ou décimaux, même négatifs. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>MONTRE ARBRECOUVRANT [ [ A B 4 ] [ B C 1 ] [ A C 2 ] [ C D 7 ] [ B D 5 ] ]
+  -&gt; [8 [[B C 1] [A C 2] [B D 5]]]
+ECRIS PREM ARBRECOUVRANT [ [ A B 4 ] [ B C 1 ] [ A C 2 ] [ C D 7 ] [ B D 5 ] ]
+  -&gt; 8</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-composantes">COMPOSANTES</a> <a href="#cmd-chemincout">CHEMINCOUT</a> <a href="#cmd-trie">TRIE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-tritopologique">
+    <div class="cmd-header"><span class="cmd-name">TRITOPOLOGIQUE</span> <span class="cmd-params">liste [suivants]</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : TOPOSORT</div>
+      <p>Range des tâches dans un ordre où chacune vient avant celles qui doivent la suivre (tri topologique). Entre crochets, on écrit ce qui doit venir après la tâche :?. Les tâches qu&#39;on atteint ainsi entrent aussi dans le résultat, même si elles ne sont pas dans la liste. Quand plusieurs tâches sont prêtes en même temps, la première dans la liste passe d&#39;abord. Dans le premier exemple, le carnet APRES dit ce qui suit chaque étape du matin, et TRITOPOLOGIQUE remet les étapes dans un ordre possible. Le deuxième part seulement de LEVER et retrouve toutes les étapes. Si les liens tournent en rond, par exemple A avant B et B avant A, aucun ordre n&#39;est possible : c&#39;est une erreur. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>DONNEPROP &#34;APRES &#34;LEVER [ DOUCHE DEJEUNER ] DONNEPROP &#34;APRES &#34;DOUCHE [ HABILLER ] DONNEPROP &#34;APRES &#34;HABILLER [ PARTIR ] DONNEPROP &#34;APRES &#34;DEJEUNER [ PARTIR ] MONTRE TRITOPOLOGIQUE [ PARTIR HABILLER DEJEUNER DOUCHE LEVER ] [ PROP &#34;APRES :? ]
+  -&gt; [LEVER DEJEUNER DOUCHE HABILLER PARTIR]
+MONTRE TRITOPOLOGIQUE [ LEVER ] [ PROP &#34;APRES :? ]
+  -&gt; [LEVER DOUCHE DEJEUNER HABILLER PARTIR]</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-accessibles">ACCESSIBLES</a> <a href="#cmd-trie">TRIE</a> <a href="#cmd-composantes">COMPOSANTES</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-toutesdistances">
+    <div class="cmd-header"><span class="cmd-name">TOUTESDISTANCES</span> <span class="cmd-params">carnet liste [successeurs]</span><span class="cmd-kind">commande</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : ALLDISTANCES</div>
+      <p>Calcule la distance la plus courte de chaque endroit à chaque autre (algorithme de Floyd-Warshall) et la range dans le carnet : pour chaque paire, c&#39;est comme DONNEPROP &#34;carnet [ depart arrivee ] distance. Ensuite, PROP &#34;carnet [ depart arrivee ] donne tout de suite la distance, et la liste vide quand on ne peut pas aller de l&#39;un à l&#39;autre. Comme pour CHEMINCOUT, on écrit entre crochets les paires [ endroit coût ] où l&#39;on peut aller depuis :?, avec des coûts entiers. Ici ils peuvent aussi être négatifs, mais un tour qui revient à son point de départ avec un coût total négatif est une erreur. Les endroits qu&#39;on atteint entrent aussi dans le calcul, même s&#39;ils ne sont pas dans la liste. Les exemples reprennent les routes de CHEMINCOUT : de A à D, le plus court coûte 6 en passant par C et B, de C à D il coûte 4, et l&#39;on ne peut pas aller de D à A. Le carnet n&#39;est pas vidé avant. Pratique quand on a besoin de beaucoup de distances dans un petit graphe : au plus 2000 endroits. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>DONNEPROP &#34;ROUTES &#34;A [ [ B 5 ] [ C 2 ] ] DONNEPROP &#34;ROUTES &#34;C [ [ B 1 ] [ D 7 ] ] DONNEPROP &#34;ROUTES &#34;B [ [ D 3 ] ] ECRIS PROP &#34;ROUTES &#34;A
+  -&gt; [B 5] [C 2]
+TOUTESDISTANCES &#34;DIST [ A B C D ] [ PROP &#34;ROUTES :? ] ECRIS PROP &#34;DIST [ A D ]
+  -&gt; 6
+ECRIS PROP &#34;DIST [ C D ] MONTRE PROP &#34;DIST [ D A ]
+  -&gt; 4
+     []</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-chemincout">CHEMINCOUT</a> <a href="#cmd-notedistances">NOTEDISTANCES</a> <a href="#cmd-prop">PROP</a></div>
     </div>
   </div>
 
@@ -1547,7 +1740,7 @@ ECRIS SOMME [ 10 20 30 ]
   -&gt; 60
 DONNE &#34;NOTES [ 12 15 9 ] ECRIS ( SOMME :NOTES ) / COMPTE :NOTES
   -&gt; 12</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-diff">DIFF</a> <a href="#cmd-prod">PROD</a> <a href="#cmd-div">DIV</a> <a href="#cmd-reduis">REDUIS</a></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-diff">DIFF</a> <a href="#cmd-prod">PROD</a> <a href="#cmd-div">DIV</a> <a href="#cmd-reduis">REDUIS</a> <a href="#cmd-vsomme">VSOMME</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-diff">
@@ -1911,6 +2104,46 @@ ECRIS ( OCTAL 7 3 )
 ECRIS ( BINAIRE 5 8 )
   -&gt; 00000101</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-hexa">HEXA</a> <a href="#cmd-octal">OCTAL</a> <a href="#cmd-versbase">VERSBASE</a> <a href="#cmd-depuisbase">DEPUISBASE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-vsomme">
+    <div class="cmd-header"><span class="cmd-name">VSOMME</span> <span class="cmd-params">liste1 liste2</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : VADD</div>
+      <p>Additionne deux listes de nombres case par case : VSOMME [ 1 2 ] [ 3 4 ] rend [ 4 6 ]. Pratique pour déplacer un point [ x y ] ou une position [ ligne colonne ] dans une grille : dans le dernier exemple, ajouter [ -1 0 ] fait monter d&#39;une ligne. Les listes peuvent avoir n&#39;importe quelle longueur, 3 pour un point dans l&#39;espace par exemple, mais toutes la même. Entre parenthèses, additionne autant de listes qu&#39;on veut, comme SOMME. Chaque case se calcule comme avec + : entiers exacts, décimaux et grands nombres. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>MONTRE VSOMME [ 1 2 ] [ 3 4 ]
+  -&gt; [4 6]
+MONTRE ( VSOMME [ 1 2 3 ] [ 10 20 30 ] [ 100 200 300 ] )
+  -&gt; [111 222 333]
+DONNE &#34;P [ 5 5 ] DONNE &#34;P VSOMME :P [ -1 0 ] MONTRE :P
+  -&gt; [4 5]</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-somme">SOMME</a> <a href="#cmd-vdiff">VDIFF</a> <a href="#cmd-vfois">VFOIS</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-vdiff">
+    <div class="cmd-header"><span class="cmd-name">VDIFF</span> <span class="cmd-params">liste1 liste2</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : VSUB</div>
+      <p>Soustrait deux listes de nombres case par case : VDIFF [ 5 7 ] [ 1 2 ] rend [ 4 5 ], c&#39;est-à-dire le déplacement qui mène du point [ 1 2 ] au point [ 5 7 ]. Les deux listes doivent avoir la même longueur. Chaque case se calcule comme avec - . Extension gologo.</p>
+      <div class="cmd-example"><pre><code>MONTRE VDIFF [ 5 7 ] [ 1 2 ]
+  -&gt; [4 5]
+MONTRE VDIFF [ 1 2 3 ] [ 1 1 1 ]
+  -&gt; [0 1 2]</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-vsomme">VSOMME</a> <a href="#cmd-vfois">VFOIS</a> <a href="#cmd-diff">DIFF</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-vfois">
+    <div class="cmd-header"><span class="cmd-name">VFOIS</span> <span class="cmd-params">n liste</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : VMUL</div>
+      <p>Multiplie chaque nombre de la liste par n : VFOIS 3 [ 1 -2 ] rend [ 3 -6 ]. On peut aussi donner la liste d&#39;abord : VFOIS [ 1 -2 ] 3. Avec VSOMME et VDIFF, permet de faire plusieurs pas dans la même direction : le dernier exemple part de la case [ 2 3 ] et avance de 4 cases vers la droite. Chaque case se calcule comme avec * . Extension gologo.</p>
+      <div class="cmd-example"><pre><code>MONTRE VFOIS 3 [ 1 -2 ]
+  -&gt; [3 -6]
+MONTRE VFOIS [ 1 -2 ] 3
+  -&gt; [3 -6]
+MONTRE VSOMME [ 2 3 ] VFOIS 4 [ 0 1 ]
+  -&gt; [2 7]</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-vsomme">VSOMME</a> <a href="#cmd-vdiff">VDIFF</a> <a href="#cmd-prod">PROD</a></div>
     </div>
   </div>
 
@@ -2351,6 +2584,21 @@ ECRIS TROUVE [ POMME KIWI ANANAS ] [ ( COMPTE :? ) = 4 ]
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-filtre">FILTRE</a> <a href="#cmd-intervalle">INTERVALLE</a> <a href="#cmd-membre?">MEMBRE?</a></div>
     </div>
   </div>
+  <div class="cmd-entry" id="cmd-premiervrai">
+    <div class="cmd-header"><span class="cmd-name">PREMIERVRAI</span> <span class="cmd-params">debut fin [condition]</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : FIRSTTRUE</div>
+      <p>Cherche le plus petit nombre entier, de debut à fin, qui vérifie la condition écrite entre crochets, avec :? pour le nombre essayé. La condition doit être FAUX pour les petits nombres, puis VRAI à partir d&#39;un certain nombre sans jamais redevenir FAUX : c&#39;est ce nombre-là que PREMIERVRAI trouve. Au lieu d&#39;essayer les nombres un par un, il coupe l&#39;intervalle en deux à chaque essai (recherche dichotomique). Le premier exemple trouve le plus petit nombre dont le carré atteint 500 : 23. Dans le deuxième, 20 essais suffisent pour un million de nombres : EXPLORES compte les essais. Rend la liste vide si même fin ne vérifie pas la condition, comme dans le dernier exemple. Marche aussi avec des nombres négatifs et de très grands entiers. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>ECRIS PREMIERVRAI 1 1000 [ :? * :? &gt;= 500 ]
+  -&gt; 23
+ECRIS PREMIERVRAI 1 1000000 [ :? * :? &gt;= 500000 ] ECRIS EXPLORES
+  -&gt; 708
+     20
+MONTRE PREMIERVRAI 1 10 [ :? &gt; 100 ]
+  -&gt; []</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-trouve">TROUVE</a> <a href="#cmd-intervalle">INTERVALLE</a> <a href="#cmd-explores">EXPLORES</a></div>
+    </div>
+  </div>
   <div class="cmd-entry" id="cmd-reduis">
     <div class="cmd-header"><span class="cmd-name">REDUIS</span> <span class="cmd-params">liste [expr]</span><span class="cmd-kind">opération</span></div>
     <div class="cmd-body">
@@ -2702,7 +2950,7 @@ VOLUME 30</code></pre></div>
       <div class="cmd-aliases">Origine : Logo SOLI  ·  Alias : CONTENTS</div>
       <p>Retourne la liste de tous les mots connus (procédures et noms).</p>
       <div class="cmd-example"><pre><code>ECRIS CONTENU
-  -&gt; .CHB .DEP .EFT .EXA .RES .ROUT .SER ACCESSIBLES ACTUALISE AIDE AJOUTE AJOUTEENSEMBLE ANGLAIS ANIME APPLIQUE ARC ARCTAN ARRONDI ASCII ATAN ATTENDS AV AVANCE AVANT? BC BC? BINAIRE BOUTON? CADENCE CAP CAR CATALOGUE CATALOGUEEX CC CERCLE CF CHARGE CHARGEEX CHEMIN CHEMINCOUT CHEMINESTIME CHOSE CHRONOMETRE CLOS COLLISION? COMPTE COMPTEUR CONTACT CONTACT? CONTENU COPIE COPIETABLEAU COS COSINUS CR CT DANSENSEMBLE? DATE DECALE DECOUPE DEF DEFILE DEFINIS DEFSPRITE DEMANDE DEPILE DEPUISBASE DER DERNIER DETRUIS DEVELOPPE DIF DIFF DISTANCE DISTORTUE DIV DIVISE DONNE DONNEPROP DUREE DUREEHMS EC ECH ECRIS ED EFN EFP EFPROP EGAL? EMPILE ENFILE ENR ENSEMBLE ENT ENTIERS ENTREE ET ETBIT ETIQUETTE EVALUE EXEC EXECRESULTAT EXP EXPLORES FACTORISE FAUX FCAP FCB FCC FCFG FCFT FCR FCT FCURS FECH FEN FERME FERMETOUT FICHIERVERSTABLEAU FILTRE FIN FINFICHIER? FINLIGNE FIXE FIXEECRITURE FIXEFINLIGNE FIXEITEM FIXEITEMMD FIXELECTURE FIXEPOSECRITURE FIXEPOSLECTURE FIXETAILLECRAYON FIXETORTUE FLECTEUR FLI FLUXECRITURE FLUXLECTURE FORMATE FPOS FR FRANCAIS FREQUENCES FXY HASARD HEURE HEXA IM IMNS IMTOUT IMTS INIT INTERVALLE INVERSE ITEM ITEMMD JOUE LANCE LANGUE LC LECTEUR LIS LISCAR LISCARS LISFICHIER LISLIGNE LISMOT LISTE LISTE? LISTEPROP LISTEVERSTABLEAU LL LN LOCAL LOG10 LOGO MAJUSCULE MANETTE MAX MAXIMUM MD ME MEMBRE MEMBRE? MEMORISE METSDERNIER METSPREMIER MILLISECONDES MIN MINIMUM MINUSCULE MODULO MOINS MONTRE MOT MOT? MP MT NBTORTUES NETTOIE NOM? NOMBRE? NON NONBIT OCTAL OCTAVE ORDONNE ORIGINE OTE OTETOUT OU OUBIT OUEX OUVREAJOUT OUVREECRITURE OUVRELECTURE OUVREMAJ PAIRES PGCD PH PHRASE PI PIEGE PIOCHE PLACE PLG? PLP? POINT POS POSECRITURE POSITION POSITIONS POSLECTURE POSOPT POUR POURCHAQUE PPCM PREM PREMIER PRIM? PROC? PROD PRODUIT PRODUITCARTESIEN PROP PUISSANCE QUITTE QUITTER QUOT RAC RACINE RAMENE RAMENEEX RAZ RC RE RECULE RECYCLE REDUIS REGLE REGROUPE REMPLACE REMPLIS RENDS REPETE REPETEPOUR RESOUDS RESOUS RESTE RET RETOURNE ROGNE ROGNEDEBUT ROGNEFIN SANSDOUBLONS SAUFDERNIER SAUFPREMIER SAUVE SAUVED SAUVEPNG SCENE SD SI SIFAUX SIN SINUS SISINON SIVRAI SOMME SORS SORTIE SOURISPOS SOURISPRESSEE SOUSCHAINE? SP SPRITE STOP STOPANIME STOPTOUT SUBSTITUE SUIVANT TABLEAU TABLEAU? TABLEAUMD TABLEAUVERSLISTE TAILLEENSEMBLE TAN TANGENTE TANTQUE TAPE TD TEMPO TESTE TEXTE TEXTEDUREE TG TIMBRE TORTUE TOUCHE? TOURNEDROITE TOURNEGAUCHE TOUSOUVERTS TRANCHE TRIE TRONQUE TROUVE VALABS VE VERSBASE VERSCAP VIDE? VIDEENSEMBLE VIDEMEMO VISIBLE? VOISINAGE VOISINS VOLUME VRAI VT XCOR YCOR</code></pre></div>
+  -&gt; .CHB .DEP .EFT .EXA .RES .ROUT .SER ACCESSIBLES ACTUALISE AIDE AJOUTE AJOUTEENSEMBLE ANGLAIS ANIME APPLIQUE ARBRECOUVRANT ARC ARCTAN ARRONDI ASCII ATAN ATTENDS AV AVANCE AVANT? BC BC? BINAIRE BOUTON? CADENCE CAP CAR CATALOGUE CATALOGUEEX CC CERCLE CF CHARGE CHARGEEX CHEMIN CHEMINCOUT CHEMINESTIME CHOSE CHRONOMETRE CLOS COLLISION? COMPOSANTES COMPTE COMPTEUR CONTACT CONTACT? CONTENU COPIE COPIETABLEAU COS COSINUS CR CT CUMULS DANSENSEMBLE? DATE DECALE DECOUPE DEF DEFILE DEFINIS DEFSPRITE DEMANDE DEPILE DEPUISBASE DER DERNIER DETRUIS DEVELOPPE DIF DIFF DISTANCE DISTANCEEDITION DISTORTUE DIV DIVISE DONNE DONNEPROP DUREE DUREEHMS EC ECH ECRIS ED EFN EFP EFPROP EGAL? EMPILE ENFILE ENR ENSEMBLE ENT ENTIERS ENTREE ET ETBIT ETIQUETTE EVALUE EXEC EXECRESULTAT EXP EXPLORES FACTORISE FAUX FCAP FCB FCC FCFG FCFT FCR FCT FCURS FECH FEN FENETRES FERME FERMETOUT FICHIERVERSTABLEAU FILTRE FIN FINFICHIER? FINLIGNE FIXE FIXEECRITURE FIXEFINLIGNE FIXEITEM FIXEITEMMD FIXELECTURE FIXEPOSECRITURE FIXEPOSLECTURE FIXETAILLECRAYON FIXETORTUE FLECTEUR FLI FLUXECRITURE FLUXLECTURE FORMATE FPOS FR FRANCAIS FREQUENCES FXY GROUPE GROUPES HASARD HEURE HEXA IM IMNS IMTOUT IMTS INIT INTERVALLE INVERSE ITEM ITEMMD JOUE LANCE LANGUE LC LECTEUR LIS LISCAR LISCARS LISFICHIER LISLIGNE LISMOT LISTE LISTE? LISTEPROP LISTEVERSTABLEAU LL LN LOCAL LOG10 LOGO MAJUSCULE MANETTE MAX MAXIMUM MD ME MEMBRE MEMBRE? MEMEGROUPE? MEMORISE METSDERNIER METSPREMIER MILLISECONDES MIN MINIMUM MINUSCULE MODULO MOINS MONTRE MOT MOT? MP MT NBGROUPES NBTORTUES NETTOIE NOM? NOMBRE? NON NONBIT NOTEDISTANCES OCTAL OCTAVE ORDONNE ORIGINE OTE OTETOUT OU OUBIT OUEX OUVREAJOUT OUVREECRITURE OUVRELECTURE OUVREMAJ PAIRES PGCD PH PHRASE PI PIEGE PIOCHE PLACE PLG? PLP? POINT POS POSECRITURE POSITION POSITIONS POSLECTURE POSOPT POUR POURCHAQUE PPCM PREM PREMIER PREMIERVRAI PRIM? PROC? PROD PRODUIT PRODUITCARTESIEN PROP PUISSANCE QUITTE QUITTER QUOT RAC RACINE RAMENE RAMENEEX RAZ RC RE RECULE RECYCLE REDUIS REGLE REGROUPE REMPLACE REMPLIS RENDS REPETE REPETEPOUR RESOUDS RESOUS RESTE RET RETOURNE REUNIS ROGNE ROGNEDEBUT ROGNEFIN SANSDOUBLONS SAUFDERNIER SAUFPREMIER SAUVE SAUVED SAUVEPNG SCENE SD SI SIFAUX SIN SINUS SISINON SIVRAI SOMME SORS SORTIE SOURISPOS SOURISPRESSEE SOUSCHAINE? SP SPRITE STOP STOPANIME STOPTOUT SUBSTITUE SUIVANT TABLEAU TABLEAU? TABLEAUMD TABLEAUVERSLISTE TAILLEENSEMBLE TAILLEGROUPE TAN TANGENTE TANTQUE TAPE TD TEMPO TESTE TEXTE TEXTEDUREE TG TIMBRE TORTUE TOUCHE? TOURNEDROITE TOURNEGAUCHE TOUSOUVERTS TOUTESDISTANCES TRANCHE TRIE TRITOPOLOGIQUE TRONQUE TROUVE VALABS VDIFF VE VERSBASE VERSCAP VFOIS VIDE? VIDEENSEMBLE VIDEGROUPES VIDEMEMO VISIBLE? VOISINAGE VOISINS VOLUME VRAI VSOMME VT XCOR YCOR</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-im">

@@ -2,7 +2,7 @@
   "name": "gologo",
   "displayName": "GoLogo",
   "description": "%ext.description%",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "publisher": "clamy54",
   "license": "GPL-2.0-only",
   "icon": "images/gologo.png",

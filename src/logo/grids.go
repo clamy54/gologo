@@ -178,6 +178,18 @@ type searchNode struct {
 	dist   int64
 }
 
+// le nombre de pas maximal, argument k facultatif : -1 sans limite
+func etapesMax(a []Value, k int) (int64, error) {
+	if len(a) <= k {
+		return -1, nil
+	}
+	n, ok := asIntOperand(a[k])
+	if !ok || n.Sign() < 0 || !n.IsInt64() {
+		return 0, nAimePas(a[k])
+	}
+	return n.Int64(), nil
+}
+
 // le chemin du depart jusqu'au noeud k
 func pathTo(nodes []searchNode, k int) Value {
 	var rev []Datum
@@ -554,13 +566,9 @@ func (i *Interp) registerGrids() {
 		if err != nil {
 			return Value{}, err
 		}
-		maxDist := int64(-1)
-		if len(a) == 3 {
-			n, ok := asIntOperand(a[2])
-			if !ok || n.Sign() < 0 || !n.IsInt64() {
-				return Value{}, nAimePas(a[2])
-			}
-			maxDist = n.Int64()
+		maxDist, err := etapesMax(a, 2)
+		if err != nil {
+			return Value{}, err
 		}
 		nodes, _, err := in.bfs(a[0], succ, maxDist, nil)
 		if err != nil {
@@ -572,6 +580,50 @@ func (i *Interp) registerGrids() {
 		}
 		return ListValue(out), nil
 	}, "ACCESSIBLES").argRange(2, 3)
+
+	// NOTEDISTANCES "carnet depart [ successeurs ] : le parcours d'ACCESSIBLES, et
+	// DONNEPROP "carnet etat distance pour chaque etat atteint. le carnet n'est pas
+	// vide avant. (NOTEDISTANCES "carnet depart [ successeurs ] n) : n pas au plus
+	i.register(vcmd(3, func(in *Interp, a []Value) error {
+		obj, err := toWord(a[0])
+		if err != nil {
+			return err
+		}
+		succ, err := templateArg(a[2])
+		if err != nil {
+			return err
+		}
+		maxDist, err := etapesMax(a, 3)
+		if err != nil {
+			return err
+		}
+		nodes, _, err := in.bfs(a[1], succ, maxDist, nil)
+		if err != nil {
+			return err
+		}
+		objKey := upperKey(obj)
+		// deux etats distincts pour la recherche peuvent avoir la meme cle de
+		// propriete : on garde le plus proche, vu en premier
+		if in.brk.Load() {
+			return ErrInterrompu
+		}
+		poses := make(map[propIdx]bool, len(nodes))
+		for k, n := range nodes {
+			if k&0xff == 0xff && in.brk.Load() {
+				return ErrInterrompu
+			}
+			name, pk, err := propKey(n.v)
+			if err != nil {
+				return err
+			}
+			if poses[pk] {
+				continue
+			}
+			poses[pk] = true
+			in.setProp(objKey, name, pk, intResultFromInt64(n.dist))
+		}
+		return nil
+	}).argRange(3, 4), "NOTEDISTANCES")
 
 	// CHEMIN depart [ successeurs ] [ but ] : un plus court chemin (en nombre de pas)
 	// de depart jusqu'au premier etat qui verifie le but, en liste d'etats depart

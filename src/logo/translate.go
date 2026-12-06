@@ -441,7 +441,7 @@ func (tr *translator) markCodeLists(k, to int, fr string) {
 			codeList()
 		}
 	case "REPETE", "PIEGE", "DEMANDE", "APPLIQUE", "FILTRE", "REDUIS", "TROUVE",
-		"REGROUPE", "VOISINAGE", "ACCESSIBLES":
+		"REGROUPE", "VOISINAGE", "ACCESSIBLES", "COMPOSANTES", "TRITOPOLOGIQUE":
 		// un argument (nombre, etiquette, tortues, liste a parcourir), puis le bloc
 		if expr() {
 			codeList()
@@ -459,7 +459,8 @@ func (tr *translator) markCodeLists(k, to int, fr string) {
 		if expr() && codeOuExpr() && codeOuExpr() {
 			codeList()
 		}
-	case "MEMORISE": // nom cle [expr]
+	case "MEMORISE", "NOTEDISTANCES", "TOUTESDISTANCES", "PREMIERVRAI":
+		// nom cle [expr], "carnet depart [successeurs], debut fin [condition]
 		if expr() && expr() {
 			codeList()
 		}
