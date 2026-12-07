@@ -292,6 +292,9 @@
 <span class="kw">ECRIS</span> <span class="kw">COS</span> <span class="num">60</span>         <span class="cmt">; cosinus de 60° → 0.5</span>
 <span class="kw">ECRIS</span> <span class="kw">PI</span>             <span class="cmt">; constante π → 3.14159...</span></code></pre>
 
+  <p>Pour calculer avec des fractions exactes (1/3 plutôt que 0.33333333333), voir
+  <a href="#fractions"><code>FRACTION</code> et <code>CALCULEXACT</code></a>.</p>
+
   <div class="note" id="priorite">
     <strong>Priorité&nbsp;: une fonction «&nbsp;avale&nbsp;» l'expression qui la suit.</strong>
     Une fonction préfixée (comme <code>COMPTE</code>, <code>ENT</code>,
@@ -1103,6 +1106,90 @@
     primitives sont des extensions gologo, pensées pour l'âge où l'on apprend justement à
     développer, factoriser et résoudre.
   </div>
+
+  <h3 id="fractions">Des fractions exactes&nbsp;: FRACTION et CALCULEXACT</h3>
+
+  <p>Un calcul à virgule s'arrondit&nbsp;: <code>1 / 3</code> donne 0.33333333333, et trois
+  fois ce nombre ne fait plus tout à fait 1. <code>FRACTION a b</code> donne la fraction
+  exacte a/b, toujours simplifiée, et les calculs <code>+ - * /</code> entre fractions et
+  entiers restent exacts. Dès qu'un nombre à virgule s'en mêle, le résultat est un nombre à
+  virgule.</p>
+
+  <pre><code><span class="kw">MONTRE</span> <span class="kw">FRACTION</span> <span class="num">2</span> <span class="num">4</span>                          <span class="cmt">; → 1/2</span>
+<span class="kw">MONTRE</span> ( <span class="kw">FRACTION</span> <span class="num">1</span> <span class="num">3</span> ) + ( <span class="kw">FRACTION</span> <span class="num">1</span> <span class="num">6</span> )   <span class="cmt">; → 1/2</span>
+<span class="kw">MONTRE</span> ( <span class="kw">FRACTION</span> <span class="num">1</span> <span class="num">3</span> ) * <span class="num">3</span>                  <span class="cmt">; → 1</span>
+<span class="kw">MONTRE</span> ( <span class="kw">FRACTION</span> <span class="num">1</span> <span class="num">2</span> ) + <span class="num">0.25</span>               <span class="cmt">; → 0.75</span></code></pre>
+
+  <p>Une pizza est coupée en 8 parts&nbsp;; Paul en mange 3 et Léa 2. Quelle part de la pizza
+  reste-t-il&nbsp;?</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">"PART</span> <span class="kw">FRACTION</span> <span class="num">1</span> <span class="num">8</span>
+<span class="kw">MONTRE</span> <span class="num">1</span> - ( <span class="num">3</span> * <span class="var">:PART</span> ) - ( <span class="num">2</span> * <span class="var">:PART</span> )     <span class="cmt">; → 3/8</span></code></pre>
+
+  <p><code>NUMERATEUR</code> et <code>DENOMINATEUR</code> lisent les deux nombres d'une
+  fraction, <code>DECIMAL</code> la change en nombre à virgule, et <code>VERSFRACTION</code>
+  fait le chemin inverse&nbsp;:</p>
+
+  <pre><code><span class="kw">ECRIS</span> <span class="kw">NUMERATEUR</span> <span class="kw">FRACTION</span> <span class="num">6</span> <span class="num">8</span>                <span class="cmt">; → 3</span>
+<span class="kw">ECRIS</span> <span class="kw">DENOMINATEUR</span> <span class="kw">FRACTION</span> <span class="num">6</span> <span class="num">8</span>              <span class="cmt">; → 4</span>
+<span class="kw">ECRIS</span> <span class="kw">DECIMAL</span> <span class="kw">FRACTION</span> <span class="num">3</span> <span class="num">8</span>                   <span class="cmt">; → 0.375</span>
+<span class="kw">ECRIS</span> <span class="kw">VERSFRACTION</span> <span class="num">0.75</span>                      <span class="cmt">; → 3/4</span></code></pre>
+
+  <p>Avec <code>CALCULEXACT "VRAI</code>, c'est la division elle-même qui devient
+  exacte&nbsp;: <code>7 / 2</code> rend 7/2. Les nombres à virgule écrits dans le programme
+  restent des nombres à virgule. <code>CALCULEXACT "FAUX</code> revient au calcul habituel,
+  <code>RAZ</code> aussi.</p>
+
+  <pre><code><span class="kw">CALCULEXACT</span> <span class="str">"VRAI</span>
+<span class="kw">ECRIS</span> <span class="num">7</span> / <span class="num">2</span>                                  <span class="cmt">; → 7/2</span>
+<span class="kw">ECRIS</span> ( <span class="num">1</span> / <span class="num">3</span> ) * <span class="num">3</span> = <span class="num">1</span>                      <span class="cmt">; → VRAI</span>
+<span class="kw">CALCULEXACT</span> <span class="str">"FAUX</span>
+<span class="kw">ECRIS</span> <span class="num">7</span> / <span class="num">2</span>                                  <span class="cmt">; → 3.5</span></code></pre>
+
+  <h3 id="resoussysteme">Plusieurs équations à la fois&nbsp;: RESOUSSYSTEME</h3>
+
+  <p><code>RESOUS</code> résout une équation à une inconnue. Avec plusieurs inconnues, il
+  faut plusieurs équations&nbsp;: c'est un système. <code>RESOUSSYSTEME</code> le résout et
+  rend chaque inconnue avec sa valeur.</p>
+
+  <pre><code><span class="kw">MONTRE</span> <span class="kw">RESOUSSYSTEME</span> [ [ X + Y = <span class="num">10</span> ] [ X - Y = <span class="num">2</span> ] ]   <span class="cmt">; → [[X 6] [Y 4]]</span></code></pre>
+
+  <p>Un problème&nbsp;: 3 cahiers et 2 stylos coûtent 11&nbsp;€, un cahier et un stylo
+  coûtent 4,50&nbsp;€. Combien coûte un cahier&nbsp;? Les inconnues peuvent avoir de vrais
+  noms, et <code>3CAHIER</code> veut dire 3 fois CAHIER. <code>TROUVE</code> lit ensuite la
+  valeur cherchée&nbsp;:</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">"PRIX</span> <span class="kw">RESOUSSYSTEME</span> [ [ 3CAHIER + 2STYLO = <span class="num">11</span> ] [ CAHIER + STYLO = <span class="num">4.5</span> ] ]
+<span class="kw">MONTRE</span> <span class="var">:PRIX</span>                                       <span class="cmt">; → [[CAHIER 2] [STYLO 2.5]]</span>
+<span class="kw">ECRIS</span> <span class="kw">DER</span> <span class="kw">TROUVE</span> <span class="var">:PRIX</span> [ ( <span class="kw">PREM</span> <span class="var">:?</span> ) = <span class="str">"CAHIER</span> ]   <span class="cmt">; → 2</span></code></pre>
+
+  <p>Le calcul est exact&nbsp;: une valeur qui ne tombe pas juste est une fraction. Une
+  inconnue qu'on ne peut pas trouver n'est pas dans le résultat&nbsp;: ici, on ne connaît
+  que X + Y, pas X et Y.</p>
+
+  <pre><code><span class="kw">MONTRE</span> <span class="kw">RESOUSSYSTEME</span> [ [ 3X + Y = <span class="num">2</span> ] [ Y = <span class="num">1</span> ] ]    <span class="cmt">; → [[X 1/3] [Y 1]]</span>
+<span class="kw">MONTRE</span> <span class="kw">RESOUSSYSTEME</span> [ [ X + Y = <span class="num">10</span> ] [ Z = <span class="num">3</span> ] ]    <span class="cmt">; → [[Z 3]]</span></code></pre>
+
+  <p>Un programme qui fabrique ses équations peut les donner sous forme de listes
+  <code>[ termes droite ]</code>, où <code>termes</code> est une liste de
+  <code>[ nom coefficient ]</code>&nbsp;: 2M - A - B = 0 s'écrit
+  <code>[ [ [ M 2 ] [ A -1 ] [ B -1 ] ] 0 ]</code>. Le membre de droite peut être une liste
+  de nombres, comme une position <code>[ x y ]</code>&nbsp;: le système se résout alors pour
+  chaque coordonnée, et chaque valeur est un point, à calculer avec <code>VSOMME</code>.</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">"EQ</span> [
+  [ [ [ A <span class="num">1</span> ] ] [ <span class="num">10</span> <span class="num">20</span> ] ]
+  [ [ [ B <span class="num">1</span> ] [ A <span class="num">-1</span> ] ] [ <span class="num">3</span> <span class="num">-4</span> ] ]
+  [ [ [ M <span class="num">2</span> ] [ A <span class="num">-1</span> ] [ B <span class="num">-1</span> ] ] [ <span class="num">0</span> <span class="num">0</span> ] ]
+]
+<span class="kw">MONTRE</span> <span class="kw">RESOUSSYSTEME</span> <span class="var">:EQ</span>    <span class="cmt">; → [[A [10 20]] [B [13 16]] [M [23/2 18]]]</span></code></pre>
+
+  <p>Deux équations contradictoires donnent une erreur, qu'on peut attraper avec
+  <code>PIEGE</code>. Seul le premier degré est permis&nbsp;: pour un X^2, voir
+  <code>RESOUS</code>.</p>
+
+  <pre><code><span class="kw">MONTRE</span> <span class="kw">RESOUSSYSTEME</span> [ [ X + Y = <span class="num">1</span> ] [ X + Y = <span class="num">2</span> ] ]
+<span class="cmt">; → RESOUSSYSTEME : SYSTEME IMPOSSIBLE</span></code></pre>
 
   <!-- ============================================================ -->
   <h2 id="matrices">16. Arithmétique matricielle</h2>

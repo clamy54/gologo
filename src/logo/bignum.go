@@ -44,6 +44,12 @@ func asIntOperand(v Value) (*big.Int, bool) {
 			return big.NewInt(int64(v.Num)), true
 		}
 	case KWord:
+		if strings.IndexByte(v.Word, '/') >= 0 { // "4/2
+			if r, ok := parseRatWord(v.Word); ok && r.IsInt() {
+				return new(big.Int).Set(r.Num()), true
+			}
+			return nil, false
+		}
 		return parseBigInt(v.Word)
 	}
 	return nil, false
@@ -52,11 +58,54 @@ func asIntOperand(v Value) (*big.Int, bool) {
 // parse un mot comme entier en base 10 (signe optionnel, que des chiffres).
 // rejette les flottants ("3.14", "1e9") et tout le reste.
 func parseBigInt(s string) (*big.Int, bool) {
-	if s == "" {
+	return lisEntier(s, 10)
+}
+
+// chiffres au plus d'un entier lu dans un texte, selon la base : de quoi
+// relire tout entier que PUISSANCE peut fabriquer (maxPowBits), pas plus
+func maxChiffres(base int) int {
+	return int(float64(maxPowBits)/math.Log2(float64(base))) + 2
+}
+
+// entier ecrit dans une base de 2 a 36 (signe optionnel, chiffres et lettres).
+// SetString est quadratique : au-dela de quelques milliers de chiffres on
+// coupe en deux (haut * base^n + bas), ce qui profite des produits rapides
+func lisEntier(s string, base int) (*big.Int, bool) {
+	neg := false
+	if s != "" && (s[0] == '+' || s[0] == '-') {
+		neg, s = s[0] == '-', s[1:]
+	}
+	if s == "" || len(s) > maxChiffres(base) {
 		return nil, false
 	}
-	b, ok := new(big.Int).SetString(s, 10)
+	for k := 0; k < len(s); k++ {
+		if c := s[k] | 0x20; !(s[k] >= '0' && s[k] <= '9' || c >= 'a' && c <= 'z') {
+			return nil, false
+		}
+	}
+	b, ok := lisMorceaux(s, base, map[int]*big.Int{})
+	if ok && neg {
+		b.Neg(b)
+	}
 	return b, ok
+}
+
+func lisMorceaux(s string, base int, puis map[int]*big.Int) (*big.Int, bool) {
+	if len(s) <= 2000 {
+		return new(big.Int).SetString(s, base)
+	}
+	n := len(s) / 2
+	haut, ok1 := lisMorceaux(s[:len(s)-n], base, puis)
+	bas, ok2 := lisMorceaux(s[len(s)-n:], base, puis)
+	if !ok1 || !ok2 {
+		return nil, false
+	}
+	p, ok := puis[n]
+	if !ok {
+		p = new(big.Int).Exp(big.NewInt(int64(base)), big.NewInt(int64(n)), nil)
+		puis[n] = p
+	}
+	return haut.Add(haut.Mul(haut, p), bas), true
 }
 
 // litteral entier "trop grand pour float64" : appele a la lecture. on ne fabrique
@@ -117,37 +166,47 @@ func intResultFromInt64(n int64) Value {
 // addition entiere : chemin int64 rapide (0 allocation) si les deux operandes
 // sont de petits entiers, sinon voie big. somme de deux valeurs <= 2^53 tient
 // toujours dans un int64 (<= 2^54), pas de debordement a craindre.
-func addInt(l, r Value) (Value, bool) {
+// (avec une fraction : ratBin, qui peut refuser un calcul trop gros)
+func addInt(l, r Value) (Value, bool, error) {
 	if x, ok := asSmallInt(l); ok {
 		if y, ok2 := asSmallInt(r); ok2 {
-			return intResultFromInt64(x + y), true
+			return intResultFromInt64(x + y), true, nil
 		}
 	}
-	return intBin(l, r, (*big.Int).Add)
+	if v, ok := intBin(l, r, (*big.Int).Add); ok {
+		return v, true, nil
+	}
+	return ratBin(l, r, (*big.Rat).Add)
 }
 
-func subInt(l, r Value) (Value, bool) {
+func subInt(l, r Value) (Value, bool, error) {
 	if x, ok := asSmallInt(l); ok {
 		if y, ok2 := asSmallInt(r); ok2 {
-			return intResultFromInt64(x - y), true
+			return intResultFromInt64(x - y), true, nil
 		}
 	}
-	return intBin(l, r, (*big.Int).Sub)
+	if v, ok := intBin(l, r, (*big.Int).Sub); ok {
+		return v, true, nil
+	}
+	return ratBin(l, r, (*big.Rat).Sub)
 }
 
 // produit entier : le produit de deux valeurs <= 2^53 peut depasser l'int64, on
 // detecte le debordement (p/x != y) et on ne fabrique un big.Int qu'a ce moment.
-func mulInt(l, r Value) (Value, bool) {
+func mulInt(l, r Value) (Value, bool, error) {
 	if x, ok := asSmallInt(l); ok {
 		if y, ok2 := asSmallInt(r); ok2 {
 			p := x * y
 			if x == 0 || p/x == y {
-				return intResultFromInt64(p), true
+				return intResultFromInt64(p), true, nil
 			}
-			return IntValue(new(big.Int).Mul(big.NewInt(x), big.NewInt(y))), true
+			return IntValue(new(big.Int).Mul(big.NewInt(x), big.NewInt(y))), true, nil
 		}
 	}
-	return intBin(l, r, (*big.Int).Mul)
+	if v, ok := intBin(l, r, (*big.Int).Mul); ok {
+		return v, true, nil
+	}
+	return ratBin(l, r, (*big.Rat).Mul)
 }
 
 // ordre des tris (TRIE, ORDONNE) : un ordre TOTAL, sans quoi le resultat dependrait
@@ -173,6 +232,9 @@ func valueLess(a, b Value) bool {
 	switch {
 	case aInt && bInt: // deux entiers exacts, grands compris
 		return ai.Cmp(bi) < 0
+	case estFraction(a) || estFraction(b): // comme < : exact, decimal par son ecriture
+		c, _ := ratCmp(a, b)
+		return c < 0
 	case !aInt && !bInt:
 		return an < bn
 	}
@@ -188,6 +250,9 @@ func sortNumber(v Value) (float64, bool) {
 		f, _ := new(big.Float).SetInt(v.Int).Float64()
 		return f, true
 	}
+	if v.Kind == KRat {
+		return ratFloat(v.Rat), true
+	}
 	n, err := toNumber(v)
 	if err != nil || math.IsNaN(n) {
 		return 0, false
@@ -195,6 +260,7 @@ func sortNumber(v Value) (float64, bool) {
 	return n, true
 }
 
+// v en big.Rat exact pour l'ordre de TRIE (n = sa valeur flottante, finie)
 // v en big.Float exact (n = sa valeur flottante, deja calculee)
 func bigFloatOf(v Value, n float64) *big.Float {
 	if b, ok := asIntOperand(v); ok {

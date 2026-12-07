@@ -288,6 +288,9 @@
 <span class="kw">PRINT</span> <span class="kw">COS</span> <span class="num">60</span>         <span class="cmt">; cosine of 60 degrees -> 0.5</span>
 <span class="kw">PRINT</span> <span class="kw">PI</span>             <span class="cmt">; the constant pi -> 3.14159...</span></code></pre>
 
+  <p>To compute with exact fractions (1/3 rather than 0.33333333333), see
+  <a href="#fractions"><code>FRACTION</code> and <code>EXACTMATH</code></a>.</p>
+
   <div class="note" id="precedence">
     <strong>Precedence: a function «&nbsp;swallows&nbsp;» the expression that follows it.</strong>
     A prefix function (such as <code>COUNT</code>, <code>INT</code>,
@@ -1075,6 +1078,87 @@
     the expression is returned unchanged). These primitives are gologo extensions, meant for the
     age when you learn exactly how to expand, factor and solve.
   </div>
+
+  <h3 id="fractions">Exact fractions: FRACTION and EXACTMATH</h3>
+
+  <p>A decimal computation gets rounded: <code>1 / 3</code> gives 0.33333333333, and three
+  times this number is no longer quite 1. <code>FRACTION a b</code> gives the exact fraction
+  a/b, always simplified, and computations <code>+ - * /</code> between fractions and integers
+  stay exact. As soon as a decimal number is involved, the result is a decimal number.</p>
+
+  <pre><code><span class="kw">SHOW</span> <span class="kw">FRACTION</span> <span class="num">2</span> <span class="num">4</span>                          <span class="cmt">; → 1/2</span>
+<span class="kw">SHOW</span> ( <span class="kw">FRACTION</span> <span class="num">1</span> <span class="num">3</span> ) + ( <span class="kw">FRACTION</span> <span class="num">1</span> <span class="num">6</span> )   <span class="cmt">; → 1/2</span>
+<span class="kw">SHOW</span> ( <span class="kw">FRACTION</span> <span class="num">1</span> <span class="num">3</span> ) * <span class="num">3</span>                  <span class="cmt">; → 1</span>
+<span class="kw">SHOW</span> ( <span class="kw">FRACTION</span> <span class="num">1</span> <span class="num">2</span> ) + <span class="num">0.25</span>               <span class="cmt">; → 0.75</span></code></pre>
+
+  <p>A pizza is cut into 8 slices; Paul eats 3 and Lea 2. What part of the pizza is
+  left?</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">"SLICE</span> <span class="kw">FRACTION</span> <span class="num">1</span> <span class="num">8</span>
+<span class="kw">SHOW</span> <span class="num">1</span> - ( <span class="num">3</span> * <span class="var">:SLICE</span> ) - ( <span class="num">2</span> * <span class="var">:SLICE</span> )   <span class="cmt">; → 3/8</span></code></pre>
+
+  <p><code>NUMERATOR</code> and <code>DENOMINATOR</code> read the two numbers of a fraction,
+  <code>DECIMAL</code> changes it into a decimal number, and <code>TOFRACTION</code> goes the
+  other way:</p>
+
+  <pre><code><span class="kw">PRINT</span> <span class="kw">NUMERATOR</span> <span class="kw">FRACTION</span> <span class="num">6</span> <span class="num">8</span>               <span class="cmt">; → 3</span>
+<span class="kw">PRINT</span> <span class="kw">DENOMINATOR</span> <span class="kw">FRACTION</span> <span class="num">6</span> <span class="num">8</span>             <span class="cmt">; → 4</span>
+<span class="kw">PRINT</span> <span class="kw">DECIMAL</span> <span class="kw">FRACTION</span> <span class="num">3</span> <span class="num">8</span>                 <span class="cmt">; → 0.375</span>
+<span class="kw">PRINT</span> <span class="kw">TOFRACTION</span> <span class="num">0.75</span>                      <span class="cmt">; → 3/4</span></code></pre>
+
+  <p>With <code>EXACTMATH "TRUE</code>, division itself becomes exact: <code>7 / 2</code>
+  outputs 7/2. Decimal numbers written in the program stay decimal numbers.
+  <code>EXACTMATH "FALSE</code> goes back to usual computation, and so does
+  <code>RESET</code>.</p>
+
+  <pre><code><span class="kw">EXACTMATH</span> <span class="str">"TRUE</span>
+<span class="kw">PRINT</span> <span class="num">7</span> / <span class="num">2</span>                                <span class="cmt">; → 7/2</span>
+<span class="kw">PRINT</span> ( <span class="num">1</span> / <span class="num">3</span> ) * <span class="num">3</span> = <span class="num">1</span>                    <span class="cmt">; → TRUE</span>
+<span class="kw">EXACTMATH</span> <span class="str">"FALSE</span>
+<span class="kw">PRINT</span> <span class="num">7</span> / <span class="num">2</span>                                <span class="cmt">; → 3.5</span></code></pre>
+
+  <h3 id="solvesystem">Several equations at once: SOLVESYSTEM</h3>
+
+  <p><code>SOLVE</code> solves an equation with one unknown. With several unknowns you need
+  several equations: that is a system. <code>SOLVESYSTEM</code> solves it and outputs each
+  unknown with its value.</p>
+
+  <pre><code><span class="kw">SHOW</span> <span class="kw">SOLVESYSTEM</span> [ [ X + Y = <span class="num">10</span> ] [ X - Y = <span class="num">2</span> ] ]   <span class="cmt">; → [[X 6] [Y 4]]</span></code></pre>
+
+  <p>A problem: 3 notebooks and 2 pens cost 11, one notebook and one pen cost 4.50. How much
+  is a notebook? Unknowns may have real names, and <code>3NOTEBOOK</code> means 3 times
+  NOTEBOOK. <code>FIND</code> then reads the value you want:</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">"PRICES</span> <span class="kw">SOLVESYSTEM</span> [ [ 3NOTEBOOK + 2PEN = <span class="num">11</span> ] [ NOTEBOOK + PEN = <span class="num">4.5</span> ] ]
+<span class="kw">SHOW</span> <span class="var">:PRICES</span>                                         <span class="cmt">; → [[NOTEBOOK 2] [PEN 2.5]]</span>
+<span class="kw">PRINT</span> <span class="kw">LAST</span> <span class="kw">FIND</span> <span class="var">:PRICES</span> [ ( <span class="kw">FIRST</span> <span class="var">:?</span> ) = <span class="str">"NOTEBOOK</span> ] <span class="cmt">; → 2</span></code></pre>
+
+  <p>The computation is exact: a value that does not come out whole is a fraction. An
+  unknown that cannot be found is not in the result: here, only X + Y is known, not X and
+  Y.</p>
+
+  <pre><code><span class="kw">SHOW</span> <span class="kw">SOLVESYSTEM</span> [ [ 3X + Y = <span class="num">2</span> ] [ Y = <span class="num">1</span> ] ]    <span class="cmt">; → [[X 1/3] [Y 1]]</span>
+<span class="kw">SHOW</span> <span class="kw">SOLVESYSTEM</span> [ [ X + Y = <span class="num">10</span> ] [ Z = <span class="num">3</span> ] ]    <span class="cmt">; → [[Z 3]]</span></code></pre>
+
+  <p>A program that builds its equations can give them as lists
+  <code>[ terms right ]</code>, where <code>terms</code> is a list of
+  <code>[ name coefficient ]</code>: 2M - A - B = 0 is written
+  <code>[ [ [ M 2 ] [ A -1 ] [ B -1 ] ] 0 ]</code>. The right side may be a list of numbers,
+  like a position <code>[ x y ]</code>: the system is then solved for each coordinate, and
+  each value is a point, to compute with <code>VADD</code>.</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">"EQ</span> [
+  [ [ [ A <span class="num">1</span> ] ] [ <span class="num">10</span> <span class="num">20</span> ] ]
+  [ [ [ B <span class="num">1</span> ] [ A <span class="num">-1</span> ] ] [ <span class="num">3</span> <span class="num">-4</span> ] ]
+  [ [ [ M <span class="num">2</span> ] [ A <span class="num">-1</span> ] [ B <span class="num">-1</span> ] ] [ <span class="num">0</span> <span class="num">0</span> ] ]
+]
+<span class="kw">SHOW</span> <span class="kw">SOLVESYSTEM</span> <span class="var">:EQ</span>    <span class="cmt">; → [[A [10 20]] [B [13 16]] [M [23/2 18]]]</span></code></pre>
+
+  <p>Two contradictory equations give an error, which <code>CATCH</code> can catch. Only the
+  first degree is allowed: for an X^2, see <code>SOLVE</code>.</p>
+
+  <pre><code><span class="kw">SHOW</span> <span class="kw">SOLVESYSTEM</span> [ [ X + Y = <span class="num">1</span> ] [ X + Y = <span class="num">2</span> ] ]
+<span class="cmt">; → SOLVESYSTEM: IMPOSSIBLE SYSTEM</span></code></pre>
 
   <!-- ============================================================ -->
   <h2 id="matrices">16. Matrix arithmetic</h2>

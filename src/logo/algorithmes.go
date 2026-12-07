@@ -284,6 +284,9 @@ func (i *Interp) cumuls(a []Value) (Value, error) {
 		if acc.Kind == KInt {
 			octets += int64(acc.Int.BitLen())*3/10 + 1
 		}
+		if acc.Kind == KRat {
+			octets += int64(acc.Rat.Num().BitLen()+acc.Rat.Denom().BitLen())*3/10 + 2
+		}
 		if octets > maxOctetsCumuls {
 			return Value{}, errPlusDePlace
 		}

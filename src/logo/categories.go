@@ -27,6 +27,8 @@ var categExtension = map[string]bool{
 	"TRITOPOLOGIQUE": true, "TOUTESDISTANCES": true,
 	"REUNIS": true, "MEMEGROUPE?": true, "GROUPE": true, "TAILLEGROUPE": true, "GROUPES": true,
 	"NBGROUPES": true, "VIDEGROUPES": true, "CUMULS": true, "FENETRES": true,
+	"FRACTION": true, "NUMERATEUR": true, "DENOMINATEUR": true, "FRACTION?": true, "DECIMAL": true,
+	"VERSFRACTION": true, "CALCULEXACT": true, "CALCULEXACT?": true, "RESOUSSYSTEME": true,
 	"MILLISECONDES": true, "CHRONOMETRE": true, "TEXTEDUREE": true, "DUREEHMS": true, "HEURE": true, "DATE": true, "SCENE": true, "EXECRESULTAT": true, "COPIE": true,
 	"DONNEPROP": true, "PROP": true, "EFPROP": true, "LISTEPROP": true,
 	"DEFINIS": true, "TEXTE": true, "LIS": true,

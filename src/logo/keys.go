@@ -3,6 +3,7 @@ package logo
 import (
 	"fmt"
 	"math"
+	"math/big"
 	"strings"
 )
 
@@ -213,12 +214,16 @@ func writeKey(b *strings.Builder, v Value, depth int) error {
 			return nAimePas(v)
 		}
 		b.WriteString("#" + v.String() + ";")
+	case KRat:
+		b.WriteString("#" + cleFraction(v.Rat) + ";")
 	default:
 		w := v.String()
 		if len(w) > maxKeyBytes {
 			return errCleTropGrosse
 		}
-		if canonicalNumber(w) {
+		if r, ok := fractionCanonique(w); ok {
+			b.WriteString("#" + cleFraction(r) + ";")
+		} else if canonicalNumber(w) {
 			b.WriteString("#" + w + ";")
 		} else {
 			f := foldString(w)
@@ -230,6 +235,32 @@ func writeKey(b *strings.Builder, v Value, depth int) error {
 		return errCleTropGrosse
 	}
 	return nil
+}
+
+// cle d'une fraction : celle du decimal qui la vaut tel qu'il s'ecrit (1/2 et
+// 0.5, 1/10 et 0.1), sinon son ecriture a/b
+func cleFraction(r *big.Rat) string {
+	if f, ok := fractionDecimale(r); ok {
+		if n := formatNumber(f); canonicalNumber(n) {
+			if g, err := toNumber(WordValue(n)); err == nil && g == f {
+				return n
+			}
+		}
+	}
+	return r.RatString()
+}
+
+// mot qui s'ecrit comme une fraction telle que Logo l'affiche ("1/2 ; pas
+// "2/4 ni "4/2, comme "007 n'est pas 7)
+func fractionCanonique(w string) (*big.Rat, bool) {
+	if strings.IndexByte(w, '/') < 0 {
+		return nil, false
+	}
+	r, ok := parseRatWord(w)
+	if !ok || r.IsInt() || r.RatString() != w {
+		return nil, false
+	}
+	return r, true
 }
 
 // w est-il l'ecriture d'un nombre telle que Logo l'affiche ("7, "-2.5 ; pas

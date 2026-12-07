@@ -14,8 +14,10 @@ import (
 	"fmt"
 	"math/big"
 	"sort"
+	"strconv"
 	"strings"
 	"sync/atomic"
+	"unicode"
 )
 
 // au-dela, developper (x+1)^n produirait des milliers de termes pour rien :
@@ -47,6 +49,7 @@ type algCtx struct {
 	brk       *atomic.Bool // Ctrl+C
 	work      int          // monomes manipules depuis le debut
 	interdits []poly       // expressions par lesquelles on a divise : doivent rester non nulles
+	motsLongs bool         // RESOUSSYSTEME : une inconnue est un mot (PRIX), pas une lettre
 }
 
 // arret d'un calcul (trop gros, ou interrompu) : remonte par panique jusqu'a algRun,
@@ -512,7 +515,7 @@ func printRat(r *big.Rat) string {
 // evalAlg lit une expression litterale et rend sa forme normale.
 // accepte le * implicite (9x, 2(x+1), xy) et la casse libre (X = x).
 func (c *algCtx) evalFrac(src string) (frac, error) {
-	toks, err := lexAlg(src)
+	toks, err := lexAlgMode(src, c.motsLongs)
 	if err != nil {
 		return frac{}, err
 	}
@@ -568,7 +571,11 @@ type algTok struct {
 // (donc xy = x*y), les nombres des suites de chiffres avec point decimal
 // optionnel. la puissance s'ecrit ^, ** ou les exposants ² et ³ : de quoi taper
 // un exposant meme quand ^ est une touche morte (clavier AZERTY).
-func lexAlg(src string) ([]algTok, error) {
+func lexAlg(src string) ([]algTok, error) { return lexAlgMode(src, false) }
+
+// motsLongs : une inconnue est une lettre suivie de lettres ou de chiffres (PRIX,
+// X1), et 2AB = 2 * AB
+func lexAlgMode(src string, motsLongs bool) ([]algTok, error) {
 	var toks []algTok
 	rs := []rune(src)
 	for i := 0; i < len(rs); {
@@ -581,11 +588,21 @@ func lexAlg(src string) ([]algTok, error) {
 			for j < len(rs) && (rs[j] >= '0' && rs[j] <= '9' || rs[j] == '.') {
 				j++
 			}
+			if j-i > maxAlgBits/3 { // plus de chiffres qu'un coefficient n'en admet
+				return nil, errAlgTropGros
+			}
 			r := new(big.Rat)
 			if _, ok := r.SetString(string(rs[i:j])); !ok {
 				return nil, fmt.Errorf("NOMBRE INCORRECT : %s", string(rs[i:j]))
 			}
 			toks = append(toks, algTok{kind: tkNum, num: r})
+			i = j
+		case motsLongs && unicode.IsLetter(c):
+			j := i + 1
+			for j < len(rs) && (unicode.IsLetter(rs[j]) || unicode.IsDigit(rs[j]) || rs[j] == '_') {
+				j++
+			}
+			toks = append(toks, algTok{kind: tkVar, name: strings.ToLower(string(rs[i:j]))})
 			i = j
 		case c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z':
 			// une lettre = une variable, ramenee en minuscule (X et x confondus)
@@ -1593,7 +1610,9 @@ func argToAlg(v Value) (string, error) {
 
 // reconstruit le texte de l'expression a partir des Datum d'une liste. une
 // sous-liste ou un groupe ( ... ) redevient une vraie parenthese, le reste
-// s'imprime tel quel et les espaces separateurs ne genent pas l'analyse.
+// s'imprime tel quel et les espaces separateurs ne genent pas l'analyse. un
+// nombre s'ecrit en chiffres simples (0.0000001 et non 1e-07, que l'analyse
+// prendrait pour 1 * E - 7), une fraction entre parentheses
 func datumsToAlg(ds []Datum) string {
 	parts := make([]string, len(ds))
 	for i, d := range ds {
@@ -1603,8 +1622,13 @@ func datumsToAlg(ds []Datum) string {
 }
 
 func datumToAlg(d Datum) string {
-	if d.Kind == DList || d.Kind == DGroup {
+	switch {
+	case d.Kind == DList || d.Kind == DGroup:
 		return "(" + datumsToAlg(d.List) + ")"
+	case d.Kind == DNumber && d.Rat != nil:
+		return "(" + d.Rat.RatString() + ")"
+	case d.Kind == DNumber && d.Big == nil:
+		return strconv.FormatFloat(d.Num, 'f', -1, 64)
 	}
 	return d.String()
 }

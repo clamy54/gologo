@@ -38,7 +38,7 @@
   </div>
 
   <p>Chaque fiche indique son type (<strong>C</strong> commande qui produit un effet, <strong>O</strong> opération qui retourne une valeur, <strong>P</strong> prédicat qui retourne VRAI/FAUX) et son origine&nbsp;: <em>Logo SOLI</em> (le Logo d'origine), <em>Extension</em> (ajout moderne) ou <em>Compatibilité</em> (matériel d'époque sans effet).</p>
-  <div class="conseil">Sections : <a href="#deplacements">La tortue : déplacements</a> · <a href="#champ">La tortue : le champ graphique</a> · <a href="#tortues">Plusieurs tortues</a> · <a href="#animation">Animer les tortues</a> · <a href="#crayon">La tortue : le crayon</a> · <a href="#examiner">Mots et listes : examiner</a> · <a href="#demonter">Mots et listes : démonter</a> · <a href="#construire">Mots et listes : construire et transformer</a> · <a href="#chaines">Chaînes : recherche, découpe, nettoyage</a> · <a href="#tableaux">Tableaux, piles et files</a> · <a href="#regrouper">Regrouper, compter, mémoriser</a> · <a href="#grilles">Grilles et chemins</a> · <a href="#logique">Valeurs logiques</a> · <a href="#arithmetique">Arithmétique</a> · <a href="#calcul">Calcul littéral</a> · <a href="#variables">Les noms (variables)</a> · <a href="#procedures">Procédures</a> · <a href="#controle">Contrôle d&#39;exécution</a> · <a href="#proprietes">Listes de propriétés</a> · <a href="#texte">Sortie texte</a> · <a href="#clavier">Clavier</a> · <a href="#souris">Souris</a> · <a href="#manettes">Manettes de jeu</a> · <a href="#musique">Musique</a> · <a href="#travail">Espace de travail</a> · <a href="#fichiers">Fichiers</a> · <a href="#fichiers-donnees">Fichiers de données (flux)</a> · <a href="#compat">Matériel d&#39;origine (compatibilité)</a> · <a href="#divers">Divers</a></div>
+  <div class="conseil">Sections : <a href="#deplacements">La tortue : déplacements</a> · <a href="#champ">La tortue : le champ graphique</a> · <a href="#tortues">Plusieurs tortues</a> · <a href="#animation">Animer les tortues</a> · <a href="#crayon">La tortue : le crayon</a> · <a href="#examiner">Mots et listes : examiner</a> · <a href="#demonter">Mots et listes : démonter</a> · <a href="#construire">Mots et listes : construire et transformer</a> · <a href="#chaines">Chaînes : recherche, découpe, nettoyage</a> · <a href="#tableaux">Tableaux, piles et files</a> · <a href="#regrouper">Regrouper, compter, mémoriser</a> · <a href="#grilles">Grilles et chemins</a> · <a href="#logique">Valeurs logiques</a> · <a href="#arithmetique">Arithmétique</a> · <a href="#calcul">Calcul littéral</a> · <a href="#fractions">Fractions exactes</a> · <a href="#variables">Les noms (variables)</a> · <a href="#procedures">Procédures</a> · <a href="#controle">Contrôle d&#39;exécution</a> · <a href="#proprietes">Listes de propriétés</a> · <a href="#texte">Sortie texte</a> · <a href="#clavier">Clavier</a> · <a href="#souris">Souris</a> · <a href="#manettes">Manettes de jeu</a> · <a href="#musique">Musique</a> · <a href="#travail">Espace de travail</a> · <a href="#fichiers">Fichiers</a> · <a href="#fichiers-donnees">Fichiers de données (flux)</a> · <a href="#compat">Matériel d&#39;origine (compatibilité)</a> · <a href="#divers">Divers</a></div>
 
   <h2 id="deplacements">La tortue : déplacements</h2>
   <div class="cmd-entry" id="cmd-avance">
@@ -2181,7 +2181,23 @@ ECRIS FACTORISE [ X^2 + 4X + 4 ]
   -&gt; X = 2
 ECRIS RESOUS [ X^2 - 5X + 6 = 0 ]
   -&gt; X = 2 ou X = 3</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-developpe">DEVELOPPE</a> <a href="#cmd-factorise">FACTORISE</a></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-developpe">DEVELOPPE</a> <a href="#cmd-factorise">FACTORISE</a> <a href="#cmd-resoussysteme">RESOUSSYSTEME</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-resoussysteme">
+    <div class="cmd-header"><span class="cmd-name">RESOUSSYSTEME</span> <span class="cmd-params">equations</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : SOLVESYSTEM</div>
+      <p>Résout un système d&#39;équations du premier degré à plusieurs inconnues. Rend la liste des inconnues dont on trouve la valeur, chacune avec sa valeur : [ [ X 6 ] [ Y 4 ] ] ; TROUVE ou POURCHAQUE permettent ensuite d&#39;en lire une. Chaque équation s&#39;écrit entre crochets, comme pour RESOUS. Une inconnue peut avoir un nom de plusieurs lettres, et 3CAHIER veut dire 3 * CAHIER. Le deuxième exemple résout un problème : 3 cahiers et 2 stylos coûtent 11 €, un cahier et un stylo coûtent 4,50 € ; combien coûte un cahier ? Les programmes peuvent aussi donner chaque équation sous forme de liste [ termes droite ], où termes est une liste de [ nom coefficient ] : 2X + Y = 7 s&#39;écrit [ [ [ X 2 ] [ Y 1 ] ] 7 ] (troisième exemple). Le membre de droite peut alors être une liste de nombres, par exemple une position [ x y ] : chaque valeur rendue est alors une liste, à calculer avec VSOMME. Le calcul est exact : une valeur non entière est une fraction (1/3), ou un nombre à virgule si les équations en contenaient. Une inconnue qu&#39;on ne peut pas trouver n&#39;est pas dans le résultat (dernier exemple : X et Y restent inconnus). Deux équations contradictoires donnent l&#39;erreur SYSTEME IMPOSSIBLE. Seulement le premier degré : pour X^2, voir RESOUS. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>MONTRE RESOUSSYSTEME [ [ X + Y = 10 ] [ X - Y = 2 ] ]
+  -&gt; [[X 6] [Y 4]]
+MONTRE RESOUSSYSTEME [ [ 3CAHIER + 2STYLO = 11 ] [ CAHIER + STYLO = 4.5 ] ]
+  -&gt; [[CAHIER 2] [STYLO 2.5]]
+MONTRE RESOUSSYSTEME [ [ [ [ X 2 ] [ Y 1 ] ] 7 ] [ [ [ X 1 ] [ Y -1 ] ] 2 ] ]
+  -&gt; [[X 3] [Y 1]]
+MONTRE RESOUSSYSTEME [ [ X + Y = 10 ] [ Z = 3 ] ]
+  -&gt; [[Z 3]]</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-resous">RESOUS</a> <a href="#cmd-vsomme">VSOMME</a> <a href="#cmd-trouve">TROUVE</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-evalue">
@@ -2194,6 +2210,108 @@ ECRIS RESOUS [ X^2 - 5X + 6 = 0 ]
 ECRIS EVALUE [ X^2 + Y ] [ X 2 Y 5 ]
   -&gt; 9</code></pre></div>
       <div class="cmd-aliases">Voir aussi : <a href="#cmd-developpe">DEVELOPPE</a> <a href="#cmd-resous">RESOUS</a></div>
+    </div>
+  </div>
+
+  <h2 id="fractions">Fractions exactes</h2>
+  <div class="cmd-entry" id="cmd-fraction">
+    <div class="cmd-header"><span class="cmd-name">FRACTION</span> <span class="cmd-params">a b</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)</div>
+      <p>Rend la fraction exacte a/b, toujours simplifiée : FRACTION 2 4 rend 1/2, et FRACTION 4 2 rend 2, un entier. Les calculs + - * / entre entiers et fractions restent exacts, sans erreur d&#39;arrondi : ( FRACTION 1 3 ) + ( FRACTION 1 6 ) rend 1/2. Une pizza coupée en 8 parts : 3 parts font 3/8 de la pizza (dernier exemple). Dès qu&#39;un nombre à virgule intervient, le résultat est un nombre à virgule : ( FRACTION 1 2 ) + 0.25 rend 0.75. Les comparaisons = &lt; &gt; sont exactes, et ( FRACTION 1 2 ) = 0.5 rend VRAI. Une fraction s&#39;écrit 1/3, ou -1/3 si elle est négative ; le mot &#34;3/4 se calcule aussi comme une fraction. FRACTION 1 0 donne une erreur de division par zéro. Pour que 7 / 2 rende lui-même 7/2, voir CALCULEXACT. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>MONTRE FRACTION 1 3
+  -&gt; 1/3
+MONTRE ( FRACTION 1 3 ) + ( FRACTION 1 6 )
+  -&gt; 1/2
+DONNE &#34;PART FRACTION 1 8 MONTRE 3 * :PART
+  -&gt; 3/8</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-decimal">DECIMAL</a> <a href="#cmd-calculexact">CALCULEXACT</a> <a href="#cmd-numerateur">NUMERATEUR</a> <a href="#cmd-versfraction">VERSFRACTION</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-numerateur">
+    <div class="cmd-header"><span class="cmd-name">NUMERATEUR</span> <span class="cmd-params">f</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : NUMERATOR</div>
+      <p>Rend le numérateur, le nombre du haut, d&#39;une fraction simplifiée : NUMERATEUR FRACTION 6 8 rend 3, car 6/8 = 3/4. Sur un entier n, rend n. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>ECRIS NUMERATEUR FRACTION 6 8
+  -&gt; 3
+ECRIS NUMERATEUR 5
+  -&gt; 5</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-denominateur">DENOMINATEUR</a> <a href="#cmd-fraction">FRACTION</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-denominateur">
+    <div class="cmd-header"><span class="cmd-name">DENOMINATEUR</span> <span class="cmd-params">f</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : DENOMINATOR</div>
+      <p>Rend le dénominateur, le nombre du bas, d&#39;une fraction simplifiée : DENOMINATEUR FRACTION 6 8 rend 4, car 6/8 = 3/4. Il est toujours positif. Sur un entier, rend 1. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>ECRIS DENOMINATEUR FRACTION 6 8
+  -&gt; 4
+ECRIS DENOMINATEUR 5
+  -&gt; 1</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-numerateur">NUMERATEUR</a> <a href="#cmd-fraction">FRACTION</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-fraction?">
+    <div class="cmd-header"><span class="cmd-name">FRACTION?</span> <span class="cmd-params">x</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)</div>
+      <p>Rend VRAI si x est une fraction qui n&#39;est pas un nombre entier. FRACTION 4 2 vaut 2 : ce n&#39;est pas une fraction. 0.5 est un nombre à virgule : FRACTION? 0.5 rend FAUX, et VERSFRACTION 0.5 le change en 1/2. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>ECRIS FRACTION? FRACTION 1 2
+  -&gt; VRAI
+ECRIS FRACTION? FRACTION 4 2
+  -&gt; FAUX
+ECRIS FRACTION? 0.5
+  -&gt; FAUX</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-fraction">FRACTION</a> <a href="#cmd-nombre?">NOMBRE?</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-decimal">
+    <div class="cmd-header"><span class="cmd-name">DECIMAL</span> <span class="cmd-params">x</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)</div>
+      <p>Change un nombre en nombre à virgule : DECIMAL FRACTION 1 4 rend 0.25. Le résultat est arrondi à 11 chiffres, comme tous les calculs à virgule : DECIMAL FRACTION 1 3 rend 0.33333333333. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>ECRIS DECIMAL FRACTION 1 4
+  -&gt; 0.25
+ECRIS DECIMAL FRACTION 1 3
+  -&gt; 0.33333333333</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-fraction">FRACTION</a> <a href="#cmd-versfraction">VERSFRACTION</a> <a href="#cmd-calculexact">CALCULEXACT</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-versfraction">
+    <div class="cmd-header"><span class="cmd-name">VERSFRACTION</span> <span class="cmd-params">x</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : TOFRACTION</div>
+      <p>Change un nombre à virgule en la fraction la plus simple qui le vaut, à 1e-12 près : VERSFRACTION 0.75 rend 3/4. Un résultat de calcul arrondi à 11 chiffres retrouve sa fraction : 1 / 3 rend 0.33333333333, et VERSFRACTION 1 / 3 rend 1/3. Un entier ou une fraction reste tel quel. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>ECRIS VERSFRACTION 0.75
+  -&gt; 3/4
+ECRIS VERSFRACTION 0.1
+  -&gt; 1/10
+ECRIS VERSFRACTION 1 / 3
+  -&gt; 1/3</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-fraction">FRACTION</a> <a href="#cmd-decimal">DECIMAL</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-calculexact">
+    <div class="cmd-header"><span class="cmd-name">CALCULEXACT</span> <span class="cmd-params">vraifaux</span><span class="cmd-kind">commande</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : EXACTMATH</div>
+      <p>CALCULEXACT &#34;VRAI fait calculer exactement : la division de deux entiers rend une fraction, et 7 / 2 rend 7/2 au lieu de 3.5. Plus d&#39;erreur d&#39;arrondi : ( 1 / 3 ) * 3 = 1 rend VRAI. Les nombres à virgule écrits dans le programme (0.5) restent des nombres à virgule. CALCULEXACT &#34;FAUX revient au calcul habituel, CALCULEXACT? dit si le mode est actif, et RAZ le remet à FAUX. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>CALCULEXACT &#34;VRAI ECRIS 7 / 2 ECRIS ( 1 / 3 ) * 3 = 1 CALCULEXACT &#34;FAUX ECRIS 7 / 2
+  -&gt; 7/2
+     VRAI
+     3.5</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-fraction">FRACTION</a> <a href="#cmd-decimal">DECIMAL</a> <a href="#cmd-calculexact?">CALCULEXACT?</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-calculexact?">
+    <div class="cmd-header"><span class="cmd-name">CALCULEXACT?</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : EXACTMATH? EXACTMATHP</div>
+      <p>Rend VRAI si le calcul exact est actif (voir CALCULEXACT). Extension gologo.</p>
+      <div class="cmd-example"><pre><code>ECRIS CALCULEXACT?
+  -&gt; FAUX</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-calculexact">CALCULEXACT</a></div>
     </div>
   </div>
 
@@ -2950,7 +3068,7 @@ VOLUME 30</code></pre></div>
       <div class="cmd-aliases">Origine : Logo SOLI  ·  Alias : CONTENTS</div>
       <p>Retourne la liste de tous les mots connus (procédures et noms).</p>
       <div class="cmd-example"><pre><code>ECRIS CONTENU
-  -&gt; .CHB .DEP .EFT .EXA .RES .ROUT .SER ACCESSIBLES ACTUALISE AIDE AJOUTE AJOUTEENSEMBLE ANGLAIS ANIME APPLIQUE ARBRECOUVRANT ARC ARCTAN ARRONDI ASCII ATAN ATTENDS AV AVANCE AVANT? BC BC? BINAIRE BOUTON? CADENCE CAP CAR CATALOGUE CATALOGUEEX CC CERCLE CF CHARGE CHARGEEX CHEMIN CHEMINCOUT CHEMINESTIME CHOSE CHRONOMETRE CLOS COLLISION? COMPOSANTES COMPTE COMPTEUR CONTACT CONTACT? CONTENU COPIE COPIETABLEAU COS COSINUS CR CT CUMULS DANSENSEMBLE? DATE DECALE DECOUPE DEF DEFILE DEFINIS DEFSPRITE DEMANDE DEPILE DEPUISBASE DER DERNIER DETRUIS DEVELOPPE DIF DIFF DISTANCE DISTANCEEDITION DISTORTUE DIV DIVISE DONNE DONNEPROP DUREE DUREEHMS EC ECH ECRIS ED EFN EFP EFPROP EGAL? EMPILE ENFILE ENR ENSEMBLE ENT ENTIERS ENTREE ET ETBIT ETIQUETTE EVALUE EXEC EXECRESULTAT EXP EXPLORES FACTORISE FAUX FCAP FCB FCC FCFG FCFT FCR FCT FCURS FECH FEN FENETRES FERME FERMETOUT FICHIERVERSTABLEAU FILTRE FIN FINFICHIER? FINLIGNE FIXE FIXEECRITURE FIXEFINLIGNE FIXEITEM FIXEITEMMD FIXELECTURE FIXEPOSECRITURE FIXEPOSLECTURE FIXETAILLECRAYON FIXETORTUE FLECTEUR FLI FLUXECRITURE FLUXLECTURE FORMATE FPOS FR FRANCAIS FREQUENCES FXY GROUPE GROUPES HASARD HEURE HEXA IM IMNS IMTOUT IMTS INIT INTERVALLE INVERSE ITEM ITEMMD JOUE LANCE LANGUE LC LECTEUR LIS LISCAR LISCARS LISFICHIER LISLIGNE LISMOT LISTE LISTE? LISTEPROP LISTEVERSTABLEAU LL LN LOCAL LOG10 LOGO MAJUSCULE MANETTE MAX MAXIMUM MD ME MEMBRE MEMBRE? MEMEGROUPE? MEMORISE METSDERNIER METSPREMIER MILLISECONDES MIN MINIMUM MINUSCULE MODULO MOINS MONTRE MOT MOT? MP MT NBGROUPES NBTORTUES NETTOIE NOM? NOMBRE? NON NONBIT NOTEDISTANCES OCTAL OCTAVE ORDONNE ORIGINE OTE OTETOUT OU OUBIT OUEX OUVREAJOUT OUVREECRITURE OUVRELECTURE OUVREMAJ PAIRES PGCD PH PHRASE PI PIEGE PIOCHE PLACE PLG? PLP? POINT POS POSECRITURE POSITION POSITIONS POSLECTURE POSOPT POUR POURCHAQUE PPCM PREM PREMIER PREMIERVRAI PRIM? PROC? PROD PRODUIT PRODUITCARTESIEN PROP PUISSANCE QUITTE QUITTER QUOT RAC RACINE RAMENE RAMENEEX RAZ RC RE RECULE RECYCLE REDUIS REGLE REGROUPE REMPLACE REMPLIS RENDS REPETE REPETEPOUR RESOUDS RESOUS RESTE RET RETOURNE REUNIS ROGNE ROGNEDEBUT ROGNEFIN SANSDOUBLONS SAUFDERNIER SAUFPREMIER SAUVE SAUVED SAUVEPNG SCENE SD SI SIFAUX SIN SINUS SISINON SIVRAI SOMME SORS SORTIE SOURISPOS SOURISPRESSEE SOUSCHAINE? SP SPRITE STOP STOPANIME STOPTOUT SUBSTITUE SUIVANT TABLEAU TABLEAU? TABLEAUMD TABLEAUVERSLISTE TAILLEENSEMBLE TAILLEGROUPE TAN TANGENTE TANTQUE TAPE TD TEMPO TESTE TEXTE TEXTEDUREE TG TIMBRE TORTUE TOUCHE? TOURNEDROITE TOURNEGAUCHE TOUSOUVERTS TOUTESDISTANCES TRANCHE TRIE TRITOPOLOGIQUE TRONQUE TROUVE VALABS VDIFF VE VERSBASE VERSCAP VFOIS VIDE? VIDEENSEMBLE VIDEGROUPES VIDEMEMO VISIBLE? VOISINAGE VOISINS VOLUME VRAI VSOMME VT XCOR YCOR</code></pre></div>
+  -&gt; .CHB .DEP .EFT .EXA .RES .ROUT .SER ACCESSIBLES ACTUALISE AIDE AJOUTE AJOUTEENSEMBLE ANGLAIS ANIME APPLIQUE ARBRECOUVRANT ARC ARCTAN ARRONDI ASCII ATAN ATTENDS AV AVANCE AVANT? BC BC? BINAIRE BOUTON? CADENCE CALCULEXACT CALCULEXACT? CAP CAR CATALOGUE CATALOGUEEX CC CERCLE CF CHARGE CHARGEEX CHEMIN CHEMINCOUT CHEMINESTIME CHOSE CHRONOMETRE CLOS COLLISION? COMPOSANTES COMPTE COMPTEUR CONTACT CONTACT? CONTENU COPIE COPIETABLEAU COS COSINUS CR CT CUMULS DANSENSEMBLE? DATE DECALE DECIMAL DECOUPE DEF DEFILE DEFINIS DEFSPRITE DEMANDE DENOMINATEUR DEPILE DEPUISBASE DER DERNIER DETRUIS DEVELOPPE DIF DIFF DISTANCE DISTANCEEDITION DISTORTUE DIV DIVISE DONNE DONNEPROP DUREE DUREEHMS EC ECH ECRIS ED EFN EFP EFPROP EGAL? EMPILE ENFILE ENR ENSEMBLE ENT ENTIERS ENTREE ET ETBIT ETIQUETTE EVALUE EXEC EXECRESULTAT EXP EXPLORES FACTORISE FAUX FCAP FCB FCC FCFG FCFT FCR FCT FCURS FECH FEN FENETRES FERME FERMETOUT FICHIERVERSTABLEAU FILTRE FIN FINFICHIER? FINLIGNE FIXE FIXEECRITURE FIXEFINLIGNE FIXEITEM FIXEITEMMD FIXELECTURE FIXEPOSECRITURE FIXEPOSLECTURE FIXETAILLECRAYON FIXETORTUE FLECTEUR FLI FLUXECRITURE FLUXLECTURE FORMATE FPOS FR FRACTION FRACTION? FRANCAIS FREQUENCES FXY GROUPE GROUPES HASARD HEURE HEXA IM IMNS IMTOUT IMTS INIT INTERVALLE INVERSE ITEM ITEMMD JOUE LANCE LANGUE LC LECTEUR LIS LISCAR LISCARS LISFICHIER LISLIGNE LISMOT LISTE LISTE? LISTEPROP LISTEVERSTABLEAU LL LN LOCAL LOG10 LOGO MAJUSCULE MANETTE MAX MAXIMUM MD ME MEMBRE MEMBRE? MEMEGROUPE? MEMORISE METSDERNIER METSPREMIER MILLISECONDES MIN MINIMUM MINUSCULE MODULO MOINS MONTRE MOT MOT? MP MT NBGROUPES NBTORTUES NETTOIE NOM? NOMBRE? NON NONBIT NOTEDISTANCES NUMERATEUR OCTAL OCTAVE ORDONNE ORIGINE OTE OTETOUT OU OUBIT OUEX OUVREAJOUT OUVREECRITURE OUVRELECTURE OUVREMAJ PAIRES PGCD PH PHRASE PI PIEGE PIOCHE PLACE PLG? PLP? POINT POS POSECRITURE POSITION POSITIONS POSLECTURE POSOPT POUR POURCHAQUE PPCM PREM PREMIER PREMIERVRAI PRIM? PROC? PROD PRODUIT PRODUITCARTESIEN PROP PUISSANCE QUITTE QUITTER QUOT RAC RACINE RAMENE RAMENEEX RAZ RC RE RECULE RECYCLE REDUIS REGLE REGROUPE REMPLACE REMPLIS RENDS REPETE REPETEPOUR RESOUDS RESOUS RESOUSSYSTEME RESTE RET RETOURNE REUNIS ROGNE ROGNEDEBUT ROGNEFIN SANSDOUBLONS SAUFDERNIER SAUFPREMIER SAUVE SAUVED SAUVEPNG SCENE SD SI SIFAUX SIN SINUS SISINON SIVRAI SOMME SORS SORTIE SOURISPOS SOURISPRESSEE SOUSCHAINE? SP SPRITE STOP STOPANIME STOPTOUT SUBSTITUE SUIVANT TABLEAU TABLEAU? TABLEAUMD TABLEAUVERSLISTE TAILLEENSEMBLE TAILLEGROUPE TAN TANGENTE TANTQUE TAPE TD TEMPO TESTE TEXTE TEXTEDUREE TG TIMBRE TORTUE TOUCHE? TOURNEDROITE TOURNEGAUCHE TOUSOUVERTS TOUTESDISTANCES TRANCHE TRIE TRITOPOLOGIQUE TRONQUE TROUVE VALABS VDIFF VE VERSBASE VERSCAP VERSFRACTION VFOIS VIDE? VIDEENSEMBLE VIDEGROUPES VIDEMEMO VISIBLE? VOISINAGE VOISINS VOLUME VRAI VSOMME VT XCOR YCOR</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-im">

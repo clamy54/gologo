@@ -20,6 +20,7 @@ const (
 	KBool               // booleen (VRAI/FAUX)
 	KArray              // tableau (cases mutables), passe par reference
 	KInt                // entier exact (au-dela de 2^53, la ou float64 decroche)
+	KRat                // fraction exacte non entiere (cf fractions.go)
 )
 
 // ce que rend une commande qui ne produit aucun objet
@@ -37,6 +38,7 @@ type Value struct {
 	List []Datum  // contenu d'une liste (elements non evalues, re-executables)
 	Arr  *Array   // contenu d'un tableau (KArray)
 	Int  *big.Int // valeur d'un entier exact (KInt)
+	Rat  *big.Rat // valeur d'une fraction (KRat)
 }
 
 // un tableau Logo : des cases evaluees + une origine (indice de la 1re case, 1 par
@@ -127,6 +129,8 @@ func (v Value) String() string {
 		return formatNumber(v.Num)
 	case KInt:
 		return v.Int.String()
+	case KRat:
+		return v.Rat.RatString()
 	case KWord:
 		return v.Word
 	case KBool:

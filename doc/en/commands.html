@@ -38,7 +38,7 @@
   </div>
 
   <p>Each entry shows its type (<strong>C</strong> command that produces an effect, <strong>O</strong> operation that returns a value, <strong>P</strong> predicate that returns TRUE/FALSE) and its origin: <em>SOLI Logo</em> (the original Logo), <em>Extension</em> (modern addition) or <em>Compatibility</em> (period hardware, no effect).</p>
-  <div class="conseil">Sections: <a href="#deplacements">The turtle: movement</a> · <a href="#champ">The turtle: the graphics field</a> · <a href="#tortues">Multiple turtles</a> · <a href="#animation">Animating turtles</a> · <a href="#crayon">The turtle: the pen</a> · <a href="#examiner">Words and lists: examine</a> · <a href="#demonter">Words and lists: take apart</a> · <a href="#construire">Words and lists: build and transform</a> · <a href="#chaines">Strings: search, split, clean</a> · <a href="#tableaux">Arrays, stacks and queues</a> · <a href="#regrouper">Group, count, memoize</a> · <a href="#grilles">Grids and paths</a> · <a href="#logique">Logical values</a> · <a href="#arithmetique">Arithmetic</a> · <a href="#calcul">Symbolic algebra</a> · <a href="#variables">Names (variables)</a> · <a href="#procedures">Procedures</a> · <a href="#controle">Flow control</a> · <a href="#proprietes">Property lists</a> · <a href="#texte">Text output</a> · <a href="#clavier">Keyboard</a> · <a href="#souris">Mouse</a> · <a href="#manettes">Joysticks</a> · <a href="#musique">Music</a> · <a href="#travail">Workspace</a> · <a href="#fichiers">Files</a> · <a href="#fichiers-donnees">Data files (streams)</a> · <a href="#compat">Original hardware (compatibility)</a> · <a href="#divers">Miscellaneous</a></div>
+  <div class="conseil">Sections: <a href="#deplacements">The turtle: movement</a> · <a href="#champ">The turtle: the graphics field</a> · <a href="#tortues">Multiple turtles</a> · <a href="#animation">Animating turtles</a> · <a href="#crayon">The turtle: the pen</a> · <a href="#examiner">Words and lists: examine</a> · <a href="#demonter">Words and lists: take apart</a> · <a href="#construire">Words and lists: build and transform</a> · <a href="#chaines">Strings: search, split, clean</a> · <a href="#tableaux">Arrays, stacks and queues</a> · <a href="#regrouper">Group, count, memoize</a> · <a href="#grilles">Grids and paths</a> · <a href="#logique">Logical values</a> · <a href="#arithmetique">Arithmetic</a> · <a href="#calcul">Symbolic algebra</a> · <a href="#fractions">Exact fractions</a> · <a href="#variables">Names (variables)</a> · <a href="#procedures">Procedures</a> · <a href="#controle">Flow control</a> · <a href="#proprietes">Property lists</a> · <a href="#texte">Text output</a> · <a href="#clavier">Keyboard</a> · <a href="#souris">Mouse</a> · <a href="#manettes">Joysticks</a> · <a href="#musique">Music</a> · <a href="#travail">Workspace</a> · <a href="#fichiers">Files</a> · <a href="#fichiers-donnees">Data files (streams)</a> · <a href="#compat">Original hardware (compatibility)</a> · <a href="#divers">Miscellaneous</a></div>
 
   <h2 id="deplacements">The turtle: movement</h2>
   <div class="cmd-entry" id="cmd-forward">
@@ -2181,7 +2181,23 @@ PRINT FACTOR [ X^2 + 4X + 4 ]
   -&gt; X = 2
 PRINT SOLVE [ X^2 - 5X + 6 = 0 ]
   -&gt; X = 2 or X = 3</code></pre></div>
-      <div class="cmd-aliases">See also: <a href="#cmd-expand">EXPAND</a> <a href="#cmd-factor">FACTOR</a></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-expand">EXPAND</a> <a href="#cmd-factor">FACTOR</a> <a href="#cmd-solvesystem">SOLVESYSTEM</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-solvesystem">
+    <div class="cmd-header"><span class="cmd-name">SOLVESYSTEM</span> <span class="cmd-params">equations</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: RESOUSSYSTEME</div>
+      <p>Solves a system of first-degree equations with several unknowns. Outputs the list of the unknowns whose value is found, each with its value: [ [ X 6 ] [ Y 4 ] ]; FIND or FOREACH then read one of them. Each equation is written between brackets, as for SOLVE. An unknown may have a name of several letters, and 3NOTEBOOK means 3 * NOTEBOOK. The second example solves a problem: 3 notebooks and 2 pens cost 11, one notebook and one pen cost 4.50; how much is a notebook? Programs can also give each equation as a list [ terms right ], where terms is a list of [ name coefficient ]: 2X + Y = 7 is written [ [ [ X 2 ] [ Y 1 ] ] 7 ] (third example). The right side may then be a list of numbers, for instance a position [ x y ]: each value output is then a list, to compute with VADD. The computation is exact: a value that is not whole is a fraction (1/3), or a decimal number if the equations contained some. An unknown that cannot be found is not in the result (last example: X and Y stay unknown). Two contradictory equations give the error IMPOSSIBLE SYSTEM. First degree only: for X^2, see SOLVE. gologo extension.</p>
+      <div class="cmd-example"><pre><code>SHOW SOLVESYSTEM [ [ X + Y = 10 ] [ X - Y = 2 ] ]
+  -&gt; [[X 6] [Y 4]]
+SHOW SOLVESYSTEM [ [ 3NOTEBOOK + 2PEN = 11 ] [ NOTEBOOK + PEN = 4.5 ] ]
+  -&gt; [[NOTEBOOK 2] [PEN 2.5]]
+SHOW SOLVESYSTEM [ [ [ [ X 2 ] [ Y 1 ] ] 7 ] [ [ [ X 1 ] [ Y -1 ] ] 2 ] ]
+  -&gt; [[X 3] [Y 1]]
+SHOW SOLVESYSTEM [ [ X + Y = 10 ] [ Z = 3 ] ]
+  -&gt; [[Z 3]]</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-solve">SOLVE</a> <a href="#cmd-vadd">VADD</a> <a href="#cmd-find">FIND</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-evaluate">
@@ -2194,6 +2210,108 @@ PRINT SOLVE [ X^2 - 5X + 6 = 0 ]
 PRINT EVALUATE [ X^2 + Y ] [ X 2 Y 5 ]
   -&gt; 9</code></pre></div>
       <div class="cmd-aliases">See also: <a href="#cmd-expand">EXPAND</a> <a href="#cmd-solve">SOLVE</a></div>
+    </div>
+  </div>
+
+  <h2 id="fractions">Exact fractions</h2>
+  <div class="cmd-entry" id="cmd-fraction">
+    <div class="cmd-header"><span class="cmd-name">FRACTION</span> <span class="cmd-params">a b</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)</div>
+      <p>Outputs the exact fraction a/b, always simplified: FRACTION 2 4 outputs 1/2, and FRACTION 4 2 outputs 2, an integer. Computations + - * / between integers and fractions stay exact, without rounding errors: ( FRACTION 1 3 ) + ( FRACTION 1 6 ) outputs 1/2. A pizza cut into 8 slices: 3 slices make 3/8 of the pizza (last example). As soon as a decimal number is involved, the result is a decimal number: ( FRACTION 1 2 ) + 0.25 outputs 0.75. Comparisons = &lt; &gt; are exact, and ( FRACTION 1 2 ) = 0.5 outputs TRUE. A fraction is written 1/3, or -1/3 when negative; the word &#34;3/4 is also computed as a fraction. FRACTION 1 0 gives a division by zero error. To make 7 / 2 itself output 7/2, see EXACTMATH. gologo extension.</p>
+      <div class="cmd-example"><pre><code>SHOW FRACTION 1 3
+  -&gt; 1/3
+SHOW ( FRACTION 1 3 ) + ( FRACTION 1 6 )
+  -&gt; 1/2
+MAKE &#34;SLICE FRACTION 1 8 SHOW 3 * :SLICE
+  -&gt; 3/8</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-decimal">DECIMAL</a> <a href="#cmd-exactmath">EXACTMATH</a> <a href="#cmd-numerator">NUMERATOR</a> <a href="#cmd-tofraction">TOFRACTION</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-numerator">
+    <div class="cmd-header"><span class="cmd-name">NUMERATOR</span> <span class="cmd-params">f</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: NUMERATEUR</div>
+      <p>Outputs the numerator, the top number, of a simplified fraction: NUMERATOR FRACTION 6 8 outputs 3, since 6/8 = 3/4. On an integer n, outputs n. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PRINT NUMERATOR FRACTION 6 8
+  -&gt; 3
+PRINT NUMERATOR 5
+  -&gt; 5</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-denominator">DENOMINATOR</a> <a href="#cmd-fraction">FRACTION</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-denominator">
+    <div class="cmd-header"><span class="cmd-name">DENOMINATOR</span> <span class="cmd-params">f</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: DENOMINATEUR</div>
+      <p>Outputs the denominator, the bottom number, of a simplified fraction: DENOMINATOR FRACTION 6 8 outputs 4, since 6/8 = 3/4. It is always positive. On an integer, outputs 1. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PRINT DENOMINATOR FRACTION 6 8
+  -&gt; 4
+PRINT DENOMINATOR 5
+  -&gt; 1</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-numerator">NUMERATOR</a> <a href="#cmd-fraction">FRACTION</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-fraction?">
+    <div class="cmd-header"><span class="cmd-name">FRACTION?</span> <span class="cmd-params">x</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)</div>
+      <p>Outputs TRUE if x is a fraction that is not a whole number. FRACTION 4 2 is 2: not a fraction. 0.5 is a decimal number: FRACTION? 0.5 outputs FALSE, and TOFRACTION 0.5 changes it into 1/2. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PRINT FRACTION? FRACTION 1 2
+  -&gt; TRUE
+PRINT FRACTION? FRACTION 4 2
+  -&gt; FALSE
+PRINT FRACTION? 0.5
+  -&gt; FALSE</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-fraction">FRACTION</a> <a href="#cmd-number?">NUMBER?</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-decimal">
+    <div class="cmd-header"><span class="cmd-name">DECIMAL</span> <span class="cmd-params">x</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)</div>
+      <p>Changes a number into a decimal number: DECIMAL FRACTION 1 4 outputs 0.25. The result is rounded to 11 digits, like every decimal computation: DECIMAL FRACTION 1 3 outputs 0.33333333333. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PRINT DECIMAL FRACTION 1 4
+  -&gt; 0.25
+PRINT DECIMAL FRACTION 1 3
+  -&gt; 0.33333333333</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-fraction">FRACTION</a> <a href="#cmd-tofraction">TOFRACTION</a> <a href="#cmd-exactmath">EXACTMATH</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-tofraction">
+    <div class="cmd-header"><span class="cmd-name">TOFRACTION</span> <span class="cmd-params">x</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: VERSFRACTION</div>
+      <p>Changes a decimal number into the simplest fraction equal to it, within 1e-12: TOFRACTION 0.75 outputs 3/4. A result rounded to 11 digits finds its fraction again: 1 / 3 outputs 0.33333333333, and TOFRACTION 1 / 3 outputs 1/3. An integer or a fraction stays as it is. gologo extension.</p>
+      <div class="cmd-example"><pre><code>PRINT TOFRACTION 0.75
+  -&gt; 3/4
+PRINT TOFRACTION 0.1
+  -&gt; 1/10
+PRINT TOFRACTION 1 / 3
+  -&gt; 1/3</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-fraction">FRACTION</a> <a href="#cmd-decimal">DECIMAL</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-exactmath">
+    <div class="cmd-header"><span class="cmd-name">EXACTMATH</span> <span class="cmd-params">vraifaux</span><span class="cmd-kind">command</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: CALCULEXACT</div>
+      <p>EXACTMATH &#34;TRUE makes computations exact: dividing two integers outputs a fraction, and 7 / 2 outputs 7/2 instead of 3.5. No more rounding errors: ( 1 / 3 ) * 3 = 1 outputs TRUE. Decimal numbers written in the program (0.5) stay decimal numbers. EXACTMATH &#34;FALSE goes back to usual computation, EXACTMATH? tells whether the mode is on, and RESET sets it back to FALSE. gologo extension.</p>
+      <div class="cmd-example"><pre><code>EXACTMATH &#34;TRUE PRINT 7 / 2 PRINT ( 1 / 3 ) * 3 = 1 EXACTMATH &#34;FALSE PRINT 7 / 2
+  -&gt; 7/2
+     TRUE
+     3.5</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-fraction">FRACTION</a> <a href="#cmd-decimal">DECIMAL</a> <a href="#cmd-exactmath?">EXACTMATH?</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-exactmath?">
+    <div class="cmd-header"><span class="cmd-name">EXACTMATH?</span><span class="cmd-kind">operation</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: CALCULEXACT? EXACTMATHP</div>
+      <p>Outputs TRUE if exact computation is on (see EXACTMATH). gologo extension.</p>
+      <div class="cmd-example"><pre><code>PRINT EXACTMATH?
+  -&gt; FALSE</code></pre></div>
+      <div class="cmd-aliases">See also: <a href="#cmd-exactmath">EXACTMATH</a></div>
     </div>
   </div>
 
@@ -2950,7 +3068,7 @@ VOLUME 30</code></pre></div>
       <div class="cmd-aliases">Origin: SOLI Logo  ·  Aliases: CONTENU</div>
       <p>Outputs the list of all known words (procedures and names).</p>
       <div class="cmd-example"><pre><code>PRINT CONTENTS
-  -&gt; .CHB .DEP .EXA .RES .ROUT .SER ABS ALLDISTANCES ALLOPEN AND ANIMATE ARC ARCTAN ARRAY ARRAY? ARRAYP ARRAYTOLIST ASCII ASHIFT ASK ASTARPATH BACK BACKGROUND BEFORE? BEFOREP BF BG BIN BITAND BITNOT BITOR BK BL BREAK BUTFIRST BUTLAST BUTTON? BUTTONP BYE CARTESIAN CAT CATALOG CATALOGEX CATCH CATEX CHAR CHEAPESTPATH CIRCLE CLEAN CLEARGROUPS CLEARMEMO CLEARSCREEN CLEARSET CLEARTEXT CLEARTURTLES CLOSE CLOSEALL CLS COLLIDE? COLLIDEP COMPONENTS CONTENTS CONTINUE COPIE COPY COPYARRAY COS COUNT CS DATE DEFINE DEFSPRITE DELETE DEQUEUE DIFFERENCE DISTANCE DOT DRIVE DURATION DURATIONHMS DURATIONTEXT EDIT EDITDISTANCE EDLOAD EDLOADEX EDSAVE EMPTY? EMPTYP EN END ENGLISH ENTREE EOF? EOFP EOL EQUAL? EQUALP ER ERALL ERASE ERASEFILE ERN ERNAME EVALUATE EXP EXPAND EXPLORED FACTOR FALSE FD FENCE FILETOARRAY FILL FILTER FIND FIRST FIRSTTRUE FLI FLOODCOLOR FOR FOREACH FORMAT FORWARD FPUT FRENCH FREQUENCIES FROMBASE GCD GOODBYE GPROP GREATER? GREATERP GROUPBY GROUPCOUNT GROUPOF GROUPS GROUPSIZE HEADING HELP HEX HIDETURTLE HOME HT IF IFELSE IFF IFFALSE IFT IFTRUE INSERTITEM INSET? INSETP INT INTEGERS INTQUOTIENT ITEM JOIN JOYSTICK KEY? KEYP LABEL LANGUAGE LAST LCM LEFT LESS? LESSP LIST LIST? LISTP LISTTOARRAY LN LOAD LOADEX LOCAL LOG10 LOWERCASE LPUT LT LTRIM MAKE MAP MAX MAXIMUM MDARRAY MDITEM MDSETITEM MEMBER MEMBER? MEMBERP MEMOIZE MILLISECONDS MIN MINIMUM MINUS MODULO MOUSEDOWN? MOUSEPOS NAME? NAMEP NEIGHBORHOOD NEIGHBORS NODES NOT NUMBER? NUMBERP OCT OCTAVE OP OPENAPPEND OPENREAD OPENUPDATE OPENWRITE OR OUTPUT PAIRS PATH PC PD PENCOLOR PENDOWN PENDOWN? PENDOWNP PENUP PI PICK PLAY PLIST PO POALL PONS POP POS POSITION POSITIONS POTS POWER PPROP PR PRIMITIVE? PRIMITIVEP PRINT PROCEDURE? PROCEDUREP PRODUCT PU PUSH QUEUE QUIT QUOTIENT RANDOM RANGE RCS REACHABLE READ READCHAR READCHARS READER READFILE READLIST READPOS READRAWLINE READWORD RECORDDISTANCES RECYCLE REDUCE REGLE REMAINDER REMDUP REMOVE REMPROP REPCOUNT REPEAT REPLACE RESET REVERSE RIGHT RL ROUND RT RTRIM RUN RUNNINGSUMS RUNRESULT RW SAMEGROUP? SAMEGROUPP SAVE SAVEPNG SCALE SCENE SE SENTENCE SETADD SETBACKGROUND SETBG SETBORDER SETCOUNT SETCURSOR SETDRIVE SETEOL SETFC SETFLOODCOLOR SETFPS SETH SETHEADING SETITEM SETMEMBERS SETPC SETPENCOLOR SETPENSIZE SETPOS SETREAD SETREADPOS SETSCALE SETTEXTBACKGROUND SETTEXTCOLOR SETTEXTLINES SETTURTLE SETWRITE SETWRITEPOS SETXY SHOW SHOWN? SHOWNP SHOWTURTLE SIN SLICE SOLVE SORT SORTARRAY SORTIE SPANNINGTREE SPLIT SPRITE SQRT ST STOP STOPALL STOPANIMATE STOPWATCH SUBSTITUTE SUBSTRING? SUBSTRINGP SUM TAN TEMPO TEST TEXT THING THROW TIMBRE TIME TO TOBASE TOPLEVEL TOPOSORT TOWARDS TRIM TRUE TRUNCATE TURTLE TURTLES TYPE UPDATEPROP UPPERCASE VADD VMUL VOLUME VSUB WAIT WHILE WINDOW WINDOWS WORD WORD? WORDP WRAP WRITEPOS WRITER XCOR XOR YCOR</code></pre></div>
+  -&gt; .CHB .DEP .EXA .RES .ROUT .SER ABS ALLDISTANCES ALLOPEN AND ANIMATE ARC ARCTAN ARRAY ARRAY? ARRAYP ARRAYTOLIST ASCII ASHIFT ASK ASTARPATH BACK BACKGROUND BEFORE? BEFOREP BF BG BIN BITAND BITNOT BITOR BK BL BREAK BUTFIRST BUTLAST BUTTON? BUTTONP BYE CARTESIAN CAT CATALOG CATALOGEX CATCH CATEX CHAR CHEAPESTPATH CIRCLE CLEAN CLEARGROUPS CLEARMEMO CLEARSCREEN CLEARSET CLEARTEXT CLEARTURTLES CLOSE CLOSEALL CLS COLLIDE? COLLIDEP COMPONENTS CONTENTS CONTINUE COPIE COPY COPYARRAY COS COUNT CS DATE DECIMAL DEFINE DEFSPRITE DELETE DENOMINATOR DEQUEUE DIFFERENCE DISTANCE DOT DRIVE DURATION DURATIONHMS DURATIONTEXT EDIT EDITDISTANCE EDLOAD EDLOADEX EDSAVE EMPTY? EMPTYP EN END ENGLISH ENTREE EOF? EOFP EOL EQUAL? EQUALP ER ERALL ERASE ERASEFILE ERN ERNAME EVALUATE EXACTMATH EXACTMATH? EXACTMATHP EXP EXPAND EXPLORED FACTOR FALSE FD FENCE FILETOARRAY FILL FILTER FIND FIRST FIRSTTRUE FLI FLOODCOLOR FOR FOREACH FORMAT FORWARD FPUT FRACTION FRACTION? FRENCH FREQUENCIES FROMBASE GCD GOODBYE GPROP GREATER? GREATERP GROUPBY GROUPCOUNT GROUPOF GROUPS GROUPSIZE HEADING HELP HEX HIDETURTLE HOME HT IF IFELSE IFF IFFALSE IFT IFTRUE INSERTITEM INSET? INSETP INT INTEGERS INTQUOTIENT ITEM JOIN JOYSTICK KEY? KEYP LABEL LANGUAGE LAST LCM LEFT LESS? LESSP LIST LIST? LISTP LISTTOARRAY LN LOAD LOADEX LOCAL LOG10 LOWERCASE LPUT LT LTRIM MAKE MAP MAX MAXIMUM MDARRAY MDITEM MDSETITEM MEMBER MEMBER? MEMBERP MEMOIZE MILLISECONDS MIN MINIMUM MINUS MODULO MOUSEDOWN? MOUSEPOS NAME? NAMEP NEIGHBORHOOD NEIGHBORS NODES NOT NUMBER? NUMBERP NUMERATOR OCT OCTAVE OP OPENAPPEND OPENREAD OPENUPDATE OPENWRITE OR OUTPUT PAIRS PATH PC PD PENCOLOR PENDOWN PENDOWN? PENDOWNP PENUP PI PICK PLAY PLIST PO POALL PONS POP POS POSITION POSITIONS POTS POWER PPROP PR PRIMITIVE? PRIMITIVEP PRINT PROCEDURE? PROCEDUREP PRODUCT PU PUSH QUEUE QUIT QUOTIENT RANDOM RANGE RCS REACHABLE READ READCHAR READCHARS READER READFILE READLIST READPOS READRAWLINE READWORD RECORDDISTANCES RECYCLE REDUCE REGLE REMAINDER REMDUP REMOVE REMPROP REPCOUNT REPEAT REPLACE RESET REVERSE RIGHT RL ROUND RT RTRIM RUN RUNNINGSUMS RUNRESULT RW SAMEGROUP? SAMEGROUPP SAVE SAVEPNG SCALE SCENE SE SENTENCE SETADD SETBACKGROUND SETBG SETBORDER SETCOUNT SETCURSOR SETDRIVE SETEOL SETFC SETFLOODCOLOR SETFPS SETH SETHEADING SETITEM SETMEMBERS SETPC SETPENCOLOR SETPENSIZE SETPOS SETREAD SETREADPOS SETSCALE SETTEXTBACKGROUND SETTEXTCOLOR SETTEXTLINES SETTURTLE SETWRITE SETWRITEPOS SETXY SHOW SHOWN? SHOWNP SHOWTURTLE SIN SLICE SOLVE SOLVESYSTEM SORT SORTARRAY SORTIE SPANNINGTREE SPLIT SPRITE SQRT ST STOP STOPALL STOPANIMATE STOPWATCH SUBSTITUTE SUBSTRING? SUBSTRINGP SUM TAN TEMPO TEST TEXT THING THROW TIMBRE TIME TO TOBASE TOFRACTION TOPLEVEL TOPOSORT TOWARDS TRIM TRUE TRUNCATE TURTLE TURTLES TYPE UPDATEPROP UPPERCASE VADD VMUL VOLUME VSUB WAIT WHILE WINDOW WINDOWS WORD WORD? WORDP WRAP WRITEPOS WRITER XCOR XOR YCOR</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-po">

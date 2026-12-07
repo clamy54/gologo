@@ -419,10 +419,19 @@ func toNumber(v Value) (float64, error) {
 		// 2^53, mais c'est le contrat de toNumber : trigo, indices, couleurs...)
 		f, _ := new(big.Float).SetInt(v.Int).Float64()
 		return f, nil
+	case KRat:
+		return ratFloat(v.Rat), nil
 	case KWord:
 		// meme regle que le lecteur : "INF" ou "NAN" sont des mots, pas des nombres
 		if n, ok := parseNumber(strings.Replace(v.Word, ",", ".", 1)); ok {
 			return n, nil
+		}
+		if r, ok := parseRatWord(v.Word); ok { // "3/4
+			return ratFloat(r), nil
+		}
+		if b, ok := parseBigInt(v.Word); ok { // plus de 308 chiffres : comme un KInt
+			f, _ := new(big.Float).SetInt(b).Float64()
+			return f, nil
 		}
 	}
 	return 0, nAimePas(v)
@@ -464,6 +473,8 @@ func toWord(v Value) (string, error) {
 		return formatNumber(v.Num), nil
 	case KInt:
 		return v.Int.String(), nil
+	case KRat:
+		return v.Rat.RatString(), nil
 	case KBool:
 		return v.String(), nil // un booleen se lit aussi comme le mot VRAI ou FAUX
 	}
@@ -558,7 +569,10 @@ func toCoords(v Value) (x, y float64, err error) {
 }
 
 // applique un operateur infixe a deux valeurs
-func applyOp(op string, l, r Value) (Value, error) {
+func applyOp(op string, l, r Value) (Value, error) { return applyOpMode(op, l, r, false) }
+
+// exact : mode CALCULEXACT (/ entre entiers rend une fraction)
+func applyOpMode(op string, l, r Value, exact bool) (Value, error) {
 	// l'egalite accepte mots et nombres
 	if op == "=" || op == "<>" {
 		eq := valuesEqual(l, r)
@@ -572,16 +586,16 @@ func applyOp(op string, l, r Value) (Value, error) {
 	// reste (fractions) retombe sur le float64.
 	switch op {
 	case "+":
-		if v, ok := addInt(l, r); ok {
-			return v, nil
+		if v, ok, err := addInt(l, r); ok {
+			return v, err
 		}
 	case "-":
-		if v, ok := subInt(l, r); ok {
-			return v, nil
+		if v, ok, err := subInt(l, r); ok {
+			return v, err
 		}
 	case "*":
-		if v, ok := mulInt(l, r); ok {
-			return v, nil
+		if v, ok, err := mulInt(l, r); ok {
+			return v, err
 		}
 	case "<", ">", "<=", ">=":
 		if x, ok := asSmallInt(l); ok {
@@ -591,6 +605,13 @@ func applyOp(op string, l, r Value) (Value, error) {
 		}
 		if c, ok := intCmp(l, r); ok {
 			return BoolValue(cmpHolds(op, c)), nil
+		}
+		if c, ok := ratCmp(l, r); ok {
+			return BoolValue(cmpHolds(op, c)), nil
+		}
+	case "/":
+		if v, ok, err := ratDiv(l, r, exact); ok {
+			return v, err
 		}
 	}
 	ln, err := toNumber(l)
@@ -643,6 +664,13 @@ func valuesEqual(l, r Value) bool {
 			return c == 0
 		}
 	}
+	// une fraction contre un nombre : exactement, un decimal pour son ecriture
+	// ((FRACTION 1 10) = 0.1). contre un mot ou une liste : par l'ecriture, comme
+	// "007 = 7, une fraction qui vaut un decimal s'ecrivant comme lui
+	if (l.Kind == KRat || r.Kind == KRat) && estNombreValeur(l) && estNombreValeur(r) {
+		c, ok := ratCmp(l, r)
+		return ok && c == 0
+	}
 	if l.Kind == KNumber && r.Kind == KNumber {
 		return l.Num == r.Num
 	}
@@ -651,5 +679,14 @@ func valuesEqual(l, r Value) bool {
 	if l.Kind == KArray || r.Kind == KArray {
 		return l.Kind == KArray && r.Kind == KArray && l.Arr == r.Arr
 	}
-	return strings.EqualFold(l.String(), r.String())
+	if strings.EqualFold(l.String(), r.String()) {
+		return true
+	}
+	l2, ok1 := sansFractions(l)
+	r2, ok2 := sansFractions(r)
+	return (ok1 || ok2) && strings.EqualFold(l2.String(), r2.String())
+}
+
+func estNombreValeur(v Value) bool {
+	return v.Kind == KNumber || v.Kind == KInt || v.Kind == KRat
 }

@@ -165,6 +165,9 @@ func datumLiteral(d Datum) (string, bool) {
 		if d.Big != nil {
 			return d.Big.String(), true
 		}
+		if d.Rat != nil {
+			return "", false // 1/3 se relirait comme trois mots
+		}
 		if math.IsNaN(d.Num) || math.IsInf(d.Num, 0) {
 			return "", false
 		}
@@ -253,6 +256,9 @@ func datumExpr(d Datum) (string, error) {
 		if d.Big != nil {
 			return d.Big.String(), nil
 		}
+		if d.Rat != nil {
+			return fractionSource(d.Rat), nil
+		}
 		return numberSource(d.Num), nil
 	case DBool:
 		return boolSource(d.Text == "VRAI"), nil
@@ -285,6 +291,8 @@ func valueSource(v Value) (string, error) {
 		return numberSource(v.Num), nil
 	case KInt:
 		return v.Int.String(), nil
+	case KRat:
+		return fractionSource(v.Rat), nil
 	case KWord:
 		return wordSource(v.Word), nil
 	case KBool:
@@ -453,16 +461,30 @@ func valueAtomSize(v Value) int64 {
 		return int64(len(numberSource(v.Num)))
 	case KInt:
 		return bigDigits(v.Int)
+	case KRat:
+		return fractionDigits(v.Rat)
 	case KBool:
 		return 4
 	}
 	return 1
 }
 
+// FRACTION a b : meme nom en francais et en anglais
+func fractionSource(r *big.Rat) string {
+	return "( FRACTION " + r.Num().String() + " " + r.Denom().String() + " )"
+}
+
+func fractionDigits(r *big.Rat) int64 {
+	return bigDigits(r.Num()) + bigDigits(r.Denom()) + 1
+}
+
 func datumAtomSize(d Datum) int64 {
 	if d.Kind == DNumber {
 		if d.Big != nil {
 			return bigDigits(d.Big)
+		}
+		if d.Rat != nil {
+			return fractionDigits(d.Rat)
 		}
 		return int64(len(numberSource(d.Num)))
 	}

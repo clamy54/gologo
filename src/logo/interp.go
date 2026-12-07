@@ -95,6 +95,7 @@ type Interp struct {
 	ensElements, ensOctets int
 	// groupes nommes (REUNIS...), par nom ; meme budget que les ensembles
 	groupes map[string]*groupesNommes
+	exact   bool // CALCULEXACT : / entre entiers rend une fraction
 	// etats examines par la derniere recherche de chemin (EXPLORES)
 	explores int
 	// demarrage, origine de MILLISECONDES
@@ -316,6 +317,8 @@ func New(t *turtle.Turtle, out io.Writer) *Interp {
 	i.registerAlgorithmes()    // DISTANCEEDITION / PREMIERVRAI
 	i.registerGraphes()        // COMPOSANTES / TRITOPOLOGIQUE / TOUTESDISTANCES / ARBRECOUVRANT
 	i.registerGroupes()        // REUNIS / MEMEGROUPE? / GROUPE / GROUPES / NBGROUPES...
+	i.registerFractions()      // FRACTION / CALCULEXACT / VERSFRACTION...
+	i.registerSysteme()        // RESOUSSYSTEME
 	i.registerHardwareCompat() // peripheriques d'origine en no-op
 	i.registerLang()           // FRANCAIS / ENGLISH
 	i.registerMultiTurtle()    // FIXETORTUE / TORTUE / NBTORTUES / DEMANDE / DISTORTUE
@@ -513,6 +516,7 @@ func (i *Interp) resetAll() {
 	i.groupes = map[string]*groupesNommes{}
 	i.ensElements, i.ensOctets = 0, 0
 	i.explores = 0
+	i.exact = false
 	i.dropBufs()
 	i.spriteDefs = nil // RAZ efface aussi les sprites definis (VE les conserve)
 	i.testSet, i.testResult = false, false
@@ -862,7 +866,7 @@ func (e *eval) exprFrom(left Value, minPrec int) (Value, error) {
 		if err != nil {
 			return Value{}, err
 		}
-		left, err = applyOp(d.Text, left, right)
+		left, err = applyOpMode(d.Text, left, right, e.i.exact)
 		if err != nil {
 			var bd *badData // l'operateur, pas la primitive qui l'entoure
 			if errors.As(err, &bd) {
@@ -899,6 +903,9 @@ func (e *eval) primary0() (Value, error) {
 		if d.Big != nil {
 			return IntValue(d.Big), nil
 		}
+		if d.Rat != nil {
+			return Value{Kind: KRat, Rat: d.Rat}, nil
+		}
 		return NumberValue(d.Num), nil
 	case DWord:
 		return WordValue(d.Text), nil
@@ -930,6 +937,10 @@ func (e *eval) primary0() (Value, error) {
 			}
 			if b, ok := asIntOperand(v); ok { // -:A reste exact si A est entier
 				return intResult(new(big.Int).Neg(b)), nil
+			}
+			if estFraction(v) {
+				r, _ := asRatOperand(v)
+				return ratResult(new(big.Rat).Neg(r)), nil
 			}
 			n, err := toNumber(v)
 			if err != nil {

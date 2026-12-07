@@ -34,8 +34,8 @@ func (i *Interp) registerOperations() {
 		return reduceNums(a, 0, addInt, func(x, y float64) float64 { return x + y })
 	}, "SOMME").listeSeule = true
 	op(2, func(in *Interp, a []Value) (Value, error) {
-		if v, ok := subInt(a[0], a[1]); ok {
-			return v, nil
+		if v, ok, err := subInt(a[0], a[1]); ok {
+			return v, err
 		}
 		return numOp(a, func(x, y float64) float64 { return x - y })
 	}, "DIFF", "DIF")
@@ -47,6 +47,12 @@ func (i *Interp) registerOperations() {
 		return reduceNums(a, 1, mulInt, func(x, y float64) float64 { return x * y })
 	}, "PROD", "PRODUIT").listeSeule = true
 	op(2, func(in *Interp, a []Value) (Value, error) {
+		if v, ok, err := ratDiv(a[0], a[1], in.exact); ok {
+			if err != nil {
+				return Value{}, fmt.Errorf("DIV N'AIME PAS 0")
+			}
+			return v, nil
+		}
 		x, y, err := twoNums(a)
 		if err != nil {
 			return Value{}, err
@@ -57,6 +63,9 @@ func (i *Interp) registerOperations() {
 		return numResult(x / y), nil
 	}, "DIV", "DIVISE")
 	op(2, func(in *Interp, a []Value) (Value, error) {
+		if err := pasDeFraction(a); err != nil {
+			return Value{}, err
+		}
 		if bx, by, ok := twoInts(a); ok {
 			if by.Sign() == 0 {
 				return Value{}, fmt.Errorf("QUOT N'AIME PAS 0")
@@ -73,6 +82,9 @@ func (i *Interp) registerOperations() {
 		return numResult(math.Trunc(x / y)), nil
 	}, "QUOT")
 	op(2, func(in *Interp, a []Value) (Value, error) {
+		if err := pasDeFraction(a); err != nil {
+			return Value{}, err
+		}
 		if bx, by, ok := twoInts(a); ok {
 			if by.Sign() == 0 {
 				return Value{}, fmt.Errorf("RESTE N'AIME PAS 0")
@@ -88,7 +100,7 @@ func (i *Interp) registerOperations() {
 		}
 		return numResult(math.Mod(x, y)), nil
 	}, "RESTE")
-	op(1, func(in *Interp, a []Value) (Value, error) { return intIdentityOr(a, math.Floor) }, "ENT")
+	op(1, func(in *Interp, a []Value) (Value, error) { return arrondiExact(a, math.Floor, ratFloor) }, "ENT")
 	op(1, func(in *Interp, a []Value) (Value, error) {
 		return num1(a, func(x float64) float64 { return math.Sin(x * math.Pi / 180) })
 	}, "SIN", "SINUS")
@@ -174,17 +186,30 @@ func (i *Interp) registerOperations() {
 				return intResult(new(big.Int).Exp(bx, by, nil)), nil
 			}
 		}
+		// fraction (ou entier en mode CALCULEXACT) a une puissance entiere : exact,
+		// un exposant negatif inverse
+		if e, ok := asIntOperand(a[1]); ok && (estFraction(a[0]) || in.exact && e.Sign() < 0) {
+			if r, ok := asRatOperand(a[0]); ok {
+				if v, ok, err := ratPow(r, e); ok {
+					return v, err
+				}
+			}
+		}
 		return numOp(a, math.Pow) // PUISSANCE a b = a^b
 	}, "PUISSANCE")
 	op(1, func(in *Interp, a []Value) (Value, error) {
-		return intIdentityOr(a, math.Round) // ARRONDI : entier le plus proche
+		return arrondiExact(a, math.Round, ratRound) // ARRONDI : entier le plus proche
 	}, "ARRONDI")
 	op(1, func(in *Interp, a []Value) (Value, error) {
-		return intIdentityOr(a, math.Trunc) // TRONQUE : partie entiere (vers zero)
+		return arrondiExact(a, math.Trunc, ratTrunc) // TRONQUE : partie entiere (vers zero)
 	}, "TRONQUE")
 	op(1, func(in *Interp, a []Value) (Value, error) {
 		if b, ok := asIntOperand(a[0]); ok { // oppose exact d'un entier
 			return intResult(new(big.Int).Neg(b)), nil
+		}
+		if estFraction(a[0]) {
+			r, _ := asRatOperand(a[0])
+			return ratResult(new(big.Rat).Neg(r)), nil
 		}
 		return num1(a, func(x float64) float64 { return -x }) // MOINS : oppose
 	}, "MOINS")
@@ -235,7 +260,7 @@ func (i *Interp) registerOperations() {
 		if err != nil {
 			return Value{}, nAimePas(a[0])
 		}
-		z, ok := new(big.Int).SetString(strings.TrimSpace(w), base)
+		z, ok := lisEntier(strings.TrimSpace(w), base)
 		if !ok {
 			return Value{}, nAimePas(a[0]) // pas un nombre valide dans cette base
 		}
@@ -667,6 +692,10 @@ func (i *Interp) registerOperations() {
 		if b, ok := asIntOperand(a[0]); ok { // valeur absolue exacte d'un entier
 			return intResult(new(big.Int).Abs(b)), nil
 		}
+		if estFraction(a[0]) {
+			r, _ := asRatOperand(a[0])
+			return ratResult(new(big.Rat).Abs(r)), nil
+		}
 		x, err := toNumber(a[0])
 		if err != nil {
 			return Value{}, err
@@ -682,6 +711,9 @@ func (i *Interp) registerOperations() {
 	}, "ARCTAN", "ATAN")
 	// MODULO : reste de la division, du signe du diviseur (contrairement a RESTE)
 	op(2, func(in *Interp, a []Value) (Value, error) {
+		if err := pasDeFraction(a); err != nil {
+			return Value{}, err
+		}
 		if bx, by, ok := twoInts(a); ok {
 			if by.Sign() == 0 {
 				return Value{}, fmt.Errorf("MODULO N'AIME PAS 0")
@@ -953,13 +985,16 @@ func nombresDeListe(a []Value) ([]Value, error) {
 // cumule les nombres de a en partant de init (SOMME/PROD variadiques). tant que
 // les operandes sont entiers, on replie avec comb (chemin int64/big exact) ; des
 // qu'une operande est fractionnaire, on bascule en flottant avec f pour le reste.
-func reduceNums(a []Value, init float64, comb func(l, r Value) (Value, bool), f func(x, y float64) float64) (Value, error) {
+func reduceNums(a []Value, init float64, comb func(l, r Value) (Value, bool, error), f func(x, y float64) float64) (Value, error) {
 	acc := NumberValue(init)
 	facc := init
 	floatMode := false
 	for _, v := range a {
 		if !floatMode {
-			if r, ok := comb(acc, v); ok {
+			if r, ok, err := comb(acc, v); ok {
+				if err != nil {
+					return Value{}, err
+				}
 				acc = r
 				continue
 			}

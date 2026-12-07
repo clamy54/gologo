@@ -53,6 +53,8 @@ func apercu(v Value) string {
 		w.tableau(v.Arr, 0)
 	case KInt:
 		w.ecris(texteEntier(v.Int))
+	case KRat:
+		w.ecris(texteEntier(v.Rat.Num()) + "/" + texteEntier(v.Rat.Denom()))
 	default:
 		w.ecris(v.String())
 	}
@@ -97,6 +99,10 @@ func (w *apercuW) datum(d Datum, depth int) {
 			w.ecris(texteEntier(d.Big))
 			return
 		}
+		if d.Kind == DNumber && d.Rat != nil {
+			w.ecris(texteEntier(d.Rat.Num()) + "/" + texteEntier(d.Rat.Denom()))
+			return
+		}
 		w.ecris(d.str(depth))
 	}
 }
@@ -129,6 +135,8 @@ func (w *apercuW) tableau(a *Array, depth int) {
 			}
 		case KInt:
 			w.ecris(texteEntier(e.Int))
+		case KRat:
+			w.ecris(texteEntier(e.Rat.Num()) + "/" + texteEntier(e.Rat.Denom()))
 		default:
 			w.ecris(e.String())
 		}

@@ -316,7 +316,9 @@ func dupKey(v Value) string {
 		return boolKey(v.Bool)
 	}
 	// meme critere qu'asBool (ToUpper), plus le repliement d'EqualFold : un mot
-	// et une liste qui s'ecrivent pareil tombent dans le meme seau
+	// et une liste qui s'ecrivent pareil tombent dans le meme seau. une fraction
+	// qui vaut un decimal, dans le seau de celui-ci (valuesEqual les egale)
+	v, _ = sansFractions(v)
 	s := v.String()
 	f := foldString(s)
 	switch up := strings.ToUpper(s); {

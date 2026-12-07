@@ -33,6 +33,7 @@ type Datum struct {
 	Origin int      // DArray : indice de la 1re case (origine), 1 par defaut
 	Arr    *Array   // DArray issu d'un tableau a l'execution (garde l'identite)
 	Big    *big.Int // DNumber : entier exact quand le litteral deborde 2^53
+	Rat    *big.Rat // DNumber : fraction exacte rangee dans une liste
 }
 
 // plafond d'imbrication des donnees parcourues recursivement (affichage, copie,
@@ -50,6 +51,9 @@ func (d Datum) str(depth int) string {
 	case DNumber:
 		if d.Big != nil {
 			return d.Big.String()
+		}
+		if d.Rat != nil {
+			return d.Rat.RatString()
 		}
 		return formatNumber(d.Num)
 	case DWord, DSymbol, DOp, DBool:
@@ -455,6 +459,9 @@ func datumToValue(d Datum) (Value, error) {
 		if d.Big != nil {
 			return IntValue(d.Big), nil
 		}
+		if d.Rat != nil {
+			return Value{Kind: KRat, Rat: d.Rat}, nil
+		}
 		return NumberValue(d.Num), nil
 	case DWord, DSymbol, DOp:
 		return WordValue(d.Text), nil
@@ -489,6 +496,8 @@ func valueToDatum(v Value) Datum {
 		return Datum{Kind: DNumber, Num: v.Num, Text: formatNumber(v.Num)}
 	case KInt:
 		return Datum{Kind: DNumber, Big: v.Int, Text: v.Int.String()}
+	case KRat:
+		return Datum{Kind: DNumber, Rat: v.Rat, Text: v.Rat.RatString()}
 	case KWord:
 		return Datum{Kind: DWord, Text: v.Word}
 	case KBool:

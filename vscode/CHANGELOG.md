@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.6
+
+- Highlighting: the primitives added in GoLogo 3.6, in French and in English: the
+  exact fractions (`FRACTION`, `NUMERATOR`, `DENOMINATOR`, `FRACTION?`, `DECIMAL`,
+  `TOFRACTION`, `EXACTMATH`, `EXACTMATH?`) and `SOLVESYSTEM`.
+
 ## 0.1.5
 
 - Highlighting: the primitives added in GoLogo 3.5, in French and in English, among

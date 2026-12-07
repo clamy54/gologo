@@ -72,7 +72,7 @@ func iterDatums(v Value) []Datum {
 			out[k] = valueToDatum(it)
 		}
 		return out
-	case KWord, KNumber, KInt, KBool:
+	case KWord, KNumber, KInt, KRat, KBool:
 		rs := []rune(v.String())
 		out := make([]Datum, len(rs))
 		for k, r := range rs {
