@@ -121,3 +121,25 @@ func TestEchoNonBloquant(t *testing.T) {
 		t.Error("FlushEcho depasse son delai")
 	}
 }
+
+// premier plan : une seule demande par processus, en preview seulement, gardee
+// tant que la boucle d'evenements ne l'a pas servie (pas de fenetre ici)
+func TestPremierPlanDemande(t *testing.T) {
+	s := New()
+	s.SetProgram("X", false)
+	s.ShowGraphics()
+	if s.devantDem.Load() {
+		t.Error("sans preview : pas de demande")
+	}
+	s = New()
+	s.SetProgram("X", true)
+	s.ShowGraphics()
+	if !s.devantDem.Load() {
+		t.Fatal("preview : demande attendue")
+	}
+	s.devantDem.Store(false) // servie
+	s.ShowGraphics()
+	if s.devantDem.Load() {
+		t.Error("une seule demande par processus")
+	}
+}

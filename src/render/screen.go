@@ -224,6 +224,9 @@ type Screen struct {
 	exitCode  atomic.Int32 // 0 ok, 1 erreur, 130 interrompu
 	stopReq   atomic.Bool  // la boucle d'evenements doit reveiller les attentes
 	ready     atomic.Bool  // win est pose : Invalidate possible d'une autre tache
+	devant    atomic.Bool  // preview : premier plan demande (une fois)
+	devantDem atomic.Bool  // demande pas encore servie par la boucle
+	vue       uintptr      // fenetre native (HWND, NSView), 0 sans ; boucle seule
 	echo      *copier      // copie du texte du programme (stdout)
 	errOut    *copier      // erreur de fin (stderr)
 
@@ -636,6 +639,15 @@ func (s *Screen) ShowGraphics() {
 	s.graphics = true
 	s.mu.Unlock()
 	s.invalidate()
+	// preview : la fenetre peut etre derriere l'editeur ou reduite, le dessin
+	// doit se voir. une fois par processus ; c'est la boucle d'evenements qui
+	// s'en charge (Invalidate la reveille meme fenetre reduite)
+	if s.preview && !s.devant.Swap(true) {
+		s.devantDem.Store(true)
+		if s.ready.Load() {
+			s.win.Invalidate()
+		}
+	}
 }
 
 // DEFSPRITE (logo.screenControl) : enregistre une forme 16x16 de l'utilisateur,
@@ -758,10 +770,19 @@ func (s *Screen) Run(w *app.Window) error {
 	s.ready.Store(true)
 	var ops op.Ops
 	for {
+		// entre deux evenements : la fenetre native est vivante et son fil
+		// execute w.Run. une vue absente garde la demande pour plus tard
+		if s.vue != 0 && s.devantDem.Load() {
+			s.devantDem.Store(false)
+			premierPlan(w, s.vue)
+		}
 		switch e := w.Event().(type) {
 		case app.DestroyEvent:
+			s.vue = 0
 			s.shutdown()
 			return e.Err
+		case app.ViewEvent:
+			s.vue = handleVue(e)
 		case app.FrameEvent:
 			gtx := app.NewContext(&ops, e)
 			if !s.started {

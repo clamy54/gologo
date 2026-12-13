@@ -38,7 +38,7 @@
   </div>
 
   <p>Chaque fiche indique son type (<strong>C</strong> commande qui produit un effet, <strong>O</strong> opération qui retourne une valeur, <strong>P</strong> prédicat qui retourne VRAI/FAUX) et son origine&nbsp;: <em>Logo SOLI</em> (le Logo d'origine), <em>Extension</em> (ajout moderne) ou <em>Compatibilité</em> (matériel d'époque sans effet).</p>
-  <div class="conseil">Sections : <a href="#deplacements">La tortue : déplacements</a> · <a href="#champ">La tortue : le champ graphique</a> · <a href="#tortues">Plusieurs tortues</a> · <a href="#animation">Animer les tortues</a> · <a href="#crayon">La tortue : le crayon</a> · <a href="#examiner">Mots et listes : examiner</a> · <a href="#demonter">Mots et listes : démonter</a> · <a href="#construire">Mots et listes : construire et transformer</a> · <a href="#chaines">Chaînes : recherche, découpe, nettoyage</a> · <a href="#tableaux">Tableaux, piles et files</a> · <a href="#regrouper">Regrouper, compter, mémoriser</a> · <a href="#grilles">Grilles et chemins</a> · <a href="#logique">Valeurs logiques</a> · <a href="#arithmetique">Arithmétique</a> · <a href="#calcul">Calcul littéral</a> · <a href="#fractions">Fractions exactes</a> · <a href="#variables">Les noms (variables)</a> · <a href="#procedures">Procédures</a> · <a href="#controle">Contrôle d&#39;exécution</a> · <a href="#proprietes">Listes de propriétés</a> · <a href="#texte">Sortie texte</a> · <a href="#clavier">Clavier</a> · <a href="#souris">Souris</a> · <a href="#manettes">Manettes de jeu</a> · <a href="#musique">Musique</a> · <a href="#travail">Espace de travail</a> · <a href="#fichiers">Fichiers</a> · <a href="#fichiers-donnees">Fichiers de données (flux)</a> · <a href="#compat">Matériel d&#39;origine (compatibilité)</a> · <a href="#divers">Divers</a></div>
+  <div class="conseil">Sections : <a href="#deplacements">La tortue : déplacements</a> · <a href="#champ">La tortue : le champ graphique</a> · <a href="#tortues">Plusieurs tortues</a> · <a href="#animation">Animer les tortues</a> · <a href="#crayon">La tortue : le crayon</a> · <a href="#examiner">Mots et listes : examiner</a> · <a href="#demonter">Mots et listes : démonter</a> · <a href="#construire">Mots et listes : construire et transformer</a> · <a href="#chaines">Chaînes : recherche, découpe, nettoyage</a> · <a href="#tableaux">Tableaux, piles et files</a> · <a href="#regrouper">Regrouper, compter, mémoriser</a> · <a href="#plages">Plages d&#39;entiers</a> · <a href="#grilles">Grilles et chemins</a> · <a href="#logique">Valeurs logiques</a> · <a href="#arithmetique">Arithmétique</a> · <a href="#calcul">Calcul littéral</a> · <a href="#fractions">Fractions exactes</a> · <a href="#variables">Les noms (variables)</a> · <a href="#procedures">Procédures</a> · <a href="#controle">Contrôle d&#39;exécution</a> · <a href="#proprietes">Listes de propriétés</a> · <a href="#texte">Sortie texte</a> · <a href="#clavier">Clavier</a> · <a href="#souris">Souris</a> · <a href="#manettes">Manettes de jeu</a> · <a href="#musique">Musique</a> · <a href="#travail">Espace de travail</a> · <a href="#fichiers">Fichiers</a> · <a href="#fichiers-donnees">Fichiers de données (flux)</a> · <a href="#compat">Matériel d&#39;origine (compatibilité)</a> · <a href="#divers">Divers</a></div>
 
   <h2 id="deplacements">La tortue : déplacements</h2>
   <div class="cmd-entry" id="cmd-avance">
@@ -732,7 +732,7 @@ MONTRE ( INTERVALLE 5 1 -1 )
   -&gt; [5 4 3 2 1]
 ECRIS SOMME INTERVALLE 1 100
   -&gt; 5050</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-repetepour">REPETEPOUR</a> <a href="#cmd-trouve">TROUVE</a> <a href="#cmd-somme">SOMME</a></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-repetepour">REPETEPOUR</a> <a href="#cmd-trouve">TROUVE</a> <a href="#cmd-somme">SOMME</a> <a href="#cmd-reunionplages">REUNIONPLAGES</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-paires">
@@ -778,7 +778,7 @@ MONTRE ( CUMULS [ 3 1 4 1 5 ] 0 )
   -&gt; [0 3 4 8 9 14]
 DONNE &#34;C ( CUMULS [ 3 1 4 1 5 ] 0 ) ECRIS ( ITEM 5 :C ) - ITEM 2 :C
   -&gt; 6</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-somme">SOMME</a> <a href="#cmd-reduis">REDUIS</a> <a href="#cmd-fenetres">FENETRES</a></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-somme">SOMME</a> <a href="#cmd-reduis">REDUIS</a> <a href="#cmd-fenetres">FENETRES</a> <a href="#cmd-superposeplages">SUPERPOSEPLAGES</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-fenetres">
@@ -1444,6 +1444,72 @@ REUNIS &#34;AMIS &#34;CLARA &#34;DAVID ECRIS NBGROUPES &#34;AMIS
     </div>
   </div>
 
+  <h2 id="plages">Plages d&#39;entiers</h2>
+  <div class="cmd-entry" id="cmd-reunionplages">
+    <div class="cmd-header"><span class="cmd-name">REUNIONPLAGES</span> <span class="cmd-params">plages</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : MERGEINTERVALS</div>
+      <p>Réunit des plages d&#39;entiers. Une plage [ début fin ] contient tous les entiers de début à fin, bornes comprises : [ 2 5 ] contient 2, 3, 4 et 5. REUNIONPLAGES rend les mêmes entiers, rangés proprement : triés, sans chevauchement, et les plages qui se touchent recollées. REUNIONPLAGES [ [ 5 8 ] [ 1 3 ] [ 4 4 ] [ 10 12 ] [ 11 15 ] ] rend [ [ 1 8 ] [ 10 15 ] ] : [ 1 3 ], [ 4 4 ] et [ 5 8 ] se suivent sans trou. Le deuxième exemple part de réservations d&#39;une salle, en heures, qui se chevauchent : la salle est occupée de 9 h à 12 h et de 14 h à 18 h. Une plage seule est acceptée à la place d&#39;une liste de plages, et une plage vide (début plus grand que fin) est ignorée. Les bornes sont des entiers exacts, même très grands. Avec un tableau, rend un tableau. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>MONTRE REUNIONPLAGES [ [ 5 8 ] [ 1 3 ] [ 4 4 ] [ 10 12 ] [ 11 15 ] ]
+  -&gt; [[1 8] [10 15]]
+MONTRE REUNIONPLAGES [ [ 9 12 ] [ 14 17 ] [ 10 11 ] [ 16 18 ] ]
+  -&gt; [[9 12] [14 18]]</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-interplages">INTERPLAGES</a> <a href="#cmd-oteplages">OTEPLAGES</a> <a href="#cmd-tailleplages">TAILLEPLAGES</a> <a href="#cmd-superposeplages">SUPERPOSEPLAGES</a> <a href="#cmd-intervalle">INTERVALLE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-interplages">
+    <div class="cmd-header"><span class="cmd-name">INTERPLAGES</span> <span class="cmd-params">plages1 plages2</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : INTERSECTINTERVALS</div>
+      <p>Rend les entiers qui sont à la fois dans plages1 et dans plages2, en plages. Une plage [ début fin ] contient tous les entiers de début à fin, bornes comprises : [ 2 5 ] contient 2, 3, 4 et 5. INTERPLAGES [ [ 1 10 ] [ 20 30 ] ] [ 5 25 ] rend [ [ 5 10 ] [ 20 25 ] ]. Dans le deuxième exemple, deux personnes donnent leurs heures libres : elles peuvent se voir de 10 h à 12 h, de 14 h à 15 h et de 17 h à 18 h. Une plage seule est acceptée à la place d&#39;une liste de plages, et une plage vide (début plus grand que fin) est ignorée. Les bornes sont des entiers exacts, même très grands. Le résultat est trié, sans chevauchement, et les plages qui se touchent sont recollées. Avec un tableau, rend un tableau. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>MONTRE INTERPLAGES [ [ 1 10 ] [ 20 30 ] ] [ 5 25 ]
+  -&gt; [[5 10] [20 25]]
+MONTRE INTERPLAGES [ [ 8 12 ] [ 14 18 ] ] [ [ 10 15 ] [ 17 20 ] ]
+  -&gt; [[10 12] [14 15] [17 18]]</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-reunionplages">REUNIONPLAGES</a> <a href="#cmd-oteplages">OTEPLAGES</a> <a href="#cmd-tailleplages">TAILLEPLAGES</a> <a href="#cmd-superposeplages">SUPERPOSEPLAGES</a> <a href="#cmd-intervalle">INTERVALLE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-oteplages">
+    <div class="cmd-header"><span class="cmd-name">OTEPLAGES</span> <span class="cmd-params">plages1 plages2</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : SUBTRACTINTERVALS</div>
+      <p>Rend les entiers qui sont dans plages1 mais pas dans plages2, en plages. Une plage [ début fin ] contient tous les entiers de début à fin, bornes comprises : [ 2 5 ] contient 2, 3, 4 et 5. OTEPLAGES [ 1 10 ] [ [ 3 4 ] [ 8 20 ] ] rend [ [ 1 2 ] [ 5 7 ] ]. Dans le deuxième exemple, un livre a 100 pages et les pages 1 à 20 et 50 à 60 sont déjà imprimées : il reste à imprimer [ [ 21 49 ] [ 61 100 ] ]. Une plage seule est acceptée à la place d&#39;une liste de plages, et une plage vide (début plus grand que fin) est ignorée. Les bornes sont des entiers exacts, même très grands. Le résultat est trié, sans chevauchement, et les plages qui se touchent sont recollées. Avec un tableau, rend un tableau. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>MONTRE OTEPLAGES [ 1 10 ] [ [ 3 4 ] [ 8 20 ] ]
+  -&gt; [[1 2] [5 7]]
+MONTRE OTEPLAGES [ 1 100 ] [ [ 1 20 ] [ 50 60 ] ]
+  -&gt; [[21 49] [61 100]]</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-reunionplages">REUNIONPLAGES</a> <a href="#cmd-interplages">INTERPLAGES</a> <a href="#cmd-tailleplages">TAILLEPLAGES</a> <a href="#cmd-superposeplages">SUPERPOSEPLAGES</a> <a href="#cmd-intervalle">INTERVALLE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-tailleplages">
+    <div class="cmd-header"><span class="cmd-name">TAILLEPLAGES</span> <span class="cmd-params">plages</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : INTERVALSSIZE</div>
+      <p>Rend le nombre d&#39;entiers couverts par les plages, chacun compté une seule fois même si des plages se chevauchent. Une plage [ début fin ] contient tous les entiers de début à fin, bornes comprises : [ 2 5 ] contient 2, 3, 4 et 5. TAILLEPLAGES [ [ 1 5 ] [ 3 7 ] [ 10 10 ] ] rend 8 : les entiers de 1 à 7, puis 10. Le deuxième exemple compte les pages qui restent à imprimer (voir OTEPLAGES) : 69. Une plage seule est acceptée à la place d&#39;une liste de plages, et une plage vide (début plus grand que fin) est ignorée. Les bornes sont des entiers exacts, même très grands. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>ECRIS TAILLEPLAGES [ [ 1 5 ] [ 3 7 ] [ 10 10 ] ]
+  -&gt; 8
+ECRIS TAILLEPLAGES OTEPLAGES [ 1 100 ] [ [ 1 20 ] [ 50 60 ] ]
+  -&gt; 69</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-reunionplages">REUNIONPLAGES</a> <a href="#cmd-interplages">INTERPLAGES</a> <a href="#cmd-oteplages">OTEPLAGES</a> <a href="#cmd-superposeplages">SUPERPOSEPLAGES</a> <a href="#cmd-intervalle">INTERVALLE</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-superposeplages">
+    <div class="cmd-header"><span class="cmd-name">SUPERPOSEPLAGES</span> <span class="cmd-params">plages</span><span class="cmd-kind">opération</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : OVERLAYINTERVALS</div>
+      <p>Superpose des plages qui portent une valeur, écrites [ début fin valeur ] : chaque entier reçoit la somme des valeurs des plages qui le couvrent. Rend la liste triée des [ début fin valeur ] qui en découle, coupée là où la somme change. SUPERPOSEPLAGES [ [ 1 6 1 ] [ 2 5 1 ] ] rend [ [ 1 1 1 ] [ 2 5 2 ] [ 6 6 1 ] ] : de 2 à 5, les deux plages s&#39;additionnent. Les morceaux voisins de même valeur sont recollés (deuxième exemple), et les morceaux qui valent 0 disparaissent : une valeur négative retire (troisième exemple). Le dernier exemple compte les personnes présentes à chaque heure : 3 personnes de 8 h à 12 h, 2 de 10 h à 17 h, 1 de 11 h à 14 h ; de 11 h à 12 h, il y en a 6. Les valeurs se calculent comme avec + : entiers, décimaux, fractions, grands nombres. Les plages vides et les valeurs nulles sont ignorées. Avec un tableau, rend un tableau. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>MONTRE SUPERPOSEPLAGES [ [ 1 6 1 ] [ 2 5 1 ] ]
+  -&gt; [[1 1 1] [2 5 2] [6 6 1]]
+MONTRE SUPERPOSEPLAGES [ [ 1 4 2 ] [ 5 9 2 ] ]
+  -&gt; [[1 9 2]]
+MONTRE SUPERPOSEPLAGES [ [ 1 9 1 ] [ 3 4 -1 ] ]
+  -&gt; [[1 2 1] [5 9 1]]
+MONTRE SUPERPOSEPLAGES [ [ 8 12 3 ] [ 10 17 2 ] [ 11 14 1 ] ]
+  -&gt; [[8 9 3] [10 10 5] [11 12 6] [13 14 3] [15 17 2]]</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-reunionplages">REUNIONPLAGES</a> <a href="#cmd-interplages">INTERPLAGES</a> <a href="#cmd-oteplages">OTEPLAGES</a> <a href="#cmd-tailleplages">TAILLEPLAGES</a> <a href="#cmd-cumuls">CUMULS</a></div>
+    </div>
+  </div>
+
   <h2 id="grilles">Grilles et chemins</h2>
   <div class="cmd-entry" id="cmd-positions">
     <div class="cmd-header"><span class="cmd-name">POSITIONS</span> <span class="cmd-params">chose conteneur</span><span class="cmd-kind">opération</span></div>
@@ -1526,7 +1592,21 @@ NOTEDISTANCES &#34;LOIN &#34;CHAMBRE [ PROP &#34;PORTES :? ] ECRIS PROP &#34;LOI
   -&gt; [CHAMBRE 0 COULOIR 1]
 NOTEDISTANCES &#34;D [ 1 1 ] [ VOISINS :? [ 3 3 ] ] ECRIS PROP &#34;D [ 3 3 ]
   -&gt; 4</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-accessibles">ACCESSIBLES</a> <a href="#cmd-prop">PROP</a> <a href="#cmd-donneprop">DONNEPROP</a> <a href="#cmd-toutesdistances">TOUTESDISTANCES</a></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-accessibles">ACCESSIBLES</a> <a href="#cmd-prop">PROP</a> <a href="#cmd-donneprop">DONNEPROP</a> <a href="#cmd-toutesdistances">TOUTESDISTANCES</a> <a href="#cmd-notecouts">NOTECOUTS</a></div>
+    </div>
+  </div>
+  <div class="cmd-entry" id="cmd-notecouts">
+    <div class="cmd-header"><span class="cmd-name">NOTECOUTS</span> <span class="cmd-params">carnet depart [successeurs]</span><span class="cmd-kind">commande</span></div>
+    <div class="cmd-body">
+      <div class="cmd-aliases">Extension (Logo moderne)  ·  Alias : RECORDCOSTS</div>
+      <p>Cherche le coût le plus faible pour aller de depart à chaque endroit qu&#39;on peut atteindre, et le range dans le carnet : pour chaque endroit, c&#39;est comme DONNEPROP &#34;carnet endroit coût. Ensuite, PROP &#34;carnet endroit donne tout de suite ce coût, et la liste vide [ ] pour un endroit qu&#39;on ne peut pas atteindre. Les successeurs s&#39;écrivent comme pour CHEMINCOUT : pour :?, une liste de paires [ étape coût ], avec des coûts entiers positifs ou nuls. C&#39;est à CHEMINCOUT ce que NOTEDISTANCES est à CHEMIN : un seul parcours donne le coût vers toutes les arrivées, au lieu d&#39;un CHEMINCOUT par arrivée. Les exemples reprennent les routes de CHEMINCOUT. Après le deuxième, PROP &#34;COUTS &#34;D vaut 6 (par C puis B), &#34;B vaut 3, &#34;C vaut 2 et &#34;A, le départ, vaut 0. Entre parenthèses, (NOTECOUTS &#34;carnet depart [successeurs] coutmax) ne note pas les endroits qui coûtent plus que coutmax : le dernier exemple ne note que A, C et B. Le carnet n&#39;est pas vidé avant : ses autres propriétés restent. Comme les autres recherches, met à jour EXPLORES. Extension gologo.</p>
+      <div class="cmd-example"><pre><code>DONNEPROP &#34;ROUTES &#34;A [ [ B 5 ] [ C 2 ] ] DONNEPROP &#34;ROUTES &#34;C [ [ B 1 ] [ D 7 ] ] DONNEPROP &#34;ROUTES &#34;B [ [ D 3 ] ] ECRIS PROP &#34;ROUTES &#34;A
+  -&gt; [B 5] [C 2]
+NOTECOUTS &#34;COUTS &#34;A [ PROP &#34;ROUTES :? ] ECRIS PROP &#34;COUTS &#34;D
+  -&gt; 6
+( NOTECOUTS &#34;PROCHE &#34;A [ PROP &#34;ROUTES :? ] 3 ) MONTRE LISTEPROP &#34;PROCHE
+  -&gt; [A 0 C 2 B 3]</code></pre></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-chemincout">CHEMINCOUT</a> <a href="#cmd-notedistances">NOTEDISTANCES</a> <a href="#cmd-toutesdistances">TOUTESDISTANCES</a> <a href="#cmd-prop">PROP</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-chemin">
@@ -1560,7 +1640,7 @@ ECRIS CHEMIN &#34;A [ APPLIQUE PROP &#34;ROUTES :? [ PREM :? ] ] [ :? = &#34;D ]
   -&gt; A B D
 MONTRE CHEMINCOUT 1 [ LISTE ( LISTE :? + 1 1 ) ( LISTE :? * 2 3 ) ] [ :? = 10 ]
   -&gt; [7 [1 2 3 4 5 10]]</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-chemin">CHEMIN</a> <a href="#cmd-cheminestime">CHEMINESTIME</a> <a href="#cmd-accessibles">ACCESSIBLES</a></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-chemin">CHEMIN</a> <a href="#cmd-cheminestime">CHEMINESTIME</a> <a href="#cmd-accessibles">ACCESSIBLES</a> <a href="#cmd-notecouts">NOTECOUTS</a></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-cheminestime">
@@ -1638,7 +1718,7 @@ TOUTESDISTANCES &#34;DIST [ A B C D ] [ PROP &#34;ROUTES :? ] ECRIS PROP &#34;DI
 ECRIS PROP &#34;DIST [ C D ] MONTRE PROP &#34;DIST [ D A ]
   -&gt; 4
      []</code></pre></div>
-      <div class="cmd-aliases">Voir aussi : <a href="#cmd-chemincout">CHEMINCOUT</a> <a href="#cmd-notedistances">NOTEDISTANCES</a> <a href="#cmd-prop">PROP</a></div>
+      <div class="cmd-aliases">Voir aussi : <a href="#cmd-chemincout">CHEMINCOUT</a> <a href="#cmd-notedistances">NOTEDISTANCES</a> <a href="#cmd-prop">PROP</a> <a href="#cmd-notecouts">NOTECOUTS</a></div>
     </div>
   </div>
 
@@ -3068,7 +3148,7 @@ VOLUME 30</code></pre></div>
       <div class="cmd-aliases">Origine : Logo SOLI  ·  Alias : CONTENTS</div>
       <p>Retourne la liste de tous les mots connus (procédures et noms).</p>
       <div class="cmd-example"><pre><code>ECRIS CONTENU
-  -&gt; .CHB .DEP .EFT .EXA .RES .ROUT .SER ACCESSIBLES ACTUALISE AIDE AJOUTE AJOUTEENSEMBLE ANGLAIS ANIME APPLIQUE ARBRECOUVRANT ARC ARCTAN ARRONDI ASCII ATAN ATTENDS AV AVANCE AVANT? BC BC? BINAIRE BOUTON? CADENCE CALCULEXACT CALCULEXACT? CAP CAR CATALOGUE CATALOGUEEX CC CERCLE CF CHARGE CHARGEEX CHEMIN CHEMINCOUT CHEMINESTIME CHOSE CHRONOMETRE CLOS COLLISION? COMPOSANTES COMPTE COMPTEUR CONTACT CONTACT? CONTENU COPIE COPIETABLEAU COS COSINUS CR CT CUMULS DANSENSEMBLE? DATE DECALE DECIMAL DECOUPE DEF DEFILE DEFINIS DEFSPRITE DEMANDE DENOMINATEUR DEPILE DEPUISBASE DER DERNIER DETRUIS DEVELOPPE DIF DIFF DISTANCE DISTANCEEDITION DISTORTUE DIV DIVISE DONNE DONNEPROP DUREE DUREEHMS EC ECH ECRIS ED EFN EFP EFPROP EGAL? EMPILE ENFILE ENR ENSEMBLE ENT ENTIERS ENTREE ET ETBIT ETIQUETTE EVALUE EXEC EXECRESULTAT EXP EXPLORES FACTORISE FAUX FCAP FCB FCC FCFG FCFT FCR FCT FCURS FECH FEN FENETRES FERME FERMETOUT FICHIERVERSTABLEAU FILTRE FIN FINFICHIER? FINLIGNE FIXE FIXEECRITURE FIXEFINLIGNE FIXEITEM FIXEITEMMD FIXELECTURE FIXEPOSECRITURE FIXEPOSLECTURE FIXETAILLECRAYON FIXETORTUE FLECTEUR FLI FLUXECRITURE FLUXLECTURE FORMATE FPOS FR FRACTION FRACTION? FRANCAIS FREQUENCES FXY GROUPE GROUPES HASARD HEURE HEXA IM IMNS IMTOUT IMTS INIT INTERVALLE INVERSE ITEM ITEMMD JOUE LANCE LANGUE LC LECTEUR LIS LISCAR LISCARS LISFICHIER LISLIGNE LISMOT LISTE LISTE? LISTEPROP LISTEVERSTABLEAU LL LN LOCAL LOG10 LOGO MAJUSCULE MANETTE MAX MAXIMUM MD ME MEMBRE MEMBRE? MEMEGROUPE? MEMORISE METSDERNIER METSPREMIER MILLISECONDES MIN MINIMUM MINUSCULE MODULO MOINS MONTRE MOT MOT? MP MT NBGROUPES NBTORTUES NETTOIE NOM? NOMBRE? NON NONBIT NOTEDISTANCES NUMERATEUR OCTAL OCTAVE ORDONNE ORIGINE OTE OTETOUT OU OUBIT OUEX OUVREAJOUT OUVREECRITURE OUVRELECTURE OUVREMAJ PAIRES PGCD PH PHRASE PI PIEGE PIOCHE PLACE PLG? PLP? POINT POS POSECRITURE POSITION POSITIONS POSLECTURE POSOPT POUR POURCHAQUE PPCM PREM PREMIER PREMIERVRAI PRIM? PROC? PROD PRODUIT PRODUITCARTESIEN PROP PUISSANCE QUITTE QUITTER QUOT RAC RACINE RAMENE RAMENEEX RAZ RC RE RECULE RECYCLE REDUIS REGLE REGROUPE REMPLACE REMPLIS RENDS REPETE REPETEPOUR RESOUDS RESOUS RESOUSSYSTEME RESTE RET RETOURNE REUNIS ROGNE ROGNEDEBUT ROGNEFIN SANSDOUBLONS SAUFDERNIER SAUFPREMIER SAUVE SAUVED SAUVEPNG SCENE SD SI SIFAUX SIN SINUS SISINON SIVRAI SOMME SORS SORTIE SOURISPOS SOURISPRESSEE SOUSCHAINE? SP SPRITE STOP STOPANIME STOPTOUT SUBSTITUE SUIVANT TABLEAU TABLEAU? TABLEAUMD TABLEAUVERSLISTE TAILLEENSEMBLE TAILLEGROUPE TAN TANGENTE TANTQUE TAPE TD TEMPO TESTE TEXTE TEXTEDUREE TG TIMBRE TORTUE TOUCHE? TOURNEDROITE TOURNEGAUCHE TOUSOUVERTS TOUTESDISTANCES TRANCHE TRIE TRITOPOLOGIQUE TRONQUE TROUVE VALABS VDIFF VE VERSBASE VERSCAP VERSFRACTION VFOIS VIDE? VIDEENSEMBLE VIDEGROUPES VIDEMEMO VISIBLE? VOISINAGE VOISINS VOLUME VRAI VSOMME VT XCOR YCOR</code></pre></div>
+  -&gt; .CHB .DEP .EFT .EXA .RES .ROUT .SER ACCESSIBLES ACTUALISE AIDE AJOUTE AJOUTEENSEMBLE ANGLAIS ANIME APPLIQUE ARBRECOUVRANT ARC ARCTAN ARRONDI ASCII ATAN ATTENDS AV AVANCE AVANT? BC BC? BINAIRE BOUTON? CADENCE CALCULEXACT CALCULEXACT? CAP CAR CATALOGUE CATALOGUEEX CC CERCLE CF CHARGE CHARGEEX CHEMIN CHEMINCOUT CHEMINESTIME CHOSE CHRONOMETRE CLOS COLLISION? COMPOSANTES COMPTE COMPTEUR CONTACT CONTACT? CONTENU COPIE COPIETABLEAU COS COSINUS CR CT CUMULS DANSENSEMBLE? DATE DECALE DECIMAL DECOUPE DEF DEFILE DEFINIS DEFSPRITE DEMANDE DENOMINATEUR DEPILE DEPUISBASE DER DERNIER DETRUIS DEVELOPPE DIF DIFF DISTANCE DISTANCEEDITION DISTORTUE DIV DIVISE DONNE DONNEPROP DUREE DUREEHMS EC ECH ECRIS ED EFN EFP EFPROP EGAL? EMPILE ENFILE ENR ENSEMBLE ENT ENTIERS ENTREE ET ETBIT ETIQUETTE EVALUE EXEC EXECRESULTAT EXP EXPLORES FACTORISE FAUX FCAP FCB FCC FCFG FCFT FCR FCT FCURS FECH FEN FENETRES FERME FERMETOUT FICHIERVERSTABLEAU FILTRE FIN FINFICHIER? FINLIGNE FIXE FIXEECRITURE FIXEFINLIGNE FIXEITEM FIXEITEMMD FIXELECTURE FIXEPOSECRITURE FIXEPOSLECTURE FIXETAILLECRAYON FIXETORTUE FLECTEUR FLI FLUXECRITURE FLUXLECTURE FORMATE FPOS FR FRACTION FRACTION? FRANCAIS FREQUENCES FXY GROUPE GROUPES HASARD HEURE HEXA IM IMNS IMTOUT IMTS INIT INTERPLAGES INTERVALLE INVERSE ITEM ITEMMD JOUE LANCE LANGUE LC LECTEUR LIS LISCAR LISCARS LISFICHIER LISLIGNE LISMOT LISTE LISTE? LISTEPROP LISTEVERSTABLEAU LL LN LOCAL LOG10 LOGO MAJUSCULE MANETTE MAX MAXIMUM MD ME MEMBRE MEMBRE? MEMEGROUPE? MEMORISE METSDERNIER METSPREMIER MILLISECONDES MIN MINIMUM MINUSCULE MODULO MOINS MONTRE MOT MOT? MP MT NBGROUPES NBTORTUES NETTOIE NOM? NOMBRE? NON NONBIT NOTECOUTS NOTEDISTANCES NUMERATEUR OCTAL OCTAVE ORDONNE ORIGINE OTE OTEPLAGES OTETOUT OU OUBIT OUEX OUVREAJOUT OUVREECRITURE OUVRELECTURE OUVREMAJ PAIRES PGCD PH PHRASE PI PIEGE PIOCHE PLACE PLG? PLP? POINT POS POSECRITURE POSITION POSITIONS POSLECTURE POSOPT POUR POURCHAQUE PPCM PREM PREMIER PREMIERVRAI PRIM? PROC? PROD PRODUIT PRODUITCARTESIEN PROP PUISSANCE QUITTE QUITTER QUOT RAC RACINE RAMENE RAMENEEX RAZ RC RE RECULE RECYCLE REDUIS REGLE REGROUPE REMPLACE REMPLIS RENDS REPETE REPETEPOUR RESOUDS RESOUS RESOUSSYSTEME RESTE RET RETOURNE REUNIONPLAGES REUNIS ROGNE ROGNEDEBUT ROGNEFIN SANSDOUBLONS SAUFDERNIER SAUFPREMIER SAUVE SAUVED SAUVEPNG SCENE SD SI SIFAUX SIN SINUS SISINON SIVRAI SOMME SORS SORTIE SOURISPOS SOURISPRESSEE SOUSCHAINE? SP SPRITE STOP STOPANIME STOPTOUT SUBSTITUE SUIVANT SUPERPOSEPLAGES TABLEAU TABLEAU? TABLEAUMD TABLEAUVERSLISTE TAILLEENSEMBLE TAILLEGROUPE TAILLEPLAGES TAN TANGENTE TANTQUE TAPE TD TEMPO TESTE TEXTE TEXTEDUREE TG TIMBRE TORTUE TOUCHE? TOURNEDROITE TOURNEGAUCHE TOUSOUVERTS TOUTESDISTANCES TRANCHE TRIE TRITOPOLOGIQUE TRONQUE TROUVE VALABS VDIFF VE VERSBASE VERSCAP VERSFRACTION VFOIS VIDE? VIDEENSEMBLE VIDEGROUPES VIDEMEMO VISIBLE? VOISINAGE VOISINS VOLUME VRAI VSOMME VT XCOR YCOR</code></pre></div>
     </div>
   </div>
   <div class="cmd-entry" id="cmd-im">

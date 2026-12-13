@@ -156,6 +156,9 @@ func (i *Interp) successors(tmpl []Datum, v Value) ([]Value, error) {
 	}
 	out := make([]Value, len(r.List))
 	for k, d := range r.List {
+		if k&0xfff == 0xfff && i.brk.Load() {
+			return nil, ErrInterrompu
+		}
 		if out[k], err = datumToValue(d); err != nil {
 			return nil, err
 		}
@@ -214,6 +217,7 @@ func (i *Interp) bfs(start Value, succ []Datum, maxDist int64, goal []Datum) ([]
 	}
 	nodes := []searchNode{{v: start, parent: -1}}
 	seen := map[string]bool{k0: true}
+	octets := len(k0) // cles gardees : meme plafond que les ensembles
 	for head := 0; head < len(nodes); head++ {
 		if i.brk.Load() {
 			return nil, -1, ErrInterrompu
@@ -247,6 +251,9 @@ func (i *Interp) bfs(start Value, succ []Datum, maxDist int64, goal []Datum) ([]
 			if len(nodes) >= maxStates {
 				return nil, -1, errTropDEtats
 			}
+			if octets += len(k); octets > maxOctetsEnsembles {
+				return nil, -1, errPlusDePlace
+			}
 			seen[k] = true
 			nodes = append(nodes, searchNode{v: v, parent: head, dist: n.dist + 1})
 		}
@@ -263,25 +270,48 @@ type pqItem struct {
 	node    int
 }
 
-type pqueue []pqItem
-
-func (q pqueue) Len() int { return len(q) }
-func (q pqueue) Less(a, b int) bool {
-	if q[a].f != q[b].f {
-		return q[a].f < q[b].f
-	}
-	if q[a].dist != q[b].dist {
-		return q[a].dist > q[b].dist
-	}
-	return q[a].seq < q[b].seq
+// une entree au plus par etat (pos : sa place, -1 hors de la file) : un etat
+// atteint moins cher est mis a jour sur place, la file ne grossit pas
+type pqueue struct {
+	items []pqItem
+	pos   []int
 }
-func (q pqueue) Swap(a, b int) { q[a], q[b] = q[b], q[a] }
-func (q *pqueue) Push(x any)   { *q = append(*q, x.(pqItem)) }
+
+func (q *pqueue) Len() int { return len(q.items) }
+func (q *pqueue) Less(a, b int) bool {
+	x, y := q.items[a], q.items[b]
+	if x.f != y.f {
+		return x.f < y.f
+	}
+	if x.dist != y.dist {
+		return x.dist > y.dist
+	}
+	return x.seq < y.seq
+}
+func (q *pqueue) Swap(a, b int) {
+	q.items[a], q.items[b] = q.items[b], q.items[a]
+	q.pos[q.items[a].node], q.pos[q.items[b].node] = a, b
+}
+func (q *pqueue) Push(x any) {
+	it := x.(pqItem)
+	q.pos[it.node] = len(q.items)
+	q.items = append(q.items, it)
+}
 func (q *pqueue) Pop() any {
-	old := *q
-	it := old[len(old)-1]
-	*q = old[:len(old)-1]
+	it := q.items[len(q.items)-1]
+	q.items = q.items[:len(q.items)-1]
+	q.pos[it.node] = -1
 	return it
+}
+
+// ajoute it, ou remplace l'entree de son etat
+func (q *pqueue) pose(it pqItem) {
+	if k := q.pos[it.node]; k >= 0 {
+		q.items[k] = it
+		heap.Fix(q, k)
+		return
+	}
+	heap.Push(q, it)
 }
 
 // une paire [etat cout] rendue par les successeurs de CHEMINCOUT (cout entier >= 0)
@@ -315,16 +345,30 @@ func (i *Interp) estimation(tmpl []Datum, v Value) (int64, error) {
 }
 
 // chemin le moins couteux a couts positifs ou nuls : Dijkstra, ou A* si estime
-// (gabarit d'estimation du cout restant) n'est pas nil. un etat deja traite est
-// repris si on l'atteint ensuite moins cher : une estimation qui ne surestime
-// jamais donne encore le meilleur chemin. rend [cout chemin], ou la liste vide.
-// in.explores compte les etats examines
+// (gabarit d'estimation du cout restant) n'est pas nil. rend [cout chemin], ou
+// la liste vide. in.explores compte les etats examines
 func (i *Interp) cheminCout(start Value, succ, goal, estime []Datum) (Value, error) {
+	nodes, _, k, err := i.dijkstra(start, succ, goal, estime, -1)
+	if err != nil {
+		return Value{}, err
+	}
+	if k < 0 {
+		return ListValue(nil), nil
+	}
+	return ListValue([]Datum{valueToDatum(intResultFromInt64(nodes[k].dist)), valueToDatum(pathTo(nodes, k))}), nil
+}
+
+// coeur de CHEMINCOUT, CHEMINESTIME et NOTECOUTS. un etat deja traite est repris
+// si on l'atteint ensuite moins cher : une estimation qui ne surestime jamais
+// donne encore le meilleur chemin. goal nil : jusqu'au bout. coutMax >= 0 :
+// rien au-dela de ce cout. rend les etats, leurs rangs dans l'ordre ou ils sont
+// traites, et le rang du but atteint (-1 sinon)
+func (i *Interp) dijkstra(start Value, succ, goal, estime []Datum, coutMax int64) ([]searchNode, []int, int, error) {
 	vus := 0
 	defer func() { i.explores = vus }()
 	k0, err := keyOf(start)
 	if err != nil {
-		return Value{}, err
+		return nil, nil, -1, err
 	}
 	h := func(v Value) (int64, error) {
 		if estime == nil {
@@ -334,17 +378,19 @@ func (i *Interp) cheminCout(start Value, succ, goal, estime []Datum) (Value, err
 	}
 	h0, err := h(start)
 	if err != nil {
-		return Value{}, err
+		return nil, nil, -1, err
 	}
 	nodes := []searchNode{{v: start, parent: -1}}
 	index := map[string]int{k0: 0}
+	octets := len(k0) // cles gardees : meme plafond que les ensembles
 	done := []bool{false}
 	hs := []int64{h0}
-	q := &pqueue{{f: h0, dist: 0, seq: 0, node: 0}}
+	q := &pqueue{items: []pqItem{{f: h0, dist: 0, seq: 0, node: 0}}, pos: []int{0}}
+	var ordre []int
 	seq := 1
 	for q.Len() > 0 {
 		if i.brk.Load() {
-			return Value{}, ErrInterrompu
+			return nil, nil, -1, ErrInterrompu
 		}
 		it := heap.Pop(q).(pqItem)
 		n := it.node
@@ -353,29 +399,40 @@ func (i *Interp) cheminCout(start Value, succ, goal, estime []Datum) (Value, err
 		}
 		done[n] = true
 		vus++
-		ok, err := i.predicate(goal, nodes[n].v)
-		if err != nil {
-			return Value{}, err
+		if goal == nil {
+			ordre = append(ordre, n) // NOTECOUTS seul s'en sert
 		}
-		if ok {
-			return ListValue([]Datum{valueToDatum(intResultFromInt64(nodes[n].dist)), valueToDatum(pathTo(nodes, n))}), nil
+		if goal != nil {
+			ok, err := i.predicate(goal, nodes[n].v)
+			if err != nil {
+				return nil, nil, -1, err
+			}
+			if ok {
+				return nodes, ordre, n, nil
+			}
 		}
 		next, err := i.successors(succ, nodes[n].v)
 		if err != nil {
-			return Value{}, err
+			return nil, nil, -1, err
 		}
-		for _, p := range next {
+		for j, p := range next {
+			if j&0xfff == 0xfff && i.brk.Load() {
+				return nil, nil, -1, ErrInterrompu
+			}
 			v, c, err := costPair(p)
 			if err != nil {
-				return Value{}, err
+				return nil, nil, -1, err
+			}
+			if coutMax >= 0 && c > coutMax-nodes[n].dist {
+				continue // au-dela de coutMax : ni en file, ni calcule
 			}
 			if c > math.MaxInt64-nodes[n].dist {
-				return Value{}, fmt.Errorf("CALCUL TROP GROS")
+				return nil, nil, -1, fmt.Errorf("CALCUL TROP GROS")
 			}
 			d := nodes[n].dist + c
 			k, err := keyOf(v)
 			if err != nil {
-				return Value{}, err
+				return nil, nil, -1, err
 			}
 			m, seen := index[k]
 			if seen && nodes[m].dist <= d {
@@ -383,28 +440,32 @@ func (i *Interp) cheminCout(start Value, succ, goal, estime []Datum) (Value, err
 			}
 			if !seen {
 				if len(nodes) >= maxStates {
-					return Value{}, errTropDEtats
+					return nil, nil, -1, errTropDEtats
+				}
+				if octets += len(k); octets > maxOctetsEnsembles {
+					return nil, nil, -1, errPlusDePlace
 				}
 				hv, err := h(v)
 				if err != nil {
-					return Value{}, err
+					return nil, nil, -1, err
 				}
 				m = len(nodes)
 				index[k] = m
 				nodes = append(nodes, searchNode{v: v})
 				done = append(done, false)
 				hs = append(hs, hv)
+				q.pos = append(q.pos, -1)
 			}
 			if hs[m] > math.MaxInt64-d {
-				return Value{}, fmt.Errorf("CALCUL TROP GROS")
+				return nil, nil, -1, fmt.Errorf("CALCUL TROP GROS")
 			}
 			nodes[m].parent, nodes[m].dist = n, d
 			done[m] = false // moins cher que la premiere fois : on le reprend
-			heap.Push(q, pqItem{f: d + hs[m], dist: d, seq: seq, node: m})
+			q.pose(pqItem{f: d + hs[m], dist: d, seq: seq, node: m})
 			seq++
 		}
 	}
-	return ListValue(nil), nil
+	return nodes, ordre, -1, nil
 }
 
 func (i *Interp) registerGrids() {
@@ -624,6 +685,50 @@ func (i *Interp) registerGrids() {
 		}
 		return nil
 	}).argRange(3, 4), "NOTEDISTANCES")
+
+	// NOTECOUTS "carnet depart [ successeurs ] : le parcours de CHEMINCOUT sans
+	// but, et DONNEPROP "carnet etat cout pour chaque etat atteint (le cout le
+	// plus faible). (NOTECOUTS "carnet depart [ successeurs ] coutmax) : rien
+	// au-dela de coutmax
+	i.register(vcmd(3, func(in *Interp, a []Value) error {
+		obj, err := toWord(a[0])
+		if err != nil {
+			return err
+		}
+		succ, err := templateArg(a[2])
+		if err != nil {
+			return err
+		}
+		coutMax, err := etapesMax(a, 3)
+		if err != nil {
+			return err
+		}
+		nodes, ordre, _, err := in.dijkstra(a[1], succ, nil, nil, coutMax)
+		if err != nil {
+			return err
+		}
+		objKey := upperKey(obj)
+		if in.brk.Load() {
+			return ErrInterrompu
+		}
+		// meme cle de propriete pour deux etats : le premier traite coute le moins
+		poses := make(map[propIdx]bool, len(ordre))
+		for k, n := range ordre {
+			if k&0xff == 0xff && in.brk.Load() {
+				return ErrInterrompu
+			}
+			name, pk, err := propKey(nodes[n].v)
+			if err != nil {
+				return err
+			}
+			if poses[pk] {
+				continue
+			}
+			poses[pk] = true
+			in.setProp(objKey, name, pk, intResultFromInt64(nodes[n].dist))
+		}
+		return nil
+	}).argRange(3, 4), "NOTECOUTS")
 
 	// CHEMIN depart [ successeurs ] [ but ] : un plus court chemin (en nombre de pas)
 	// de depart jusqu'au premier etat qui verifie le but, en liste d'etats depart

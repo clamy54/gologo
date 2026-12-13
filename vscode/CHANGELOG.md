@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.7
+
+- Highlighting: the primitives added in GoLogo 3.7, in French and in English: the
+  integer ranges (`MERGEINTERVALS`, `INTERSECTINTERVALS`, `SUBTRACTINTERVALS`,
+  `INTERVALSSIZE`, `OVERLAYINTERVALS`) and `RECORDCOSTS`.
+- With GoLogo 3.7, the GoLogo window comes to the front at the first drawing
+  primitive, even when it was behind the editor or minimized (Windows, macOS, and
+  Linux under X11; not under Wayland). A text-only program leaves it where it is.
+
 ## 0.1.6
 
 - Highlighting: the primitives added in GoLogo 3.6, in French and in English: the

@@ -310,6 +310,7 @@ func New(t *turtle.Turtle, out io.Writer) *Interp {
 	i.registerControl2()       // PIEGE / LANCE / TESTE / SIVRAI / SIFAUX
 	i.registerBoucles()        // SORS / SUIVANT
 	i.registerIntervalles()    // INTERVALLE / TROUVE
+	i.registerPlages()         // REUNIONPLAGES / INTERPLAGES / OTEPLAGES...
 	i.registerEnsembles()      // AJOUTEENSEMBLE / DANSENSEMBLE? / ENSEMBLE...
 	i.registerCombinaisons()   // PAIRES / PRODUITCARTESIEN
 	i.registerTemps()          // MILLISECONDES / CHRONOMETRE / TEXTEDUREE / HEURE / DATE

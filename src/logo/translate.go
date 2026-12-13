@@ -459,7 +459,7 @@ func (tr *translator) markCodeLists(k, to int, fr string) {
 		if expr() && codeOuExpr() && codeOuExpr() {
 			codeList()
 		}
-	case "MEMORISE", "NOTEDISTANCES", "TOUTESDISTANCES", "PREMIERVRAI":
+	case "MEMORISE", "NOTEDISTANCES", "NOTECOUTS", "TOUTESDISTANCES", "PREMIERVRAI":
 		// nom cle [expr], "carnet depart [successeurs], debut fin [condition]
 		if expr() && expr() {
 			codeList()
