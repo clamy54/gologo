@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GoLogo · Installation</title>
-  <meta name="description" content="Install GoLogo on Windows, Linux and macOS: download, setup and tips to get the Logo interpreter running.">
+  <meta name="description" content="Install GoLogo on Windows, Linux and macOS: download, setup, tips to get the Logo interpreter running, and use with VS Code.">
   <link rel="icon" type="image/png" href="../images/gologo-logo.png">
   <link rel="stylesheet" href="../style.css">
 </head>
@@ -34,7 +34,7 @@
 <main>
   <div class="page-header">
     <h1>Installation</h1>
-    <p>Download and install GoLogo on Windows, Linux and macOS.</p>
+    <p>Download and install GoLogo on Windows, Linux and macOS, and use it with VS Code.</p>
   </div>
 
   <p>GoLogo ships as ready-to-use binaries for Windows, Linux and macOS. They are
@@ -42,6 +42,9 @@
   <a href="https://github.com/clamy54/gologo/releases" target="_blank" rel="noopener">Releases</a>
   section of the GitHub repository. Pick the file that matches your system, then
   follow the steps below.</p>
+
+  <p>Already writing your programs in VS Code? See
+  <a href="#vscode">Using it with VS Code</a>.</p>
 
   <div class="attention">
     <strong>Unsigned binaries.</strong> On Windows and macOS the executables are not
@@ -142,6 +145,80 @@
 
   <p>This authorization only needs to be done once. After that, macOS lets you open
   GoLogo normally.</p>
+
+
+  <h2 id="vscode">Using it with VS Code</h2>
+
+  <p>GoLogo is designed to be used on its own: you type a command and the turtle
+  obeys at once, with the <code>EDIT</code> editor and the <kbd>F1</kbd> help close at
+  hand. This is the best way to discover Logo, and it is the one this whole
+  documentation follows. You can nevertheless write your programs in
+  <a href="https://code.visualstudio.com/" target="_blank" rel="noopener">Visual Studio Code</a>
+  and run them in a GoLogo window with one click, thanks to the GoLogo extension. It
+  comes in handy for long programs, or if you already use VS Code.</p>
+
+  <div class="conseil">
+    To discover GoLogo, prefer its own environment: VS Code runs a whole file at
+    once, without the console where you try one command after another.
+  </div>
+
+  <h3 id="vscode-install">Installing the extension</h3>
+
+  <p>The extension does not include GoLogo: first install GoLogo (version&nbsp;3.2 or
+  later) as explained above.</p>
+
+  <ol>
+    <li>In VS Code, open the <strong>Extensions</strong> view: the four-squares icon in
+        the left bar, or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>
+        (<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> on macOS).</li>
+    <li>Search for <strong>GoLogo</strong> and pick the GoLogo extension published by
+        <strong>Be-Root</strong>.</li>
+    <li>Click <strong>Install</strong>.</li>
+  </ol>
+
+  <p>You can also install it from its
+  <a href="https://marketplace.visualstudio.com/items?itemName=clamy54.gologo" target="_blank" rel="noopener">Marketplace page</a>,
+  or from a terminal:</p>
+  <pre><code>code --install-extension clamy54.gologo</code></pre>
+
+  <p>The extension finds GoLogo in the usual install locations and in the
+  <code>PATH</code>. Otherwise it tells you so: then set the path of the executable in
+  the <code>gologo.path</code> setting (menu
+  <strong>File &gt; Preferences &gt; Settings</strong>, then search for
+  &ldquo;gologo&rdquo;).</p>
+
+  <h3 id="vscode-run">Writing and running a program</h3>
+
+  <ul>
+    <li>Save your programs with the <code>.glg</code> extension, the one of
+        <code>SAVE</code> and <code>LOAD</code>: VS Code colors them, French and
+        English primitives.</li>
+    <li>The <strong>&#9654;</strong> button at the top of the editor, or
+        <kbd>F5</kbd>, saves the file and runs it in a GoLogo window. At the first
+        drawing, the window comes to the front. When the program ends, it shows
+        <code>END OF PROGRAM: PRESS A KEY TO CLOSE</code>: a key closes it and takes
+        you back to VS Code.</li>
+    <li>What the program prints, and its errors, also appear in the
+        <strong>GoLogo</strong> output panel of VS Code.</li>
+    <li>A <strong>&#9654; Run</strong> link appears above the program and above each
+        procedure without inputs (<code>TO SQUARE</code> &hellip; <code>END</code>):
+        the file is loaded, then the procedure is called.</li>
+    <li>The <strong>&#9632;</strong> button, or <kbd>Shift</kbd>+<kbd>F5</kbd>, stops
+        the program like <kbd>Ctrl</kbd>+<kbd>C</kbd> in GoLogo.</li>
+  </ul>
+
+  <p>In VS Code you can write in lower case: primitives and procedures work the same
+  way, but a quoted word keeps its case. The <strong>GoLogo: Convert to Upper
+  Case</strong> command (command palette, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>)
+  gives the program the GoLogo look again. Files read or written by the program
+  (<code>READFILE</code>, <code>SAVE</code>&hellip;) are looked for in the folder of
+  the file being run.</p>
+
+  <div class="note">
+    Running is disabled as long as the folder open in VS Code is not trusted
+    (Restricted Mode). VS Code and GoLogo must run on the same computer: the GoLogo
+    window does not open in a remote session (SSH, WSL, container).
+  </div>
 
 </main>
 </body>
