@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoLogo · From the turtle to algorithms · Project 3. A constraint solver</title>
+  <meta name="description" content="A synthesis project of the GoLogo manual: a 9 × 9 Sudoku solver using constraint propagation, the unique place rule, backtracking on the most constrained cell, a search budget and tests.">
+  <link rel="alternate" hreflang="fr" href="https://gologo.be-root.com/fr/tutoriel-projet-3.html">
+  <link rel="alternate" hreflang="en" href="https://gologo.be-root.com/en/tutorial-project-3.html">
+  <link rel="icon" type="image/png" href="../images/gologo-logo.png">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .invite { color: #8fa8c8; }
+    .sortie { color: #e8e8e8; }
+    .frappe { color: #9fe39f; }
+    .tuto-fig { margin: 8px 0 22px; }
+    .tuto-fig img { display: block; max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--bordure); box-shadow: 0 2px 8px rgba(0,0,0,0.12); image-rendering: pixelated; }
+    .tuto-fig figcaption { font-size: 0.82rem; color: #667; font-style: italic; margin-top: 6px; max-width: 520px; }
+    .tuto-galerie { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+    .tuto-galerie .tuto-fig { flex: 0 1 auto; }
+    details.corrige { margin: 6px 0 20px; border: 1px solid var(--bordure); border-radius: 6px; padding: 8px 14px; background: #fbfcfe; }
+    details.corrige summary { cursor: pointer; font-weight: 600; color: var(--bleu-fond); }
+    details.corrige[open] summary { margin-bottom: 8px; }
+    .exo { font-weight: 600; }
+    table.pas td, table.pas th { font-size: 0.9rem; }
+    table.pas td:first-child { font-family: 'Consolas', 'Courier New', monospace; white-space: nowrap; }
+    .chap-nav { display: flex; justify-content: space-between; gap: 12px; margin: 40px 0 10px; padding-top: 14px; border-top: 1px solid var(--bordure); font-size: 0.95rem; }
+    pre.fichier { background: #fffdf5; color: #223; border: 1px solid var(--bordure); }
+    pre.fichier .fnom { display: block; font-size: 0.75rem; color: #8a5a12; border-bottom: 1px dashed var(--bordure); margin-bottom: 4px; }
+    pre.appels { background: #fbfcfe; color: #223; border: 1px solid var(--bordure); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">
+    <img src="../images/gologo-logo.png" alt="GoLogo turtle">
+    <span>GoLogo</span>
+  </a>
+  <ul>
+    <li class="section-title">Get started</li>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="installation.html">Installation</a></li>
+    <li><a href="getting-started.html">Getting started</a></li>
+    <li class="section-title">Learn</li>
+    <li><a href="journey.html">From the square to the arcade</a></li>
+    <li><a href="tutorial.html" class="active">From the turtle to algorithms</a></li>
+    <li><a href="language.html">The Logo language</a></li>
+    <li><a href="examples.html">Example programs</a></li>
+    <li class="section-title">Reference</li>
+    <li><a href="interface.html">Interface &amp; shortcuts</a></li>
+    <li><a href="commands.html">All commands</a></li>
+    <li><a href="index-commands.html">Command index</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h1>Project 3. A constraint solver</h1>
+    <p><a href="tutorial.html" style="color:inherit">From the turtle to algorithms</a> · a 9&nbsp;×&nbsp;9 Sudoku, from the 16-cell grid to the complete solver.</p>
+  </div>
+
+  <p>This project brings part VIII together into a program that is genuinely useful: a
+  Sudoku solver. It reads grids from a file, propagates the constraints, searches when
+  propagation is no longer enough, and says clearly what happened. It counts its choices,
+  which lets you compare two versions of the solver on the same grids.</p>
+
+  <p>You need to have read chapters 4 to 6 of <a href="tutorial-8.html">part VIII</a>:
+  domains and propagation, arc consistency, backtracking with the most constrained
+  variable. The project needs no new primitive.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="probleme">The problem</h2>
+
+  <p>A Sudoku grid has 9 rows, 9 columns and 9 boxes of 3&nbsp;×&nbsp;3. You have to fill it
+  with the digits 1 to 9 so that every row, every column and every box contains each digit
+  once. A few digits are given at the start.</p>
+
+  <p>The solver must do better than find a solution when there is one. It must tell three
+  outcomes apart:</p>
+
+  <ul>
+    <li>the grid is solved, and you know how many choices it took;</li>
+    <li>the grid has no solution, and this is <em>proved</em>: every branch of the search
+        led to a contradiction, with nothing abandoned;</li>
+    <li>the solver gave up because it had used up the number of choices it was allowed, its
+        <em>budget</em>, and needed one more to carry on. In that case, you know nothing:
+        a solution may exist a little further on.</li>
+  </ul>
+
+  <p>Mixing up the last two outcomes would be a serious mistake: announcing “no
+  solution” when you have only given up is stating something false.</p>
+
+  <h2 id="conception">Design</h2>
+
+  <p>The choices of representation are those of part VIII.</p>
+
+  <ul>
+    <li><strong>The grid</strong> is the list of its cells, row by row, with 0 for an empty
+        cell. A 9&nbsp;×&nbsp;9 grid has 81 cells, numbered from 1 to 81.</li>
+    <li><strong>A state</strong> is the list of the 81 <em>domains</em>: for each cell, the
+        list of digits still possible. A given cell has a domain of a single digit, an empty
+        cell starts with <code>[1 2 3 4 5 6 7 8 9]</code>. An empty domain signals a
+        contradiction.</li>
+    <li><strong>The peers</strong>: two cells are linked if they share a row, a column or a
+        box. Each cell has 20 peers. They are worked out only once, at the start, and stored
+        in the list <code>PEERS</code>.</li>
+  </ul>
+
+  <p>The program is split into files of procedures, which you can test one by one and which
+  you load in this order: the representation, propagation, search, then, further on, the
+  unique place rule and the tests. The solver's procedures work for a grid of N&nbsp;×&nbsp;N
+  cells, with boxes of B&nbsp;×&nbsp;B and N = B&nbsp;×&nbsp;B: <code>PREPARE 4</code> sets
+  everything up for a small grid, <code>PREPARE 9</code> for a 9&nbsp;×&nbsp;9 grid. That is
+  what lets you start small.</p>
+
+  <pre><code><span class="cmt">; an N x N grid is the list of its cells, row by row, 0 for an empty cell</span>
+<span class="cmt">; a state is the list of domains: the digits still possible in each cell</span>
+
+<span class="kw">TO</span> ROWOF <span class="var">:I</span>
+  <span class="kw">OUTPUT</span> <span class="kw">INTQUOTIENT</span> <span class="var">:I</span> - <span class="num">1</span> <span class="var">:N</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> COLOF <span class="var">:I</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MODULO</span> <span class="var">:I</span> - <span class="num">1</span> <span class="var">:N</span>
+<span class="kw">END</span>
+
+<span class="cmt">; the B x B boxes, numbered from 0</span>
+<span class="kw">TO</span> BOXOF <span class="var">:I</span>
+  <span class="kw">OUTPUT</span> <span class="var">:B</span> * ( <span class="kw">INTQUOTIENT</span> ROWOF <span class="var">:I</span> <span class="var">:B</span> ) + <span class="kw">INTQUOTIENT</span> COLOF <span class="var">:I</span> <span class="var">:B</span>
+<span class="kw">END</span>
+
+<span class="cmt">; two different cells that must hold different digits</span>
+<span class="kw">TO</span> LINKED? <span class="var">:I</span> <span class="var">:J</span>
+  <span class="kw">IF</span> <span class="var">:I</span> = <span class="var">:J</span> [ <span class="kw">OUTPUT</span> <span class="kw">FALSE</span> ]
+  <span class="kw">OUTPUT</span> ( <span class="kw">OR</span> ( ROWOF <span class="var">:I</span> ) = ROWOF <span class="var">:J</span> ( COLOF <span class="var">:I</span> ) = COLOF <span class="var">:J</span> ( BOXOF <span class="var">:I</span> ) = BOXOF <span class="var">:J</span> )
+<span class="kw">END</span>
+
+<span class="kw">TO</span> PEERSOF <span class="var">:I</span>
+  <span class="kw">OUTPUT</span> <span class="kw">FILTER</span> <span class="var">:CELLS</span> [ LINKED? <span class="var">:I</span> <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; works out once and for all the cells linked to each cell</span>
+<span class="kw">TO</span> PREPARE <span class="var">:SIZE</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;N</span> <span class="var">:SIZE</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;B</span> <span class="kw">ROUND</span> <span class="kw">SQRT</span> <span class="var">:N</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;CELLS</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="var">:N</span> * <span class="var">:N</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;PEERS</span> <span class="kw">MAP</span> <span class="var">:CELLS</span> [ PEERSOF <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> DOMAIN <span class="var">:X</span>
+  <span class="kw">IF</span> <span class="var">:X</span> = <span class="num">0</span> [ <span class="kw">OUTPUT</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="var">:N</span> ]
+  <span class="kw">OUTPUT</span> ( <span class="kw">LIST</span> <span class="var">:X</span> )
+<span class="kw">END</span>
+
+<span class="kw">TO</span> DOMAINS <span class="var">:G</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="var">:G</span> [ DOMAIN <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; the grid :NAME from the file GRIDS.TXT: a name line, then the lines of digits</span>
+<span class="kw">TO</span> GRIDOF <span class="var">:NAME</span>
+  <span class="kw">OUTPUT</span> <span class="kw">INTEGERS</span> <span class="kw">BUTFIRST</span> <span class="kw">FIND</span> <span class="kw">READFILE</span> <span class="str">&quot;GRIDS.TXT</span> <span class="str">&quot;BLOCKS</span> [ ( <span class="kw">FIRST</span> <span class="var">:?</span> ) = <span class="var">:NAME</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; a digit found, or a dot</span>
+<span class="kw">TO</span> CELLSIGN <span class="var">:D</span> <span class="var">:I</span>
+  <span class="kw">IF</span> ( <span class="kw">COUNT</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:D</span> ) = <span class="num">1</span> [ <span class="kw">OUTPUT</span> <span class="kw">FIRST</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:D</span> ]
+  <span class="kw">OUTPUT</span> <span class="str">&quot;.</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> DISPLAY <span class="var">:D</span>
+  <span class="kw">FOR</span> [ L <span class="num">0</span> <span class="var">:N</span> - <span class="num">1</span> ] [ <span class="kw">PRINT</span> <span class="kw">MAP</span> <span class="kw">SLICE</span> <span class="var">:CELLS</span> <span class="var">:N</span> * <span class="var">:L</span> + <span class="num">1</span> <span class="var">:N</span> * <span class="var">:L</span> + <span class="var">:N</span> [ CELLSIGN <span class="var">:D</span> <span class="var">:?</span> ] ]
+<span class="kw">END</span></code></pre>
+
+  <p><code>GRIDOF</code> reads the file <code>GRIDS.TXT</code> in blocks: each block starts
+  with the name of the grid, followed by the lines of digits. <code>INTEGERS</code> extracts
+  the digits of the block, without its name. <code>DISPLAY</code> writes a digit for a fixed
+  cell and a dot for a cell that is still uncertain.</p>
+
+  <h2 id="reduite">A smaller version: a 4&nbsp;×&nbsp;4 grid</h2>
+
+  <p>A 4&nbsp;×&nbsp;4 grid, with boxes of 2&nbsp;×&nbsp;2, can be checked by hand. It is the
+  first one in the file:</p>
+
+  <table class="pas">
+    <tr><th></th><th>column 1</th><th>column 2</th><th>column 3</th><th>column 4</th></tr>
+    <tr><td>row 1</td><td>.</td><td>.</td><td>4</td><td>.</td></tr>
+    <tr><td>row 2</td><td>.</td><td>.</td><td>1</td><td>2</td></tr>
+    <tr><td>row 3</td><td>4</td><td>.</td><td>3</td><td>.</td></tr>
+    <tr><td>row 4</td><td>.</td><td>.</td><td>.</td><td>.</td></tr>
+  </table>
+
+  <p>Propagation is the one from chapter 4 of part VIII: a pass removes, from each domain,
+  the digits already fixed in a peer cell. You start again as long as a pass changes
+  something.</p>
+
+  <pre><code><span class="cmt">; a cell loses the digits already fixed in its linked cells</span>
+<span class="kw">TO</span> PRUNECELL <span class="var">:D</span> <span class="var">:I</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;FIXED</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;FIXED</span> <span class="kw">MAP</span> <span class="kw">FILTER</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:PEERS</span> [ ( <span class="kw">COUNT</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:D</span> ) = <span class="num">1</span> ] [ <span class="kw">FIRST</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:D</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">FILTER</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:D</span> [ <span class="kw">NOT</span> <span class="kw">MEMBER?</span> <span class="var">:?</span> <span class="var">:FIXED</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; one pass over all the cells</span>
+<span class="kw">TO</span> PRUNE <span class="var">:D</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="var">:CELLS</span> [ PRUNECELL <span class="var">:D</span> <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; passes until the fixed point; PASSES counts the passes</span>
+<span class="kw">TO</span> PROPAGATE <span class="var">:D</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;BEFORE</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;BEFORE</span> []
+  <span class="kw">WHILE</span> [ <span class="kw">NOT</span> <span class="var">:BEFORE</span> = <span class="var">:D</span> ] [
+    <span class="kw">MAKE</span> <span class="str">&quot;BEFORE</span> <span class="var">:D</span>
+    <span class="kw">MAKE</span> <span class="str">&quot;D</span> PRUNE <span class="var">:D</span>
+    <span class="kw">MAKE</span> <span class="str">&quot;PASSES</span> <span class="var">:PASSES</span> + <span class="num">1</span>
+  ]
+  <span class="kw">OUTPUT</span> <span class="var">:D</span>
+<span class="kw">END</span></code></pre>
+
+  <p>The counter <code>PASSES</code> will be used to measure the work. The program shows the
+  domains after each of the first three passes:</p>
+
+  <pre><code>PREPARE <span class="num">4</span>
+<span class="kw">MAKE</span> <span class="str">&quot;G</span> GRIDOF <span class="str">&quot;SMALL</span>
+<span class="kw">SHOW</span> <span class="var">:G</span>
+<span class="kw">MAKE</span> <span class="str">&quot;D</span> DOMAINS <span class="var">:G</span>
+<span class="kw">REPEAT</span> <span class="num">3</span> [ <span class="kw">MAKE</span> <span class="str">&quot;D</span> PRUNE <span class="var">:D</span> <span class="kw">SHOW</span> <span class="var">:D</span> ]
+DISPLAY <span class="var">:D</span></code></pre>
+
+  <pre class="repl"><code><span class="sortie">[0 0 4 0 0 0 1 2 4 0 3 0 0 0 0 0]</span>
+<span class="sortie">[[1 2 3] [1 2 3] [4] [3] [3] [3 4] [1] [2] [4] [1 2] [3] [1] [1 2 3] [1 2 3] [2] [1 4]]</span>
+<span class="sortie">[[1 2] [1 2] [4] [3] [3] [4] [1] [2] [4] [2] [3] [1] [1] [1 3] [2] [4]]</span>
+<span class="sortie">[[2] [1] [4] [3] [3] [4] [1] [2] [4] [2] [3] [1] [1] [3] [2] [4]]</span>
+<span class="sortie">2 1 4 3</span>
+<span class="sortie">3 4 1 2</span>
+<span class="sortie">4 2 3 1</span>
+<span class="sortie">1 3 2 4</span></code></pre>
+
+  <p>Let's check the first pass on two cells. Cell 4, at the top right, sees a 4 in its row,
+  a 2 in its column, and 4, 1, 2 in its box: only 3 is left. Cell 5, at the start of the
+  second row, sees 1 and 2 in its row and 4 in its column: 3 is left there too. On the
+  second pass, these newly fixed digits remove others, and so on. After three passes, every
+  domain has a single digit: the grid is solved without a single choice.</p>
+
+  <h2 id="algorithmes">Choosing the algorithms</h2>
+
+  <p><strong>Propagation.</strong> All the Sudoku constraints say “these two cells
+  hold different digits”. For such a constraint, the arc consistency of chapter 5 of
+  part VIII removes a digit from a cell only if the peer cell has nothing left but that
+  digit. That is exactly what <code>PRUNECELL</code> does. So you get arc consistency
+  without going through the general list of constraints: on a 9&nbsp;×&nbsp;9 grid, there
+  would be 810 of them, examined in both directions.</p>
+
+  <p><strong>Search.</strong> When propagation stops before everything is fixed, you pick a
+  cell, try each of its digits, and run propagation and search again on the grid completed
+  that way. You pick the cell with the fewest possible digits, as in chapter 6 of part VIII:
+  that is where a bad choice is most likely to be found out quickly.</p>
+
+  <p><strong>The budget.</strong> In the worst case, the search tries a number of grids that
+  grows exponentially with the number of empty cells. So you give it a maximum number of
+  choices. When it is reached, the search outputs the word <code>GIVEUP</code>, which cannot
+  be mistaken for a solution, a list of domains, nor for the empty list, which means
+  “no solution”.</p>
+
+  <pre><code><span class="cmt">; the unfixed cell with the fewest possible digits, or [] if everything is fixed</span>
+<span class="kw">TO</span> MOSTCONSTRAINED <span class="var">:D</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;FREE</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;FREE</span> <span class="kw">FILTER</span> <span class="var">:CELLS</span> [ ( <span class="kw">COUNT</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:D</span> ) &gt; <span class="num">1</span> ]
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:FREE</span> [ <span class="kw">OUTPUT</span> [] ]
+  <span class="kw">OUTPUT</span> <span class="kw">FIRST</span> ( <span class="kw">SORT</span> <span class="var">:FREE</span> [ <span class="kw">COUNT</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:D</span> ] )
+<span class="kw">END</span>
+
+<span class="cmt">; the domains :D where cell :V keeps only the digit :X</span>
+<span class="kw">TO</span> SETDOM <span class="var">:D</span> <span class="var">:V</span> <span class="var">:X</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;T</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;T</span> <span class="kw">LISTTOARRAY</span> <span class="var">:D</span>
+  <span class="kw">SETITEM</span> <span class="var">:V</span> <span class="var">:T</span> ( <span class="kw">LIST</span> <span class="var">:X</span> )
+  <span class="kw">OUTPUT</span> <span class="kw">ARRAYTOLIST</span> <span class="var">:T</span>
+<span class="kw">END</span>
+
+<span class="cmt">; outputs a solution, [] if there is none, or the word GIVEUP if the budget runs out</span>
+<span class="kw">TO</span> SEARCH <span class="var">:D</span>
+  <span class="kw">LOCAL</span> [ V SOL ]
+  <span class="kw">MAKE</span> <span class="str">&quot;D</span> PROPAGATE <span class="var">:D</span>
+  <span class="kw">IF</span> <span class="kw">MEMBER?</span> [] <span class="var">:D</span> [ <span class="kw">OUTPUT</span> [] ]
+  <span class="kw">MAKE</span> <span class="str">&quot;V</span> MOSTCONSTRAINED <span class="var">:D</span>
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:V</span> [ <span class="kw">OUTPUT</span> <span class="var">:D</span> ]
+  <span class="kw">FOREACH</span> <span class="kw">ITEM</span> <span class="var">:V</span> <span class="var">:D</span> [
+    <span class="kw">IF</span> <span class="var">:CHOICES</span> = <span class="var">:BUDGET</span> [ <span class="kw">OUTPUT</span> <span class="str">&quot;GIVEUP</span> ]
+    <span class="kw">MAKE</span> <span class="str">&quot;CHOICES</span> <span class="var">:CHOICES</span> + <span class="num">1</span>
+    <span class="kw">MAKE</span> <span class="str">&quot;SOL</span> SEARCH SETDOM <span class="var">:D</span> <span class="var">:V</span> <span class="var">:?</span>
+    <span class="kw">IF</span> <span class="var">:SOL</span> = <span class="str">&quot;GIVEUP</span> [ <span class="kw">OUTPUT</span> <span class="str">&quot;GIVEUP</span> ]
+    <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EMPTY?</span> <span class="var">:SOL</span> [ <span class="kw">OUTPUT</span> <span class="var">:SOL</span> ]
+  ]
+  <span class="kw">OUTPUT</span> []
+<span class="kw">END</span>
+
+<span class="cmt">; solves the grid :NAME with at most :LIMIT choices and says what happened</span>
+<span class="kw">TO</span> SOLVER <span class="var">:NAME</span> <span class="var">:LIMIT</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;R</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;CHOICES</span> <span class="num">0</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;PASSES</span> <span class="num">0</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;BUDGET</span> <span class="var">:LIMIT</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;R</span> SEARCH DOMAINS GRIDOF <span class="var">:NAME</span>
+  <span class="kw">IF</span> <span class="var">:R</span> = <span class="str">&quot;GIVEUP</span> [ ( <span class="kw">PRINT</span> <span class="var">:NAME</span> [BUDGET USED UP AFTER] <span class="var">:CHOICES</span> [CHOICES] ) <span class="kw">STOP</span> ]
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:R</span> [ ( <span class="kw">PRINT</span> <span class="var">:NAME</span> [NO SOLUTION, PROVED IN] <span class="var">:CHOICES</span> [CHOICES] ) <span class="kw">STOP</span> ]
+  <span class="kw">PRINT</span> ( <span class="kw">SENTENCE</span> <span class="var">:NAME</span> [SOLVED IN] <span class="var">:CHOICES</span> [CHOICES <span class="kw">AND</span>] <span class="var">:PASSES</span> [PASSES] )
+  DISPLAY <span class="var">:R</span>
+<span class="kw">END</span></code></pre>
+
+  <p><code>SEARCH</code> checks the budget before each choice. As soon as an inner call
+  outputs <code>GIVEUP</code>, it passes it straight back up: an abandoned branch must not be
+  taken for a branch with no solution, or the solver would try the next digit and might
+  reach a wrong conclusion. <code>SETDOM</code> goes through an array to change a single
+  domain in the list.</p>
+
+  <h2 id="donnees">Test data</h2>
+
+  <p>The file holds the small grid and four 9&nbsp;×&nbsp;9 grids, all original. Three have
+  a single solution. The fourth, <code>TRAPPED</code>, was made from a correct grid by
+  writing a 9 into an empty cell of row 4. That 9 is not repeated in any row, column or box:
+  to the eye, nothing looks wrong. And yet the grid no longer has a solution.</p>
+
+  <pre class="fichier"><code><span class="fnom">GRIDS.TXT</span>SMALL
+0 0 4 0
+0 0 1 2
+4 0 3 0
+0 0 0 0
+
+CLEAR
+6 0 0 0 0 0 1 0 5
+0 2 0 3 1 5 0 0 0
+0 0 0 0 0 0 0 0 8
+0 0 0 0 0 0 3 8 0
+8 0 0 0 6 0 0 4 7
+0 0 0 0 0 2 6 0 0
+0 0 0 0 0 0 0 2 0
+0 5 0 1 4 0 0 0 9
+0 0 0 0 0 3 4 0 0
+
+DEVIOUS
+0 0 0 9 2 0 0 0 0
+0 4 7 0 0 6 9 1 2
+1 0 0 0 0 0 0 0 0
+0 0 0 0 0 9 2 0 1
+0 0 1 7 5 3 0 0 0
+0 0 0 0 0 0 0 3 0
+0 0 0 1 0 0 5 8 0
+8 5 0 0 0 0 0 0 4
+7 0 0 0 3 0 0 0 0
+
+STUBBORN
+0 5 0 0 0 0 6 0 0
+0 0 1 0 0 0 2 0 0
+0 0 0 6 0 7 0 0 4
+0 0 9 5 0 0 0 1 0
+5 3 0 8 0 0 0 0 0
+0 0 0 0 0 0 0 0 2
+0 0 0 0 0 2 0 0 8
+0 0 8 1 0 0 4 0 0
+0 0 0 3 0 6 0 9 7
+
+TRAPPED
+0 0 0 0 3 0 2 0 0
+0 8 0 2 0 0 0 0 0
+5 6 0 1 0 9 0 0 0
+0 2 3 9 6 0 7 0 0
+9 0 7 0 0 0 0 0 0
+0 0 0 0 0 4 0 0 0
+0 0 0 8 2 0 0 0 0
+0 0 0 0 4 3 0 0 0
+0 5 0 0 0 0 9 0 4</code></pre>
+
+  <pre><code>PREPARE <span class="num">9</span>
+SOLVER <span class="str">&quot;CLEAR</span> <span class="num">1000</span>
+SOLVER <span class="str">&quot;DEVIOUS</span> <span class="num">1000</span>
+SOLVER <span class="str">&quot;TRAPPED</span> <span class="num">1000</span>
+SOLVER <span class="str">&quot;TRAPPED</span> <span class="num">20</span></code></pre>
+
+  <pre class="repl"><code><span class="sortie">CLEAR SOLVED IN 0 CHOICES AND 22 PASSES</span>
+<span class="sortie">6 7 4 9 2 8 1 3 5</span>
+<span class="sortie">9 2 8 3 1 5 7 6 4</span>
+<span class="sortie">3 1 5 6 7 4 2 9 8</span>
+<span class="sortie">5 6 1 4 9 7 3 8 2</span>
+<span class="sortie">8 3 2 5 6 1 9 4 7</span>
+<span class="sortie">4 9 7 8 3 2 6 5 1</span>
+<span class="sortie">1 4 6 7 8 9 5 2 3</span>
+<span class="sortie">2 5 3 1 4 6 8 7 9</span>
+<span class="sortie">7 8 9 2 5 3 4 1 6</span>
+<span class="sortie">DEVIOUS SOLVED IN 370 CHOICES AND 2277 PASSES</span>
+<span class="sortie">6 3 8 9 2 1 4 5 7</span>
+<span class="sortie">5 4 7 3 8 6 9 1 2</span>
+<span class="sortie">1 9 2 4 7 5 3 6 8</span>
+<span class="sortie">3 7 5 8 6 9 2 4 1</span>
+<span class="sortie">4 2 1 7 5 3 8 9 6</span>
+<span class="sortie">9 8 6 2 1 4 7 3 5</span>
+<span class="sortie">2 6 9 1 4 7 5 8 3</span>
+<span class="sortie">8 5 3 6 9 2 1 7 4</span>
+<span class="sortie">7 1 4 5 3 8 6 2 9</span>
+<span class="sortie">TRAPPED NO SOLUTION, PROVED IN 30 CHOICES</span>
+<span class="sortie">TRAPPED BUDGET USED UP AFTER 20 CHOICES</span></code></pre>
+
+  <p>All three outcomes show up. <code>CLEAR</code> is solved by propagation alone.
+  <code>DEVIOUS</code> takes 370 choices. <code>TRAPPED</code> is declared to have no
+  solution after 30 choices: the search went through every branch. With a budget of 20, the
+  same grid gives up, and the solver claims nothing more.</p>
+
+  <h2 id="place">A second rule: the unique place</h2>
+
+  <p>370 choices for <code>DEVIOUS</code> is a lot for a grid that a patient person solves
+  without ever guessing. That person uses a line of reasoning our propagation ignores:
+  “in this row, the 7 can only go here”. Every row, every column and every box
+  must contain every digit. If a digit has only one possible place left in one of these
+  <em>units</em>, it goes there. If it has none, the grid is contradictory.</p>
+
+  <p>This rule goes beyond arc consistency, which looks at the constraints two cells at a
+  time. It reasons about the whole unit, that is, about the constraint “these nine
+  cells hold nine different digits” taken as one block.</p>
+
+  <pre><code><span class="cmt">; the units: N rows, N columns and N boxes, each given by its cells</span>
+<span class="kw">TO</span> ROWCELLS <span class="var">:L</span>
+  <span class="kw">OUTPUT</span> <span class="kw">SLICE</span> <span class="var">:CELLS</span> <span class="var">:N</span> * <span class="var">:L</span> + <span class="num">1</span> <span class="var">:N</span> * <span class="var">:L</span> + <span class="var">:N</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> COLCELLS <span class="var">:C</span>
+  <span class="kw">OUTPUT</span> <span class="kw">FILTER</span> <span class="var">:CELLS</span> [ ( COLOF <span class="var">:?</span> ) = <span class="var">:C</span> ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> BOXCELLS <span class="var">:K</span>
+  <span class="kw">OUTPUT</span> <span class="kw">FILTER</span> <span class="var">:CELLS</span> [ ( BOXOF <span class="var">:?</span> ) = <span class="var">:K</span> ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> ALLUNITS
+  <span class="kw">OUTPUT</span> ( <span class="kw">SENTENCE</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">0</span> <span class="var">:N</span> - <span class="num">1</span> [ ROWCELLS <span class="var">:?</span> ] <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">0</span> <span class="var">:N</span> - <span class="num">1</span> [ COLCELLS <span class="var">:?</span> ] <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">0</span> <span class="var">:N</span> - <span class="num">1</span> [ BOXCELLS <span class="var">:?</span> ] )
+<span class="kw">END</span>
+
+<span class="cmt">; the digit :X in the unit :U: only one possible place, it goes there; none, contradiction</span>
+<span class="kw">TO</span> PLACEIN <span class="var">:T</span> <span class="var">:U</span> <span class="var">:X</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;SPOTS</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;SPOTS</span> <span class="kw">FILTER</span> <span class="var">:U</span> [ <span class="kw">MEMBER?</span> <span class="var">:X</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:T</span> ]
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:SPOTS</span> [ <span class="kw">SETITEM</span> <span class="kw">FIRST</span> <span class="var">:U</span> <span class="var">:T</span> [] <span class="kw">STOP</span> ]
+  <span class="kw">IF</span> ( <span class="kw">COUNT</span> <span class="var">:SPOTS</span> ) = <span class="num">1</span> [ <span class="kw">SETITEM</span> <span class="kw">FIRST</span> <span class="var">:SPOTS</span> <span class="var">:T</span> ( <span class="kw">LIST</span> <span class="var">:X</span> ) ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> UNIQUEPLACES <span class="var">:D</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;T</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;T</span> <span class="kw">LISTTOARRAY</span> <span class="var">:D</span>
+  <span class="kw">FOREACH</span> <span class="str">&quot;U</span> <span class="var">:UNITS</span> [ <span class="kw">FOR</span> [ X <span class="num">1</span> <span class="var">:N</span> ] [ PLACEIN <span class="var">:T</span> <span class="var">:U</span> <span class="var">:X</span> ] ]
+  <span class="kw">OUTPUT</span> <span class="kw">ARRAYTOLIST</span> <span class="var">:T</span>
+<span class="kw">END</span>
+
+<span class="cmt">; new version: each pass applies both rules</span>
+<span class="kw">TO</span> PROPAGATE <span class="var">:D</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;BEFORE</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;BEFORE</span> []
+  <span class="kw">WHILE</span> [ <span class="kw">NOT</span> <span class="var">:BEFORE</span> = <span class="var">:D</span> ] [
+    <span class="kw">MAKE</span> <span class="str">&quot;BEFORE</span> <span class="var">:D</span>
+    <span class="kw">MAKE</span> <span class="str">&quot;D</span> UNIQUEPLACES PRUNE <span class="var">:D</span>
+    <span class="kw">MAKE</span> <span class="str">&quot;PASSES</span> <span class="var">:PASSES</span> + <span class="num">1</span>
+  ]
+  <span class="kw">OUTPUT</span> <span class="var">:D</span>
+<span class="kw">END</span></code></pre>
+
+  <p>The new definition of <code>PROPAGATE</code> replaces the old one: <code>SEARCH</code>
+  uses it without any other change. A contradiction is recorded by emptying the domain of
+  the first cell of the unit, which <code>SEARCH</code> already knows how to recognise.</p>
+
+  <pre><code>PREPARE <span class="num">9</span>
+<span class="kw">MAKE</span> <span class="str">&quot;UNITS</span> ALLUNITS
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="var">:UNITS</span>
+SOLVER <span class="str">&quot;DEVIOUS</span> <span class="num">1000</span>
+SOLVER <span class="str">&quot;STUBBORN</span> <span class="num">1000</span>
+SOLVER <span class="str">&quot;TRAPPED</span> <span class="num">1000</span></code></pre>
+
+  <pre class="repl"><code><span class="sortie">27</span>
+<span class="sortie">DEVIOUS SOLVED IN 0 CHOICES AND 9 PASSES</span>
+<span class="sortie">6 3 8 9 2 1 4 5 7</span>
+<span class="sortie">5 4 7 3 8 6 9 1 2</span>
+<span class="sortie">1 9 2 4 7 5 3 6 8</span>
+<span class="sortie">3 7 5 8 6 9 2 4 1</span>
+<span class="sortie">4 2 1 7 5 3 8 9 6</span>
+<span class="sortie">9 8 6 2 1 4 7 3 5</span>
+<span class="sortie">2 6 9 1 4 7 5 8 3</span>
+<span class="sortie">8 5 3 6 9 2 1 7 4</span>
+<span class="sortie">7 1 4 5 3 8 6 2 9</span>
+<span class="sortie">STUBBORN SOLVED IN 22 CHOICES AND 115 PASSES</span>
+<span class="sortie">9 5 4 2 3 8 6 7 1</span>
+<span class="sortie">6 7 1 9 4 5 2 8 3</span>
+<span class="sortie">2 8 3 6 1 7 9 5 4</span>
+<span class="sortie">7 4 9 5 2 3 8 1 6</span>
+<span class="sortie">5 3 2 8 6 1 7 4 9</span>
+<span class="sortie">8 1 6 7 9 4 5 3 2</span>
+<span class="sortie">1 9 7 4 5 2 3 6 8</span>
+<span class="sortie">3 6 8 1 7 9 4 2 5</span>
+<span class="sortie">4 2 5 3 8 6 1 9 7</span>
+<span class="sortie">TRAPPED NO SOLUTION, PROVED IN 0 CHOICES</span></code></pre>
+
+  <p>There are 27 units. <code>DEVIOUS</code> no longer needs a single choice, and neither
+  does <code>TRAPPED</code>: the new rule finds the contradiction on its own.
+  <code>STUBBORN</code>, which we have not seen yet, holds out better: 22 choices. Without
+  the unique place rule, it takes 228. The summary:</p>
+
+  <table class="pas">
+    <tr><th>Grid</th><th>Choices, elimination only</th><th>Choices, with the unique place</th></tr>
+    <tr><td>CLEAR</td><td>0</td><td>0</td></tr>
+    <tr><td>DEVIOUS</td><td>370</td><td>0</td></tr>
+    <tr><td>STUBBORN</td><td>228</td><td>22</td></tr>
+    <tr><td>TRAPPED</td><td>30 (no solution)</td><td>0 (no solution)</td></tr>
+  </table>
+
+  <p>The rule is sound: a solution puts each digit once in each unit. If only one cell of the
+  unit can still take the 7, every solution puts the 7 there. So it removes no solution, it
+  only avoids exploring useless branches.</p>
+
+  <h2 id="tests">The tests</h2>
+
+  <p>A solver that displays a full grid is not necessarily right. You check separately that
+  each solution found obeys the rules and the given digits, that a modified solution is
+  rejected, and that each grid really has the announced number of solutions.</p>
+
+  <pre><code><span class="cmt">; a unit is correct if it holds each digit from 1 to N once</span>
+<span class="kw">TO</span> UNITOK? <span class="var">:U</span> <span class="var">:S</span>
+  <span class="kw">OUTPUT</span> ( <span class="kw">SORT</span> <span class="kw">MAP</span> <span class="var">:U</span> [ <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:S</span> ] ) = <span class="kw">RANGE</span> <span class="num">1</span> <span class="var">:N</span>
+<span class="kw">END</span>
+
+<span class="cmt">; :S, a list of digits, is a solution of the grid :G</span>
+<span class="kw">TO</span> VALID? <span class="var">:G</span> <span class="var">:S</span>
+  <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EMPTY?</span> <span class="kw">FILTER</span> <span class="var">:UNITS</span> [ <span class="kw">NOT</span> UNITOK? <span class="var">:?</span> <span class="var">:S</span> ] [ <span class="kw">OUTPUT</span> <span class="kw">FALSE</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">EMPTY?</span> <span class="kw">FILTER</span> <span class="var">:CELLS</span> [ <span class="kw">AND</span> ( <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:G</span> ) &gt; <span class="num">0</span> <span class="kw">NOT</span> ( <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:G</span> ) = <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:S</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; number of solutions, stopping as soon as there are :LIMIT</span>
+<span class="kw">TO</span> COUNTSOL <span class="var">:D</span> <span class="var">:LIMIT</span>
+  <span class="kw">LOCAL</span> [ V K ]
+  <span class="kw">MAKE</span> <span class="str">&quot;D</span> PROPAGATE <span class="var">:D</span>
+  <span class="kw">IF</span> <span class="kw">MEMBER?</span> [] <span class="var">:D</span> [ <span class="kw">OUTPUT</span> <span class="num">0</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;V</span> MOSTCONSTRAINED <span class="var">:D</span>
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:V</span> [ <span class="kw">OUTPUT</span> <span class="num">1</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;K</span> <span class="num">0</span>
+  <span class="kw">FOREACH</span> <span class="kw">ITEM</span> <span class="var">:V</span> <span class="var">:D</span> [ <span class="kw">IF</span> <span class="var">:K</span> &lt; <span class="var">:LIMIT</span> [ <span class="kw">MAKE</span> <span class="str">&quot;K</span> <span class="var">:K</span> + COUNTSOL SETDOM <span class="var">:D</span> <span class="var">:V</span> <span class="var">:?</span> <span class="var">:LIMIT</span> - <span class="var">:K</span> ] ]
+  <span class="kw">OUTPUT</span> <span class="var">:K</span>
+<span class="kw">END</span>
+
+<span class="cmt">; the digits of a solution found by SEARCH</span>
+<span class="kw">TO</span> SOLUTIONOF <span class="var">:NAME</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;CHOICES</span> <span class="num">0</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;PASSES</span> <span class="num">0</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;BUDGET</span> <span class="num">1000</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> SEARCH DOMAINS GRIDOF <span class="var">:NAME</span> [ <span class="kw">FIRST</span> <span class="var">:?</span> ]
+<span class="kw">END</span></code></pre>
+
+  <p><code>COUNTSOL</code> follows <code>SEARCH</code>, but adds up the solutions instead of
+  stopping at the first one. The second number sets a ceiling: to know whether a solution is
+  unique, it is enough to stop at 2. <code>SOLUTIONOF</code>, for its part, assumes that the
+  grid has a solution found within the budget of 1000 choices: for a new grid, first test
+  what <code>SEARCH</code> outputs, which may be <code>GIVEUP</code> or the empty list.</p>
+
+  <pre><code>PREPARE <span class="num">9</span>
+<span class="kw">MAKE</span> <span class="str">&quot;UNITS</span> ALLUNITS
+<span class="kw">FOREACH</span> [CLEAR DEVIOUS STUBBORN] [ ( <span class="kw">PRINT</span> <span class="var">:?</span> VALID? GRIDOF <span class="var">:?</span> SOLUTIONOF <span class="var">:?</span> ) ]
+<span class="cmt">; two digits swapped in the solution of CLEAR</span>
+<span class="kw">MAKE</span> <span class="str">&quot;S</span> SOLUTIONOF <span class="str">&quot;CLEAR</span>
+<span class="kw">MAKE</span> <span class="str">&quot;WRONG</span> ( <span class="kw">SENTENCE</span> <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:S</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:S</span> <span class="kw">BUTFIRST</span> <span class="kw">BUTFIRST</span> <span class="var">:S</span> )
+<span class="kw">PRINT</span> VALID? GRIDOF <span class="str">&quot;CLEAR</span> <span class="var">:WRONG</span>
+<span class="cmt">; each digit replaced by the next one: the units stay correct, the givens do not</span>
+<span class="kw">PRINT</span> VALID? GRIDOF <span class="str">&quot;CLEAR</span> <span class="kw">MAP</span> <span class="var">:S</span> [ <span class="kw">ITEM</span> <span class="var">:?</span> [<span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span> <span class="num">6</span> <span class="num">7</span> <span class="num">8</span> <span class="num">9</span> <span class="num">1</span>] ]
+<span class="kw">FOREACH</span> [CLEAR DEVIOUS STUBBORN TRAPPED] [ <span class="kw">PRINT</span> <span class="kw">SENTENCE</span> <span class="var">:?</span> COUNTSOL DOMAINS GRIDOF <span class="var">:?</span> <span class="num">2</span> ]
+<span class="cmt">; CLEAR without its first given</span>
+<span class="kw">MAKE</span> <span class="str">&quot;G</span> GRIDOF <span class="str">&quot;CLEAR</span>
+<span class="kw">MAKE</span> <span class="str">&quot;K</span> <span class="kw">FIND</span> <span class="var">:CELLS</span> [ ( <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:G</span> ) &gt; <span class="num">0</span> ]
+<span class="kw">MAKE</span> <span class="str">&quot;T</span> <span class="kw">LISTTOARRAY</span> <span class="var">:G</span>
+<span class="kw">SETITEM</span> <span class="var">:K</span> <span class="var">:T</span> <span class="num">0</span>
+<span class="kw">PRINT</span> <span class="kw">SENTENCE</span> <span class="var">:K</span> COUNTSOL DOMAINS <span class="kw">ARRAYTOLIST</span> <span class="var">:T</span> <span class="num">2</span></code></pre>
+
+  <pre class="repl"><code><span class="sortie">CLEAR TRUE</span>
+<span class="sortie">DEVIOUS TRUE</span>
+<span class="sortie">STUBBORN TRUE</span>
+<span class="sortie">FALSE</span>
+<span class="sortie">FALSE</span>
+<span class="sortie">CLEAR 1</span>
+<span class="sortie">DEVIOUS 1</span>
+<span class="sortie">STUBBORN 1</span>
+<span class="sortie">TRAPPED 0</span>
+<span class="sortie">1 2</span></code></pre>
+
+  <p>The three solutions are valid. The solution where the first two digits were swapped is
+  not: two columns now have a repeated digit. The one where each digit is replaced by the
+  next, 9 becoming 1, still respects every unit, but it contradicts the given digits: it is
+  rejected too, which checks the second half of <code>VALID?</code>. Each grid in the file
+  has one solution, except <code>TRAPPED</code>, which has none. The last line removes the
+  first given digit of <code>CLEAR</code>, the one in cell 1: the grid then has at least two
+  solutions. The grids in the file that have a solution were made this way, by removing digits as long
+  as the solution stayed unique; <code>TRAPPED</code> came afterwards, by adding a wrong
+  digit to a correct grid.</p>
+
+  <p>Here is the solution of <code>DEVIOUS</code>, drawn by the turtle: the given digits in
+  black, the digits found in blue.</p>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-tproject-3-s-grille.png" alt="a filled Sudoku grid, 25 digits in black and the others in blue" width="668" height="668"><figcaption>The solution of DEVIOUS. The black digits were given.</figcaption></figure>
+
+  <p>The drawing uses the solver's procedures; each digit is centred in its cell, taking
+  into account that <code>LABEL</code> places text by its top left corner:</p>
+
+  <pre><code><span class="cmt">; the solved grid: given digits in black, digits found in blue</span>
+<span class="cmt">; 50-step cells, the centre of cell :I at ( -200 + 50 x column , 200 - 50 x row )</span>
+<span class="kw">TO</span> GRIDLINES
+  <span class="kw">FOR</span> [ K <span class="num">0</span> <span class="num">9</span> ] [
+    <span class="kw">IFELSE</span> ( <span class="kw">MODULO</span> <span class="var">:K</span> <span class="num">3</span> ) = <span class="num">0</span> [ <span class="kw">SETPENCOLOR</span> <span class="num">0</span> <span class="kw">SETPENSIZE</span> <span class="num">4</span> ] [ <span class="kw">SETPENCOLOR</span> [<span class="num">150</span> <span class="num">150</span> <span class="num">150</span>] <span class="kw">SETPENSIZE</span> <span class="num">1</span> ]
+    <span class="kw">PENUP</span> <span class="kw">SETXY</span> <span class="num">-225</span> + <span class="num">50</span> * <span class="var">:K</span> <span class="num">225</span> <span class="kw">PENDOWN</span> <span class="kw">SETXY</span> <span class="num">-225</span> + <span class="num">50</span> * <span class="var">:K</span> <span class="num">-225</span>
+    <span class="kw">PENUP</span> <span class="kw">SETXY</span> <span class="num">-225</span> <span class="num">225</span> - <span class="num">50</span> * <span class="var">:K</span> <span class="kw">PENDOWN</span> <span class="kw">SETXY</span> <span class="num">225</span> <span class="num">225</span> - <span class="num">50</span> * <span class="var">:K</span>
+  ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> DIGIT <span class="var">:G</span> <span class="var">:S</span> <span class="var">:I</span>
+  <span class="kw">IFELSE</span> ( <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:G</span> ) &gt; <span class="num">0</span> [ <span class="kw">SETPENCOLOR</span> <span class="num">0</span> ] [ <span class="kw">SETPENCOLOR</span> [<span class="num">40</span> <span class="num">90</span> <span class="num">210</span>] ]
+  <span class="kw">PENUP</span> <span class="kw">SETXY</span> ( <span class="num">-200</span> + <span class="num">50</span> * COLOF <span class="var">:I</span> ) - <span class="num">9</span> ( <span class="num">200</span> - <span class="num">50</span> * ROWOF <span class="var">:I</span> ) + <span class="num">17</span>
+  <span class="kw">LABEL</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:S</span>
+<span class="kw">END</span>
+
+PREPARE <span class="num">9</span>
+<span class="kw">MAKE</span> <span class="str">&quot;UNITS</span> ALLUNITS
+<span class="kw">MAKE</span> <span class="str">&quot;G</span> GRIDOF <span class="str">&quot;DEVIOUS</span>
+<span class="kw">MAKE</span> <span class="str">&quot;S</span> SOLUTIONOF <span class="str">&quot;DEVIOUS</span>
+<span class="kw">CLEARSCREEN</span> <span class="kw">HIDETURTLE</span> <span class="kw">SETBACKGROUND</span> <span class="num">7</span>
+<span class="kw">FOR</span> [ I <span class="num">1</span> <span class="num">81</span> ] [ DIGIT <span class="var">:G</span> <span class="var">:S</span> <span class="var">:I</span> ]
+GRIDLINES</code></pre>
+
+  <h2 id="cout">The cost</h2>
+
+  <p>To compare the two versions, start with elimination alone: load
+  <code>s-propage-def</code> again, since its <code>PROPAGATE</code> replaces the one from
+  <code>s-place-def</code>. Then time each grid with <code>STOPWATCH</code>:</p>
+
+<pre class="repl"><code><span class="invite">?</span> PREPARE <span class="num">9</span>
+<span class="invite">?</span> <span class="kw">MAKE</span> <span class="str">&quot;BUDGET</span> <span class="num">1000</span>
+<span class="invite">?</span> <span class="kw">MAKE</span> <span class="str">&quot;PASSES</span> <span class="num">0</span>
+<span class="invite">?</span> <span class="kw">FOREACH</span> [CLEAR DEVIOUS STUBBORN TRAPPED] [ <span class="kw">MAKE</span> <span class="str">&quot;CHOICES</span> <span class="num">0</span> ( <span class="kw">PRINT</span> <span class="var">:?</span> <span class="kw">STOPWATCH</span> [ <span class="kw">MAKE</span> <span class="str">&quot;R</span> SEARCH DOMAINS GRIDOF <span class="var">:?</span> ] <span class="var">:CHOICES</span> ) ]
+<span class="sortie">CLEAR 46 0</span>
+<span class="sortie">DEVIOUS 4833 370</span>
+<span class="sortie">STUBBORN 2974 228</span>
+<span class="sortie">TRAPPED 497 30</span></code></pre>
+
+  <p>Then with the unique place rule, after loading <code>s-place-def</code> again and working out
+  <code>UNITS</code> with <code>MAKE "UNITS ALLUNITS</code>:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">FOREACH</span> [CLEAR DEVIOUS STUBBORN TRAPPED] [ <span class="kw">MAKE</span> <span class="str">&quot;CHOICES</span> <span class="num">0</span> ( <span class="kw">PRINT</span> <span class="var">:?</span> <span class="kw">STOPWATCH</span> [ <span class="kw">MAKE</span> <span class="str">&quot;R</span> SEARCH DOMAINS GRIDOF <span class="var">:?</span> ] <span class="var">:CHOICES</span> ) ]
+<span class="sortie">CLEAR 26 0</span>
+<span class="sortie">DEVIOUS 38 0</span>
+<span class="sortie">STUBBORN 462 22</span>
+<span class="sortie">TRAPPED 37 0</span></code></pre>
+
+  <p>The times are in milliseconds and depend on the machine. A pass always costs about the
+  same: 81 cells, 20 peers each. So the time mostly follows the number of choices, because
+  each choice starts a complete propagation again. The unique place rule makes each pass
+  more expensive, but it removes so many choices that the total drops sharply.</p>
+
+  <h2 id="pistes">Ideas for going further</h2>
+
+  <ul>
+    <li><strong>Pairs.</strong> If two cells of the same unit have the same two-digit domain,
+        for example <code>[3 8]</code>, those two digits are taken: you can remove them
+        from the other cells of the unit. Add this rule to <code>PROPAGATE</code> and
+        measure what it gains on <code>STUBBORN</code>.</li>
+    <li><strong>The order of the digits.</strong> <code>SEARCH</code> tries a cell's digits
+        in increasing order. Try first the one that appears least in the peer domains, and
+        compare the numbers of choices.</li>
+    <li><strong>Making grids.</strong> Start from a full grid, remove digits one by one,
+        checking with <code>COUNTSOL</code> that the solution stays unique. The number of
+        choices needed gives an idea of the difficulty.</li>
+    <li><strong>Other sizes.</strong> The solver is not tied to 9&nbsp;×&nbsp;9: try a
+        16&nbsp;×&nbsp;16 grid, with boxes of 4&nbsp;×&nbsp;4. Write the numbers 10 to 16
+        separated by spaces in the file, call <code>PREPARE 16</code>, then work out
+        <code>UNITS</code> again with <code>ALLUNITS</code>. The drawing, for its part,
+        assumes 9 rows: you will have to adapt its dimensions, its thick lines and the
+        placing of the two-digit numbers.</li>
+    <li><strong>An interface.</strong> Draw the grid at the start, then colour each cell at
+        the moment propagation fixes it, so you can watch the solver reason.</li>
+  </ul>
+
+  <div class="chap-nav">
+    <a href="tutorial-project-2.html">← Project 2. A graphical path-finding tool</a>
+    <a href="tutorial.html#projets">Contents of the manual</a>
+    <a href="tutorial-project-4.html">Project 4. A data analysis tool →</a>
+  </div>
+
+</main>
+</body>
+</html>

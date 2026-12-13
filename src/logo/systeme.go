@@ -240,19 +240,19 @@ func (s *systeme) lisTexte(d Datum) (*equationSys, error) {
 // [ [ [ nom coef ] ... ] droite ], droite un nombre ou une liste de nombres
 func (s *systeme) lisListe(d Datum) (*equationSys, error) {
 	if d.Kind != DList || len(d.List) != 2 || d.List[0].Kind != DList {
-		return nil, &badData{apercuDatum(d)}
+		return nil, &badData{obj: apercuDatum(d)}
 	}
 	e := &equationSys{coefs: map[int]*big.Rat{}}
 	for _, t := range d.List[0].List {
 		if t.Kind != DList || len(t.List) != 2 {
-			return nil, &badData{apercuDatum(t)}
+			return nil, &badData{obj: apercuDatum(t)}
 		}
 		nv, err := datumToValue(t.List[0])
 		if err != nil {
 			return nil, err
 		}
 		if nv.Kind != KWord {
-			return nil, &badData{apercuDatum(t)}
+			return nil, &badData{obj: apercuDatum(t)}
 		}
 		cv, err := datumToValue(t.List[1])
 		if err != nil {
@@ -260,7 +260,7 @@ func (s *systeme) lisListe(d Datum) (*equationSys, error) {
 		}
 		c, err := s.nombre(cv)
 		if err != nil {
-			return nil, &badData{apercuDatum(t)}
+			return nil, &badData{obj: apercuDatum(t)}
 		}
 		s.ajouteCoef(e, s.inconnue(nv.Word), c)
 	}
@@ -274,7 +274,7 @@ func (s *systeme) lisListe(d Datum) (*equationSys, error) {
 		s.largeur, s.vecteur = len(items), vecteur
 	}
 	if vecteur != s.vecteur || len(items) != s.largeur || len(items) == 0 {
-		return nil, &badData{apercuDatum(dr)}
+		return nil, &badData{obj: apercuDatum(dr)}
 	}
 	for _, x := range items {
 		v, err := datumToValue(x)
@@ -283,7 +283,7 @@ func (s *systeme) lisListe(d Datum) (*equationSys, error) {
 		}
 		r, err := s.nombre(v)
 		if err != nil {
-			return nil, &badData{apercuDatum(x)}
+			return nil, &badData{obj: apercuDatum(x)}
 		}
 		e.droite = append(e.droite, r)
 	}

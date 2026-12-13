@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoLogo · De la tortue aux algorithmes · Projet 4. Un outil d'analyse de données</title>
+  <meta name="description" content="Projet de synthèse du manuel GoLogo : analyser un relevé de production solaire, d'abord 12 jours vérifiables à la main, puis 365 et 10000 mesures ; nettoyage, regroupement par mois et par année, moyennes mobiles par sommes cumulées, courbes tracées par la tortue, tests.">
+  <link rel="alternate" hreflang="fr" href="https://gologo.be-root.com/fr/tutoriel-projet-4.html">
+  <link rel="alternate" hreflang="en" href="https://gologo.be-root.com/en/tutorial-project-4.html">
+  <link rel="icon" type="image/png" href="../images/gologo-logo.png">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .invite { color: #8fa8c8; }
+    .sortie { color: #e8e8e8; }
+    .frappe { color: #9fe39f; }
+    .tuto-fig { margin: 8px 0 22px; }
+    .tuto-fig img { display: block; max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--bordure); box-shadow: 0 2px 8px rgba(0,0,0,0.12); image-rendering: pixelated; }
+    .tuto-fig figcaption { font-size: 0.82rem; color: #667; font-style: italic; margin-top: 6px; max-width: 520px; }
+    .tuto-galerie { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+    .tuto-galerie .tuto-fig { flex: 0 1 auto; }
+    details.corrige { margin: 6px 0 20px; border: 1px solid var(--bordure); border-radius: 6px; padding: 8px 14px; background: #fbfcfe; }
+    details.corrige summary { cursor: pointer; font-weight: 600; color: var(--bleu-fond); }
+    details.corrige[open] summary { margin-bottom: 8px; }
+    .exo { font-weight: 600; }
+    table.pas td, table.pas th { font-size: 0.9rem; }
+    table.pas td:first-child { font-family: 'Consolas', 'Courier New', monospace; white-space: nowrap; }
+    .chap-nav { display: flex; justify-content: space-between; gap: 12px; margin: 40px 0 10px; padding-top: 14px; border-top: 1px solid var(--bordure); font-size: 0.95rem; }
+    pre.fichier { background: #fffdf5; color: #223; border: 1px solid var(--bordure); }
+    pre.fichier .fnom { display: block; font-size: 0.75rem; color: #8a5a12; border-bottom: 1px dashed var(--bordure); margin-bottom: 4px; }
+    pre.appels { background: #fbfcfe; color: #223; border: 1px solid var(--bordure); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">
+    <img src="../images/gologo-logo.png" alt="tortue GoLogo">
+    <span>GoLogo</span>
+  </a>
+  <ul>
+    <li class="section-title">Démarrer</li>
+    <li><a href="index.html">Présentation</a></li>
+    <li><a href="installation.html">Installation</a></li>
+    <li><a href="prise-en-main.html">Prise en main</a></li>
+    <li class="section-title">Apprendre</li>
+    <li><a href="parcours.html">Du carré au jeu vidéo</a></li>
+    <li><a href="tutoriel.html" class="active">De la tortue aux algorithmes</a></li>
+    <li><a href="langage.html">Le langage Logo</a></li>
+    <li><a href="exemples.html">Programmes exemples</a></li>
+    <li class="section-title">Référence</li>
+    <li><a href="interface.html">Interface &amp; raccourcis</a></li>
+    <li><a href="commandes.html">Toutes les commandes</a></li>
+    <li><a href="index-commandes.html">Index des commandes</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h1>Projet 4. Un outil d'analyse de données</h1>
+    <p><a href="tutoriel.html" style="color:inherit">De la tortue aux algorithmes</a> · un relevé de production solaire, de 12 jours à 10000.</p>
+  </div>
+
+  <p>Ce projet assemble les parties IV et V en un petit outil d'analyse. Il lit un relevé de
+  mesures dans un fichier, écarte les lignes inutilisables, fait des bilans par mois et par
+  année, calcule des moyennes mobiles et trace des courbes avec la tortue. Le même programme
+  doit servir pour 12 mesures, pour 365 et pour 10000.</p>
+
+  <p>Il faut avoir lu la <a href="tutoriel-4.html">partie IV</a> jusqu'au chapitre 7
+  (transformer, filtrer, regrouper, combiner) et le chapitre 8 de la
+  <a href="tutoriel-5.html#chap-V-8">partie V</a> (sommes cumulées et fenêtres glissantes).
+  La lecture d'un fichier vient du chapitre 6 de la <a href="tutoriel-3.html#chap-III-6">partie
+  III</a>. Le projet ne demande aucune primitive nouvelle.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="probleme">Le problème</h2>
+
+  <p>Une petite installation de panneaux solaires enregistre chaque jour l'énergie qu'elle a
+  produite, en wattheures (Wh). Le relevé est un fichier texte, une ligne par jour&nbsp;: la
+  date, puis la valeur. Comme tout relevé réel, il a des défauts&nbsp;:</p>
+
+  <ul>
+    <li>certains jours, le capteur n'a rien transmis&nbsp;: la ligne porte un point
+        d'interrogation à la place de la valeur&nbsp;;</li>
+    <li>d'autres jours, la valeur est absurde&nbsp;: négative, ou égale à 65535, le plus grand
+        nombre qu'un entier non signé sur 16 bits puisse représenter&nbsp;: dans ce
+        relevé, c'est la marque d'une erreur de transmission.</li>
+  </ul>
+
+  <p>On veut un outil qui réponde à des questions simples&nbsp;: combien de mesures sont
+  utilisables, combien l'installation a produit en tout, quels ont été le meilleur et le
+  pire jour, comment la production se répartit entre les mois, et si elle baisse au fil des
+  années. Il doit aussi tracer la production avec la tortue, car une courbe montre d'un coup
+  d'œil ce qu'un tableau de chiffres cache.</p>
+
+  <h2 id="conception">Conception</h2>
+
+  <ul>
+    <li><strong>Une mesure</strong> est la liste <code>[année mois jour valeur]</code>. C'est
+        exactement ce que donne <code>LISFICHIER</code> sous la forme <code>"NOMBRES</code>
+        pour la ligne <code>2025-06-01 5200</code>&nbsp;: les tirets séparent les nombres de
+        la date.</li>
+    <li><strong>Une mesure absente</strong> est une ligne où la valeur est un point
+        d'interrogation. <code>LISFICHIER</code> n'en garde que les trois nombres de la
+        date&nbsp;: on la reconnaît à sa longueur.</li>
+    <li><strong>Une mesure valide</strong> a une valeur entre 0 et 10000&nbsp;Wh. Cette
+        installation ne peut pas produire plus de 10000&nbsp;Wh en un jour&nbsp;: au-delà,
+        la valeur est forcément fausse.</li>
+    <li><strong>Le fichier est supposé bien formé</strong>&nbsp;: chaque ligne porte une date
+        complète, suivie d'un nombre ou d'un point d'interrogation. L'outil ne vérifie pas
+        ce format.</li>
+    <li><strong>Un relevé</strong> est la liste des mesures, dans l'ordre des jours. Toutes les
+        procédures travaillent sur cette liste&nbsp;; aucune ne relit le fichier.</li>
+  </ul>
+
+  <p>Le programme est découpé en trois fichiers de procédures&nbsp;: la lecture et le
+  nettoyage, les bilans par groupe, puis une seconde moyenne mobile qui sert de
+  référence. Voici le premier&nbsp;:</p>
+
+  <pre><code><span class="cmt">; une mesure est [ annee mois jour valeur ] ; une ligne avec ? ne donne que trois nombres</span>
+<span class="kw">POUR</span> MESURES <span class="var">:NOM</span>
+  <span class="kw">RENDS</span> <span class="kw">LISFICHIER</span> <span class="var">:NOM</span> <span class="str">&quot;NOMBRES</span>
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> ABSENTE? <span class="var">:M</span>
+  <span class="kw">RENDS</span> ( <span class="kw">COMPTE</span> <span class="var">:M</span> ) = <span class="num">3</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; une valeur lue, entre 0 et 10000 wattheures</span>
+<span class="kw">POUR</span> VALIDE? <span class="var">:M</span>
+  <span class="kw">SI</span> ABSENTE? <span class="var">:M</span> [ <span class="kw">RENDS</span> <span class="kw">FAUX</span> ]
+  <span class="kw">RENDS</span> <span class="kw">ET</span> ( <span class="kw">DER</span> <span class="var">:M</span> ) &gt;= <span class="num">0</span> ( <span class="kw">DER</span> <span class="var">:M</span> ) &lt;= <span class="num">10000</span>
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> GARDEVALIDES <span class="var">:L</span>
+  <span class="kw">RENDS</span> <span class="kw">FILTRE</span> <span class="var">:L</span> [ VALIDE? <span class="var">:?</span> ]
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> VALEURS <span class="var">:L</span>
+  <span class="kw">RENDS</span> <span class="kw">APPLIQUE</span> <span class="var">:L</span> [ <span class="kw">DER</span> <span class="var">:?</span> ]
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> MOYENNE <span class="var">:V</span>
+  <span class="kw">RENDS</span> <span class="kw">ARRONDI</span> ( <span class="kw">SOMME</span> <span class="var">:V</span> ) / <span class="kw">COMPTE</span> <span class="var">:V</span>
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> DEUXCHIFFRES <span class="var">:X</span>
+  <span class="kw">SI</span> <span class="var">:X</span> &lt; <span class="num">10</span> [ <span class="kw">RENDS</span> <span class="kw">MOT</span> <span class="num">0</span> <span class="var">:X</span> ]
+  <span class="kw">RENDS</span> <span class="var">:X</span>
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> JOURDE <span class="var">:M</span>
+  <span class="kw">RENDS</span> ( <span class="kw">MOT</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:M</span> <span class="str">&quot;-</span> DEUXCHIFFRES <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:M</span> <span class="str">&quot;-</span> DEUXCHIFFRES <span class="kw">ITEM</span> <span class="num">3</span> <span class="var">:M</span> )
+<span class="kw">FIN</span>
+
+<span class="cmt">; la mesure la plus forte et la plus faible</span>
+<span class="kw">POUR</span> MEILLEURE <span class="var">:B</span>
+  <span class="kw">RENDS</span> <span class="kw">DER</span> ( <span class="kw">TRIE</span> <span class="var">:B</span> [ <span class="kw">DER</span> <span class="var">:?</span> ] )
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> PIRE <span class="var">:B</span>
+  <span class="kw">RENDS</span> <span class="kw">PREM</span> ( <span class="kw">TRIE</span> <span class="var">:B</span> [ <span class="kw">DER</span> <span class="var">:?</span> ] )
+<span class="kw">FIN</span>
+
+<span class="cmt">; moyennes des :K valeurs qui se suivent, par les sommes cumulees de la partie V</span>
+<span class="kw">POUR</span> MOYENNEMOBILE <span class="var">:V</span> <span class="var">:K</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;C</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;C</span> ( <span class="kw">CUMULS</span> <span class="var">:V</span> <span class="num">0</span> )
+  <span class="kw">RENDS</span> <span class="kw">APPLIQUE</span> <span class="kw">INTERVALLE</span> <span class="var">:K</span> <span class="kw">COMPTE</span> <span class="var">:V</span> [ ( ( <span class="kw">ITEM</span> <span class="var">:?</span> + <span class="num">1</span> <span class="var">:C</span> ) - <span class="kw">ITEM</span> <span class="var">:?</span> + <span class="num">1</span> - <span class="var">:K</span> <span class="var">:C</span> ) / <span class="var">:K</span> ]
+<span class="kw">FIN</span></code></pre>
+
+  <p><code>MEILLEURE</code> et <code>PIRE</code> trient les mesures selon leur valeur, avec un
+  gabarit comme au chapitre 5 de la partie IV. <code>JOURDE</code> réécrit la date avec deux
+  chiffres pour le mois et le jour. <code>MOYENNEMOBILE</code> est expliquée plus bas.</p>
+
+  <h2 id="reduite">Une version réduite&nbsp;: douze jours</h2>
+
+  <p>Avant de lancer l'outil sur une année, on l'essaie sur douze jours de juin, assez peu
+  pour tout vérifier à la main. Le fichier contient une mesure absente et une valeur
+  aberrante&nbsp;:</p>
+
+  <pre class="fichier"><code><span class="fnom">PETIT.TXT</span>2025-06-01 5200
+2025-06-02 4800
+2025-06-03 ?
+2025-06-04 2100
+2025-06-05 5600
+2025-06-06 65535
+2025-06-07 5400
+2025-06-08 3900
+2025-06-09 5000
+2025-06-10 4400
+2025-06-11 1800
+2025-06-12 5300</code></pre>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">&quot;L</span> MESURES <span class="str">&quot;PETIT.TXT</span>
+<span class="kw">ECRIS</span> <span class="kw">COMPTE</span> <span class="var">:L</span>
+<span class="kw">MONTRE</span> <span class="kw">ITEM</span> <span class="num">3</span> <span class="var">:L</span>
+<span class="kw">MONTRE</span> <span class="kw">ITEM</span> <span class="num">6</span> <span class="var">:L</span>
+<span class="kw">DONNE</span> <span class="str">&quot;B</span> GARDEVALIDES <span class="var">:L</span>
+<span class="kw">DONNE</span> <span class="str">&quot;V</span> VALEURS <span class="var">:B</span>
+<span class="kw">MONTRE</span> <span class="var">:V</span>
+<span class="kw">ECRIS</span> <span class="kw">SOMME</span> <span class="var">:V</span>
+<span class="kw">ECRIS</span> MOYENNE <span class="var">:V</span>
+<span class="kw">ECRIS</span> JOURDE MEILLEURE <span class="var">:B</span>
+<span class="kw">ECRIS</span> JOURDE PIRE <span class="var">:B</span>
+<span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> MOYENNEMOBILE <span class="var">:V</span> <span class="num">3</span> [ <span class="kw">ARRONDI</span> <span class="var">:?</span> ]</code></pre>
+
+  <pre class="repl"><code><span class="sortie">12</span>
+<span class="sortie">[2025 6 3]</span>
+<span class="sortie">[2025 6 6 65535]</span>
+<span class="sortie">[5200 4800 2100 5600 5400 3900 5000 4400 1800 5300]</span>
+<span class="sortie">43500</span>
+<span class="sortie">4350</span>
+<span class="sortie">2025-06-05</span>
+<span class="sortie">2025-06-11</span>
+<span class="sortie">[4033 4167 4367 4967 4767 4433 3733 3833]</span></code></pre>
+
+  <p>Vérifions chaque ligne.</p>
+
+  <table class="pas">
+    <tr><th>Résultat</th><th>Calcul à la main</th></tr>
+    <tr><td>12</td><td>le fichier a 12 lignes, une par jour</td></tr>
+    <tr><td>[2025 6 3]</td><td>la troisième ligne n'a pas de valeur&nbsp;: trois nombres seulement</td></tr>
+    <tr><td>[2025 6 6 65535]</td><td>la sixième ligne a une valeur hors de 0 à 10000</td></tr>
+    <tr><td>10 valeurs</td><td>12 lignes, moins l'absente et l'aberrante</td></tr>
+    <tr><td>43500</td><td>5200 + 4800 + 2100 + 5600 + 5400 + 3900 + 5000 + 4400 + 1800 + 5300</td></tr>
+    <tr><td>4350</td><td>43500 / 10</td></tr>
+    <tr><td>2025-06-05</td><td>5600 est la plus grande valeur valide&nbsp;; 65535 a bien été écartée</td></tr>
+    <tr><td>2025-06-11</td><td>1800 est la plus petite</td></tr>
+    <tr><td>4033</td><td>(5200 + 4800 + 2100) / 3 = 4033,3</td></tr>
+    <tr><td>4167</td><td>(4800 + 2100 + 5600) / 3 = 4166,7</td></tr>
+    <tr><td>3833</td><td>(4400 + 1800 + 5300) / 3 = 3833,3</td></tr>
+  </table>
+
+  <p>Tout concorde. Notez une chose sur la dernière ligne&nbsp;: la moyenne mobile porte sur
+  trois <em>valeurs</em> qui se suivent, pas sur trois <em>jours</em>. La deuxième moyenne
+  mêle le 2, le 4 et le 5 juin, car le 3 est absent. Les mesures écartées décalent ainsi
+  les fenêtres, et l'effet peut être sensible là où plusieurs manquent de suite&nbsp;; une
+  piste d'amélioration, en fin de page, le corrige.</p>
+
+  <h2 id="algorithmes">Le choix des algorithmes</h2>
+
+  <p><strong>Le nettoyage.</strong> Une mesure invalide ne doit entrer dans aucun calcul. On la
+  retire donc une fois pour toutes, avec <code>FILTRE</code>, avant tout le reste. On garde
+  quand même le relevé complet&nbsp;: compter les mesures écartées, et regarder lesquelles,
+  fait partie de l'analyse.</p>
+
+  <p><strong>Le regroupement.</strong> Pour un bilan par mois, on pourrait filtrer le relevé
+  douze fois, une fois par mois. <code>REGROUPE</code>, vu au chapitre 5 de la partie IV,
+  fait le travail en un seul passage&nbsp;: il range chaque mesure dans le groupe de sa clé.
+  La clé est le mois, <code>ITEM 2</code>&nbsp;; pour un bilan par année, ce sera
+  <code>PREM</code>. Chaque groupe est une liste <code>[clé mesures]</code>.</p>
+
+  <pre><code><span class="cmt">; une ligne par groupe : cle, nombre de mesures, total en kWh, moyenne en Wh par jour</span>
+<span class="kw">POUR</span> LIGNEBILAN <span class="var">:G</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;V</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;V</span> VALEURS <span class="kw">DER</span> <span class="var">:G</span>
+  <span class="kw">ECRIS</span> ( <span class="kw">PHRASE</span> <span class="kw">PREM</span> <span class="var">:G</span> <span class="kw">COMPTE</span> <span class="var">:V</span> <span class="kw">ARRONDI</span> ( <span class="kw">SOMME</span> <span class="var">:V</span> ) / <span class="num">1000</span> MOYENNE <span class="var">:V</span> )
+<span class="kw">FIN</span>
+
+<span class="cmt">; les mesures regroupees par mois (cle = numero du mois)</span>
+<span class="kw">POUR</span> PARMOIS <span class="var">:B</span>
+  <span class="kw">RENDS</span> ( <span class="kw">REGROUPE</span> <span class="var">:B</span> [ <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:?</span> ] )
+<span class="kw">FIN</span></code></pre>
+
+  <p><strong>La moyenne mobile.</strong> La production d'un jour dépend surtout des nuages&nbsp;:
+  d'un jour à l'autre, elle peut être divisée par quatre. Pour voir la tendance, on remplace
+  chaque valeur par la moyenne des K dernières. Recalculer chaque somme coûte K additions par
+  fenêtre. La partie V, au chapitre 8, a montré mieux&nbsp;: avec les sommes cumulées
+  <code>C</code>, qui commencent à zéro, la somme des valeurs de rang A à B vaut
+  <code>C(B + 1) - C(A)</code>. Pour <code>[10 20 30 40]</code>, les cumuls sont
+  <code>[0 10 30 60 100]</code>, et la somme des valeurs 3 et 4 vaut 100 - 30 = 70. Chaque
+  fenêtre coûte alors une soustraction, quelle que soit sa taille. C'est ce que fait <code>MOYENNEMOBILE</code>&nbsp;: la fenêtre qui finit à la
+  valeur <code>:?</code> a pour somme <code>ITEM :? + 1 :C</code> moins
+  <code>ITEM :? + 1 - :K :C</code>.</p>
+
+  <p>Pour vérifier ce calcul, on garde à côté la version directe, plus lente mais évidente&nbsp;:</p>
+
+  <pre><code><span class="cmt">; la meme moyenne mobile, en refaisant chaque somme</span>
+<span class="kw">POUR</span> MOYENNENAIVE <span class="var">:V</span> <span class="var">:K</span>
+  <span class="kw">RENDS</span> <span class="kw">APPLIQUE</span> <span class="kw">INTERVALLE</span> <span class="var">:K</span> <span class="kw">COMPTE</span> <span class="var">:V</span> [ ( <span class="kw">SOMME</span> <span class="kw">TRANCHE</span> <span class="var">:V</span> <span class="var">:?</span> - <span class="var">:K</span> + <span class="num">1</span> <span class="var">:?</span> ) / <span class="var">:K</span> ]
+<span class="kw">FIN</span></code></pre>
+
+  <h2 id="annee">Une année de mesures</h2>
+
+  <p>Le fichier <code>ANNEE.TXT</code> couvre l'année 2025, du 1<sup>er</sup> janvier au
+  31&nbsp;décembre. Il commence ainsi&nbsp;:</p>
+
+<pre class="fichier"><code><span class="fnom">ANNEE.TXT (début)</span>2025-01-01 332
+2025-01-02 512
+2025-01-03 329
+2025-01-04 474
+2025-01-05 547</code></pre>
+
+  <p>Le programme fait le tour de l'année&nbsp;: comptes, mesures aberrantes, total, extrêmes,
+  puis un bilan par mois.</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">&quot;L</span> MESURES <span class="str">&quot;ANNEE.TXT</span>
+<span class="kw">DONNE</span> <span class="str">&quot;B</span> GARDEVALIDES <span class="var">:L</span>
+<span class="kw">ECRIS</span> ( <span class="kw">PHRASE</span> <span class="kw">COMPTE</span> <span class="var">:L</span> [MESURES,] <span class="kw">COMPTE</span> <span class="var">:B</span> [VALIDES,] <span class="kw">COMPTE</span> <span class="kw">FILTRE</span> <span class="var">:L</span> [ ABSENTE? <span class="var">:?</span> ] [ABSENTES] )
+<span class="kw">MONTRE</span> <span class="kw">FILTRE</span> <span class="var">:L</span> [ <span class="kw">ET</span> <span class="kw">NON</span> ABSENTE? <span class="var">:?</span> <span class="kw">NON</span> VALIDE? <span class="var">:?</span> ]
+<span class="kw">ECRIS</span> ( <span class="kw">PHRASE</span> [TOTAL] <span class="kw">ARRONDI</span> ( <span class="kw">SOMME</span> VALEURS <span class="var">:B</span> ) / <span class="num">1000</span> [KWH, MOYENNE] MOYENNE VALEURS <span class="var">:B</span> [WH PAR JOUR] )
+<span class="kw">ECRIS</span> <span class="kw">PHRASE</span> JOURDE MEILLEURE <span class="var">:B</span> <span class="kw">DER</span> MEILLEURE <span class="var">:B</span>
+<span class="kw">ECRIS</span> <span class="kw">PHRASE</span> JOURDE PIRE <span class="var">:B</span> <span class="kw">DER</span> PIRE <span class="var">:B</span>
+<span class="kw">POURCHAQUE</span> PARMOIS <span class="var">:B</span> [ LIGNEBILAN <span class="var">:?</span> ]</code></pre>
+
+  <pre class="repl"><code><span class="sortie">365 MESURES, 354 VALIDES, 9 ABSENTES</span>
+<span class="sortie">[[2025 2 14 -40] [2025 9 4 65535]]</span>
+<span class="sortie">TOTAL 695 KWH, MOYENNE 1963 WH PAR JOUR</span>
+<span class="sortie">2025-06-25 5077</span>
+<span class="sortie">2025-12-23 122</span>
+<span class="sortie">1 31 17 559</span>
+<span class="sortie">2 27 29 1079</span>
+<span class="sortie">3 31 55 1768</span>
+<span class="sortie">4 29 76 2617</span>
+<span class="sortie">5 29 89 3060</span>
+<span class="sortie">6 29 105 3629</span>
+<span class="sortie">7 29 99 3424</span>
+<span class="sortie">8 31 91 2922</span>
+<span class="sortie">9 28 57 2033</span>
+<span class="sortie">10 31 45 1465</span>
+<span class="sortie">11 28 20 700</span>
+<span class="sortie">12 31 12 389</span></code></pre>
+
+  <p>Les trois comptes se complètent&nbsp;: 354 valides, 9 absentes et 2 aberrantes font bien
+  365. La valeur négative du 14&nbsp;février est le genre d'erreur que l'on ne voit pas en
+  parcourant le fichier&nbsp;: <code>-40</code> ressemble à un nombre ordinaire.</p>
+
+  <p>Chaque ligne du bilan donne le mois, le nombre de mesures valides, le total en kWh et la
+  moyenne en Wh par jour. Le total d'un mois dépend du nombre de mesures&nbsp;: juin et
+  juillet n'en ont que 29, ils perdent chacun un ou deux jours de production. Le total est celui de la production
+  mesurée et retenue, pas toute la production du mois. Pour comparer
+  les mois, c'est donc la moyenne qu'il faut regarder&nbsp;: elle va de 389&nbsp;Wh en
+  décembre à 3629&nbsp;Wh en juin, plus de neuf fois plus.</p>
+
+  <p>La courbe montre la même chose, jour par jour. Chaque jour occupe 2 pas en largeur, et
+  1000&nbsp;Wh font 60 pas en hauteur&nbsp;:</p>
+
+  <figure class="tuto-fig"><img src="../images/tuto/tprojet-4-m-courbe.png" alt="courbe de la production de chaque jour de 2025, en gris, très irrégulière, et sa moyenne mobile en rouge, basse en hiver et haute en été" width="523" height="351"><figcaption>La production de chaque jour de 2025 (en gris) et sa moyenne sur 30 valeurs (en rouge).</figcaption></figure>
+
+  <pre><code><span class="cmt">; le numero du jour dans l&#x27;annee 2025, du 1er janvier (1) au 31 decembre (365)</span>
+<span class="kw">POUR</span> QUANTIEME <span class="var">:M</span>
+  <span class="kw">RENDS</span> ( <span class="kw">ITEM</span> <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:M</span> [<span class="num">0</span> <span class="num">31</span> <span class="num">59</span> <span class="num">90</span> <span class="num">120</span> <span class="num">151</span> <span class="num">181</span> <span class="num">212</span> <span class="num">243</span> <span class="num">273</span> <span class="num">304</span> <span class="num">334</span>] ) + <span class="kw">ITEM</span> <span class="num">3</span> <span class="var">:M</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; un jour = 2 pas en largeur, 1000 Wh = 60 pas en hauteur</span>
+<span class="kw">POUR</span> POINTDE <span class="var">:J</span> <span class="var">:V</span>
+  <span class="kw">RENDS</span> <span class="kw">LISTE</span> <span class="num">-365</span> + <span class="num">2</span> * <span class="var">:J</span> <span class="num">-180</span> + <span class="var">:V</span> * <span class="num">0.06</span>
+<span class="kw">FIN</span>
+
+<span class="kw">DONNE</span> <span class="str">&quot;B</span> GARDEVALIDES MESURES <span class="str">&quot;ANNEE.TXT</span>
+<span class="kw">DONNE</span> <span class="str">&quot;J</span> <span class="kw">APPLIQUE</span> <span class="var">:B</span> [ QUANTIEME <span class="var">:?</span> ]
+<span class="kw">DONNE</span> <span class="str">&quot;V</span> VALEURS <span class="var">:B</span>
+<span class="kw">DONNE</span> <span class="str">&quot;MM</span> MOYENNEMOBILE <span class="var">:V</span> <span class="num">30</span>
+<span class="kw">VE</span> <span class="kw">CT</span> <span class="kw">FCFG</span> <span class="num">7</span>
+<span class="cmt">; les axes et les graduations en kWh</span>
+<span class="kw">FCC</span> <span class="num">0</span> <span class="kw">FIXETAILLECRAYON</span> <span class="num">2</span>
+<span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">-365</span> <span class="num">-180</span> <span class="kw">BC</span> <span class="kw">FXY</span> <span class="num">365</span> <span class="num">-180</span>
+<span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">-365</span> <span class="num">-180</span> <span class="kw">BC</span> <span class="kw">FXY</span> <span class="num">-365</span> <span class="num">250</span>
+<span class="kw">REPETEPOUR</span> [ K <span class="num">0</span> <span class="num">6</span> ] [
+  <span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">-373</span> <span class="num">-180</span> + <span class="num">60</span> * <span class="var">:K</span> <span class="kw">BC</span> <span class="kw">FXY</span> <span class="num">-365</span> <span class="num">-180</span> + <span class="num">60</span> * <span class="var">:K</span>
+  <span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">-403</span> <span class="num">-165</span> + <span class="num">60</span> * <span class="var">:K</span> <span class="kw">ETIQUETTE</span> <span class="var">:K</span>
+]
+<span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">-352</span> <span class="num">262</span> <span class="kw">ETIQUETTE</span> <span class="str">&quot;KWH</span>
+<span class="cmt">; les mois : une lettre au milieu de chacun</span>
+<span class="kw">DONNE</span> <span class="str">&quot;DEBUTS</span> [<span class="num">1</span> <span class="num">32</span> <span class="num">60</span> <span class="num">91</span> <span class="num">121</span> <span class="num">152</span> <span class="num">182</span> <span class="num">213</span> <span class="num">244</span> <span class="num">274</span> <span class="num">305</span> <span class="num">335</span> <span class="num">366</span>]
+<span class="kw">REPETEPOUR</span> [ K <span class="num">1</span> <span class="num">12</span> ] [
+  <span class="kw">FCC</span> [<span class="num">190</span> <span class="num">190</span> <span class="num">190</span>] <span class="kw">FIXETAILLECRAYON</span> <span class="num">1</span>
+  <span class="kw">LC</span> <span class="kw">FPOS</span> POINTDE <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:DEBUTS</span> <span class="num">0</span> <span class="kw">BC</span> <span class="kw">FXY</span> <span class="kw">XCOR</span> <span class="num">-188</span>
+  <span class="kw">FCC</span> <span class="num">0</span> <span class="kw">LC</span> <span class="kw">FXY</span> ( <span class="num">-365</span> + ( <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:DEBUTS</span> ) + <span class="kw">ITEM</span> <span class="var">:K</span> + <span class="num">1</span> <span class="var">:DEBUTS</span> ) - <span class="num">11</span> <span class="num">-192</span>
+  <span class="kw">ETIQUETTE</span> <span class="kw">ITEM</span> <span class="var">:K</span> [J F M A M J J A S O N D]
+]
+<span class="cmt">; les mesures du jour, puis la moyenne des 30 dernieres</span>
+<span class="kw">FCC</span> [<span class="num">150</span> <span class="num">150</span> <span class="num">150</span>] <span class="kw">FIXETAILLECRAYON</span> <span class="num">1</span>
+<span class="kw">LC</span> <span class="kw">FPOS</span> POINTDE <span class="kw">PREM</span> <span class="var">:J</span> <span class="kw">PREM</span> <span class="var">:V</span> <span class="kw">BC</span>
+<span class="kw">REPETEPOUR</span> [ K <span class="num">2</span> <span class="kw">COMPTE</span> <span class="var">:V</span> ] [ <span class="kw">FPOS</span> POINTDE <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:J</span> <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:V</span> ]
+<span class="kw">FCC</span> [<span class="num">210</span> <span class="num">40</span> <span class="num">40</span>] <span class="kw">FIXETAILLECRAYON</span> <span class="num">4</span>
+<span class="kw">LC</span> <span class="kw">FPOS</span> POINTDE <span class="kw">ITEM</span> <span class="num">30</span> <span class="var">:J</span> <span class="kw">PREM</span> <span class="var">:MM</span> <span class="kw">BC</span>
+<span class="kw">REPETEPOUR</span> [ K <span class="num">2</span> <span class="kw">COMPTE</span> <span class="var">:MM</span> ] [ <span class="kw">FPOS</span> POINTDE <span class="kw">ITEM</span> <span class="var">:K</span> + <span class="num">29</span> <span class="var">:J</span> <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:MM</span> ]</code></pre>
+
+  <p><code>QUANTIEME</code> donne le numéro du jour dans l'année, à partir des numéros des
+  premiers jours de chaque mois. La moyenne mobile sur 30 valeurs commence au 30<sup>e</sup>
+  point&nbsp;: avant, la fenêtre n'est pas pleine. Chaque lettre de mois est centrée entre
+  deux traits gris, en reculant de la moitié de sa largeur&nbsp;: <code>ETIQUETTE</code>
+  place le texte par son coin en haut à gauche.</p>
+
+  <h2 id="longue">Dix mille mesures</h2>
+
+  <p>Le fichier <code>LONGUE.TXT</code> remonte au 1<sup>er</sup> janvier 1998&nbsp;: il a
+  10000 lignes. Le même outil s'y applique sans changement. Cette fois, on fait un bilan par
+  année et l'on cherche si la production baisse au fil des ans.</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">&quot;L</span> MESURES <span class="str">&quot;LONGUE.TXT</span>
+<span class="kw">DONNE</span> <span class="str">&quot;B</span> GARDEVALIDES <span class="var">:L</span>
+<span class="kw">ECRIS</span> ( <span class="kw">PHRASE</span> <span class="kw">COMPTE</span> <span class="var">:L</span> [MESURES,] <span class="kw">COMPTE</span> <span class="var">:B</span> [VALIDES] )
+<span class="kw">ECRIS</span> <span class="kw">PHRASE</span> JOURDE <span class="kw">PREM</span> <span class="var">:L</span> JOURDE <span class="kw">DER</span> <span class="var">:L</span>
+<span class="cmt">; une ligne par annee : annee, mesures, total en kWh, moyenne en Wh par jour</span>
+<span class="kw">DONNE</span> <span class="str">&quot;ANNEES</span> ( <span class="kw">REGROUPE</span> <span class="var">:B</span> [ <span class="kw">PREM</span> <span class="var">:?</span> ] )
+<span class="kw">POURCHAQUE</span> <span class="kw">TRANCHE</span> <span class="var">:ANNEES</span> <span class="num">1</span> <span class="num">3</span> [ LIGNEBILAN <span class="var">:?</span> ]
+<span class="kw">POURCHAQUE</span> <span class="kw">TRANCHE</span> <span class="var">:ANNEES</span> <span class="num">26</span> <span class="num">28</span> [ LIGNEBILAN <span class="var">:?</span> ]
+<span class="cmt">; la baisse, entre la premiere et la derniere annee complete</span>
+<span class="kw">DONNE</span> <span class="str">&quot;M98</span> MOYENNE VALEURS <span class="kw">DER</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:ANNEES</span>
+<span class="kw">DONNE</span> <span class="str">&quot;M24</span> MOYENNE VALEURS <span class="kw">DER</span> <span class="kw">ITEM</span> <span class="num">27</span> <span class="var">:ANNEES</span>
+<span class="kw">ECRIS</span> <span class="kw">ARRONDI</span> <span class="num">1000</span> * <span class="var">:M24</span> / <span class="var">:M98</span></code></pre>
+
+  <pre class="repl"><code><span class="sortie">10000 MESURES, 9778 VALIDES</span>
+<span class="sortie">1998-01-01 2025-05-18</span>
+<span class="sortie">1998 354 836 2360</span>
+<span class="sortie">1999 358 807 2254</span>
+<span class="sortie">2000 357 802 2247</span>
+<span class="sortie">2023 360 726 2016</span>
+<span class="sortie">2024 355 718 2023</span>
+<span class="sortie">2025 137 246 1797</span>
+<span class="sortie">857</span></code></pre>
+
+  <p>Le programme n'affiche que les trois premières et les trois dernières années. Les
+  moyennes, en Wh par jour, baissent dans l'ensemble, avec des remontées certaines
+  années&nbsp;: 2360, 2254, 2247, puis 2016, 2023 et enfin 1797 pour 2025. Mais la dernière
+  ligne est un piège. Le relevé s'arrête le
+  18&nbsp;mai 2025&nbsp;: les 137 mesures de 2025 couvrent l'hiver et le printemps, sans
+  l'été. Sa moyenne n'est pas comparable à celle d'une année entière. Pour mesurer la baisse,
+  on compare donc deux années <em>complètes</em>, la première et la dernière&nbsp;:
+  2024 produit 857 millièmes de 1998, soit 14&nbsp;% de moins en 26 ans. Cela revient à
+  perdre environ 0,6&nbsp;% par an si la baisse était régulière, ce qu'elle n'est pas d'une
+  année à l'autre. Deux moyennes ne disent pas la cause de l'écart&nbsp;: le vieillissement
+  des panneaux en est une explication plausible, mais la météo de chaque année joue
+  aussi.</p>
+
+  <p>Le dessin des moyennes annuelles rend la baisse visible, et l'année incomplète est
+  grisée pour qu'on ne s'y trompe pas&nbsp;:</p>
+
+  <figure class="tuto-fig"><img src="../images/tuto/tprojet-4-m-annees.png" alt="diagramme en barres des moyennes annuelles de 1998 à 2025, en lente baisse, la dernière barre en gris" width="527" height="278"><figcaption>La moyenne de chaque année, en kWh par jour. 2025, en gris, ne couvre que la période du 1<sup>er</sup> janvier au 18 mai.</figcaption></figure>
+
+  <pre><code><span class="cmt">; une barre par annee : la moyenne en Wh par jour, 1000 Wh = 100 pas</span>
+<span class="cmt">; la barre :K occupe les abscisses de -340 + 25 x ( K - 1 ) a 20 pas plus loin</span>
+<span class="kw">POUR</span> BARRE <span class="var">:K</span> <span class="var">:M</span> <span class="var">:COUL</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;X</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;X</span> <span class="num">-340</span> + <span class="num">25</span> * ( <span class="var">:K</span> - <span class="num">1</span> )
+  <span class="kw">FCC</span> <span class="var">:COUL</span> <span class="kw">FIXETAILLECRAYON</span> <span class="num">1</span>
+  <span class="kw">REPETEPOUR</span> [ D <span class="num">0</span> <span class="num">20</span> ] [ <span class="kw">LC</span> <span class="kw">FXY</span> <span class="var">:X</span> + <span class="var">:D</span> <span class="num">-150</span> <span class="kw">BC</span> <span class="kw">FXY</span> <span class="var">:X</span> + <span class="var">:D</span> <span class="num">-150</span> + <span class="var">:M</span> / <span class="num">10</span> ]
+<span class="kw">FIN</span>
+
+<span class="kw">DONNE</span> <span class="str">&quot;ANNEES</span> ( <span class="kw">REGROUPE</span> GARDEVALIDES MESURES <span class="str">&quot;LONGUE.TXT</span> [ <span class="kw">PREM</span> <span class="var">:?</span> ] )
+<span class="kw">VE</span> <span class="kw">CT</span> <span class="kw">FCFG</span> <span class="num">7</span>
+<span class="kw">REPETEPOUR</span> [ K <span class="num">1</span> <span class="num">27</span> ] [ BARRE <span class="var">:K</span> MOYENNE VALEURS <span class="kw">DER</span> <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:ANNEES</span> [<span class="num">90</span> <span class="num">140</span> <span class="num">220</span>] ]
+BARRE <span class="num">28</span> MOYENNE VALEURS <span class="kw">DER</span> <span class="kw">ITEM</span> <span class="num">28</span> <span class="var">:ANNEES</span> [<span class="num">200</span> <span class="num">200</span> <span class="num">200</span>]
+<span class="cmt">; les axes, les graduations et quelques annees sous leur barre</span>
+<span class="kw">FCC</span> <span class="num">0</span> <span class="kw">FIXETAILLECRAYON</span> <span class="num">2</span>
+<span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">-350</span> <span class="num">-150</span> <span class="kw">BC</span> <span class="kw">FXY</span> <span class="num">365</span> <span class="num">-150</span>
+<span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">-350</span> <span class="num">-150</span> <span class="kw">BC</span> <span class="kw">FXY</span> <span class="num">-350</span> <span class="num">135</span>
+<span class="kw">REPETEPOUR</span> [ K <span class="num">0</span> <span class="num">2</span> ] [
+  <span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">-358</span> <span class="num">-150</span> + <span class="num">100</span> * <span class="var">:K</span> <span class="kw">BC</span> <span class="kw">FXY</span> <span class="num">-350</span> <span class="num">-150</span> + <span class="num">100</span> * <span class="var">:K</span>
+  <span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">-388</span> <span class="num">-135</span> + <span class="num">100</span> * <span class="var">:K</span> <span class="kw">ETIQUETTE</span> <span class="var">:K</span>
+]
+<span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">-338</span> <span class="num">160</span> <span class="kw">ETIQUETTE</span> [KWH PAR JOUR]
+<span class="kw">REPETEPOUR</span> [ K <span class="num">1</span> <span class="num">3</span> ] [
+  <span class="kw">LC</span> <span class="kw">FXY</span> ( <span class="num">-330</span> + <span class="num">250</span> * ( <span class="var">:K</span> - <span class="num">1</span> ) ) - <span class="num">45</span> <span class="num">-174</span>
+  <span class="kw">ETIQUETTE</span> <span class="num">1998</span> + <span class="num">10</span> * ( <span class="var">:K</span> - <span class="num">1</span> )
+]
+<span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">345</span> - <span class="num">45</span> <span class="num">-174</span> <span class="kw">ETIQUETTE</span> <span class="num">2025</span></code></pre>
+
+  <p>Les barres ont toutes 20 pas de large et sont espacées de 25 pas&nbsp;: la barre numéro
+  K commence à -340 + 25&nbsp;×&nbsp;(K - 1). Une année écrite en quatre chiffres est
+  centrée sous sa barre de la même façon que les mois sous la courbe.</p>
+
+  <h2 id="cout">Le coût</h2>
+
+  <p>Sur les 10000 mesures, on chronomètre chaque étape. La moyenne mobile est calculée sur
+  365 valeurs, à peu près une année, de trois façons&nbsp;: par les sommes cumulées, par la
+  version directe, et avec <code>FENETRES</code>, vue elle aussi au chapitre 8 de la
+  partie V.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">CHRONOMETRE</span> [ <span class="kw">DONNE</span> <span class="str">&quot;L</span> MESURES <span class="str">&quot;LONGUE.TXT</span> ]
+<span class="sortie">6</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">CHRONOMETRE</span> [ <span class="kw">DONNE</span> <span class="str">&quot;B</span> GARDEVALIDES <span class="var">:L</span> ]
+<span class="sortie">25</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">CHRONOMETRE</span> [ <span class="kw">DONNE</span> <span class="str">&quot;A</span> ( <span class="kw">REGROUPE</span> <span class="var">:B</span> [ <span class="kw">PREM</span> <span class="var">:?</span> ] ) ]
+<span class="sortie">5</span>
+<span class="invite">?</span> <span class="kw">DONNE</span> <span class="str">&quot;V</span> VALEURS <span class="var">:B</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">CHRONOMETRE</span> [ <span class="kw">DONNE</span> <span class="str">&quot;M1</span> MOYENNEMOBILE <span class="var">:V</span> <span class="num">365</span> ]
+<span class="sortie">13</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">CHRONOMETRE</span> [ <span class="kw">DONNE</span> <span class="str">&quot;M2</span> MOYENNENAIVE <span class="var">:V</span> <span class="num">365</span> ]
+<span class="sortie">198</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">CHRONOMETRE</span> [ <span class="kw">DONNE</span> <span class="str">&quot;M3</span> <span class="kw">APPLIQUE</span> <span class="kw">FENETRES</span> <span class="var">:V</span> <span class="num">365</span> [ ( <span class="kw">SOMME</span> <span class="var">:?</span> ) / <span class="num">365</span> ] ]
+<span class="sortie">290</span></code></pre>
+
+  <p>Les durées sont en millisecondes et dépendent de la machine. Les trois méthodes donnent
+  bien le même résultat, 9414 moyennes&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">DONNE</span> <span class="str">&quot;V</span> VALEURS GARDEVALIDES MESURES <span class="str">&quot;LONGUE.TXT</span>
+<span class="invite">?</span> <span class="kw">DONNE</span> <span class="str">&quot;M1</span> MOYENNEMOBILE <span class="var">:V</span> <span class="num">365</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> ( <span class="kw">LISTE</span> <span class="kw">COMPTE</span> <span class="var">:M1</span> <span class="var">:M1</span> = MOYENNENAIVE <span class="var">:V</span> <span class="num">365</span> <span class="var">:M1</span> = <span class="kw">APPLIQUE</span> <span class="kw">FENETRES</span> <span class="var">:V</span> <span class="num">365</span> [ ( <span class="kw">SOMME</span> <span class="var">:?</span> ) / <span class="num">365</span> ] )
+<span class="sortie">9414 VRAI VRAI</span></code></pre>
+
+  <p>Lire, nettoyer et regrouper coûtent peu&nbsp;: chaque étape passe une fois sur chaque
+  mesure. La version directe de la moyenne mobile fait 365 additions par fenêtre, plus de
+  3 millions en tout, contre une soustraction par fenêtre pour les sommes cumulées. Elle
+  n'est pourtant que 15 fois plus lente, et non 365 fois&nbsp;: ses additions sont faites à
+  l'intérieur de <code>SOMME</code>, en une seule instruction, alors que chaque fenêtre des
+  sommes cumulées demande plusieurs instructions (deux <code>ITEM</code>, une soustraction,
+  une division). <code>FENETRES</code> ne gagne rien&nbsp;: elle construit vite les 9414
+  listes de 365 valeurs, mais il faut ensuite les additionner toutes.</p>
+
+  <p>La vraie différence apparaît quand la fenêtre change de taille. Pour N valeurs, les
+  sommes cumulées demandent un passage pour calculer les cumuls, puis une soustraction et
+  une division par fenêtre&nbsp;: un travail proportionnel à N, qui ne dépend pas de K. Les
+  deux autres versions copient et additionnent K valeurs par fenêtre, soit un travail
+  proportionnel à N&nbsp;×&nbsp;K. <code>FENETRES</code> garde en plus toutes les fenêtres
+  en mémoire en même temps. Voici les durées, en millisecondes, pour trois largeurs&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">DONNE</span> <span class="str">&quot;V</span> VALEURS GARDEVALIDES MESURES <span class="str">&quot;LONGUE.TXT</span>
+<span class="invite">?</span> <span class="kw">POURCHAQUE</span> [<span class="num">30</span> <span class="num">365</span> <span class="num">3000</span>] [ <span class="kw">ECRIS</span> ( <span class="kw">LISTE</span> <span class="var">:?</span> <span class="kw">CHRONOMETRE</span> [ <span class="kw">DONNE</span> <span class="str">&quot;A</span> MOYENNEMOBILE <span class="var">:V</span> <span class="var">:?</span> ] <span class="kw">CHRONOMETRE</span> [ <span class="kw">DONNE</span> <span class="str">&quot;B</span> MOYENNENAIVE <span class="var">:V</span> <span class="var">:?</span> ] ) ]
+<span class="sortie">30 15 26</span>
+<span class="sortie">365 15 181</span>
+<span class="sortie">3000 10 999</span></code></pre>
+
+  <p>Avec une fenêtre de 3000 valeurs, il y a moins de fenêtres, et les sommes cumulées vont
+  même un peu plus vite&nbsp;; la version directe, elle, a été multipliée par près de 40
+  depuis K = 30.</p>
+
+  <h2 id="tests">Les tests</h2>
+
+  <p>Un résultat faux peut sembler plausible&nbsp;: un indice décalé d'une unité donne des
+  nombres qui ressemblent aux bons. On vérifie donc des propriétés que les
+  résultats doivent avoir, quelles que soient les données&nbsp;:</p>
+
+  <ul>
+    <li>les mesures valides, absentes et aberrantes font ensemble tout le relevé&nbsp;;</li>
+    <li>les totaux des mois font le total de l'année, et leurs nombres de jours aussi&nbsp;;</li>
+    <li>les deux moyennes mobiles donnent le même résultat&nbsp;;</li>
+    <li>une moyenne sur 1 valeur rend les valeurs elles-mêmes, et une moyenne sur toutes les
+        valeurs rend la moyenne générale&nbsp;;</li>
+    <li>le petit fichier donne bien la moyenne calculée à la main&nbsp;;</li>
+    <li>des mesures toutes inutilisables sont toutes écartées, y compris celles qui sont
+        juste au-delà des bornes, et les bornes 0 et 10000 elles-mêmes sont gardées.</li>
+  </ul>
+
+  <pre><code><span class="cmt">; chaque test ecrit son nom et VRAI s&#x27;il passe</span>
+<span class="kw">DONNE</span> <span class="str">&quot;L</span> MESURES <span class="str">&quot;ANNEE.TXT</span>
+<span class="kw">DONNE</span> <span class="str">&quot;B</span> GARDEVALIDES <span class="var">:L</span>
+<span class="kw">DONNE</span> <span class="str">&quot;V</span> VALEURS <span class="var">:B</span>
+<span class="kw">DONNE</span> <span class="str">&quot;N1</span> <span class="kw">COMPTE</span> <span class="kw">FILTRE</span> <span class="var">:L</span> [ ABSENTE? <span class="var">:?</span> ]
+<span class="kw">DONNE</span> <span class="str">&quot;N2</span> <span class="kw">COMPTE</span> <span class="kw">FILTRE</span> <span class="var">:L</span> [ <span class="kw">ET</span> <span class="kw">NON</span> ABSENTE? <span class="var">:?</span> <span class="kw">NON</span> VALIDE? <span class="var">:?</span> ]
+<span class="kw">ECRIS</span> <span class="kw">PHRASE</span> <span class="str">&quot;COMPTES</span> ( <span class="kw">COMPTE</span> <span class="var">:B</span> ) + <span class="var">:N1</span> + <span class="var">:N2</span> = <span class="kw">COMPTE</span> <span class="var">:L</span>
+<span class="kw">ECRIS</span> <span class="kw">PHRASE</span> <span class="str">&quot;MOIS</span> ( <span class="kw">SOMME</span> <span class="kw">APPLIQUE</span> PARMOIS <span class="var">:B</span> [ <span class="kw">SOMME</span> VALEURS <span class="kw">DER</span> <span class="var">:?</span> ] ) = <span class="kw">SOMME</span> <span class="var">:V</span>
+<span class="kw">ECRIS</span> <span class="kw">PHRASE</span> <span class="str">&quot;JOURS</span> ( <span class="kw">SOMME</span> <span class="kw">APPLIQUE</span> PARMOIS <span class="var">:B</span> [ <span class="kw">COMPTE</span> <span class="kw">DER</span> <span class="var">:?</span> ] ) = <span class="kw">COMPTE</span> <span class="var">:B</span>
+<span class="kw">ECRIS</span> <span class="kw">PHRASE</span> <span class="str">&quot;MOBILE</span> ( MOYENNEMOBILE <span class="var">:V</span> <span class="num">30</span> ) = MOYENNENAIVE <span class="var">:V</span> <span class="num">30</span>
+<span class="kw">ECRIS</span> <span class="kw">PHRASE</span> <span class="str">&quot;UNJOUR</span> ( MOYENNEMOBILE <span class="var">:V</span> <span class="num">1</span> ) = <span class="var">:V</span>
+<span class="kw">ECRIS</span> <span class="kw">PHRASE</span> <span class="str">&quot;TOUT</span> ( MOYENNEMOBILE <span class="var">:V</span> <span class="kw">COMPTE</span> <span class="var">:V</span> ) = ( <span class="kw">LISTE</span> ( <span class="kw">SOMME</span> <span class="var">:V</span> ) / <span class="kw">COMPTE</span> <span class="var">:V</span> )
+<span class="kw">ECRIS</span> <span class="kw">PHRASE</span> <span class="str">&quot;PETIT</span> ( MOYENNE VALEURS GARDEVALIDES MESURES <span class="str">&quot;PETIT.TXT</span> ) = <span class="num">4350</span>
+<span class="kw">ECRIS</span> <span class="kw">PHRASE</span> <span class="str">&quot;VIDE</span> ( GARDEVALIDES [[<span class="num">2025</span> <span class="num">1</span> <span class="num">1</span>] [<span class="num">2025</span> <span class="num">1</span> <span class="num">2</span> <span class="num">-1</span>] [<span class="num">2025</span> <span class="num">1</span> <span class="num">3</span> <span class="num">10001</span>]] ) = []
+<span class="kw">ECRIS</span> <span class="kw">PHRASE</span> <span class="str">&quot;BORNES</span> ( <span class="kw">COMPTE</span> GARDEVALIDES [[<span class="num">2025</span> <span class="num">1</span> <span class="num">1</span> <span class="num">0</span>] [<span class="num">2025</span> <span class="num">1</span> <span class="num">2</span> <span class="num">10000</span>]] ) = <span class="num">2</span></code></pre>
+
+  <pre class="repl"><code><span class="sortie">COMPTES VRAI</span>
+<span class="sortie">MOIS VRAI</span>
+<span class="sortie">JOURS VRAI</span>
+<span class="sortie">MOBILE VRAI</span>
+<span class="sortie">UNJOUR VRAI</span>
+<span class="sortie">TOUT VRAI</span>
+<span class="sortie">PETIT VRAI</span>
+<span class="sortie">VIDE VRAI</span>
+<span class="sortie">BORNES VRAI</span></code></pre>
+
+  <p>Pour vous assurer que ces tests attrapent vraiment une erreur, faites-en une exprès.
+  Oubliez le décalage dû au zéro du début des cumuls&nbsp;: remplacez
+  <code>ITEM :? + 1 :C</code> par <code>ITEM :? :C</code> dans
+  <code>MOYENNEMOBILE</code>. Les tests <code>MOBILE</code>, <code>UNJOUR</code> et
+  <code>TOUT</code> passent à <code>FAUX</code>. Remplacez <code>&lt;= 10000</code> par
+  <code>&lt; 65535</code> dans <code>VALIDE?</code>&nbsp;: <code>VIDE</code> échoue. Remplacez
+  <code>&gt;= 0</code> par <code>&gt; 0</code>&nbsp;: c'est <code>BORNES</code>.</p>
+
+  <h2 id="pistes">Pistes d'amélioration</h2>
+
+  <ul>
+    <li><strong>Des fenêtres de jours.</strong> La moyenne mobile porte sur des valeurs, pas
+        sur des jours. Calculez plutôt la moyenne de chaque fenêtre de 30 jours avec le
+        nombre de mesures valides qu'elle contient vraiment, que la mesure manquante soit
+        absente ou aberrante. Décidez ce que vaut une fenêtre où presque tout manque.</li>
+    <li><strong>Des mois comparables.</strong> Ajoutez au bilan mensuel une estimation du
+        total sur le mois entier&nbsp;: la moyenne du mois multipliée par son nombre de
+        jours. C'est une estimation, juste si les jours mesurés ressemblent aux jours
+        perdus.</li>
+    <li><strong>Les années incomplètes.</strong> Faites signaler par le programme les années
+        dont la première ou la dernière mesure n'est pas le 1<sup>er</sup> janvier ou le
+        31&nbsp;décembre, et faites-les griser automatiquement dans le diagramme. Signalez à
+        part les années qui ont beaucoup de mesures écartées.</li>
+    <li><strong>La baisse, année par année.</strong> Calculez, pour chaque année complète, le
+        rapport à l'année précédente, puis la moyenne de ces rapports. Comparez avec le
+        résultat obtenu à partir des seules années 1998 et 2024.</li>
+    <li><strong>Des jours qui manquent.</strong> Un capteur qui tombe en panne peut aussi
+        sauter des lignes entières. Vérifiez que chaque date suit la précédente d'un jour,
+        et signalez les trous. Attention aux années bissextiles&nbsp;: 2000, 2004 et les
+        suivantes ont un 29&nbsp;février.</li>
+  </ul>
+
+  <div class="chap-nav">
+    <a href="tutoriel-projet-3.html">← Projet 3. Un solveur de contraintes</a>
+    <a href="tutoriel.html">Sommaire du manuel</a>
+    <a href="tutoriel-projet-5.html">Projet 5. Un solveur de problèmes mathématiques →</a>
+  </div>
+
+</main>
+</body>
+</html>

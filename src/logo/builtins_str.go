@@ -358,7 +358,7 @@ func slice(a []Value) (Value, error) {
 			return Value{}, err
 		}
 		if pas == 0 {
-			return Value{}, &badData{"0"}
+			return Value{}, &badData{obj: "0"}
 		}
 	}
 	// n elements, indices de origine a origine+n-1 (1 sauf pour un tableau)

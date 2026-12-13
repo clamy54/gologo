@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoLogo · De la tortue aux algorithmes · Partie I. Apprivoiser la tortue</title>
+  <meta name="description" content="Première partie du manuel GoLogo : donner ses premiers ordres à la tortue, tourner juste, répéter, colorier, se repérer avec des coordonnées, et dessiner cercles, arcs et textes.">
+  <link rel="alternate" hreflang="fr" href="https://gologo.be-root.com/fr/tutoriel-1.html">
+  <link rel="alternate" hreflang="en" href="https://gologo.be-root.com/en/tutorial-1.html">
+  <link rel="icon" type="image/png" href="../images/gologo-logo.png">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .invite { color: #8fa8c8; }
+    .sortie { color: #e8e8e8; }
+    .tuto-fig { margin: 8px 0 22px; }
+    .tuto-fig img { display: block; max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--bordure); box-shadow: 0 2px 8px rgba(0,0,0,0.12); image-rendering: pixelated; }
+    .tuto-fig figcaption { font-size: 0.82rem; color: #667; font-style: italic; margin-top: 6px; max-width: 520px; }
+    .tuto-galerie { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+    .tuto-galerie .tuto-fig { flex: 0 1 auto; }
+    details.corrige { margin: 6px 0 20px; border: 1px solid var(--bordure); border-radius: 6px; padding: 8px 14px; background: #fbfcfe; }
+    details.corrige summary { cursor: pointer; font-weight: 600; color: var(--bleu-fond); }
+    details.corrige[open] summary { margin-bottom: 8px; }
+    .exo { font-weight: 600; }
+    .frappe { color: #9fe39f; }
+    table.pas td, table.pas th { font-size: 0.9rem; }
+    table.pas td:first-child { font-family: 'Consolas', 'Courier New', monospace; white-space: nowrap; }
+    .chap-nav { display: flex; justify-content: space-between; gap: 12px; margin: 40px 0 10px; padding-top: 14px; border-top: 1px solid var(--bordure); font-size: 0.95rem; }
+    .tuto-schema { display: block; max-width: 100%; height: auto; margin: 10px 0 18px; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">
+    <img src="../images/gologo-logo.png" alt="tortue GoLogo">
+    <span>GoLogo</span>
+  </a>
+  <ul>
+    <li class="section-title">Démarrer</li>
+    <li><a href="index.html">Présentation</a></li>
+    <li><a href="installation.html">Installation</a></li>
+    <li><a href="prise-en-main.html">Prise en main</a></li>
+    <li class="section-title">Apprendre</li>
+    <li><a href="parcours.html">Du carré au jeu vidéo</a></li>
+    <li><a href="tutoriel.html" class="active">De la tortue aux algorithmes</a></li>
+    <li><a href="langage.html">Le langage Logo</a></li>
+    <li><a href="exemples.html">Programmes exemples</a></li>
+    <li class="section-title">Référence</li>
+    <li><a href="interface.html">Interface &amp; raccourcis</a></li>
+    <li><a href="commandes.html">Toutes les commandes</a></li>
+    <li><a href="index-commandes.html">Index des commandes</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h1>Partie I. Apprivoiser la tortue</h1>
+    <p><a href="tutoriel.html" style="color:inherit">De la tortue aux algorithmes</a> · sept chapitres pour donner ses premiers ordres et dessiner avec méthode.</p>
+  </div>
+
+  <p>Cette première partie ne suppose rien. Ni mathématiques particulières, ni expérience
+  de la programmation, ni même l'habitude du clavier. Il suffit d'avoir GoLogo installé
+  (voir la page <a href="installation.html">Installation</a>) et un peu de curiosité.</p>
+
+  <p>On y apprend à parler à une tortue. Elle ne comprend que des ordres très simples, mais
+  elle les exécute sans jamais se tromper, et elle laisse derrière elle un trait de crayon.
+  Au fil des chapitres, ces ordres deviennent des carrés, des étoiles, une maison coloriée,
+  un damier, une cible. Surtout, on y prend des habitudes qui serviront jusqu'à la fin du
+  manuel&nbsp;: se mettre à la place de celui qui exécute, vérifier ce que l'on croit,
+  lire un message d'erreur au lieu de le subir.</p>
+
+  <h2 id="avant">Avant de commencer</h2>
+
+  <p>Lancez GoLogo. Vous voyez d'abord la <strong>zone de texte</strong>&nbsp;: c'est là
+  que vous tapez vos ordres, après le point d'interrogation qu'on appelle
+  l'<em>invite</em>, et que GoLogo vous répond. Dès votre premier ordre de dessin, un
+  champ bleu apparaît au-dessus&nbsp;: c'est le <strong>champ graphique</strong>, où la
+  tortue dessine. Elle est au milieu, sous la forme d'un petit triangle pointé vers le
+  haut.</p>
+
+  <p>Dans ce manuel, les dialogues avec GoLogo se présentent ainsi&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">AVANCE</span> <span class="num">100</span>
+<span class="invite">?</span> <span class="kw">AVANCE</span>
+<span class="sortie">PAS ASSEZ DE DONNEES POUR AVANCE</span></code></pre>
+
+  <p>Les lignes qui commencent par <code>?</code> sont celles que vous tapez (sans le point
+  d'interrogation, déjà affiché), chacune suivie de la touche Entrée. Les lignes sans
+  <code>?</code> sont les réponses de GoLogo. Ici, le premier ordre a fait avancer la
+  tortue sans rien répondre&nbsp;; le second était incomplet, et GoLogo l'a dit.</p>
+
+  <p>Les programmes plus longs sont écrits sans invite. Quand chaque ligne contient des
+  ordres complets, vous pouvez les taper une par une, en appuyant sur Entrée à la fin de
+  chacune. Si un bloc entre crochets s'étend sur plusieurs lignes, copiez-le en entier
+  depuis cette page et collez-le dans la zone de texte avec <kbd>Ctrl</kbd>+<kbd>V</kbd>
+  avant d'appuyer sur Entrée. Au collage, GoLogo met toutes les lignes bout à bout sur une
+  seule ligne&nbsp;: c'est normal. Sur Mac, la touche <kbd>⌘</kbd> remplace
+  <kbd>Ctrl</kbd>.</p>
+
+  <div class="conseil">
+    Les ordres sont écrits ici en majuscules, parce que c'est plus lisible et que c'est
+    l'usage en Logo. GoLogo accepte aussi les minuscules&nbsp;: <code>avance 100</code>
+    marche très bien. La flèche vers le haut <kbd>↑</kbd> rappelle les lignes déjà tapées,
+    ce qui évite de tout réécrire pour corriger une faute.
+  </div>
+
+  <p>Chaque chapitre suit le même plan, décrit dans la page
+  <a href="tutoriel.html#chapitre-type">De la tortue aux algorithmes</a>&nbsp;:
+  objectif, situation, idée, exemple minimal, programme complet, pas à pas, résultat,
+  erreurs fréquentes, trois exercices corrigés. Faites les exercices avant d'ouvrir les
+  corrections. Se tromper sur un exercice fait plus progresser que lire une bonne
+  réponse.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-I-1">1. Premier pas&nbsp;: AVANCE 100</h2>
+
+  <h3>Objectif</h3>
+
+  <p>Faire avancer, reculer et tourner la tortue, effacer l'écran pour recommencer, lire
+  un message d'erreur et demander de l'aide sur une commande.</p>
+
+  <h3>Situation</h3>
+
+  <p>Un camarade a les yeux bandés au milieu de la cour. Pour le conduire jusqu'au banc,
+  vous n'avez droit qu'à des ordres très simples&nbsp;: «&nbsp;avance de trois pas&nbsp;»,
+  «&nbsp;tourne à droite&nbsp;». Il ne voit rien et ne devine rien. Si vous dites
+  seulement «&nbsp;avance&nbsp;», il vous demandera&nbsp;: de combien&nbsp;?</p>
+
+  <p>La tortue de GoLogo est ce camarade. Elle fait exactement ce qu'on lui dit, ni plus
+  ni moins. Et comme elle tient un crayon, elle laisse la trace de son chemin.</p>
+
+  <h3>L'idée</h3>
+
+  <p>À chaque instant, la tortue n'a que deux choses en tête&nbsp;: l'endroit où elle se
+  trouve, sa <strong>position</strong>, et la direction dans laquelle elle regarde, son
+  <strong>cap</strong>. Au départ, elle est au centre du champ et regarde vers le haut.</p>
+
+  <p>Les premiers ordres se rangent en deux familles.</p>
+
+  <ul>
+    <li><code>AVANCE</code> et <code>RECULE</code> changent sa position, dans la direction
+        de son cap. Le nombre qui suit est une distance, comptée en pas de tortue.</li>
+    <li><code>TOURNEDROITE</code> et <code>TOURNEGAUCHE</code> changent son cap sans la
+        déplacer. Le nombre qui suit est un angle, en degrés&nbsp;: 90, c'est un quart de
+        tour.</li>
+  </ul>
+
+  <p>Droite et gauche s'entendent du point de vue de la tortue, comme pour votre camarade.
+  Quand elle regarde vers le bas de l'écran, sa droite est à votre gauche. Enfin, entre le
+  nom de l'ordre et son nombre, il faut une espace.</p>
+
+  <h3>Exemple minimal</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">AVANCE</span> <span class="num">100</span></code></pre>
+
+  <figure class="tuto-fig"><img src="../images/tuto/t1-11-trait.png" alt="un trait vertical, la tortue au bout" width="242" height="210"><figcaption>Un seul ordre, un trait de 100 pas. La tortue est restée au bout du trait, toujours tournée vers le haut.</figcaption></figure>
+
+  <p>Continuez&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">TOURNEDROITE</span> <span class="num">90</span>
+<span class="invite">?</span> <span class="kw">AVANCE</span> <span class="num">100</span>
+<span class="invite">?</span> <span class="kw">VE</span></code></pre>
+
+  <p>La tortue tourne d'un quart de tour vers la droite, puis trace un second trait.
+  Le dernier ordre, <code>VE</code> (pour «&nbsp;vide écran&nbsp;»), efface tout et remet
+  la tortue au centre, tournée vers le haut. C'est le bouton «&nbsp;recommencer&nbsp;».</p>
+
+  <h3>Le programme complet</h3>
+
+  <p>Dessinons un escalier de trois marches. Pour chaque marche, la tortue monte, se
+  tourne vers la droite, avance sur la marche, puis se tourne de nouveau vers le haut.</p>
+
+  <pre><code><span class="kw">VE</span>
+<span class="kw">AVANCE</span> <span class="num">60</span> <span class="kw">TOURNEDROITE</span> <span class="num">90</span> <span class="kw">AVANCE</span> <span class="num">60</span> <span class="kw">TOURNEGAUCHE</span> <span class="num">90</span>
+<span class="kw">AVANCE</span> <span class="num">60</span> <span class="kw">TOURNEDROITE</span> <span class="num">90</span> <span class="kw">AVANCE</span> <span class="num">60</span> <span class="kw">TOURNEGAUCHE</span> <span class="num">90</span>
+<span class="kw">AVANCE</span> <span class="num">60</span> <span class="kw">TOURNEDROITE</span> <span class="num">90</span> <span class="kw">AVANCE</span> <span class="num">60</span> <span class="kw">TOURNEGAUCHE</span> <span class="num">90</span></code></pre>
+
+  <p>Chaque ligne dessine une marche. Le <code>TOURNEGAUCHE 90</code> qui la termine est
+  essentiel&nbsp;: sans lui, la tortue regarderait encore vers la droite et la marche
+  suivante partirait de travers.</p>
+
+  <h3>Pas à pas</h3>
+
+  <p>Suivons la position et le cap de la tortue. Une position s'écrit avec deux nombres&nbsp;:
+  le premier compte les pas vers la droite depuis le centre, le second les pas vers le haut.
+  Le chapitre 5 y reviendra en détail. Pour le cap, 0 veut dire «&nbsp;vers le haut&nbsp;»
+  et 90 «&nbsp;vers la droite&nbsp;».</p>
+
+  <table class="pas">
+    <tr><th>Après</th><th>Position</th><th>Cap</th></tr>
+    <tr><td>(départ)</td><td>0 0</td><td>0, vers le haut</td></tr>
+    <tr><td>AVANCE 60</td><td>0 60</td><td>0</td></tr>
+    <tr><td>TOURNEDROITE 90</td><td>0 60</td><td>90, vers la droite</td></tr>
+    <tr><td>AVANCE 60</td><td>60 60</td><td>90</td></tr>
+    <tr><td>TOURNEGAUCHE 90</td><td>60 60</td><td>0</td></tr>
+    <tr><td>(après la 2e marche)</td><td>120 120</td><td>0</td></tr>
+    <tr><td>(après la 3e marche)</td><td>180 180</td><td>0</td></tr>
+  </table>
+
+  <p>Remarquez une chose. À la fin de chaque ligne, la tortue retrouve le même cap qu'au
+  début de la ligne, 60 pas plus à droite et 60 pas plus haut. C'est pour cela que la même ligne peut servir trois fois. Gardez cette idée en
+  tête&nbsp;: elle sera au cœur du chapitre 3.</p>
+
+  <h3>Résultat attendu</h3>
+
+  <figure class="tuto-fig"><img src="../images/tuto/t1-11-escalier.png" alt="un escalier de trois marches" width="294" height="306"><figcaption>L'escalier. La tortue a fini en haut à droite, tournée vers le haut, prête pour une quatrième marche.</figcaption></figure>
+
+  <p>Taper <code>TOURNEDROITE</code> en entier devient vite fatigant. Ces quatre ordres ont
+  aussi un nom court&nbsp;: <code>AV</code> pour <code>AVANCE</code>, <code>RE</code> pour
+  <code>RECULE</code>, <code>TD</code> pour <code>TOURNEDROITE</code>, <code>TG</code> pour
+  <code>TOURNEGAUCHE</code>. La suite du manuel les utilise. Plusieurs ordres peuvent tenir
+  sur une ligne&nbsp;; GoLogo les exécute de gauche à droite.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">VE</span>
+<span class="invite">?</span> <span class="kw">AV</span> <span class="num">60</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">60</span> <span class="kw">TG</span> <span class="num">90</span></code></pre>
+
+  <h3>Demander de l'aide</h3>
+
+  <p>Personne ne retient tout. Tapez <code>AIDE AVANCE</code>&nbsp;: GoLogo affiche la fiche
+  de la commande, avec ce qu'elle fait, ce qu'elle attend et ses autres noms.
+  <code>AIDE</code> seul liste toutes les commandes, et la touche <kbd>F1</kbd> ouvre aussi
+  l'aide (d'abord une sélection de commandes pour débuter&nbsp;; <kbd>Maj</kbd>+<kbd>F1</kbd>
+  passe à la liste complète). La touche <kbd>Échap</kbd> referme l'aide et vous ramène à
+  votre dessin. Servez-vous-en chaque fois qu'un mot nouveau apparaît.</p>
+
+  <h3>Erreurs fréquentes</h3>
+
+  <p>Un message d'erreur n'est pas une punition. C'est GoLogo qui vous dit à quel endroit
+  il a buté. Lisez-le en entier&nbsp;: il nomme presque toujours le mot qui pose
+  problème. Voici les quatre que l'on rencontre en premier.</p>
+
+<pre class="repl"><code><span class="invite">?</span> AV100
+<span class="sortie">COMMENT FAIRE AV100</span>
+<span class="invite">?</span> <span class="kw">AVANCE</span>
+<span class="sortie">PAS ASSEZ DE DONNEES POUR AVANCE</span>
+<span class="invite">?</span> <span class="kw">AVANCE</span> BONJOUR
+<span class="sortie">COMMENT FAIRE BONJOUR</span>
+<span class="invite">?</span> <span class="kw">AVANCE</span> <span class="num">600</span>
+<span class="sortie">LA TORTUE VA SORTIR</span></code></pre>
+
+  <ul>
+    <li><strong>COMMENT FAIRE AV100</strong>. Sans espace, GoLogo lit un seul mot,
+        <code>AV100</code>, qu'il ne connaît pas. «&nbsp;Comment faire&nbsp;» veut dire
+        «&nbsp;je ne connais pas ce mot&nbsp;».</li>
+    <li><strong>PAS ASSEZ DE DONNEES POUR AVANCE</strong>. Avancer, d'accord, mais de
+        combien&nbsp;? Il manque le nombre.</li>
+    <li><strong>COMMENT FAIRE BONJOUR</strong>. GoLogo attendait un nombre après
+        <code>AVANCE</code>&nbsp;; il a essayé de comprendre <code>BONJOUR</code> comme un
+        ordre et n'y est pas arrivé.</li>
+    <li><strong>LA TORTUE VA SORTIR</strong>. Le champ a des bords. Le bord du haut est à
+        500 pas du centre&nbsp;: avancer de 600 le dépasserait. L'ordre est refusé, la
+        tortue reste où elle est et rien n'est dessiné.</li>
+  </ul>
+
+  <p>Une dernière erreur ne produit aucun message, et c'est la plus sournoise&nbsp;:
+  tourner du mauvais côté. Le dessin sort en miroir. GoLogo a fait ce que vous avez dit,
+  pas ce que vous vouliez dire. Le remède est simple&nbsp;: mettez-vous à la place de la
+  tortue. Certains programmeurs se lèvent et tournent sur eux-mêmes, et ils ont
+  raison.</p>
+
+  <h3>Exercices</h3>
+
+  <p><span class="exo">1. La lettre L.</span> <em>(application)</em> Dessinez un L majuscule&nbsp;: une barre
+  verticale de 100 pas, et une barre horizontale de 60 pas qui part du bas.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">VE</span>
+<span class="kw">AV</span> <span class="num">100</span> <span class="kw">RE</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">60</span></code></pre>
+  <p>La tortue monte de 100, puis <code>RE 100</code> la fait redescendre sur le même trait,
+  sans se retourner&nbsp;: reculer garde le cap. Il ne reste qu'à se tourner vers la
+  droite et à tracer la barre du bas.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/t1-11-ex1.png" alt="la lettre L" width="240" height="198"><figcaption>Le L. La tortue est au bout de la barre horizontale, tournée vers la droite.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">2. Retour au point de départ.</span> <em>(approfondissement)</em> Après l'escalier, ramenez la
+  tortue à son point de départ, tournée vers le haut, en ne traçant que deux traits
+  droits.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+  <p>À la fin de l'escalier, la tortue est en <code>180 180</code>, tournée vers le haut.
+  Il faut redescendre de 180 et revenir de 180 vers la gauche.</p>
+<pre><code><span class="kw">VE</span>
+<span class="kw">AV</span> <span class="num">60</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">60</span> <span class="kw">TG</span> <span class="num">90</span>
+<span class="kw">AV</span> <span class="num">60</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">60</span> <span class="kw">TG</span> <span class="num">90</span>
+<span class="kw">AV</span> <span class="num">60</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">60</span> <span class="kw">TG</span> <span class="num">90</span>
+<span class="kw">RE</span> <span class="num">180</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">180</span> <span class="kw">TD</span> <span class="num">90</span></code></pre>
+  <p><code>RE 180</code> fait descendre la tortue sans la retourner. <code>TG 90</code> la
+  tourne vers la gauche, <code>AV 180</code> la ramène au centre, et <code>TD 90</code>
+  lui rend son cap de départ. Autre solution&nbsp;: <code>TD 180 AV 180 TD 90 AV 180
+  TD 90</code>, avec un virage de plus.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/t1-11-ex2.png" alt="l&#x27;escalier refermé par deux traits" width="292" height="298"><figcaption>L'escalier et le chemin du retour.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">3. La croix.</span> <em>(défi)</em> Dessinez une croix, un signe «&nbsp;plus&nbsp;»,
+  dont le centre est le point de départ et dont les quatre branches mesurent 50 pas.
+  À la fin, la tortue doit être au centre, tournée vers le haut.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">VE</span>
+<span class="kw">AV</span> <span class="num">50</span> <span class="kw">RE</span> <span class="num">100</span> <span class="kw">AV</span> <span class="num">50</span>
+<span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">50</span> <span class="kw">RE</span> <span class="num">100</span> <span class="kw">AV</span> <span class="num">50</span> <span class="kw">TG</span> <span class="num">90</span></code></pre>
+  <p>La première ligne trace la barre verticale&nbsp;: monter de 50, redescendre de 100
+  en passant par le centre, remonter de 50. La seconde fait la même chose à
+  l'horizontale, puis <code>TG 90</code> rend à la tortue son cap de départ. Il existe
+  d'autres solutions. Ce qui compte, c'est de vérifier les deux exigences de l'énoncé&nbsp;:
+  la tortue est au centre et regarde vers le haut.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/t1-11-ex3.png" alt="une croix" width="240" height="188"><figcaption>La croix. La tortue est au centre.</figcaption></figure>
+  </details>
+
+  <h3>Et ensuite&nbsp;?</h3>
+
+  <p>Vous savez piloter la tortue ordre par ordre. Le chapitre suivant regarde de plus
+  près les virages&nbsp;: pourquoi un carré se referme avec des quarts de tour, et pourquoi
+  un triangle refuse de se refermer quand on tourne de 60 degrés.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-I-2">2. Tourner juste&nbsp;: carrés et triangles</h2>
+
+  <h3>Objectif</h3>
+
+  <p>Comprendre ce que mesure un virage, savoir qu'un tour complet vaut 360 degrés, et
+  s'en servir pour refermer n'importe quelle figure&nbsp;: carré, rectangle, triangle,
+  losange. Cacher et montrer la tortue.</p>
+
+  <h3>Situation</h3>
+
+  <p>Vous voulez dessiner un panneau «&nbsp;danger&nbsp;», le triangle des bords de route.
+  Ses trois côtés sont égaux, et la géométrie nous dit que ses trois angles mesurent
+  60 degrés chacun. Il semble donc logique de faire tourner la tortue de 60 à chaque coin.
+  Essayons.</p>
+
+  <h3>Exemple minimal</h3>
+
+  <p>Commençons par une figure qui marche, le carré&nbsp;:</p>
+
+  <pre><code><span class="kw">VE</span>
+<span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">90</span>
+<span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">90</span>
+<span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">90</span>
+<span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">90</span></code></pre>
+
+  <p>Quatre fois, la tortue avance et tourne d'un quart de tour. Elle revient à son point
+  de départ, tournée vers le haut comme au début. Maintenant, le triangle avec des virages
+  de 60&nbsp;:</p>
+
+  <pre><code><span class="kw">VE</span>
+<span class="kw">AV</span> <span class="num">150</span> <span class="kw">TD</span> <span class="num">60</span> <span class="kw">AV</span> <span class="num">150</span> <span class="kw">TD</span> <span class="num">60</span> <span class="kw">AV</span> <span class="num">150</span> <span class="kw">TD</span> <span class="num">60</span></code></pre>
+
+  <div class="tuto-galerie"><figure class="tuto-fig"><img src="../images/tuto/t1-12-carre.png" alt="un carré" width="240" height="202"><figcaption>Le carré se referme.</figcaption></figure><figure class="tuto-fig"><img src="../images/tuto/t1-12-faux.png" alt="trois côtés qui ne se referment pas" width="390" height="338"><figcaption>Avec TD 60, la figure reste ouverte.</figcaption></figure></div>
+
+  <p>Raté&nbsp;: la tortue n'a parcouru que la moitié d'un hexagone, une figure à six
+  côtés. Que s'est-il passé&nbsp;?</p>
+
+  <h3>L'idée</h3>
+
+  <p>Pensez à une roue qui fait un tour complet&nbsp;: on dit qu'elle a tourné de
+  360 degrés. Quand la tortue fait une fois le tour d'une figure sans creux, en tournant
+  toujours du même côté, ses virages font exactement un tour complet&nbsp;: 360 degrés.
+  Pour le carré, quatre virages de 90 font bien 360. Pour un triangle, il
+  faut trois virages égaux, donc 360 divisé par 3&nbsp;: <strong>120</strong>.</p>
+
+  <p>Et les 60 degrés de l'école&nbsp;? Ils existent bien, mais à l'intérieur du triangle.
+  La tortue, elle, ne mesure pas l'angle de la figure&nbsp;: elle mesure de combien elle
+  change de direction. Arrivée à un coin, si elle ne tournait pas, elle continuerait tout
+  droit. Pour repartir le long du côté suivant, elle doit tourner de 120. L'angle de la
+  figure et le virage de la tortue se complètent toujours pour faire 180, un demi-tour.</p>
+
+  <svg class="tuto-schema" viewBox="0 0 380 190" width="380" role="img" aria-labelledby="coin-t coin-d">
+    <title id="coin-t">Angle intérieur et virage</title>
+    <desc id="coin-d">À un coin du triangle, l'angle intérieur mesure 60 degrés ; la tortue, qui continuerait tout droit, doit tourner de 120 degrés.</desc>
+    <line x1="40" y1="160" x2="240" y2="160" stroke="#1a3060" stroke-width="3"/>
+    <line x1="240" y1="160" x2="350" y2="160" stroke="#8a94a6" stroke-width="2" stroke-dasharray="6 5"/>
+    <line x1="240" y1="160" x2="165" y2="30" stroke="#1a3060" stroke-width="3"/>
+    <path d="M 215 160 A 25 25 0 0 1 227.5 138.3" fill="none" stroke="#2a8a2a" stroke-width="2"/>
+    <path d="M 290 160 A 50 50 0 0 0 215 116.7" fill="none" stroke="#e08030" stroke-width="2"/>
+    <text x="196" y="150" font-size="13" font-family="sans-serif" fill="#2a8a2a">60°</text>
+    <text x="276" y="112" font-size="13" font-family="sans-serif" fill="#e08030">virage 120°</text>
+    <text x="300" y="180" font-size="12" font-family="sans-serif" fill="#8a94a6">tout droit</text>
+    <text x="60" y="180" font-size="12" font-family="sans-serif" fill="#1a3060">la tortue arrive par ici</text>
+  </svg>
+
+  <p>La même règle explique le carré&nbsp;: angle de 90 à l'intérieur, virage de 90,
+  total 180. Retenez surtout la première idée, celle du tour complet. Elle est plus simple,
+  et elle vaut pour toutes les figures sans creux qu'on parcourt une seule fois.</p>
+
+  <p>Deux ordres de confort, pour finir&nbsp;: <code>CT</code> cache la tortue et
+  <code>MT</code> la montre. Cachée, elle continue d'obéir et de dessiner&nbsp;; on voit
+  seulement mieux le dessin.</p>
+
+  <h3>Le programme complet</h3>
+
+  <p>Le panneau «&nbsp;danger&nbsp;», pointe en haut. Pour que la base soit horizontale,
+  la tortue commence par se tourner vers la droite. Elle fait ensuite le tour du triangle
+  en tournant à gauche, ce qui place la pointe en haut.</p>
+
+  <pre><code><span class="kw">VE</span>
+<span class="kw">TD</span> <span class="num">90</span>
+<span class="kw">AV</span> <span class="num">150</span> <span class="kw">TG</span> <span class="num">120</span> <span class="kw">AV</span> <span class="num">150</span> <span class="kw">TG</span> <span class="num">120</span> <span class="kw">AV</span> <span class="num">150</span> <span class="kw">TG</span> <span class="num">120</span>
+<span class="kw">TG</span> <span class="num">90</span>
+<span class="kw">CT</span></code></pre>
+
+  <h3>Pas à pas</h3>
+
+  <table class="pas">
+    <tr><th>Après</th><th>Position</th><th>Cap</th></tr>
+    <tr><td>VE</td><td>0 0</td><td>0</td></tr>
+    <tr><td>TD 90</td><td>0 0</td><td>90</td></tr>
+    <tr><td>AV 150 TG 120</td><td>150 0</td><td>330</td></tr>
+    <tr><td>AV 150 TG 120</td><td>75 129.9 (c'est-à-dire 129,9 pas)</td><td>210</td></tr>
+    <tr><td>AV 150 TG 120</td><td>0 0</td><td>90</td></tr>
+    <tr><td>TG 90</td><td>0 0</td><td>0</td></tr>
+  </table>
+
+  <p>Une curiosité dans ce tableau&nbsp;: depuis le cap 90, un virage à gauche de 120 mène
+  au cap 330. Les caps restent toujours entre 0 et 360, comme sur une boussole&nbsp;:
+  tourner de 30 à gauche ou de 330 à droite, c'est arriver dans la même direction.</p>
+
+  <p>Le dernier <code>TG 90</code> n'est pas indispensable au dessin. Il rend à la tortue
+  son cap de départ, et la figure suivante n'aura pas de surprise.</p>
+
+  <h3>Résultat attendu</h3>
+
+  <div class="tuto-galerie"><figure class="tuto-fig"><img src="../images/tuto/t1-12-vrai.png" alt="un triangle dont un côté est vertical" width="240" height="262"><figcaption>Avec TD 120, le triangle se ferme.</figcaption></figure><figure class="tuto-fig"><img src="../images/tuto/t1-12-panneau.png" alt="un triangle pointe en haut" width="248" height="224"><figcaption>Le panneau, base horizontale, tortue cachée.</figcaption></figure></div>
+
+  <h3>Erreurs fréquentes</h3>
+
+  <ul>
+    <li><strong>Tourner de l'angle de la figure.</strong> C'est l'erreur du début de ce
+        chapitre. Le virage, c'est 180 moins l'angle de la figure.</li>
+    <li><strong>Oublier le dernier virage.</strong> La figure se ferme quand même, mais la
+        tortue ne regarde plus dans la direction de départ. Après un carré sans son
+        quatrième <code>TD 90</code>, elle regarde vers la gauche, et la figure suivante
+        part de travers.</li>
+    <li><strong>Mélanger TD et TG dans une même figure.</strong> Les virages ne
+        s'additionnent plus pour faire un tour&nbsp;: <code>AV 100 TD 90 AV 100 TG 90</code>
+        dessine une marche d'escalier, pas un coin de carré.</li>
+    <li><strong>Croire que CT arrête le dessin.</strong> <code>CT</code> cache la tortue,
+        pas son crayon. Pour se déplacer sans tracer, il faudra lever le crayon
+        (chapitre 4).</li>
+  </ul>
+
+  <h3>Exercices</h3>
+
+  <p><span class="exo">1. Le rectangle.</span> <em>(application)</em> Dessinez un rectangle de 200 pas de large
+  et 100 pas de haut.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">VE</span>
+<span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">200</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">200</span> <span class="kw">TD</span> <span class="num">90</span></code></pre>
+  <p>Les virages restent des quarts de tour&nbsp;: seule la longueur des côtés change. Quatre
+  virages de 90, toujours 360 au total.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/t1-12-ex1.png" alt="un rectangle" width="316" height="202"><figcaption>Le rectangle de 200 sur 100.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">2. Le losange.</span> <em>(approfondissement)</em> Un losange a quatre côtés égaux. Dessinez un
+  losange de côté 100 dont deux angles mesurent 60 degrés et les deux autres 120. Indice&nbsp;:
+  les virages ne sont pas tous égaux, mais leur somme vaut toujours 360.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">VE</span>
+<span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">60</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">120</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">60</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">120</span></code></pre>
+  <p>À un coin de 120, la tortue tourne de 60&nbsp;; à un coin de 60, elle tourne de 120.
+  Les virages alternent&nbsp;: 60 + 120 + 60 + 120 = 360. La figure se ferme.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/t1-12-ex2.png" alt="un losange" width="240" height="262"><figcaption>Le losange, penché vers la droite.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">3. La maison.</span> <em>(défi)</em> Dessinez une maison&nbsp;: un carré de
+  100 surmonté d'un toit en triangle de côté 100. À la fin, la tortue doit être revenue à
+  son point de départ, tournée vers le haut.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">VE</span>
+<span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">90</span>
+<span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">30</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">120</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">120</span> <span class="kw">AV</span> <span class="num">100</span>
+<span class="kw">TD</span> <span class="num">90</span> <span class="kw">RE</span> <span class="num">100</span></code></pre>
+  <p>La première ligne dessine le carré, coin en bas à gauche. Ensuite, <code>AV 100</code>
+  remonte le mur de gauche, sur un trait déjà tracé&nbsp;: repasser sur un trait ne se
+  voit pas. Au coin du mur et du toit, la tortue tourne de 30&nbsp;: le côté du toit doit
+  faire 60 degrés avec l'horizontale, donc 30 avec la verticale. Deux virages de 120 font
+  le tour du toit, puis <code>AV 100</code> repasse sur le plafond. La tortue est alors en
+  haut à gauche, tournée vers la gauche (cap 270)&nbsp;: <code>TD 90</code> la tourne vers
+  le haut et <code>RE 100</code> la fait redescendre au départ.</p>
+  <p>Vérification du cap&nbsp;: après le carré, les virages valent
+  30 + 120 + 120 + 90 = 360, un tour complet. La tortue regarde donc de nouveau vers le
+  haut.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/t1-12-ex3.png" alt="une maison simple" width="240" height="306"><figcaption>La maison. La tortue est revenue au coin de départ.</figcaption></figure>
+  </details>
+
+  <h3>Et ensuite&nbsp;?</h3>
+
+  <p>Le carré se tape en quatre lignes identiques. Un panneau «&nbsp;stop&nbsp;» à huit
+  côtés en demanderait huit, et un cercle des dizaines. Il est temps d'apprendre à faire
+  répéter la tortue.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-I-3">3. La paresse intelligente&nbsp;: REPETE</h2>
+
+  <h3>Objectif</h3>
+
+  <p>Faire répéter un bloc d'ordres avec <code>REPETE</code>, construire n'importe quel
+  polygone régulier grâce à la règle du tour complet, laisser GoLogo calculer l'angle,
+  et dessiner des cercles et des étoiles.</p>
+
+  <h3>Situation</h3>
+
+  <p>Le panneau «&nbsp;stop&nbsp;» a huit côtés. Le dessiner à la main, c'est taper huit
+  fois <code>AV 80 TD 45</code>&nbsp;: seize ordres, et une seule faute de frappe suffit à
+  tout gâcher. Les programmeurs ont une qualité précieuse, la paresse&nbsp;: ils refusent
+  d'écrire deux fois la même chose. Ils demandent à la machine de répéter.</p>
+
+  <h3>L'idée</h3>
+
+  <p><code>REPETE</code> attend deux choses&nbsp;: un nombre de fois, et un bloc d'ordres
+  entouré de crochets. Le carré du chapitre 2 devient&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">VE</span>
+<span class="invite">?</span> <span class="kw">REPETE</span> <span class="num">4</span> [ <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">90</span> ]</code></pre>
+
+  <p>Les crochets délimitent ce qui est répété. Tout ce qui est à l'intérieur est exécuté
+  quatre fois, dans l'ordre.</p>
+
+  <p>Le chapitre 2 a donné la règle du tour complet. Un <strong>polygone régulier</strong>
+  est une figure sans creux dont tous les côtés sont égaux, et tous les virages aussi. Il
+  suffit donc de partager les 360 degrés en virages égaux&nbsp;: pour 8 côtés, 8 virages
+  de 360 divisé par 8. On note souvent <em>n</em> le nombre de côtés&nbsp;; chaque virage
+  vaut alors 360 divisé par <em>n</em>.</p>
+
+  <p>GoLogo sait diviser&nbsp;: on peut écrire la division directement dans l'ordre, avec la
+  barre <code>/</code>. Dans <code>TD 360 / 8</code>, GoLogo calcule 45 avant de tourner.
+  Écrire <code>TD 360 / 8</code> plutôt que <code>TD 45</code> ne change rien pour la
+  tortue, mais beaucoup pour le lecteur&nbsp;: on voit d'où vient l'angle.</p>
+
+  <h3>Exemple minimal</h3>
+
+  <pre><code><span class="kw">VE</span>
+<span class="kw">REPETE</span> <span class="num">8</span> [ <span class="kw">AV</span> <span class="num">80</span> <span class="kw">TD</span> <span class="num">360</span> / <span class="num">8</span> ]
+<span class="kw">CT</span></code></pre>
+
+  <figure class="tuto-fig"><img src="../images/tuto/t1-13-stop.png" alt="un octogone" width="300" height="300"><figcaption>L'octogone du panneau stop&nbsp;: une ligne au lieu de seize ordres.</figcaption></figure>
+
+  <h3>Le programme complet</h3>
+
+  <p>Une famille de polygones, tous partis du même point avec le même premier côté.</p>
+
+  <pre><code><span class="kw">VE</span>
+<span class="kw">REPETE</span> <span class="num">3</span> [ <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">360</span> / <span class="num">3</span> ]
+<span class="kw">REPETE</span> <span class="num">4</span> [ <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">360</span> / <span class="num">4</span> ]
+<span class="kw">REPETE</span> <span class="num">5</span> [ <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">360</span> / <span class="num">5</span> ]
+<span class="kw">REPETE</span> <span class="num">6</span> [ <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">360</span> / <span class="num">6</span> ]
+<span class="kw">REPETE</span> <span class="num">8</span> [ <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">360</span> / <span class="num">8</span> ]
+<span class="kw">REPETE</span> <span class="num">12</span> [ <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">360</span> / <span class="num">12</span> ]
+<span class="kw">CT</span></code></pre>
+
+  <h3>Pas à pas</h3>
+
+  <table class="pas">
+    <tr><th>Côtés</th><th>Virage (360 / n)</th><th>Total des virages</th></tr>
+    <tr><td>3</td><td>120</td><td>3 × 120 = 360</td></tr>
+    <tr><td>4</td><td>90</td><td>4 × 90 = 360</td></tr>
+    <tr><td>5</td><td>72</td><td>5 × 72 = 360</td></tr>
+    <tr><td>6</td><td>60</td><td>6 × 60 = 360</td></tr>
+    <tr><td>8</td><td>45</td><td>8 × 45 = 360</td></tr>
+    <tr><td>12</td><td>30</td><td>12 × 30 = 360</td></tr>
+  </table>
+
+  <p>Chaque polygone ramène la tortue à son point de départ, tournée vers le haut. C'est
+  pour cela que le suivant peut partir du même endroit sans rien ajouter. Plus il y a de
+  côtés, plus les virages sont petits et plus la figure s'arrondit.</p>
+
+  <h3>Résultat attendu</h3>
+
+  <figure class="tuto-fig"><img src="../images/tuto/t1-13-polygones.png" alt="six polygones emboîtés partageant un côté" width="516" height="516"><figcaption>Du triangle au dodécagone. Tous partagent le côté vertical de gauche.</figcaption></figure>
+
+  <h3>Cercles et étoiles</h3>
+
+  <p>Poussons la règle&nbsp;: 36 côtés de 20 pas, virages de 10 degrés.</p>
+
+  <pre><code><span class="kw">VE</span>
+<span class="kw">REPETE</span> <span class="num">36</span> [ <span class="kw">AV</span> <span class="num">20</span> <span class="kw">TD</span> <span class="num">10</span> ]
+<span class="kw">CT</span></code></pre>
+
+  <p>À l'œil, c'est un cercle&nbsp;: les 36 petits côtés sont trop courts pour qu'on les
+  remarque. Le tour mesure 36 × 20 = 720 pas.</p>
+
+  <p>Et l'étoile à cinq branches&nbsp;? Ses pointes, qu'on appelle des
+  <em>sommets</em>, sont placées comme celles d'un pentagone. Pour la dessiner d'un seul
+  trait, la tortue saute une pointe sur deux&nbsp;: de la pointe numérotée 1, elle rejoint
+  la pointe numérotée 2 en sautant celle qui est entre les deux, puis la 3, et ainsi de
+  suite. Les numéros de la figure indiquent l'ordre du parcours. Ce chemin la fait tourner deux fois sur
+  elle-même avant de revenir au départ&nbsp;: 5 virages pour 720 degrés, soit
+  720 / 5 = 144.</p>
+
+  <figure class="tuto-fig"><img src="../images/tuto/t1-13-sommets.png" alt="une étoile dont les sommets sont numérotés dans l&#x27;ordre de passage" width="406" height="434"><figcaption>L'ordre de passage de la tortue&nbsp;: elle saute toujours un sommet.</figcaption></figure>
+
+  <pre><code><span class="kw">VE</span>
+<span class="kw">REPETE</span> <span class="num">5</span> [ <span class="kw">AV</span> <span class="num">200</span> <span class="kw">TD</span> <span class="num">144</span> ]
+<span class="kw">CT</span></code></pre>
+
+  <div class="tuto-galerie"><figure class="tuto-fig"><img src="../images/tuto/t1-13-cercle.png" alt="un polygone de 36 côtés" width="342" height="344"><figcaption>36 côtés&nbsp;: un cercle à l'œil nu.</figcaption></figure><figure class="tuto-fig"><img src="../images/tuto/t1-13-etoile.png" alt="une étoile à cinq branches" width="294" height="308"><figcaption>L'étoile&nbsp;: deux tours complets en cinq virages.</figcaption></figure></div>
+
+  <h3>Erreurs fréquentes</h3>
+
+  <p>Voici trois essais ratés. Dans le troisième, on demande deux répétitions et demie&nbsp;:
+  GoLogo écrit les nombres à virgule avec un point, à l'anglaise, donc deux et demi
+  s'écrit <code>2.5</code>.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">REPETE</span> <span class="num">4</span> [ <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">90</span>
+<span class="sortie">] manquant</span>
+<span class="invite">?</span> <span class="kw">REPETE</span> <span class="num">4</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">90</span>
+<span class="sortie">PAS ASSEZ DE DONNEES POUR REPETE</span>
+<span class="invite">?</span> <span class="kw">REPETE</span> <span class="num">2.5</span> [ <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">90</span> ]
+<span class="sortie">REPETE N&#x27;AIME PAS 2.5</span></code></pre>
+
+  <ul>
+    <li><strong>] manquant</strong>&nbsp;: un crochet ouvert n'a pas été fermé. Comptez-les.</li>
+    <li><strong>PAS ASSEZ DE DONNEES POUR REPETE</strong>&nbsp;: REPETE attend un bloc entre
+        crochets après le nombre. Ici, il n'en trouve pas&nbsp;: <code>AV 100</code> est un
+        ordre, pas un bloc.</li>
+    <li><strong>N'AIME PAS</strong>&nbsp;: la donnée n'est pas du bon genre. On ne répète
+        pas deux fois et demie.</li>
+    <li><strong>Un mauvais total.</strong> <code>REPETE 6 [ AV 100 TD 50 ]</code> ne se ferme
+        pas&nbsp;: les virages ne font que 300. Quand une figure reste ouverte, faites
+        le compte des virages.</li>
+  </ul>
+
+  <figure class="tuto-fig"><img src="../images/tuto/t1-13-pasferme.png" alt="un polygone ouvert" width="338" height="362"><figcaption>Six virages de 50&nbsp;: il manque 60 degrés pour faire le tour.</figcaption></figure>
+
+  <div class="note">
+    <strong>Une curiosité.</strong> 360 / 7 ne tombe pas juste&nbsp;: 51,428571… GoLogo
+    arrondit au dixième l'angle donné à <code>TD</code>, et tourne donc de 51,4. Après sept
+    virages, la tortue a tourné de 359,8 au lieu de 360. Avec des côtés de 100 pas,
+    l'heptagone se referme quand même à l'œil&nbsp;: l'écart est de moins d'un demi-pas,
+    invisible à l'écran.
+  </div>
+
+  <h3>Exercices</h3>
+
+  <p><span class="exo">1. L'hexagone.</span> <em>(application)</em> Dessinez un hexagone régulier (six côtés) de
+  côté 100.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">VE</span>
+<span class="kw">REPETE</span> <span class="num">6</span> [ <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">60</span> ]
+<span class="kw">CT</span></code></pre>
+  <p>Six virages de 360 / 6 = 60. Attention au piège&nbsp;: l'angle intérieur de
+  l'hexagone vaut 120, et c'est le virage qui vaut 60. Leur somme fait bien 180.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/t1-13-ex1.png" alt="un hexagone" width="276" height="308"><figcaption>L'hexagone, comme une alvéole de ruche.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">2. L'étoile à sept branches.</span> <em>(approfondissement)</em> Dessinez une étoile à sept
+  branches d'un seul trait, en sautant deux sommets à chaque fois.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+  <p>En sautant deux sommets, la tortue fait trois fois le tour avant de revenir&nbsp;:
+  3 × 360 = 1080 degrés en sept virages.</p>
+<pre><code><span class="kw">VE</span>
+<span class="kw">REPETE</span> <span class="num">7</span> [ <span class="kw">AV</span> <span class="num">200</span> <span class="kw">TD</span> <span class="num">1080</span> / <span class="num">7</span> ]
+<span class="kw">CT</span></code></pre>
+  <p>Avec <code>TD 720 / 7</code>, en ne sautant qu'un sommet, on obtient une autre étoile
+  à sept branches, plus large.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/t1-13-ex2.png" alt="une étoile à sept branches" width="302" height="308"><figcaption>L'étoile à sept branches.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">3. L'étoile à huit branches.</span> <em>(défi)</em> Essayez d'abord
+  <code>REPETE 8 [ AV 200 TD 90 ]</code>, en sautant un sommet. Qu'obtenez-vous, et
+  pourquoi&nbsp;? Trouvez ensuite l'angle qui donne une vraie étoile à huit branches d'un
+  seul trait. Indice&nbsp;: dans l'exercice 2, sauter deux sommets demandait trois tours
+  complets.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+  <p>Avec <code>TD 90</code>, la tortue parcourt deux fois le même carré. Sauter
+  un sommet sur deux parmi huit, c'est ne jamais toucher les sommets impairs&nbsp;: on
+  revient au départ après quatre côtés. Il faut sauter deux sommets&nbsp;: trois tours,
+  1080 degrés, et 1080 / 8 = 135.</p>
+<pre><code><span class="kw">VE</span>
+<span class="kw">REPETE</span> <span class="num">8</span> [ <span class="kw">AV</span> <span class="num">200</span> <span class="kw">TD</span> <span class="num">1080</span> / <span class="num">8</span> ]
+<span class="kw">CT</span></code></pre>
+  <div class="tuto-galerie"><figure class="tuto-fig"><img src="../images/tuto/t1-13-ex3faux.png" alt="un carré" width="308" height="308"><figcaption>TD 90&nbsp;: un carré parcouru deux fois.</figcaption></figure><figure class="tuto-fig"><img src="../images/tuto/t1-13-ex3.png" alt="une étoile à huit branches" width="308" height="308"><figcaption>TD 1080 / 8&nbsp;: l'étoile.</figcaption></figure></div>
+  <div class="note"><strong>Pour aller plus loin.</strong> L'étoile d'un seul trait existe
+  quand le nombre de branches et le nombre de tours n'ont aucun diviseur commun autre
+  que 1. Huit et deux en ont un, deux. Huit et trois n'en ont pas. On retrouvera cette
+  idée de diviseur commun dans la partie II.</div>
+  </details>
+
+  <h3>Et ensuite&nbsp;?</h3>
+
+  <p>Une remarque qui paraît anodine. <code>REPETE 36 [ AV 20 TD 10 ]</code> tient en une
+  ligne, mais la tortue exécute 72 ordres. Ce qu'on écrit et ce que la machine fait ne se
+  mesurent pas de la même façon. Compter ce qu'un programme fait vraiment sera, bien plus
+  tard, la première étape pour mesurer le coût d'un algorithme.</p>
+
+  <p>En attendant, nos figures sont toutes cyan, toutes reliées d'un seul trait. Le chapitre
+  suivant donne à la tortue des couleurs, et le droit de lever son crayon.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-I-4">4. Le crayon, les couleurs et le remplissage</h2>
+
+  <h3>Objectif</h3>
+
+  <p>Se déplacer sans dessiner, changer la couleur et l'épaisseur du trait, changer le
+  fond, revenir au centre, et colorier une forme fermée.</p>
+
+  <h3>Situation</h3>
+
+  <p>Sur un cahier de coloriage, on trouve une maison&nbsp;: des murs, un toit, une porte.
+  Chaque zone attend sa couleur. Jusqu'ici, la tortue ne savait faire que des traits cyan,
+  tous reliés entre eux. Il lui manque trois choses&nbsp;: pouvoir se déplacer sans laisser
+  de trace, changer de couleur, et remplir une surface.</p>
+
+  <h3>L'idée</h3>
+
+  <p>Le crayon est un ensemble de réglages que la tortue garde avec elle&nbsp;: baissé ou
+  levé, sa couleur, son épaisseur. Un réglage reste en place tant qu'on ne le change pas,
+  comme pour un vrai crayon.</p>
+
+  <ul>
+    <li><code>LC</code> lève le crayon&nbsp;: la tortue se déplace sans tracer.
+        <code>BC</code> le baisse.</li>
+    <li><code>FCC n</code> fixe la couleur du crayon, <code>FCFG n</code> celle du fond.
+        Les couleurs sont numérotées de 0 à 15 (voir le nuancier ci-dessous).</li>
+    <li><code>FIXETAILLECRAYON n</code> règle l'épaisseur du trait, 2 par défaut.</li>
+    <li><code>ORIGINE</code> ramène la tortue au centre, tournée vers le haut. Si le crayon
+        est baissé, elle trace le chemin du retour.</li>
+    <li><code>REMPLIS</code> colorie la zone fermée où se trouve la tortue, comme le pot de
+        peinture d'un logiciel de dessin. La couleur est celle choisie avec
+        <code>FCR n</code>&nbsp;; si on ne l'a jamais choisie, c'est celle du crayon.</li>
+  </ul>
+
+  <div class="palette">
+    <div class="palette-cell" style="background:#000">0 noir</div>
+    <div class="palette-cell" style="background:#dc0000">1 rouge</div>
+    <div class="palette-cell" style="background:#00c800">2 vert</div>
+    <div class="palette-cell" style="background:#e6e600;color:#333;text-shadow:none">3 jaune</div>
+    <div class="palette-cell" style="background:#283ce6">4 bleu</div>
+    <div class="palette-cell" style="background:#dc00dc">5 magenta</div>
+    <div class="palette-cell" style="background:#00e6e6;color:#333;text-shadow:none">6 cyan</div>
+    <div class="palette-cell" style="background:#fff;color:#333;text-shadow:none;border:1px solid #ccc">7 blanc</div>
+    <div class="palette-cell" style="background:#808080">8 gris</div>
+    <div class="palette-cell" style="background:#ff7878">9 rouge pâle</div>
+    <div class="palette-cell" style="background:#8cff8c;color:#333;text-shadow:none">10 vert pâle</div>
+    <div class="palette-cell" style="background:#ffffa0;color:#333;text-shadow:none">11 jaune pâle</div>
+    <div class="palette-cell" style="background:#96aaff">12 bleu pâle</div>
+    <div class="palette-cell" style="background:#ff96ff">13 magenta pâle</div>
+    <div class="palette-cell" style="background:#aaffff;color:#333;text-shadow:none">14 cyan pâle</div>
+    <div class="palette-cell" style="background:#ffa500">15 orange</div>
+  </div>
+
+  <p>Au démarrage et après <code>VE</code>, le crayon est baissé, cyan (6), d'épaisseur 2,
+  et le fond est bleu (4).</p>
+
+  <p>Pour remplir une forme dont la tortue vient de parcourir le contour, il y a donc trois
+  temps&nbsp;: lever le crayon, entrer à l'intérieur, puis remplir.</p>
+
+  <h3>Exemple minimal</h3>
+
+  <pre><code><span class="kw">VE</span>
+<span class="kw">FCC</span> <span class="num">1</span> <span class="kw">AV</span> <span class="num">100</span>
+<span class="kw">LC</span> <span class="kw">AV</span> <span class="num">50</span> <span class="kw">BC</span> <span class="kw">AV</span> <span class="num">50</span></code></pre>
+
+  <p>Puis un carré rempli de rouge&nbsp;: la tortue trace le carré, entre en biais crayon
+  levé, et remplit.</p>
+
+  <pre><code><span class="kw">VE</span>
+<span class="kw">REPETE</span> <span class="num">4</span> [ <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">90</span> ]
+<span class="kw">LC</span> <span class="kw">TD</span> <span class="num">45</span> <span class="kw">AV</span> <span class="num">20</span>
+<span class="kw">FCR</span> <span class="num">1</span> <span class="kw">REMPLIS</span></code></pre>
+
+  <div class="tuto-galerie"><figure class="tuto-fig"><img src="../images/tuto/t1-14-min.png" alt="un trait rouge interrompu" width="242" height="330"><figcaption>Un trait rouge, un vide, un trait rouge&nbsp;: le crayon levé n'a rien laissé.</figcaption></figure><figure class="tuto-fig"><img src="../images/tuto/t1-14-carrerempli.png" alt="un carré rempli de rouge" width="240" height="188"><figcaption>Le carré rempli. La tortue est à l'intérieur.</figcaption></figure></div>
+
+  <h3>Le programme complet</h3>
+
+  <p>La maison coloriée, sur fond de ciel.</p>
+
+  <pre><code><span class="kw">VE</span>
+<span class="kw">FCFG</span> <span class="num">12</span>
+<span class="kw">FIXETAILLECRAYON</span> <span class="num">3</span>
+<span class="kw">FCC</span> <span class="num">0</span>
+<span class="kw">REPETE</span> <span class="num">4</span> [ <span class="kw">AV</span> <span class="num">160</span> <span class="kw">TD</span> <span class="num">90</span> ]
+<span class="kw">AV</span> <span class="num">160</span> <span class="kw">TD</span> <span class="num">30</span>
+<span class="kw">REPETE</span> <span class="num">3</span> [ <span class="kw">AV</span> <span class="num">160</span> <span class="kw">TD</span> <span class="num">120</span> ]
+<span class="kw">LC</span> <span class="kw">ORIGINE</span>
+<span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">60</span> <span class="kw">TG</span> <span class="num">90</span>
+<span class="kw">BC</span> <span class="kw">REPETE</span> <span class="num">2</span> [ <span class="kw">AV</span> <span class="num">70</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">40</span> <span class="kw">TD</span> <span class="num">90</span> ]
+<span class="kw">LC</span> <span class="kw">ORIGINE</span>
+<span class="kw">TD</span> <span class="num">45</span> <span class="kw">AV</span> <span class="num">30</span> <span class="kw">FCR</span> <span class="num">11</span> <span class="kw">REMPLIS</span>
+<span class="kw">LC</span> <span class="kw">ORIGINE</span>
+<span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">80</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">30</span> <span class="kw">FCR</span> <span class="num">15</span> <span class="kw">REMPLIS</span>
+<span class="kw">LC</span> <span class="kw">ORIGINE</span>
+<span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">80</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">200</span> <span class="kw">FCR</span> <span class="num">1</span> <span class="kw">REMPLIS</span>
+<span class="kw">LC</span> <span class="kw">ORIGINE</span> <span class="kw">CT</span></code></pre>
+
+  <h3>Pas à pas</h3>
+
+  <table class="pas">
+    <tr><th>Lignes</th><th>Ce qui se passe</th></tr>
+    <tr><td>FCFG 12</td><td>fond bleu pâle, pour le ciel</td></tr>
+    <tr><td>FIXETAILLECRAYON 3, FCC 0</td><td>crayon noir et épais&nbsp;; il le reste jusqu'à la fin</td></tr>
+    <tr><td>REPETE 4 [ … ]</td><td>les murs, un carré de 160 dont le coin bas gauche est au centre</td></tr>
+    <tr><td>AV 160 TD 30, REPETE 3 [ … ]</td><td>le toit, un triangle posé sur le mur</td></tr>
+    <tr><td>LC ORIGINE</td><td>retour au coin, crayon levé, donc sans trait</td></tr>
+    <tr><td>TD 90 AV 60 TG 90</td><td>au pied de la future porte, en 60 0</td></tr>
+    <tr><td>BC REPETE 2 [ … ]</td><td>la porte, 40 de large et 70 de haut</td></tr>
+    <tr><td>TD 45 AV 30</td><td>en 21.2 21.2, dans le mur, à gauche de la porte&nbsp;: jaune pâle</td></tr>
+    <tr><td>TD 90 AV 80 TG 90 AV 30</td><td>en 80 30, dans la porte&nbsp;: orange</td></tr>
+    <tr><td>TD 90 AV 80 TG 90 AV 200</td><td>en 80 200, sous la pointe du toit&nbsp;: rouge</td></tr>
+  </table>
+
+  <p>Remarquez le rôle de <code>LC ORIGINE</code>. Chaque remplissage commence par revenir
+  au coin de la maison&nbsp;: c'est un point de repère sûr, d'où il est facile de calculer
+  le chemin vers la zone suivante. Le crayon reste levé pendant tous ces déplacements, sinon
+  les trajets laisseraient des traits.</p>
+
+  <h3>Résultat attendu</h3>
+
+  <figure class="tuto-fig"><img src="../images/tuto/t1-14-maison.png" alt="une maison coloriée" width="264" height="430"><figcaption>La maison&nbsp;: murs jaune pâle, porte orange, toit rouge, sur un ciel bleu pâle.</figcaption></figure>
+
+  <h3>Erreurs fréquentes</h3>
+
+  <ul>
+    <li><strong>Remplir en dehors de toute forme.</strong> La zone «&nbsp;fermée&nbsp;» qui
+        contient la tortue est alors tout le reste du champ&nbsp;: la peinture envahit
+        l'écran. <code>VE</code> efface tout. Pour changer la couleur du fond, c'est
+        <code>FCFG</code> qu'il faut.</li>
+    <li><strong>Remplir en étant posée sur un trait.</strong> Juste après avoir tracé un
+        carré, la tortue est sur un coin, donc sur le trait. <code>REMPLIS</code> recolore
+        alors le trait lui-même. Il faut d'abord entrer dans la zone.</li>
+    <li><strong>Une forme mal fermée.</strong> Si un côté ne rejoint pas le précédent, la
+        couleur s'échappe par l'ouverture et se répand dehors.</li>
+    <li><strong>ORIGINE crayon baissé.</strong> La tortue trace un trait jusqu'au centre.
+        Levez le crayon avant.</li>
+    <li><strong>Un crayon invisible.</strong> <code>FCC 4</code> sur le fond bleu de départ
+        dessine bleu sur bleu. Le programme marche, mais on ne voit rien.</li>
+    <li><strong>Oublier BC.</strong> Après un <code>LC</code>, les déplacements ne laissent
+        plus de trait jusqu'au prochain <code>BC</code>.</li>
+  </ul>
+
+  <figure class="tuto-fig"><img src="../images/tuto/t1-14-deborde.png" alt="tout l&#x27;écran est rouge sauf l&#x27;intérieur d&#x27;un carré" width="960" height="600"><figcaption>REMPLIS avec la tortue en dehors du carré&nbsp;: c'est l'extérieur qui a été rempli.</figcaption></figure>
+
+  <h3>Exercices</h3>
+
+  <p><span class="exo">1. Les pointillés.</span> <em>(application)</em> Dessinez une ligne horizontale de six
+  tirets de 20 pas, séparés par des espaces de 20 pas.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">VE</span>
+<span class="kw">TD</span> <span class="num">90</span>
+<span class="kw">REPETE</span> <span class="num">6</span> [ <span class="kw">BC</span> <span class="kw">AV</span> <span class="num">20</span> <span class="kw">LC</span> <span class="kw">AV</span> <span class="num">20</span> ]</code></pre>
+  <p>Chaque tour de <code>REPETE</code> baisse le crayon, trace un tiret, lève le crayon
+  et saute un espace. Le crayon reste levé à la fin&nbsp;: pensez à <code>BC</code> avant
+  de dessiner autre chose.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/t1-14-ex1.png" alt="six tirets" width="380" height="162"><figcaption>Six tirets.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">2. Trois carreaux.</span> <em>(approfondissement)</em> Sur un fond noir, dessinez trois carrés de
+  80 pas, côte à côte et espacés de 20, remplis de vert, de jaune et de rouge.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">VE</span>
+<span class="kw">FCFG</span> <span class="num">0</span>
+<span class="kw">REPETE</span> <span class="num">4</span> [ <span class="kw">AV</span> <span class="num">80</span> <span class="kw">TD</span> <span class="num">90</span> ] <span class="kw">LC</span> <span class="kw">TD</span> <span class="num">45</span> <span class="kw">AV</span> <span class="num">20</span> <span class="kw">FCR</span> <span class="num">2</span> <span class="kw">REMPLIS</span> <span class="kw">RE</span> <span class="num">20</span> <span class="kw">TG</span> <span class="num">45</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">BC</span>
+<span class="kw">REPETE</span> <span class="num">4</span> [ <span class="kw">AV</span> <span class="num">80</span> <span class="kw">TD</span> <span class="num">90</span> ] <span class="kw">LC</span> <span class="kw">TD</span> <span class="num">45</span> <span class="kw">AV</span> <span class="num">20</span> <span class="kw">FCR</span> <span class="num">3</span> <span class="kw">REMPLIS</span> <span class="kw">RE</span> <span class="num">20</span> <span class="kw">TG</span> <span class="num">45</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">BC</span>
+<span class="kw">REPETE</span> <span class="num">4</span> [ <span class="kw">AV</span> <span class="num">80</span> <span class="kw">TD</span> <span class="num">90</span> ] <span class="kw">LC</span> <span class="kw">TD</span> <span class="num">45</span> <span class="kw">AV</span> <span class="num">20</span> <span class="kw">FCR</span> <span class="num">1</span> <span class="kw">REMPLIS</span> <span class="kw">RE</span> <span class="num">20</span> <span class="kw">TG</span> <span class="num">45</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">BC</span>
+<span class="kw">CT</span></code></pre>
+  <p>Chaque ligne fait la même chose&nbsp;: tracer le carré, entrer en biais avec
+  <code>TD 45 AV 20</code>, remplir, puis ressortir exactement comme on est entré
+  (<code>RE 20 TG 45</code>). La tortue est de nouveau au coin, tournée vers le haut, et
+  peut se décaler de 100 vers la droite pour le carré suivant. Seule la couleur change
+  d'une ligne à l'autre.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/t1-14-ex2.png" alt="trois carrés colorés" width="404" height="164"><figcaption>Les trois carreaux.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">3. Un drapeau sans coutures.</span> <em>(défi)</em> Sur un fond gris,
+  dessinez un drapeau de trois bandes verticales (bleu, blanc, rouge), chacune de 80 sur
+  160, sans aucun trait visible entre les bandes.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+  <p>L'astuce consiste à tracer le contour de chaque bande dans sa propre couleur&nbsp;:
+  le trait se fond alors dans le remplissage.</p>
+<pre><code><span class="kw">VE</span>
+<span class="kw">FCFG</span> <span class="num">8</span>
+<span class="kw">FCC</span> <span class="num">4</span> <span class="kw">FCR</span> <span class="num">4</span> <span class="kw">REPETE</span> <span class="num">2</span> [ <span class="kw">AV</span> <span class="num">160</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">80</span> <span class="kw">TD</span> <span class="num">90</span> ] <span class="kw">LC</span> <span class="kw">TD</span> <span class="num">45</span> <span class="kw">AV</span> <span class="num">20</span> <span class="kw">REMPLIS</span> <span class="kw">RE</span> <span class="num">20</span> <span class="kw">TG</span> <span class="num">45</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">80</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">BC</span>
+<span class="kw">FCC</span> <span class="num">7</span> <span class="kw">FCR</span> <span class="num">7</span> <span class="kw">REPETE</span> <span class="num">2</span> [ <span class="kw">AV</span> <span class="num">160</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">80</span> <span class="kw">TD</span> <span class="num">90</span> ] <span class="kw">LC</span> <span class="kw">TD</span> <span class="num">45</span> <span class="kw">AV</span> <span class="num">20</span> <span class="kw">REMPLIS</span> <span class="kw">RE</span> <span class="num">20</span> <span class="kw">TG</span> <span class="num">45</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">80</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">BC</span>
+<span class="kw">FCC</span> <span class="num">1</span> <span class="kw">FCR</span> <span class="num">1</span> <span class="kw">REPETE</span> <span class="num">2</span> [ <span class="kw">AV</span> <span class="num">160</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">80</span> <span class="kw">TD</span> <span class="num">90</span> ] <span class="kw">LC</span> <span class="kw">TD</span> <span class="num">45</span> <span class="kw">AV</span> <span class="num">20</span> <span class="kw">REMPLIS</span> <span class="kw">RE</span> <span class="num">20</span> <span class="kw">TG</span> <span class="num">45</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">80</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">BC</span>
+<span class="kw">CT</span></code></pre>
+  <p>Le bord droit de la bande bleue est ensuite recouvert par le bord gauche de la bande
+  blanche, tracé en blanc&nbsp;: on ne voit plus qu'une limite nette entre deux couleurs.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/t1-14-ex3.png" alt="un drapeau à trois bandes" width="356" height="260"><figcaption>Le drapeau, sans traits de séparation.</figcaption></figure>
+  </details>
+
+  <h3>Et ensuite&nbsp;?</h3>
+
+  <p>Pour atteindre chaque zone de la maison, il a fallu calculer des chemins à coups de
+  virages et de pas. Le chapitre suivant donne un moyen beaucoup plus direct&nbsp;: envoyer
+  la tortue à un point précis, désigné par ses coordonnées.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-I-5">5. Se repérer&nbsp;: coordonnées et cap</h2>
+
+  <h3>Objectif</h3>
+
+  <p>Utiliser le repère du champ graphique pour envoyer la tortue directement à un point,
+  afficher sa position et son cap avec <code>ECRIS</code>, et distinguer tourner, qui
+  dépend du cap actuel, et fixer le cap, qui n'en dépend pas.</p>
+
+  <h3>Situation</h3>
+
+  <p>Il y a deux façons de décrire un chemin. La première est celle d'une carte au
+  trésor&nbsp;: «&nbsp;depuis le vieux chêne, trente pas vers le nord, puis douze vers
+  l'est&nbsp;». Chaque indication dépend de l'endroit où l'on est. La seconde est celle
+  d'un plan de ville quadrillé&nbsp;: «&nbsp;la boulangerie est en C4&nbsp;». Celle-ci ne
+  dépend de rien. Jusqu'ici, la tortue ne connaissait que la première. Voici la
+  seconde.</p>
+
+  <h3>L'idée</h3>
+
+  <p>Le champ graphique est muni d'un <strong>repère</strong>. Le centre est le point
+  <code>0 0</code>. Le premier nombre, l'<em>abscisse</em> ou <em>x</em>, compte les pas
+  vers la droite. Le second, l'<em>ordonnée</em> ou <em>y</em>, compte les pas vers le
+  haut. Le signe moins indique le côté opposé&nbsp;: pour x, -100 veut dire 100 pas à
+  gauche du centre&nbsp;; pour y, 100 pas en dessous. Le champ va
+  de -800 à 800 en largeur et de -500 à 500 en hauteur.</p>
+
+  <figure class="tuto-fig"><img src="../images/tuto/t1-15-repere.png" alt="le champ graphique avec ses axes et deux points" width="960" height="600"><figcaption>Le repère du champ. Le point 300 200 est à 300 pas à droite du centre et 200 pas au-dessus&nbsp;; le point -500 -300 est en bas à gauche.</figcaption></figure>
+
+  <ul>
+    <li><code>FXY x y</code> envoie la tortue tout droit au point <em>x y</em>. Elle trace
+        si le crayon est baissé. Son cap ne change pas.</li>
+    <li><code>FPOS [ x y ]</code> fait la même chose avec un point écrit entre crochets.
+        On peut même donner plusieurs points à la suite&nbsp;:
+        <code>FPOS [ 0 100 100 100 ]</code> passe par <code>0 100</code> puis
+        <code>100 100</code>.</li>
+    <li><code>POS</code> donne la position de la tortue, <code>XCOR</code> et
+        <code>YCOR</code> chacun de ses deux nombres, <code>CAP</code> son cap.</li>
+    <li><code>ECRIS</code> affiche dans la zone de texte ce qu'on lui donne&nbsp;: une
+        position, un cap.</li>
+    <li><code>FCAP n</code> fixe le cap à <em>n</em>, quel qu'il soit avant. C'est la
+        différence avec <code>TD n</code>, qui ajoute <em>n</em> au cap actuel.</li>
+  </ul>
+
+  <figure class="tuto-fig"><img src="../images/tuto/t1-15-caps.png" alt="une boussole avec les caps 0, 90, 180 et 270" width="506" height="444"><figcaption>Le cap est une boussole&nbsp;: 0 vers le haut, 90 vers la droite, 180 vers le bas, 270 vers la gauche.</figcaption></figure>
+
+  <h3>Exemple minimal</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">VE</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">POS</span>
+<span class="sortie">0 0</span>
+<span class="invite">?</span> <span class="kw">FXY</span> <span class="num">300</span> <span class="num">200</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">POS</span>
+<span class="sortie">300 200</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">CAP</span>
+<span class="sortie">0</span></code></pre>
+
+  <p>Après <code>FXY</code>, la tortue regarde toujours vers le haut. Et
+  <code>ECRIS POS</code> affiche les deux nombres sans les crochets. Essayez maintenant
+  un déplacement en biais&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">VE</span>
+<span class="invite">?</span> <span class="kw">TD</span> <span class="num">30</span> <span class="kw">AV</span> <span class="num">100</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">POS</span>
+<span class="sortie">50 86.6</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">CAP</span>
+<span class="sortie">30</span></code></pre>
+
+  <p>En avançant de 100 sur un cap de 30, la tortue s'est déplacée de 50 vers la droite et
+  de 86,6 vers le haut. GoLogo écrit les nombres à virgule avec un point, à l'anglaise, et
+  affiche les positions arrondies au dixième de pas.</p>
+
+  <h3>Le programme complet</h3>
+
+  <p>Un quadrillage gris de 100 en 100, ses deux axes en blanc, et par-dessus un
+  cerf-volant jaune tracé point par point. Comme sur un plan, on peut lire chaque sommet
+  sur la grille.</p>
+
+  <pre><code><span class="kw">VE</span>
+<span class="kw">FCC</span> <span class="num">8</span> <span class="kw">FIXETAILLECRAYON</span> <span class="num">1</span>
+<span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">-400</span> <span class="num">-300</span>
+<span class="kw">REPETE</span> <span class="num">9</span> [ <span class="kw">BC</span> <span class="kw">AV</span> <span class="num">600</span> <span class="kw">LC</span> <span class="kw">RE</span> <span class="num">600</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TG</span> <span class="num">90</span> ]
+<span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">-400</span> <span class="num">-300</span> <span class="kw">TD</span> <span class="num">90</span>
+<span class="kw">REPETE</span> <span class="num">7</span> [ <span class="kw">BC</span> <span class="kw">AV</span> <span class="num">800</span> <span class="kw">LC</span> <span class="kw">RE</span> <span class="num">800</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">90</span> ]
+<span class="kw">FCC</span> <span class="num">7</span> <span class="kw">FIXETAILLECRAYON</span> <span class="num">2</span>
+<span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">-400</span> <span class="num">0</span> <span class="kw">BC</span> <span class="kw">FXY</span> <span class="num">400</span> <span class="num">0</span>
+<span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">0</span> <span class="num">-300</span> <span class="kw">BC</span> <span class="kw">FXY</span> <span class="num">0</span> <span class="num">300</span>
+<span class="kw">FCC</span> <span class="num">3</span> <span class="kw">FIXETAILLECRAYON</span> <span class="num">3</span>
+<span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">0</span> <span class="num">250</span> <span class="kw">BC</span>
+<span class="kw">FPOS</span> [ <span class="num">200</span> <span class="num">50</span>  <span class="num">0</span> <span class="num">-150</span>  <span class="num">-200</span> <span class="num">50</span>  <span class="num">0</span> <span class="num">250</span> ]
+<span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">0</span> <span class="num">-150</span> <span class="kw">BC</span>
+<span class="kw">FPOS</span> [ <span class="num">-50</span> <span class="num">-200</span>  <span class="num">0</span> <span class="num">-250</span>  <span class="num">-50</span> <span class="num">-300</span> ]
+<span class="kw">ECRIS</span> <span class="kw">POS</span>
+<span class="kw">ECRIS</span> <span class="kw">CAP</span></code></pre>
+
+  <p>Après le dessin, GoLogo répond&nbsp;:</p>
+
+<pre class="repl"><code><span class="sortie">-50 -300</span>
+<span class="sortie">90</span></code></pre>
+
+  <p>Ce sont les réponses des deux derniers ordres du programme, <code>ECRIS POS</code> et
+  <code>ECRIS CAP</code>.</p>
+
+  <h3>Pas à pas</h3>
+
+  <p>Les lignes verticales&nbsp;: la tortue part du coin <code>-400 -300</code>, tournée
+  vers le haut. À chaque tour, elle trace un trait de 600 vers le haut, redescend crayon
+  levé, puis se décale de 100 vers la droite. Neuf tours donnent neuf lignes, de
+  <code>-400</code> à <code>400</code>. Les lignes horizontales suivent le même principe
+  après un <code>TD 90</code>&nbsp;: la tortue trace vers la droite et se décale vers le
+  haut.</p>
+
+  <table class="pas">
+    <tr><th>Point</th><th>Rôle</th></tr>
+    <tr><td>0 250</td><td>pointe du haut, atteinte crayon levé</td></tr>
+    <tr><td>200 50</td><td>pointe de droite</td></tr>
+    <tr><td>0 -150</td><td>pointe du bas, d'où part la queue</td></tr>
+    <tr><td>-200 50</td><td>pointe de gauche</td></tr>
+    <tr><td>0 250</td><td>retour à la pointe du haut&nbsp;: le losange est fermé</td></tr>
+    <tr><td>-50 -200, 0 -250, -50 -300</td><td>la queue, en zigzag</td></tr>
+  </table>
+
+  <p>Et pourquoi un cap de 90 à la fin&nbsp;? Parce que <code>FXY</code> et
+  <code>FPOS</code> ne changent jamais le cap. La tortue regarde vers la droite depuis le
+  <code>TD 90</code> des lignes horizontales, et aucun ordre ne l'a fait tourner depuis.</p>
+
+  <h3>Résultat attendu</h3>
+
+  <figure class="tuto-fig"><img src="../images/tuto/t1-15-quadrillage.png" alt="un cerf-volant jaune sur un quadrillage" width="514" height="399"><figcaption>Le cerf-volant sur sa grille. Chaque case mesure 100 pas.</figcaption></figure>
+
+  <h3>Erreurs fréquentes</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">FPOS</span> <span class="num">100</span> <span class="num">50</span>
+<span class="sortie">FPOS N&#x27;AIME PAS 100</span>
+<span class="invite">?</span> <span class="kw">FXY</span> [ <span class="num">100</span> <span class="num">50</span> ]
+<span class="sortie">PAS ASSEZ DE DONNEES POUR FXY</span>
+<span class="invite">?</span> <span class="kw">FXY</span> <span class="num">900</span> <span class="num">0</span>
+<span class="sortie">LA TORTUE VA SORTIR</span></code></pre>
+
+  <ul>
+    <li><strong>Des crochets en trop ou en moins.</strong> <code>FPOS</code> veut ses
+        points entre crochets, <code>FXY</code> veut deux nombres sans crochets.</li>
+    <li><strong>Sortir du champ.</strong> 900 dépasse le bord droit, qui est à 800.</li>
+    <li><strong>Oublier LC avant FXY.</strong> Un trait parasite relie l'ancienne position
+        à la nouvelle.</li>
+    <li><strong>Inverser x et y.</strong> <code>FXY 200 300</code> et
+        <code>FXY 300 200</code> sont deux points différents. L'abscisse vient toujours en
+        premier.</li>
+    <li><strong>Croire que FXY oriente la tortue.</strong> Après <code>FXY</code>, un
+        <code>AV</code> part dans l'ancienne direction.</li>
+    <li><strong>Attendre un cap négatif.</strong> Après <code>VE TG 90</code>,
+        <code>ECRIS CAP</code> affiche 270, pas -90.</li>
+  </ul>
+
+  <h3>Exercices</h3>
+
+  <p><span class="exo">1. Trois sommets.</span> <em>(application)</em> Dessinez, avec un seul <code>FPOS</code>, le
+  triangle dont les sommets sont <code>0 0</code>, <code>300 0</code> et
+  <code>150 250</code>.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">VE</span>
+<span class="kw">FPOS</span> [ <span class="num">300</span> <span class="num">0</span>  <span class="num">150</span> <span class="num">250</span>  <span class="num">0</span> <span class="num">0</span> ]</code></pre>
+  <p>La tortue part de <code>0 0</code>, qui est déjà le premier sommet. Il suffit de
+  donner les deux autres, puis de revenir au départ pour fermer le triangle.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/t1-15-ex1.png" alt="un triangle" width="436" height="382"><figcaption>Le triangle. Aucun angle n'a été calculé.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">2. Prévoir, puis vérifier.</span> <em>(approfondissement)</em> Sans utiliser GoLogo, prévoyez la
+  position et le cap de la tortue après <code>VE AV 100 TD 90 AV 50 TD 90 AV 30</code>.
+  Vérifiez ensuite avec <code>ECRIS POS</code> et <code>ECRIS CAP</code>.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+  <p>La tortue monte en <code>0 100</code>, se tourne vers la droite et va en
+  <code>50 100</code>, se tourne vers le bas (cap 180) et descend de 30, en
+  <code>50 70</code>.</p>
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">VE</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">50</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">30</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">POS</span>
+<span class="sortie">50 70</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">CAP</span>
+<span class="sortie">180</span></code></pre>
+  <p>Prévoir avant de lancer est une habitude précieuse. Quand la réponse de GoLogo
+  diffère de la vôtre, reprenez les ordres un par un et cherchez le premier écart.</p>
+  </details>
+
+  <p><span class="exo">3. Un carré sans virage.</span> <em>(défi)</em> Dessinez un carré de côté
+  100 sans utiliser <code>TD</code> ni <code>TG</code>. Puis comparez. Pour chaque essai,
+  tapez d'abord <code>VE TD 20</code>, puis seulement les ordres qui dessinent le carré,
+  sans recommencer par <code>VE</code>&nbsp;: une fois <code>REPETE 4 [ AV 100 TD 90 ]</code>,
+  une fois votre solution. Que remarquez-vous&nbsp;?</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">VE</span>
+<span class="kw">FCAP</span> <span class="num">0</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">FCAP</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">FCAP</span> <span class="num">180</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">FCAP</span> <span class="num">270</span> <span class="kw">AV</span> <span class="num">100</span>
+<span class="kw">FCAP</span> <span class="num">0</span></code></pre>
+  <p><code>FCAP</code> fixe chaque direction une fois pour toutes&nbsp;: haut, droite,
+  bas, gauche. Ce carré est donc toujours droit, quel que soit le cap de départ. Le carré
+  fait avec <code>TD</code>, lui, part dans la direction de la tortue&nbsp;: après
+  <code>TD 20</code>, il est penché. Aucune des deux façons n'est meilleure. On choisit
+  <code>TD</code> pour une figure qui doit suivre la tortue, <code>FCAP</code> pour une
+  figure alignée sur l'écran.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/t1-15-ex3.png" alt="un carré" width="240" height="202"><figcaption>Le carré dessiné avec FCAP.</figcaption></figure>
+  </details>
+
+  <h3>Et ensuite&nbsp;?</h3>
+
+  <p>Le quadrillage répétait le même geste en se décalant de 100 à chaque fois. On peut
+  aller plus loin&nbsp;: répéter un geste qui change un peu à chaque tour, et répéter des
+  répétitions. C'est le sujet du chapitre 6.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-I-6">6. Des répétitions dans des répétitions</h2>
+
+  <h3>Objectif</h3>
+
+  <p>Placer un <code>REPETE</code> à l'intérieur d'un autre, utiliser
+  <code>COMPTEUR</code>, le numéro du tour en cours, pour faire varier une longueur, et
+  construire un motif compliqué en assemblant un bloc de base.</p>
+
+  <h3>Situation</h3>
+
+  <p>Un damier compte 64 cases, dont 32 noires. Les dessiner une par une serait
+  interminable. Pourtant, le damier est très régulier, et à plusieurs niveaux à la fois&nbsp;:
+  une case noire, puis une rangée qui alterne noir et blanc, puis deux rangées décalées,
+  puis quatre fois ces deux rangées. Chaque niveau répète le précédent.</p>
+
+  <h3>L'idée</h3>
+
+  <p>Le bloc d'un <code>REPETE</code> peut contenir n'importe quels ordres, y compris un
+  autre <code>REPETE</code>. On parle de répétitions <strong>imbriquées</strong>. Pour lire
+  une telle ligne, partez de l'intérieur&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">VE</span>
+<span class="invite">?</span> <span class="kw">REPETE</span> <span class="num">6</span> [ <span class="kw">REPETE</span> <span class="num">6</span> [ <span class="kw">AV</span> <span class="num">60</span> <span class="kw">TD</span> <span class="num">60</span> ] <span class="kw">TD</span> <span class="num">60</span> ]</code></pre>
+
+  <p>Le <code>REPETE</code> intérieur dessine un hexagone. L'extérieur dessine six hexagones,
+  en tournant de 60 degrés entre chacun. Une fleur.</p>
+
+  <p>Deuxième outil&nbsp;: <code>COMPTEUR</code>. À l'intérieur d'un <code>REPETE</code>, il
+  vaut le numéro du tour en cours&nbsp;: 1 au premier tour, 2 au deuxième, et ainsi de
+  suite. Quand plusieurs <code>REPETE</code> sont imbriqués, c'est le plus proche qui
+  compte. En dehors de toute répétition, <code>COMPTEUR</code> vaut -1.</p>
+
+  <p>Avec lui, chaque tour peut être un peu différent. L'étoile <code>*</code> est le signe
+  de la multiplication&nbsp;: <code>AV 8 * COMPTEUR</code> fait avancer de 8 au premier tour,
+  de 16 au deuxième, de 24 au troisième.</p>
+
+  <h3>Exemple minimal</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">REPETE</span> <span class="num">3</span> [ <span class="kw">ECRIS</span> <span class="kw">COMPTEUR</span> ]
+<span class="sortie">1</span>
+<span class="sortie">2</span>
+<span class="sortie">3</span></code></pre>
+
+  <pre><code><span class="kw">VE</span>
+<span class="kw">REPETE</span> <span class="num">50</span> [ <span class="kw">AV</span> <span class="num">8</span> * <span class="kw">COMPTEUR</span> <span class="kw">TD</span> <span class="num">90</span> ]
+<span class="kw">CT</span></code></pre>
+
+  <div class="tuto-galerie"><figure class="tuto-fig"><img src="../images/tuto/t1-16-spirale.png" alt="une spirale carrée" width="548" height="538"><figcaption>Chaque côté est plus long que le précédent&nbsp;: la figure ne se referme jamais, elle s'enroule.</figcaption></figure><figure class="tuto-fig"><img src="../images/tuto/t1-16-fleur.png" alt="six hexagones en fleur" width="316" height="356"><figcaption>La fleur d'hexagones.</figcaption></figure></div>
+
+  <h3>Le programme complet</h3>
+
+  <p>Construisons le damier par étapes, sur fond blanc, avec un crayon et un remplissage
+  noirs. Chaque case mesure 40 pas.</p>
+
+  <p><strong>Étape 1, une case noire et un saut.</strong> La tortue trace une case, entre
+  dedans, la remplit, revient au coin, puis se décale de 80 vers la droite pour sauter la
+  case blanche suivante.</p>
+
+  <pre><code><span class="kw">VE</span> <span class="kw">CT</span>
+<span class="kw">FCFG</span> <span class="num">7</span> <span class="kw">FCC</span> <span class="num">0</span> <span class="kw">FCR</span> <span class="num">0</span>
+<span class="kw">REPETE</span> <span class="num">4</span> [ <span class="kw">AV</span> <span class="num">40</span> <span class="kw">TD</span> <span class="num">90</span> ] <span class="kw">LC</span> <span class="kw">TD</span> <span class="num">45</span> <span class="kw">AV</span> <span class="num">20</span> <span class="kw">REMPLIS</span> <span class="kw">RE</span> <span class="num">20</span> <span class="kw">TG</span> <span class="num">45</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">80</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">BC</span></code></pre>
+
+  <p><strong>Étape 2, une rangée.</strong> Quatre fois l'étape 1 donne une rangée de huit
+  cases, qui commence par une noire.</p>
+
+  <pre><code><span class="kw">VE</span> <span class="kw">CT</span>
+<span class="kw">FCFG</span> <span class="num">7</span> <span class="kw">FCC</span> <span class="num">0</span> <span class="kw">FCR</span> <span class="num">0</span>
+<span class="kw">REPETE</span> <span class="num">4</span> [ <span class="kw">REPETE</span> <span class="num">4</span> [ <span class="kw">AV</span> <span class="num">40</span> <span class="kw">TD</span> <span class="num">90</span> ] <span class="kw">LC</span> <span class="kw">TD</span> <span class="num">45</span> <span class="kw">AV</span> <span class="num">20</span> <span class="kw">REMPLIS</span> <span class="kw">RE</span> <span class="num">20</span> <span class="kw">TG</span> <span class="num">45</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">80</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">BC</span> ]</code></pre>
+
+  <div class="tuto-galerie"><figure class="tuto-fig"><img src="../images/tuto/t1-16-case.png" alt="une case noire" width="240" height="160"><figcaption>Étape 1.</figcaption></figure><figure class="tuto-fig"><img src="../images/tuto/t1-16-rangee.png" alt="quatre cases noires espacées" width="404" height="160"><figcaption>Étape 2&nbsp;: les cases blanches sont celles qu'on a sautées.</figcaption></figure></div>
+
+  <p><strong>Étape 3, deux rangées.</strong> Après la première rangée, la tortue remonte
+  d'une case et revient vers la gauche, mais une case plus loin que le départ&nbsp;: la
+  seconde rangée commence par une case blanche.</p>
+
+  <pre><code><span class="kw">VE</span> <span class="kw">CT</span>
+<span class="kw">FCFG</span> <span class="num">7</span> <span class="kw">FCC</span> <span class="num">0</span> <span class="kw">FCR</span> <span class="num">0</span>
+<span class="kw">REPETE</span> <span class="num">4</span> [ <span class="kw">REPETE</span> <span class="num">4</span> [ <span class="kw">AV</span> <span class="num">40</span> <span class="kw">TD</span> <span class="num">90</span> ] <span class="kw">LC</span> <span class="kw">TD</span> <span class="num">45</span> <span class="kw">AV</span> <span class="num">20</span> <span class="kw">REMPLIS</span> <span class="kw">RE</span> <span class="num">20</span> <span class="kw">TG</span> <span class="num">45</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">80</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">BC</span> ]
+<span class="kw">LC</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">280</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">40</span> <span class="kw">BC</span>
+<span class="kw">REPETE</span> <span class="num">4</span> [ <span class="kw">REPETE</span> <span class="num">4</span> [ <span class="kw">AV</span> <span class="num">40</span> <span class="kw">TD</span> <span class="num">90</span> ] <span class="kw">LC</span> <span class="kw">TD</span> <span class="num">45</span> <span class="kw">AV</span> <span class="num">20</span> <span class="kw">REMPLIS</span> <span class="kw">RE</span> <span class="num">20</span> <span class="kw">TG</span> <span class="num">45</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">80</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">BC</span> ]</code></pre>
+
+  <figure class="tuto-fig"><img src="../images/tuto/t1-16-deuxrangees.png" alt="deux rangées de cases noires décalées" width="452" height="164"><figcaption>Étape 3&nbsp;: deux rangées décalées d'une case.</figcaption></figure>
+
+  <p><strong>Étape 4, le damier.</strong> Quatre fois les deux rangées, et un cadre
+  autour.</p>
+
+  <pre><code><span class="kw">VE</span> <span class="kw">CT</span>
+<span class="kw">FCFG</span> <span class="num">7</span> <span class="kw">FCC</span> <span class="num">0</span> <span class="kw">FCR</span> <span class="num">0</span>
+<span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">-160</span> <span class="num">-160</span> <span class="kw">BC</span>
+<span class="kw">REPETE</span> <span class="num">4</span> [
+  <span class="kw">REPETE</span> <span class="num">4</span> [ <span class="kw">REPETE</span> <span class="num">4</span> [ <span class="kw">AV</span> <span class="num">40</span> <span class="kw">TD</span> <span class="num">90</span> ] <span class="kw">LC</span> <span class="kw">TD</span> <span class="num">45</span> <span class="kw">AV</span> <span class="num">20</span> <span class="kw">REMPLIS</span> <span class="kw">RE</span> <span class="num">20</span> <span class="kw">TG</span> <span class="num">45</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">80</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">BC</span> ]
+  <span class="kw">LC</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">280</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">40</span> <span class="kw">BC</span>
+  <span class="kw">REPETE</span> <span class="num">4</span> [ <span class="kw">REPETE</span> <span class="num">4</span> [ <span class="kw">AV</span> <span class="num">40</span> <span class="kw">TD</span> <span class="num">90</span> ] <span class="kw">LC</span> <span class="kw">TD</span> <span class="num">45</span> <span class="kw">AV</span> <span class="num">20</span> <span class="kw">REMPLIS</span> <span class="kw">RE</span> <span class="num">20</span> <span class="kw">TG</span> <span class="num">45</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">80</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">BC</span> ]
+  <span class="kw">LC</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">360</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">40</span> <span class="kw">BC</span>
+]
+<span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">-160</span> <span class="num">-160</span> <span class="kw">BC</span>
+<span class="kw">REPETE</span> <span class="num">4</span> [ <span class="kw">AV</span> <span class="num">320</span> <span class="kw">TD</span> <span class="num">90</span> ]</code></pre>
+
+  <p>Les retours à la ligne à l'intérieur des crochets ne servent qu'à la lecture. Dans la
+  zone de texte, une instruction doit tenir sur une ligne&nbsp;: collez le programme avec
+  <kbd>Ctrl</kbd>+<kbd>V</kbd>, GoLogo met les lignes bout à bout. Si vous préférez le
+  taper, écrivez tout le <code>REPETE 4 [ … ]</code> sur une seule ligne.</p>
+
+  <h3>Pas à pas</h3>
+
+  <p>D'abord, <code>COMPTEUR</code> dans deux répétitions imbriquées&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">REPETE</span> <span class="num">2</span> [ <span class="kw">REPETE</span> <span class="num">3</span> [ <span class="kw">ECRIS</span> <span class="kw">COMPTEUR</span> ] <span class="kw">ECRIS</span> <span class="kw">COMPTEUR</span> ]
+<span class="sortie">1</span>
+<span class="sortie">2</span>
+<span class="sortie">3</span>
+<span class="sortie">1</span>
+<span class="sortie">1</span>
+<span class="sortie">2</span>
+<span class="sortie">3</span>
+<span class="sortie">2</span></code></pre>
+
+  <p>Dans le bloc intérieur, <code>COMPTEUR</code> compte de 1 à 3. Juste après, on est
+  sorti du bloc intérieur&nbsp;: c'est de nouveau le tour de la boucle extérieure, 1 la
+  première fois, 2 la seconde.</p>
+
+  <p>Ensuite, les déplacements du damier. Le coin du damier est en <code>-160 -160</code>.</p>
+
+  <table class="pas">
+    <tr><th>Morceau</th><th>Abscisse de la tortue</th></tr>
+    <tr><td>début de la rangée A</td><td>-160, colonne 1, case noire</td></tr>
+    <tr><td>fin de la rangée A</td><td>-160 + 4 × 80 = 160</td></tr>
+    <tr><td>TG 90 AV 280 TD 90 AV 40</td><td>160 - 280 = -120, une rangée plus haut, colonne 2</td></tr>
+    <tr><td>fin de la rangée B</td><td>-120 + 4 × 80 = 200, juste après le bord</td></tr>
+    <tr><td>TG 90 AV 360 TD 90 AV 40</td><td>200 - 360 = -160, colonne 1, rangée suivante</td></tr>
+  </table>
+
+  <p>La règle d'or des répétitions&nbsp;: <em>à la fin du bloc, la tortue doit être
+  exactement là où le tour suivant l'attend</em>. Si le décalage est faux d'un seul pas,
+  l'erreur se répète à chaque tour et le motif dérive.</p>
+
+  <p>Comptons enfin le travail. Le bloc d'une case est exécuté 4 fois par rangée, 2 rangées
+  par paire, 4 paires&nbsp;: 4 × 2 × 4 = 32 cases noires. Quand des répétitions sont
+  imbriquées, les nombres de tours se multiplient.</p>
+
+  <h3>Résultat attendu</h3>
+
+  <figure class="tuto-fig"><img src="../images/tuto/t1-16-damier.png" alt="un damier de huit cases sur huit" width="452" height="452"><figcaption>Le damier&nbsp;: 32 cases noires, une seule instruction REPETE pour les dessiner toutes.</figcaption></figure>
+
+  <h3>Erreurs fréquentes</h3>
+
+  <ul>
+    <li><strong>Des crochets mal appariés.</strong> Avec trois niveaux d'imbrication, il est
+        facile d'en oublier un. Écrivez d'abord le squelette, <code>REPETE 4 [ ]</code>,
+        puis remplissez l'intérieur.</li>
+    <li><strong>Un décalage faux à la fin du bloc.</strong> Le motif glisse un peu plus à
+        chaque tour. Vérifiez où est la tortue après un seul tour, avec
+        <code>ECRIS POS</code>.</li>
+    <li><strong>Se tromper de compteur.</strong> Dans des répétitions imbriquées,
+        <code>COMPTEUR</code> est celui de la répétition la plus proche, pas celui de
+        l'extérieure.</li>
+    <li><strong>COMPTEUR hors d'une répétition.</strong> Il vaut -1&nbsp;:
+        <code>AV 8 * COMPTEUR</code> fait alors reculer la tortue de 8.</li>
+  </ul>
+
+  <h3>Exercices</h3>
+
+  <p><span class="exo">1. Une rangée de carrés.</span> <em>(application)</em> Dessinez cinq carrés de côté 50,
+  alignés horizontalement, séparés par 20 pas.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">VE</span>
+<span class="kw">REPETE</span> <span class="num">5</span> [ <span class="kw">REPETE</span> <span class="num">4</span> [ <span class="kw">AV</span> <span class="num">50</span> <span class="kw">TD</span> <span class="num">90</span> ] <span class="kw">LC</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">70</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">BC</span> ]
+<span class="kw">CT</span></code></pre>
+  <p>Le bloc dessine un carré, puis se décale de 50 + 20 = 70 crayon levé. Comme le
+  carré ramène la tortue à son coin, tournée vers le haut, le décalage est simple.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/t1-16-ex1.png" alt="cinq carrés alignés" width="464" height="160"><figcaption>Cinq carrés.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">2. La spirale triangulaire.</span> <em>(approfondissement)</em> Sur le modèle de la spirale
+  carrée, dessinez une spirale à virages de 120 degrés, avec des côtés qui grandissent de
+  10 à chaque tour.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">VE</span>
+<span class="kw">REPETE</span> <span class="num">30</span> [ <span class="kw">AV</span> <span class="num">10</span> * <span class="kw">COMPTEUR</span> <span class="kw">TD</span> <span class="num">120</span> ]
+<span class="kw">CT</span></code></pre>
+  <p>Même principe que la spirale carrée, avec 30 côtés, un accroissement de 10 pas et des
+  virages de 120 degrés. Essayez <code>TD 121</code> ou <code>TD 119</code>&nbsp;: la
+  spirale se met à tourner sur elle-même.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/t1-16-ex2.png" alt="une spirale triangulaire" width="380" height="422"><figcaption>La spirale triangulaire.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">3. Le mur de briques.</span> <em>(défi)</em> Dessinez en rouge un mur de
+  quatre rangées de quatre briques de 100 sur 30. Chaque rangée est décalée d'une
+  demi-brique par rapport à celle du dessous.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">VE</span> <span class="kw">CT</span>
+<span class="kw">FCC</span> <span class="num">1</span>
+<span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">-200</span> <span class="num">-100</span> <span class="kw">BC</span>
+<span class="kw">REPETE</span> <span class="num">2</span> [
+  <span class="kw">REPETE</span> <span class="num">4</span> [ <span class="kw">REPETE</span> <span class="num">2</span> [ <span class="kw">AV</span> <span class="num">30</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">90</span> ] <span class="kw">LC</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">BC</span> ]
+  <span class="kw">LC</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">350</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">30</span> <span class="kw">BC</span>
+  <span class="kw">REPETE</span> <span class="num">4</span> [ <span class="kw">REPETE</span> <span class="num">2</span> [ <span class="kw">AV</span> <span class="num">30</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TD</span> <span class="num">90</span> ] <span class="kw">LC</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">BC</span> ]
+  <span class="kw">LC</span> <span class="kw">TG</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">450</span> <span class="kw">TD</span> <span class="num">90</span> <span class="kw">AV</span> <span class="num">30</span> <span class="kw">BC</span>
+]</code></pre>
+  <p>C'est la structure du damier&nbsp;: un bloc (une brique et un décalage), une rangée
+  (quatre blocs), une paire de rangées (la seconde décalée de 50), puis deux paires. Une
+  brique est un rectangle tracé avec <code>REPETE 2 [ AV 30 TD 90 AV 100 TD 90 ]</code>. Les
+  briques voisines partagent un côté&nbsp;: inutile de laisser un espace.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/t1-16-ex3.png" alt="un mur de briques rouges" width="608" height="212"><figcaption>Le mur de briques.</figcaption></figure>
+  </details>
+
+  <h3>Et ensuite&nbsp;?</h3>
+
+  <p>Le damier montre une méthode qu'on retrouvera partout&nbsp;: trouver le petit bloc,
+  vérifier qu'il laisse la tortue au bon endroit, puis l'assembler. Il montre aussi une
+  limite. Le bloc d'une case est recopié deux fois dans le programme, et la ligne devient
+  difficile à lire. Dans la partie II, on pourra lui donner un nom, <code>CASE</code>, et
+  l'appeler comme un ordre ordinaire.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-I-7">7. Atelier graphique&nbsp;: cercles, arcs et texte</h2>
+
+  <h3>Objectif</h3>
+
+  <p>Tracer des cercles et des arcs autour de la tortue, écrire un texte dans le dessin,
+  et enregistrer son dessin dans un fichier image.</p>
+
+  <h3>Situation</h3>
+
+  <p>Pour une kermesse, on veut une cible de fléchettes avec sa légende&nbsp;: trois zones
+  de couleur, le nombre de points de chaque zone, un titre. Et l'image doit pouvoir
+  être imprimée.</p>
+
+  <h3>L'idée</h3>
+
+  <ul>
+    <li><code>CERCLE r</code> trace un cercle de rayon <em>r</em> dont le centre est la
+        tortue. Le rayon est la distance du centre au bord. La tortue ne bouge pas et son cap ne change pas. C'est l'inverse du cercle
+        à 36 côtés du chapitre 3, où la tortue parcourait le bord.</li>
+    <li><code>ARC r cap1 cap2</code> trace seulement la partie du cercle comprise entre deux
+        caps de la boussole (0 en haut, 90 à droite…). Ces caps ne dépendent pas de la
+        direction de la tortue&nbsp;: <code>ARC 100 0 90</code> trace toujours le quart en
+        haut à droite.</li>
+    <li><code>ETIQUETTE [ texte ]</code> écrit un texte à l'horizontale, à partir de la
+        position de la tortue, dans la couleur du crayon. Les crochets protègent le
+        texte&nbsp;: GoLogo ne cherche pas à l'exécuter.</li>
+    <li>Pour un seul mot, on peut aussi écrire <code>ETIQUETTE "BONJOUR</code>. Le guillemet
+        devant un mot veut dire «&nbsp;ce mot lui-même&nbsp;», et non un ordre à exécuter.
+        Il n'y a pas de guillemet à la fin.</li>
+    <li><code>SAUVEPNG "CIBLE</code> enregistre le dessin du champ graphique dans un fichier
+        image <code>CIBLE.PNG</code>, dans le dossier de travail de GoLogo (le dossier
+        <code>Logo</code> de vos documents, par défaut). Si le fichier existe déjà, GoLogo
+        demande confirmation avant de le remplacer. Là encore, le nom est précédé d'un
+        guillemet.</li>
+  </ul>
+
+  <h3>Exemple minimal</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">VE</span>
+<span class="invite">?</span> <span class="kw">CERCLE</span> <span class="num">100</span>
+<span class="invite">?</span> <span class="kw">ARC</span> <span class="num">150</span> <span class="num">0</span> <span class="num">90</span>
+<span class="invite">?</span> <span class="kw">ETIQUETTE</span> [BONJOUR]</code></pre>
+
+  <figure class="tuto-fig"><img src="../images/tuto/t1-17-min.png" alt="un cercle, un quart de cercle et le mot BONJOUR" width="378" height="368"><figcaption>Le cercle et l'arc sont centrés sur la tortue, qui n'a pas bougé. Le texte part de sa position.</figcaption></figure>
+
+  <h3>Le programme complet</h3>
+
+  <pre><code><span class="kw">VE</span> <span class="kw">CT</span>
+<span class="kw">FCC</span> <span class="num">7</span>
+<span class="kw">CERCLE</span> <span class="num">150</span> <span class="kw">CERCLE</span> <span class="num">100</span> <span class="kw">CERCLE</span> <span class="num">50</span>
+<span class="kw">LC</span> <span class="kw">AV</span> <span class="num">125</span> <span class="kw">FCR</span> <span class="num">1</span> <span class="kw">REMPLIS</span>
+<span class="kw">RE</span> <span class="num">50</span> <span class="kw">FCR</span> <span class="num">7</span> <span class="kw">REMPLIS</span>
+<span class="kw">RE</span> <span class="num">75</span> <span class="kw">FCR</span> <span class="num">1</span> <span class="kw">REMPLIS</span>
+<span class="kw">FCC</span> <span class="num">3</span>
+<span class="kw">FXY</span> <span class="num">-60</span> <span class="num">210</span> <span class="kw">ETIQUETTE</span> [MA CIBLE]
+<span class="kw">FXY</span> <span class="num">170</span> <span class="num">125</span> <span class="kw">ETIQUETTE</span> [<span class="num">1</span> <span class="kw">POINT</span>]
+<span class="kw">FXY</span> <span class="num">170</span> <span class="num">75</span> <span class="kw">ETIQUETTE</span> [<span class="num">2</span> POINTS]
+<span class="kw">FXY</span> <span class="num">170</span> <span class="num">25</span> <span class="kw">ETIQUETTE</span> [<span class="num">3</span> POINTS]
+<span class="kw">SAUVEPNG</span> <span class="str">&quot;CIBLE</span></code></pre>
+
+  <h3>Pas à pas</h3>
+
+  <p>Les trois cercles ont le même centre&nbsp;: le point de départ de la tortue, qui n'a
+  pas bougé. On obtient trois zones&nbsp;: un <em>disque</em> au milieu (l'intérieur du
+  petit cercle), et deux <em>anneaux</em>, les bandes comprises entre deux cercles. Il
+  reste à placer la tortue dans chacune avant de la remplir.</p>
+
+  <table class="pas">
+    <tr><th>Position</th><th>Zone</th><th>Remplissage</th></tr>
+    <tr><td>0 125</td><td>anneau entre les rayons 100 et 150</td><td>rouge (1)</td></tr>
+    <tr><td>0 75</td><td>anneau entre les rayons 50 et 100</td><td>blanc (7)</td></tr>
+    <tr><td>0 0</td><td>disque central, rayon 50</td><td>rouge (1)</td></tr>
+  </table>
+
+  <p>Le crayon est resté levé depuis <code>LC AV 125</code>&nbsp;: les <code>FXY</code> de la
+  légende ne tracent donc rien. Le texte, lui, s'écrit crayon levé ou baissé&nbsp;; il prend
+  seulement la couleur du crayon, ici le jaune. La dernière ligne enregistre l'image.</p>
+
+  <h3>Résultat attendu</h3>
+
+  <figure class="tuto-fig"><img src="../images/tuto/t1-17-cible.png" alt="une cible rouge et blanche avec sa légende" width="670" height="494"><figcaption>La cible et sa légende, détail du dessin enregistré dans CIBLE.PNG.</figcaption></figure>
+
+  <p>Le fichier contient tout le champ graphique, sans la tortue.</p>
+
+  <h3>Erreurs fréquentes</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">ETIQUETTE</span> BONJOUR
+<span class="sortie">COMMENT FAIRE BONJOUR</span>
+<span class="invite">?</span> <span class="kw">SAUVEPNG</span> CIBLE
+<span class="sortie">COMMENT FAIRE CIBLE</span>
+<span class="invite">?</span> <span class="kw">VE</span> <span class="kw">CERCLE</span> <span class="num">600</span>
+<span class="sortie">LA TORTUE VA SORTIR</span></code></pre>
+
+  <ul>
+    <li><strong>Oublier les crochets ou le guillemet.</strong> Sans eux, GoLogo prend
+        <code>BONJOUR</code> ou <code>CIBLE</code> pour un ordre qu'il ne connaît pas.</li>
+    <li><strong>Un cercle trop grand.</strong> Si le cercle dépasse le bord du champ,
+        GoLogo signale une erreur, même si la tortue ne bouge pas. Une partie du cercle
+        peut déjà avoir été dessinée.</li>
+    <li><strong>Confondre les caps d'ARC avec un virage.</strong> <code>ARC 100 0 90</code>
+        ne dépend pas du cap de la tortue. Pour l'arc du bas, ce sont les caps 90 à 270
+        qu'il faut.</li>
+    <li><strong>Remplir un arc.</strong> Un arc seul n'est pas une forme fermée&nbsp;: la
+        couleur s'échappe. Fermez-le par des traits.</li>
+    <li><strong>Un titre mal centré.</strong> Le texte part de la tortue vers la droite.
+        Pour le centrer, décalez la tortue vers la gauche d'environ la moitié de sa
+        longueur.</li>
+  </ul>
+
+  <h3>Exercices</h3>
+
+  <p><span class="exo">1. Le bonhomme de neige.</span> <em>(application)</em> Trois boules blanches empilées, de
+  rayons 60, 40 et 25, qui se touchent.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">VE</span> <span class="kw">CT</span>
+<span class="kw">FCC</span> <span class="num">7</span> <span class="kw">FCR</span> <span class="num">7</span>
+<span class="kw">CERCLE</span> <span class="num">60</span> <span class="kw">REMPLIS</span>
+<span class="kw">LC</span> <span class="kw">AV</span> <span class="num">100</span> <span class="kw">BC</span> <span class="kw">CERCLE</span> <span class="num">40</span> <span class="kw">REMPLIS</span>
+<span class="kw">LC</span> <span class="kw">AV</span> <span class="num">65</span> <span class="kw">BC</span> <span class="kw">CERCLE</span> <span class="num">25</span> <span class="kw">REMPLIS</span></code></pre>
+  <p>Pour que deux cercles se touchent, la distance entre leurs centres doit être la somme
+  de leurs rayons&nbsp;: 60 + 40 = 100, puis 40 + 25 = 65. Chaque cercle est rempli tout
+  de suite, pendant que la tortue est encore en son centre.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/t1-17-ex1.png" alt="un bonhomme de neige" width="240" height="368"><figcaption>Le bonhomme de neige.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">2. La rosace de cercles.</span> <em>(approfondissement)</em> Six cercles de rayon 80, dont les
+  centres sont répartis sur un cercle de rayon 80 autour du point de départ, le tout
+  entouré d'un grand cercle de rayon 160.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">VE</span> <span class="kw">CT</span>
+<span class="kw">REPETE</span> <span class="num">6</span> [ <span class="kw">LC</span> <span class="kw">AV</span> <span class="num">80</span> <span class="kw">BC</span> <span class="kw">CERCLE</span> <span class="num">80</span> <span class="kw">LC</span> <span class="kw">RE</span> <span class="num">80</span> <span class="kw">TD</span> <span class="num">60</span> ]
+<span class="kw">BC</span> <span class="kw">CERCLE</span> <span class="num">160</span></code></pre>
+  <p>À chaque tour, la tortue va au centre d'un petit cercle crayon levé, le trace, revient
+  au départ et tourne d'un sixième de tour. Le crayon est levé à la fin de la boucle&nbsp;:
+  il faut le baisser avant le grand cercle. Tous les petits cercles passent par le centre
+  de la rosace, puisque leur rayon est égal à la distance entre leur centre et ce
+  point.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/t1-17-ex2.png" alt="une rosace de six cercles" width="452" height="452"><figcaption>La rosace.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">3. Le visage souriant.</span> <em>(défi)</em> Un visage jaune de rayon 150
+  cerclé de noir, deux yeux noirs de rayon 20 et une bouche en arc.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">VE</span> <span class="kw">CT</span>
+<span class="kw">FCC</span> <span class="num">0</span> <span class="kw">FIXETAILLECRAYON</span> <span class="num">3</span>
+<span class="kw">CERCLE</span> <span class="num">150</span> <span class="kw">FCR</span> <span class="num">3</span> <span class="kw">REMPLIS</span>
+<span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">-50</span> <span class="num">50</span> <span class="kw">BC</span> <span class="kw">CERCLE</span> <span class="num">20</span> <span class="kw">FCR</span> <span class="num">0</span> <span class="kw">REMPLIS</span>
+<span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">50</span> <span class="num">50</span> <span class="kw">BC</span> <span class="kw">CERCLE</span> <span class="num">20</span> <span class="kw">REMPLIS</span>
+<span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">0</span> <span class="num">0</span> <span class="kw">BC</span> <span class="kw">ARC</span> <span class="num">90</span> <span class="num">120</span> <span class="num">240</span></code></pre>
+  <p>Le visage est rempli avant de tracer les yeux&nbsp;: sinon, il faudrait remplir
+  autour d'eux. Pour chaque œil, la tortue est au centre, donc à l'intérieur&nbsp;:
+  <code>REMPLIS</code> marche aussitôt. La bouche est l'arc de rayon 90 entre les caps 120
+  et 240, c'est-à-dire le bas du cercle, de part et d'autre du cap 180.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/t1-17-ex3.png" alt="un visage souriant" width="428" height="428"><figcaption>Le visage souriant.</figcaption></figure>
+  </details>
+
+  <h3>Et ensuite&nbsp;?</h3>
+
+  <p>La tortue sait maintenant tracer, colorier, se repérer et écrire. Avec cela, on peut
+  déjà dessiner beaucoup de choses. Mais chaque dessin reste une longue suite d'ordres, qu'il
+  faut retaper ou recoller à chaque fois.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="bilan">Bilan de la partie I</h2>
+
+  <p>Vous savez maintenant&nbsp;:</p>
+
+  <ul>
+    <li>piloter la tortue par des ordres relatifs (avancer, tourner) et absolus (aller à un
+        point, fixer un cap)&nbsp;;</li>
+    <li>calculer les virages d'un polygone régulier avec la règle du tour complet, et
+        construire aussi certaines étoiles&nbsp;;</li>
+    <li>répéter un bloc, imbriquer des répétitions, faire varier un geste avec le numéro du
+        tour&nbsp;;</li>
+    <li>régler le crayon, colorier une zone fermée, écrire un texte et enregistrer une
+        image&nbsp;;</li>
+    <li>lire un message d'erreur et en déduire ce qui ne va pas.</li>
+  </ul>
+
+  <p>Les primitives présentées dans cette partie&nbsp;:</p>
+
+  <table class="pas">
+    <tr><th>Chapitre</th><th>Primitives</th></tr>
+    <tr><td>1</td><td><a href="commandes.html#cmd-avance">AVANCE</a> (AV), <a href="commandes.html#cmd-recule">RECULE</a> (RE), <a href="commandes.html#cmd-tournedroite">TOURNEDROITE</a> (TD), <a href="commandes.html#cmd-tournegauche">TOURNEGAUCHE</a> (TG), <a href="commandes.html#cmd-ve">VE</a>, <a href="commandes.html#cmd-aide">AIDE</a></td></tr>
+    <tr><td>2</td><td><a href="commandes.html#cmd-ct">CT</a>, <a href="commandes.html#cmd-mt">MT</a></td></tr>
+    <tr><td>3</td><td><a href="commandes.html#cmd-repete">REPETE</a></td></tr>
+    <tr><td>4</td><td><a href="commandes.html#cmd-lc">LC</a>, <a href="commandes.html#cmd-bc">BC</a>, <a href="commandes.html#cmd-fcc">FCC</a>, <a href="commandes.html#cmd-fcfg">FCFG</a>, <a href="commandes.html#cmd-fixetaillecrayon">FIXETAILLECRAYON</a>, <a href="commandes.html#cmd-origine">ORIGINE</a>, <a href="commandes.html#cmd-remplis">REMPLIS</a>, <a href="commandes.html#cmd-fcr">FCR</a></td></tr>
+    <tr><td>5</td><td><a href="commandes.html#cmd-ecris">ECRIS</a>, <a href="commandes.html#cmd-fxy">FXY</a>, <a href="commandes.html#cmd-fpos">FPOS</a>, <a href="commandes.html#cmd-pos">POS</a>, <a href="commandes.html#cmd-xcor">XCOR</a>, <a href="commandes.html#cmd-ycor">YCOR</a>, <a href="commandes.html#cmd-cap">CAP</a>, <a href="commandes.html#cmd-fcap">FCAP</a></td></tr>
+    <tr><td>6</td><td><a href="commandes.html#cmd-compteur">COMPTEUR</a></td></tr>
+    <tr><td>7</td><td><a href="commandes.html#cmd-cercle">CERCLE</a>, <a href="commandes.html#cmd-arc">ARC</a>, <a href="commandes.html#cmd-etiquette">ETIQUETTE</a>, <a href="commandes.html#cmd-sauvepng">SAUVEPNG</a></td></tr>
+  </table>
+
+  <p>Et les formes d'écriture&nbsp;: les crochets qui entourent un bloc à répéter
+  (chapitre 3), la division <code>/</code> (3), le point <code>[ x y ]</code> (5), la
+  multiplication <code>*</code> (6), le texte fixe entre crochets et le mot précédé d'un
+  guillemet (7).</p>
+
+  <p>La partie II commence là où celle-ci s'arrête. Le bloc de la case du damier aura un
+  nom&nbsp;; le carré prendra la longueur de son côté en paramètre&nbsp;; la tortue
+  apprendra à calculer, à décider et à répéter tant qu'une condition est vraie. Et l'on
+  découvrira une idée étonnante&nbsp;: une procédure qui s'appelle elle-même.</p>
+
+  <div class="chap-nav">
+    <a href="tutoriel.html">← Sommaire du manuel</a>
+    <a href="tutoriel-2.html">Partie II. Apprendre à programmer →</a>
+  </div>
+
+</main>
+</body>
+</html>

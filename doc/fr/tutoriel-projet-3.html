@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoLogo · De la tortue aux algorithmes · Projet 3. Un solveur de contraintes</title>
+  <meta name="description" content="Projet de synthèse du manuel GoLogo : un solveur de Sudoku 9 × 9 par propagation de contraintes, règle de la place unique, retour arrière avec la case la plus contrainte, budget de recherche et tests.">
+  <link rel="alternate" hreflang="fr" href="https://gologo.be-root.com/fr/tutoriel-projet-3.html">
+  <link rel="alternate" hreflang="en" href="https://gologo.be-root.com/en/tutorial-project-3.html">
+  <link rel="icon" type="image/png" href="../images/gologo-logo.png">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .invite { color: #8fa8c8; }
+    .sortie { color: #e8e8e8; }
+    .frappe { color: #9fe39f; }
+    .tuto-fig { margin: 8px 0 22px; }
+    .tuto-fig img { display: block; max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--bordure); box-shadow: 0 2px 8px rgba(0,0,0,0.12); image-rendering: pixelated; }
+    .tuto-fig figcaption { font-size: 0.82rem; color: #667; font-style: italic; margin-top: 6px; max-width: 520px; }
+    .tuto-galerie { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+    .tuto-galerie .tuto-fig { flex: 0 1 auto; }
+    details.corrige { margin: 6px 0 20px; border: 1px solid var(--bordure); border-radius: 6px; padding: 8px 14px; background: #fbfcfe; }
+    details.corrige summary { cursor: pointer; font-weight: 600; color: var(--bleu-fond); }
+    details.corrige[open] summary { margin-bottom: 8px; }
+    .exo { font-weight: 600; }
+    table.pas td, table.pas th { font-size: 0.9rem; }
+    table.pas td:first-child { font-family: 'Consolas', 'Courier New', monospace; white-space: nowrap; }
+    .chap-nav { display: flex; justify-content: space-between; gap: 12px; margin: 40px 0 10px; padding-top: 14px; border-top: 1px solid var(--bordure); font-size: 0.95rem; }
+    pre.fichier { background: #fffdf5; color: #223; border: 1px solid var(--bordure); }
+    pre.fichier .fnom { display: block; font-size: 0.75rem; color: #8a5a12; border-bottom: 1px dashed var(--bordure); margin-bottom: 4px; }
+    pre.appels { background: #fbfcfe; color: #223; border: 1px solid var(--bordure); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">
+    <img src="../images/gologo-logo.png" alt="tortue GoLogo">
+    <span>GoLogo</span>
+  </a>
+  <ul>
+    <li class="section-title">Démarrer</li>
+    <li><a href="index.html">Présentation</a></li>
+    <li><a href="installation.html">Installation</a></li>
+    <li><a href="prise-en-main.html">Prise en main</a></li>
+    <li class="section-title">Apprendre</li>
+    <li><a href="parcours.html">Du carré au jeu vidéo</a></li>
+    <li><a href="tutoriel.html" class="active">De la tortue aux algorithmes</a></li>
+    <li><a href="langage.html">Le langage Logo</a></li>
+    <li><a href="exemples.html">Programmes exemples</a></li>
+    <li class="section-title">Référence</li>
+    <li><a href="interface.html">Interface &amp; raccourcis</a></li>
+    <li><a href="commandes.html">Toutes les commandes</a></li>
+    <li><a href="index-commandes.html">Index des commandes</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h1>Projet 3. Un solveur de contraintes</h1>
+    <p><a href="tutoriel.html" style="color:inherit">De la tortue aux algorithmes</a> · un Sudoku 9&nbsp;×&nbsp;9, de la grille de 16 cases au solveur complet.</p>
+  </div>
+
+  <p>Ce projet assemble la partie VIII en un programme qui sert vraiment&nbsp;: un solveur de
+  Sudoku. Il lit des grilles dans un fichier, propage les contraintes, cherche quand la
+  propagation ne suffit plus, et dit clairement ce qui s'est passé. Il compte ses choix, ce
+  qui permet de comparer deux versions du solveur sur les mêmes grilles.</p>
+
+  <p>Il faut avoir lu les chapitres 4 à 6 de la <a href="tutoriel-8.html">partie VIII</a>&nbsp;:
+  domaines et propagation, cohérence d'arc, retour arrière avec la variable la plus
+  contrainte. Le projet ne demande aucune primitive nouvelle.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="probleme">Le problème</h2>
+
+  <p>Une grille de Sudoku a 9 lignes, 9 colonnes et 9 carrés de 3&nbsp;×&nbsp;3. Il faut la
+  remplir avec les chiffres de 1 à 9 de sorte que chaque ligne, chaque colonne et chaque carré
+  contienne chaque chiffre une fois. Quelques chiffres sont donnés au départ.</p>
+
+  <p>Le solveur doit faire mieux que trouver une solution quand il y en a une. Il doit
+  distinguer trois issues&nbsp;:</p>
+
+  <ul>
+    <li>la grille est résolue, et l'on sait combien de choix il a fallu&nbsp;;</li>
+    <li>la grille n'a pas de solution, et c'est <em>prouvé</em>&nbsp;: chaque branche
+        de la recherche a mené à une contradiction, sans aucun abandon&nbsp;;</li>
+    <li>le solveur a renoncé parce qu'il avait épuisé le nombre de choix qu'on lui
+        accordait, son <em>budget</em>, et qu'il lui en fallait un de plus pour continuer. Dans ce cas, on ne sait rien&nbsp;: peut-être qu'une solution
+        existe un peu plus loin.</li>
+  </ul>
+
+  <p>Confondre les deux dernières issues serait une faute grave&nbsp;: annoncer «&nbsp;pas de
+  solution&nbsp;» alors qu'on a seulement abandonné, c'est affirmer quelque chose de faux.</p>
+
+  <h2 id="conception">Conception</h2>
+
+  <p>Les choix de représentation reprennent ceux de la partie VIII.</p>
+
+  <ul>
+    <li><strong>La grille</strong> est la liste de ses cases, ligne par ligne, avec 0 pour une
+        case vide. Une grille 9&nbsp;×&nbsp;9 a 81 cases, numérotées de 1 à 81.</li>
+    <li><strong>Un état</strong> est la liste des 81 <em>domaines</em>&nbsp;: pour chaque case,
+        la liste des chiffres encore possibles. Une case donnée a un domaine d'un seul
+        chiffre, une case vide commence avec <code>[1 2 3 4 5 6 7 8 9]</code>. Un domaine vide
+        signale une contradiction.</li>
+    <li><strong>Les voisines</strong>&nbsp;: deux cases sont liées si elles partagent une ligne,
+        une colonne ou un carré. Chaque case a 20 voisines. On les calcule une seule fois, au
+        début, et on les range dans la liste <code>VOISINES</code>.</li>
+  </ul>
+
+  <p>Le programme est découpé en fichiers de procédures, que l'on peut tester un par
+  un et que l'on charge dans cet ordre&nbsp;: la représentation, la propagation, la
+  recherche, puis, plus loin, la place unique et les tests. Les procédures du solveur
+  marchent pour une grille de N&nbsp;×&nbsp;N cases, avec des carrés de B&nbsp;×&nbsp;B
+  et N = B&nbsp;×&nbsp;B&nbsp;: <code>PREPARE 4</code> règle tout pour une petite grille,
+  <code>PREPARE 9</code> pour une grille de 9&nbsp;×&nbsp;9. C'est ce qui permet de commencer petit.</p>
+
+  <pre><code><span class="cmt">; une grille de N x N est la liste de ses cases, ligne par ligne, 0 pour une case vide</span>
+<span class="cmt">; un etat est la liste des domaines : les chiffres encore possibles dans chaque case</span>
+
+<span class="kw">POUR</span> LIGNEDE <span class="var">:I</span>
+  <span class="kw">RENDS</span> <span class="kw">QUOT</span> <span class="var">:I</span> - <span class="num">1</span> <span class="var">:N</span>
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> COLONNEDE <span class="var">:I</span>
+  <span class="kw">RENDS</span> <span class="kw">MODULO</span> <span class="var">:I</span> - <span class="num">1</span> <span class="var">:N</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; les carres de B x B, numerotes a partir de 0</span>
+<span class="kw">POUR</span> CARREDE <span class="var">:I</span>
+  <span class="kw">RENDS</span> <span class="var">:B</span> * ( <span class="kw">QUOT</span> LIGNEDE <span class="var">:I</span> <span class="var">:B</span> ) + <span class="kw">QUOT</span> COLONNEDE <span class="var">:I</span> <span class="var">:B</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; deux cases differentes qui doivent porter des chiffres differents</span>
+<span class="kw">POUR</span> LIEES? <span class="var">:I</span> <span class="var">:J</span>
+  <span class="kw">SI</span> <span class="var">:I</span> = <span class="var">:J</span> [ <span class="kw">RENDS</span> <span class="kw">FAUX</span> ]
+  <span class="kw">RENDS</span> ( <span class="kw">OU</span> ( LIGNEDE <span class="var">:I</span> ) = LIGNEDE <span class="var">:J</span> ( COLONNEDE <span class="var">:I</span> ) = COLONNEDE <span class="var">:J</span> ( CARREDE <span class="var">:I</span> ) = CARREDE <span class="var">:J</span> )
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> VOISINESDE <span class="var">:I</span>
+  <span class="kw">RENDS</span> <span class="kw">FILTRE</span> <span class="var">:CASES</span> [ LIEES? <span class="var">:I</span> <span class="var">:?</span> ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; calcule une fois pour toutes les cases liees a chaque case</span>
+<span class="kw">POUR</span> PREPARE <span class="var">:TAILLE</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;N</span> <span class="var">:TAILLE</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;B</span> <span class="kw">ARRONDI</span> <span class="kw">RC</span> <span class="var">:N</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;CASES</span> <span class="kw">INTERVALLE</span> <span class="num">1</span> <span class="var">:N</span> * <span class="var">:N</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;VOISINES</span> <span class="kw">APPLIQUE</span> <span class="var">:CASES</span> [ VOISINESDE <span class="var">:?</span> ]
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> DOMAINE <span class="var">:X</span>
+  <span class="kw">SI</span> <span class="var">:X</span> = <span class="num">0</span> [ <span class="kw">RENDS</span> <span class="kw">INTERVALLE</span> <span class="num">1</span> <span class="var">:N</span> ]
+  <span class="kw">RENDS</span> ( <span class="kw">LISTE</span> <span class="var">:X</span> )
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> DOMAINES <span class="var">:G</span>
+  <span class="kw">RENDS</span> <span class="kw">APPLIQUE</span> <span class="var">:G</span> [ DOMAINE <span class="var">:?</span> ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; la grille :NOM du fichier GRILLES.TXT : une ligne de nom, puis les lignes de chiffres</span>
+<span class="kw">POUR</span> GRILLEDE <span class="var">:NOM</span>
+  <span class="kw">RENDS</span> <span class="kw">ENTIERS</span> <span class="kw">SP</span> <span class="kw">TROUVE</span> <span class="kw">LISFICHIER</span> <span class="str">&quot;GRILLES.TXT</span> <span class="str">&quot;BLOCS</span> [ ( <span class="kw">PREM</span> <span class="var">:?</span> ) = <span class="var">:NOM</span> ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; un chiffre trouve, ou un point</span>
+<span class="kw">POUR</span> SIGNE <span class="var">:D</span> <span class="var">:I</span>
+  <span class="kw">SI</span> ( <span class="kw">COMPTE</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:D</span> ) = <span class="num">1</span> [ <span class="kw">RENDS</span> <span class="kw">PREM</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:D</span> ]
+  <span class="kw">RENDS</span> <span class="str">&quot;.</span>
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> AFFICHE <span class="var">:D</span>
+  <span class="kw">REPETEPOUR</span> [ L <span class="num">0</span> <span class="var">:N</span> - <span class="num">1</span> ] [ <span class="kw">ECRIS</span> <span class="kw">APPLIQUE</span> <span class="kw">TRANCHE</span> <span class="var">:CASES</span> <span class="var">:N</span> * <span class="var">:L</span> + <span class="num">1</span> <span class="var">:N</span> * <span class="var">:L</span> + <span class="var">:N</span> [ SIGNE <span class="var">:D</span> <span class="var">:?</span> ] ]
+<span class="kw">FIN</span></code></pre>
+
+  <p><code>GRILLEDE</code> lit le fichier <code>GRILLES.TXT</code> en paquets&nbsp;: chaque
+  paquet commence par le nom de la grille, suivi des lignes de chiffres. <code>ENTIERS</code>
+  extrait les chiffres du paquet, sans son nom. <code>AFFICHE</code> écrit un chiffre pour
+  une case fixée et un point pour une case encore incertaine.</p>
+
+  <h2 id="reduite">Une version réduite&nbsp;: une grille de 4&nbsp;×&nbsp;4</h2>
+
+  <p>Une grille de 4&nbsp;×&nbsp;4, avec des carrés de 2&nbsp;×&nbsp;2, se vérifie à la main.
+  Elle est la première du fichier&nbsp;:</p>
+
+  <table class="pas">
+    <tr><th></th><th>colonne 1</th><th>colonne 2</th><th>colonne 3</th><th>colonne 4</th></tr>
+    <tr><td>ligne 1</td><td>.</td><td>.</td><td>4</td><td>.</td></tr>
+    <tr><td>ligne 2</td><td>.</td><td>.</td><td>1</td><td>2</td></tr>
+    <tr><td>ligne 3</td><td>4</td><td>.</td><td>3</td><td>.</td></tr>
+    <tr><td>ligne 4</td><td>.</td><td>.</td><td>.</td><td>.</td></tr>
+  </table>
+
+  <p>La propagation est celle du chapitre 4 de la partie VIII&nbsp;: une passe retire, de
+  chaque domaine, les chiffres déjà fixés dans une case voisine. On recommence tant qu'une
+  passe change quelque chose.</p>
+
+  <pre><code><span class="cmt">; une case perd les chiffres deja fixes dans ses cases liees</span>
+<span class="kw">POUR</span> REDUITCASE <span class="var">:D</span> <span class="var">:I</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;FIXES</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;FIXES</span> <span class="kw">APPLIQUE</span> <span class="kw">FILTRE</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:VOISINES</span> [ ( <span class="kw">COMPTE</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:D</span> ) = <span class="num">1</span> ] [ <span class="kw">PREM</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:D</span> ]
+  <span class="kw">RENDS</span> <span class="kw">FILTRE</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:D</span> [ <span class="kw">NON</span> <span class="kw">MEMBRE?</span> <span class="var">:?</span> <span class="var">:FIXES</span> ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; une passe sur toutes les cases</span>
+<span class="kw">POUR</span> REDUIT <span class="var">:D</span>
+  <span class="kw">RENDS</span> <span class="kw">APPLIQUE</span> <span class="var">:CASES</span> [ REDUITCASE <span class="var">:D</span> <span class="var">:?</span> ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; des passes jusqu&#x27;au point fixe ; PASSES compte les passes</span>
+<span class="kw">POUR</span> PROPAGE <span class="var">:D</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;AVANT</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;AVANT</span> []
+  <span class="kw">TANTQUE</span> [ <span class="kw">NON</span> <span class="var">:AVANT</span> = <span class="var">:D</span> ] [
+    <span class="kw">DONNE</span> <span class="str">&quot;AVANT</span> <span class="var">:D</span>
+    <span class="kw">DONNE</span> <span class="str">&quot;D</span> REDUIT <span class="var">:D</span>
+    <span class="kw">DONNE</span> <span class="str">&quot;PASSES</span> <span class="var">:PASSES</span> + <span class="num">1</span>
+  ]
+  <span class="kw">RENDS</span> <span class="var">:D</span>
+<span class="kw">FIN</span></code></pre>
+
+  <p>Le compteur <code>PASSES</code> servira à mesurer le travail. Le programme montre les
+  domaines après chacune des trois premières passes&nbsp;:</p>
+
+  <pre><code>PREPARE <span class="num">4</span>
+<span class="kw">DONNE</span> <span class="str">&quot;G</span> GRILLEDE <span class="str">&quot;PETITE</span>
+<span class="kw">MONTRE</span> <span class="var">:G</span>
+<span class="kw">DONNE</span> <span class="str">&quot;D</span> DOMAINES <span class="var">:G</span>
+<span class="kw">REPETE</span> <span class="num">3</span> [ <span class="kw">DONNE</span> <span class="str">&quot;D</span> REDUIT <span class="var">:D</span> <span class="kw">MONTRE</span> <span class="var">:D</span> ]
+AFFICHE <span class="var">:D</span></code></pre>
+
+  <pre class="repl"><code><span class="sortie">[0 0 4 0 0 0 1 2 4 0 3 0 0 0 0 0]</span>
+<span class="sortie">[[1 2 3] [1 2 3] [4] [3] [3] [3 4] [1] [2] [4] [1 2] [3] [1] [1 2 3] [1 2 3] [2] [1 4]]</span>
+<span class="sortie">[[1 2] [1 2] [4] [3] [3] [4] [1] [2] [4] [2] [3] [1] [1] [1 3] [2] [4]]</span>
+<span class="sortie">[[2] [1] [4] [3] [3] [4] [1] [2] [4] [2] [3] [1] [1] [3] [2] [4]]</span>
+<span class="sortie">2 1 4 3</span>
+<span class="sortie">3 4 1 2</span>
+<span class="sortie">4 2 3 1</span>
+<span class="sortie">1 3 2 4</span></code></pre>
+
+  <p>Vérifions la première passe sur deux cases. La case 4, en haut à droite, voit un 4 dans
+  sa ligne, un 2 dans sa colonne, et 4, 1, 2 dans son carré&nbsp;: il ne reste que 3. La case
+  5, au début de la deuxième ligne, voit 1 et 2 dans sa ligne et 4 dans sa colonne&nbsp;: il
+  reste 3 aussi. À la deuxième passe, ces nouveaux chiffres fixés en retirent d'autres, et
+  ainsi de suite. Après trois passes, chaque domaine a un seul chiffre&nbsp;: la grille est
+  résolue sans aucun choix.</p>
+
+  <h2 id="algorithmes">Le choix des algorithmes</h2>
+
+  <p><strong>La propagation.</strong> Toutes les contraintes du Sudoku disent «&nbsp;ces deux
+  cases portent des chiffres différents&nbsp;». Pour une telle contrainte, la cohérence d'arc
+  du chapitre 5 de la partie VIII ne retire un chiffre d'une case que si la case voisine n'a
+  plus que ce chiffre-là. C'est exactement ce que fait <code>REDUITCASE</code>. On obtient
+  donc la cohérence d'arc sans passer par la liste générale des contraintes&nbsp;: sur une
+  grille 9&nbsp;×&nbsp;9, il y en aurait 810, examinées dans les deux sens.</p>
+
+  <p><strong>La recherche.</strong> Quand la propagation s'arrête avant d'avoir tout fixé, on
+  choisit une case, on essaie chacun de ses chiffres, et l'on recommence propagation et
+  recherche sur la grille ainsi complétée. On choisit la case qui a le moins de chiffres
+  possibles, comme au chapitre 6 de la partie VIII&nbsp;: c'est là qu'un mauvais choix a le
+  plus de chances d'être découvert vite.</p>
+
+  <p><strong>Le budget.</strong> Dans le pire des cas, la recherche essaie un nombre de grilles
+  qui croît de façon exponentielle avec le nombre de cases vides. On lui fixe donc un nombre
+  maximal de choix. Quand il est atteint, elle rend le mot <code>ABANDON</code>, qui ne
+  peut pas être confondu avec une solution, une liste de domaines, ni avec la liste vide, qui
+  veut dire «&nbsp;pas de solution&nbsp;».</p>
+
+  <pre><code><span class="cmt">; la case non fixee qui a le moins de chiffres possibles, ou [] si tout est fixe</span>
+<span class="kw">POUR</span> PLUSCONTRAINTE <span class="var">:D</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;LIBRES</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;LIBRES</span> <span class="kw">FILTRE</span> <span class="var">:CASES</span> [ ( <span class="kw">COMPTE</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:D</span> ) &gt; <span class="num">1</span> ]
+  <span class="kw">SI</span> <span class="kw">VIDE?</span> <span class="var">:LIBRES</span> [ <span class="kw">RENDS</span> [] ]
+  <span class="kw">RENDS</span> <span class="kw">PREM</span> ( <span class="kw">TRIE</span> <span class="var">:LIBRES</span> [ <span class="kw">COMPTE</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:D</span> ] )
+<span class="kw">FIN</span>
+
+<span class="cmt">; les domaines :D ou la case :V ne garde que le chiffre :X</span>
+<span class="kw">POUR</span> FIXEDOM <span class="var">:D</span> <span class="var">:V</span> <span class="var">:X</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;T</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;T</span> <span class="kw">LISTEVERSTABLEAU</span> <span class="var">:D</span>
+  <span class="kw">FIXEITEM</span> <span class="var">:V</span> <span class="var">:T</span> ( <span class="kw">LISTE</span> <span class="var">:X</span> )
+  <span class="kw">RENDS</span> <span class="kw">TABLEAUVERSLISTE</span> <span class="var">:T</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; rend une solution, [] s&#x27;il n&#x27;y en a pas, ou le mot ABANDON si le budget est depasse</span>
+<span class="kw">POUR</span> CHERCHE <span class="var">:D</span>
+  <span class="kw">LOCAL</span> [ V SOL ]
+  <span class="kw">DONNE</span> <span class="str">&quot;D</span> PROPAGE <span class="var">:D</span>
+  <span class="kw">SI</span> <span class="kw">MEMBRE?</span> [] <span class="var">:D</span> [ <span class="kw">RENDS</span> [] ]
+  <span class="kw">DONNE</span> <span class="str">&quot;V</span> PLUSCONTRAINTE <span class="var">:D</span>
+  <span class="kw">SI</span> <span class="kw">VIDE?</span> <span class="var">:V</span> [ <span class="kw">RENDS</span> <span class="var">:D</span> ]
+  <span class="kw">POURCHAQUE</span> <span class="kw">ITEM</span> <span class="var">:V</span> <span class="var">:D</span> [
+    <span class="kw">SI</span> <span class="var">:CHOIX</span> = <span class="var">:BUDGET</span> [ <span class="kw">RENDS</span> <span class="str">&quot;ABANDON</span> ]
+    <span class="kw">DONNE</span> <span class="str">&quot;CHOIX</span> <span class="var">:CHOIX</span> + <span class="num">1</span>
+    <span class="kw">DONNE</span> <span class="str">&quot;SOL</span> CHERCHE FIXEDOM <span class="var">:D</span> <span class="var">:V</span> <span class="var">:?</span>
+    <span class="kw">SI</span> <span class="var">:SOL</span> = <span class="str">&quot;ABANDON</span> [ <span class="kw">RENDS</span> <span class="str">&quot;ABANDON</span> ]
+    <span class="kw">SI</span> <span class="kw">NON</span> <span class="kw">VIDE?</span> <span class="var">:SOL</span> [ <span class="kw">RENDS</span> <span class="var">:SOL</span> ]
+  ]
+  <span class="kw">RENDS</span> []
+<span class="kw">FIN</span>
+
+<span class="cmt">; resout la grille :NOM avec au plus :MAXI choix et dit ce qui s&#x27;est passe</span>
+<span class="kw">POUR</span> SOLVEUR <span class="var">:NOM</span> <span class="var">:MAXI</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;R</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;CHOIX</span> <span class="num">0</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;PASSES</span> <span class="num">0</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;BUDGET</span> <span class="var">:MAXI</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;R</span> CHERCHE DOMAINES GRILLEDE <span class="var">:NOM</span>
+  <span class="kw">SI</span> <span class="var">:R</span> = <span class="str">&quot;ABANDON</span> [ ( <span class="kw">ECRIS</span> <span class="var">:NOM</span> [BUDGET EPUISE APRES] <span class="var">:CHOIX</span> [CHOIX] ) <span class="kw">STOP</span> ]
+  <span class="kw">SI</span> <span class="kw">VIDE?</span> <span class="var">:R</span> [ ( <span class="kw">ECRIS</span> <span class="var">:NOM</span> [PAS DE SOLUTION, PROUVE EN] <span class="var">:CHOIX</span> [CHOIX] ) <span class="kw">STOP</span> ]
+  <span class="kw">ECRIS</span> ( <span class="kw">PHRASE</span> <span class="var">:NOM</span> [RESOLUE EN] <span class="var">:CHOIX</span> [CHOIX <span class="kw">ET</span>] <span class="var">:PASSES</span> [PASSES] )
+  AFFICHE <span class="var">:R</span>
+<span class="kw">FIN</span></code></pre>
+
+  <p><code>CHERCHE</code> teste le budget avant chaque choix. Dès qu'un appel intérieur rend
+  <code>ABANDON</code>, il le fait remonter tel quel&nbsp;: une branche abandonnée ne doit pas
+  être prise pour une branche sans solution, sinon le solveur essaierait le chiffre suivant
+  et pourrait conclure à tort. <code>FIXEDOM</code> passe par un tableau pour changer un seul
+  domaine de la liste.</p>
+
+  <h2 id="donnees">Les jeux de données</h2>
+
+  <p>Le fichier contient la petite grille et quatre grilles de 9&nbsp;×&nbsp;9, toutes
+  originales. Trois ont une seule solution. La quatrième, <code>PIEGEE</code>, a été
+  fabriquée à partir d'une grille correcte en écrivant un 9 dans une case vide de la ligne 4.
+  Ce 9 ne se répète dans aucune ligne, aucune colonne ni aucun carré&nbsp;: à l'œil, rien ne
+  cloche. Pourtant, la grille n'a plus de solution.</p>
+
+  <pre class="fichier"><code><span class="fnom">GRILLES.TXT</span>PETITE
+0 0 4 0
+0 0 1 2
+4 0 3 0
+0 0 0 0
+
+LIMPIDE
+6 0 0 0 0 0 1 0 5
+0 2 0 3 1 5 0 0 0
+0 0 0 0 0 0 0 0 8
+0 0 0 0 0 0 3 8 0
+8 0 0 0 6 0 0 4 7
+0 0 0 0 0 2 6 0 0
+0 0 0 0 0 0 0 2 0
+0 5 0 1 4 0 0 0 9
+0 0 0 0 0 3 4 0 0
+
+RETORSE
+0 0 0 9 2 0 0 0 0
+0 4 7 0 0 6 9 1 2
+1 0 0 0 0 0 0 0 0
+0 0 0 0 0 9 2 0 1
+0 0 1 7 5 3 0 0 0
+0 0 0 0 0 0 0 3 0
+0 0 0 1 0 0 5 8 0
+8 5 0 0 0 0 0 0 4
+7 0 0 0 3 0 0 0 0
+
+TENACE
+0 5 0 0 0 0 6 0 0
+0 0 1 0 0 0 2 0 0
+0 0 0 6 0 7 0 0 4
+0 0 9 5 0 0 0 1 0
+5 3 0 8 0 0 0 0 0
+0 0 0 0 0 0 0 0 2
+0 0 0 0 0 2 0 0 8
+0 0 8 1 0 0 4 0 0
+0 0 0 3 0 6 0 9 7
+
+PIEGEE
+0 0 0 0 3 0 2 0 0
+0 8 0 2 0 0 0 0 0
+5 6 0 1 0 9 0 0 0
+0 2 3 9 6 0 7 0 0
+9 0 7 0 0 0 0 0 0
+0 0 0 0 0 4 0 0 0
+0 0 0 8 2 0 0 0 0
+0 0 0 0 4 3 0 0 0
+0 5 0 0 0 0 9 0 4</code></pre>
+
+  <pre><code>PREPARE <span class="num">9</span>
+SOLVEUR <span class="str">&quot;LIMPIDE</span> <span class="num">1000</span>
+SOLVEUR <span class="str">&quot;RETORSE</span> <span class="num">1000</span>
+SOLVEUR <span class="str">&quot;PIEGEE</span> <span class="num">1000</span>
+SOLVEUR <span class="str">&quot;PIEGEE</span> <span class="num">20</span></code></pre>
+
+  <pre class="repl"><code><span class="sortie">LIMPIDE RESOLUE EN 0 CHOIX ET 22 PASSES</span>
+<span class="sortie">6 7 4 9 2 8 1 3 5</span>
+<span class="sortie">9 2 8 3 1 5 7 6 4</span>
+<span class="sortie">3 1 5 6 7 4 2 9 8</span>
+<span class="sortie">5 6 1 4 9 7 3 8 2</span>
+<span class="sortie">8 3 2 5 6 1 9 4 7</span>
+<span class="sortie">4 9 7 8 3 2 6 5 1</span>
+<span class="sortie">1 4 6 7 8 9 5 2 3</span>
+<span class="sortie">2 5 3 1 4 6 8 7 9</span>
+<span class="sortie">7 8 9 2 5 3 4 1 6</span>
+<span class="sortie">RETORSE RESOLUE EN 370 CHOIX ET 2277 PASSES</span>
+<span class="sortie">6 3 8 9 2 1 4 5 7</span>
+<span class="sortie">5 4 7 3 8 6 9 1 2</span>
+<span class="sortie">1 9 2 4 7 5 3 6 8</span>
+<span class="sortie">3 7 5 8 6 9 2 4 1</span>
+<span class="sortie">4 2 1 7 5 3 8 9 6</span>
+<span class="sortie">9 8 6 2 1 4 7 3 5</span>
+<span class="sortie">2 6 9 1 4 7 5 8 3</span>
+<span class="sortie">8 5 3 6 9 2 1 7 4</span>
+<span class="sortie">7 1 4 5 3 8 6 2 9</span>
+<span class="sortie">PIEGEE PAS DE SOLUTION, PROUVE EN 30 CHOIX</span>
+<span class="sortie">PIEGEE BUDGET EPUISE APRES 20 CHOIX</span></code></pre>
+
+  <p>Les trois issues apparaissent. <code>LIMPIDE</code> se résout par la seule propagation.
+  <code>RETORSE</code> demande 370 choix. <code>PIEGEE</code> est déclarée sans solution
+  après 30 choix&nbsp;: la recherche a parcouru toutes les branches. Avec un budget de 20, la
+  même grille donne un abandon, et le solveur ne prétend rien de plus.</p>
+
+  <h2 id="place">Une seconde règle&nbsp;: la place unique</h2>
+
+  <p>370 choix pour <code>RETORSE</code>, c'est beaucoup pour une grille qu'une personne
+  patiente résout sans jamais deviner. Elle utilise un raisonnement que notre propagation
+  ignore&nbsp;: «&nbsp;dans cette ligne, le 7 ne peut aller qu'ici&nbsp;». Chaque ligne, chaque
+  colonne et chaque carré doit contenir chaque chiffre. Si un chiffre n'a plus qu'une place
+  possible dans une de ces <em>unités</em>, il y va. S'il n'en a plus aucune, la grille est
+  contradictoire.</p>
+
+  <p>Cette règle va au-delà de la cohérence d'arc, qui regarde les contraintes deux cases à la
+  fois. Elle raisonne sur l'unité entière, c'est-à-dire sur la contrainte «&nbsp;ces neuf cases
+  portent neuf chiffres différents&nbsp;» prise d'un bloc.</p>
+
+  <pre><code><span class="cmt">; les unites : N lignes, N colonnes et N carres, chacune donnee par ses cases</span>
+<span class="kw">POUR</span> LIGNECASES <span class="var">:L</span>
+  <span class="kw">RENDS</span> <span class="kw">TRANCHE</span> <span class="var">:CASES</span> <span class="var">:N</span> * <span class="var">:L</span> + <span class="num">1</span> <span class="var">:N</span> * <span class="var">:L</span> + <span class="var">:N</span>
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> COLONNECASES <span class="var">:C</span>
+  <span class="kw">RENDS</span> <span class="kw">FILTRE</span> <span class="var">:CASES</span> [ ( COLONNEDE <span class="var">:?</span> ) = <span class="var">:C</span> ]
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> CARRECASES <span class="var">:K</span>
+  <span class="kw">RENDS</span> <span class="kw">FILTRE</span> <span class="var">:CASES</span> [ ( CARREDE <span class="var">:?</span> ) = <span class="var">:K</span> ]
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> TOUTESUNITES
+  <span class="kw">RENDS</span> ( <span class="kw">PHRASE</span> <span class="kw">APPLIQUE</span> <span class="kw">INTERVALLE</span> <span class="num">0</span> <span class="var">:N</span> - <span class="num">1</span> [ LIGNECASES <span class="var">:?</span> ] <span class="kw">APPLIQUE</span> <span class="kw">INTERVALLE</span> <span class="num">0</span> <span class="var">:N</span> - <span class="num">1</span> [ COLONNECASES <span class="var">:?</span> ] <span class="kw">APPLIQUE</span> <span class="kw">INTERVALLE</span> <span class="num">0</span> <span class="var">:N</span> - <span class="num">1</span> [ CARRECASES <span class="var">:?</span> ] )
+<span class="kw">FIN</span>
+
+<span class="cmt">; le chiffre :X dans l&#x27;unite :U : une seule place possible, il y va ; aucune, contradiction</span>
+<span class="kw">POUR</span> CASEUNIQUE <span class="var">:T</span> <span class="var">:U</span> <span class="var">:X</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;LIEUX</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;LIEUX</span> <span class="kw">FILTRE</span> <span class="var">:U</span> [ <span class="kw">MEMBRE?</span> <span class="var">:X</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:T</span> ]
+  <span class="kw">SI</span> <span class="kw">VIDE?</span> <span class="var">:LIEUX</span> [ <span class="kw">FIXEITEM</span> <span class="kw">PREM</span> <span class="var">:U</span> <span class="var">:T</span> [] <span class="kw">STOP</span> ]
+  <span class="kw">SI</span> ( <span class="kw">COMPTE</span> <span class="var">:LIEUX</span> ) = <span class="num">1</span> [ <span class="kw">FIXEITEM</span> <span class="kw">PREM</span> <span class="var">:LIEUX</span> <span class="var">:T</span> ( <span class="kw">LISTE</span> <span class="var">:X</span> ) ]
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> SEULEPLACE <span class="var">:D</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;T</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;T</span> <span class="kw">LISTEVERSTABLEAU</span> <span class="var">:D</span>
+  <span class="kw">POURCHAQUE</span> <span class="str">&quot;U</span> <span class="var">:UNITES</span> [ <span class="kw">REPETEPOUR</span> [ X <span class="num">1</span> <span class="var">:N</span> ] [ CASEUNIQUE <span class="var">:T</span> <span class="var">:U</span> <span class="var">:X</span> ] ]
+  <span class="kw">RENDS</span> <span class="kw">TABLEAUVERSLISTE</span> <span class="var">:T</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; nouvelle version : chaque passe applique les deux regles</span>
+<span class="kw">POUR</span> PROPAGE <span class="var">:D</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;AVANT</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;AVANT</span> []
+  <span class="kw">TANTQUE</span> [ <span class="kw">NON</span> <span class="var">:AVANT</span> = <span class="var">:D</span> ] [
+    <span class="kw">DONNE</span> <span class="str">&quot;AVANT</span> <span class="var">:D</span>
+    <span class="kw">DONNE</span> <span class="str">&quot;D</span> SEULEPLACE REDUIT <span class="var">:D</span>
+    <span class="kw">DONNE</span> <span class="str">&quot;PASSES</span> <span class="var">:PASSES</span> + <span class="num">1</span>
+  ]
+  <span class="kw">RENDS</span> <span class="var">:D</span>
+<span class="kw">FIN</span></code></pre>
+
+  <p>La nouvelle définition de <code>PROPAGE</code> remplace l'ancienne&nbsp;: <code>CHERCHE</code>
+  l'utilise sans autre changement. Une contradiction est notée en vidant le domaine de la
+  première case de l'unité, ce que <code>CHERCHE</code> sait déjà reconnaître.</p>
+
+  <pre><code>PREPARE <span class="num">9</span>
+<span class="kw">DONNE</span> <span class="str">&quot;UNITES</span> TOUTESUNITES
+<span class="kw">ECRIS</span> <span class="kw">COMPTE</span> <span class="var">:UNITES</span>
+SOLVEUR <span class="str">&quot;RETORSE</span> <span class="num">1000</span>
+SOLVEUR <span class="str">&quot;TENACE</span> <span class="num">1000</span>
+SOLVEUR <span class="str">&quot;PIEGEE</span> <span class="num">1000</span></code></pre>
+
+  <pre class="repl"><code><span class="sortie">27</span>
+<span class="sortie">RETORSE RESOLUE EN 0 CHOIX ET 9 PASSES</span>
+<span class="sortie">6 3 8 9 2 1 4 5 7</span>
+<span class="sortie">5 4 7 3 8 6 9 1 2</span>
+<span class="sortie">1 9 2 4 7 5 3 6 8</span>
+<span class="sortie">3 7 5 8 6 9 2 4 1</span>
+<span class="sortie">4 2 1 7 5 3 8 9 6</span>
+<span class="sortie">9 8 6 2 1 4 7 3 5</span>
+<span class="sortie">2 6 9 1 4 7 5 8 3</span>
+<span class="sortie">8 5 3 6 9 2 1 7 4</span>
+<span class="sortie">7 1 4 5 3 8 6 2 9</span>
+<span class="sortie">TENACE RESOLUE EN 22 CHOIX ET 115 PASSES</span>
+<span class="sortie">9 5 4 2 3 8 6 7 1</span>
+<span class="sortie">6 7 1 9 4 5 2 8 3</span>
+<span class="sortie">2 8 3 6 1 7 9 5 4</span>
+<span class="sortie">7 4 9 5 2 3 8 1 6</span>
+<span class="sortie">5 3 2 8 6 1 7 4 9</span>
+<span class="sortie">8 1 6 7 9 4 5 3 2</span>
+<span class="sortie">1 9 7 4 5 2 3 6 8</span>
+<span class="sortie">3 6 8 1 7 9 4 2 5</span>
+<span class="sortie">4 2 5 3 8 6 1 9 7</span>
+<span class="sortie">PIEGEE PAS DE SOLUTION, PROUVE EN 0 CHOIX</span></code></pre>
+
+  <p>Il y a 27 unités. <code>RETORSE</code> ne demande plus aucun choix, ni
+  <code>PIEGEE</code>&nbsp;: la nouvelle règle trouve la contradiction toute seule.
+  <code>TENACE</code>, qu'on n'a pas encore vue, résiste mieux&nbsp;: 22 choix. Sans la place
+  unique, il en faut 228. Le bilan&nbsp;:</p>
+
+  <table class="pas">
+    <tr><th>Grille</th><th>Choix, élimination seule</th><th>Choix, avec la place unique</th></tr>
+    <tr><td>LIMPIDE</td><td>0</td><td>0</td></tr>
+    <tr><td>RETORSE</td><td>370</td><td>0</td></tr>
+    <tr><td>TENACE</td><td>228</td><td>22</td></tr>
+    <tr><td>PIEGEE</td><td>30 (pas de solution)</td><td>0 (pas de solution)</td></tr>
+  </table>
+
+  <p>La règle est juste&nbsp;: une solution met chaque chiffre une fois dans chaque unité. Si
+  une seule case de l'unité peut encore recevoir le 7, toute solution y met le 7. Elle ne
+  retire donc aucune solution, elle évite seulement d'explorer des branches inutiles.</p>
+
+  <h2 id="tests">Les tests</h2>
+
+  <p>Un solveur qui affiche une grille pleine n'est pas forcément juste. On vérifie
+  séparément que chaque solution trouvée respecte les règles et les chiffres donnés, qu'une
+  solution modifiée est refusée, et que chaque grille a bien le nombre de solutions
+  annoncé.</p>
+
+  <pre><code><span class="cmt">; une unite est correcte si elle contient chaque chiffre de 1 a N une fois</span>
+<span class="kw">POUR</span> UNITEOK? <span class="var">:U</span> <span class="var">:S</span>
+  <span class="kw">RENDS</span> ( <span class="kw">TRIE</span> <span class="kw">APPLIQUE</span> <span class="var">:U</span> [ <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:S</span> ] ) = <span class="kw">INTERVALLE</span> <span class="num">1</span> <span class="var">:N</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; :S, liste de chiffres, est une solution de la grille :G</span>
+<span class="kw">POUR</span> VALIDE? <span class="var">:G</span> <span class="var">:S</span>
+  <span class="kw">SI</span> <span class="kw">NON</span> <span class="kw">VIDE?</span> <span class="kw">FILTRE</span> <span class="var">:UNITES</span> [ <span class="kw">NON</span> UNITEOK? <span class="var">:?</span> <span class="var">:S</span> ] [ <span class="kw">RENDS</span> <span class="kw">FAUX</span> ]
+  <span class="kw">RENDS</span> <span class="kw">VIDE?</span> <span class="kw">FILTRE</span> <span class="var">:CASES</span> [ <span class="kw">ET</span> ( <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:G</span> ) &gt; <span class="num">0</span> <span class="kw">NON</span> ( <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:G</span> ) = <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:S</span> ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; nombre de solutions, en s&#x27;arretant des qu&#x27;on en a :MAX</span>
+<span class="kw">POUR</span> COMPTESOL <span class="var">:D</span> <span class="var">:MAX</span>
+  <span class="kw">LOCAL</span> [ V K ]
+  <span class="kw">DONNE</span> <span class="str">&quot;D</span> PROPAGE <span class="var">:D</span>
+  <span class="kw">SI</span> <span class="kw">MEMBRE?</span> [] <span class="var">:D</span> [ <span class="kw">RENDS</span> <span class="num">0</span> ]
+  <span class="kw">DONNE</span> <span class="str">&quot;V</span> PLUSCONTRAINTE <span class="var">:D</span>
+  <span class="kw">SI</span> <span class="kw">VIDE?</span> <span class="var">:V</span> [ <span class="kw">RENDS</span> <span class="num">1</span> ]
+  <span class="kw">DONNE</span> <span class="str">&quot;K</span> <span class="num">0</span>
+  <span class="kw">POURCHAQUE</span> <span class="kw">ITEM</span> <span class="var">:V</span> <span class="var">:D</span> [ <span class="kw">SI</span> <span class="var">:K</span> &lt; <span class="var">:MAX</span> [ <span class="kw">DONNE</span> <span class="str">&quot;K</span> <span class="var">:K</span> + COMPTESOL FIXEDOM <span class="var">:D</span> <span class="var">:V</span> <span class="var">:?</span> <span class="var">:MAX</span> - <span class="var">:K</span> ] ]
+  <span class="kw">RENDS</span> <span class="var">:K</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; les chiffres d&#x27;une solution trouvee par CHERCHE</span>
+<span class="kw">POUR</span> SOLUTIONDE <span class="var">:NOM</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;CHOIX</span> <span class="num">0</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;PASSES</span> <span class="num">0</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;BUDGET</span> <span class="num">1000</span>
+  <span class="kw">RENDS</span> <span class="kw">APPLIQUE</span> CHERCHE DOMAINES GRILLEDE <span class="var">:NOM</span> [ <span class="kw">PREM</span> <span class="var">:?</span> ]
+<span class="kw">FIN</span></code></pre>
+
+  <p><code>COMPTESOL</code> reprend <code>CHERCHE</code>, mais additionne les solutions au lieu
+  de s'arrêter à la première. Le second nombre fixe un plafond&nbsp;: pour savoir si une
+  solution est unique, il suffit de s'arrêter à 2. <code>SOLUTIONDE</code>, elle, suppose que la grille a une
+  solution trouvée dans le
+  budget de 1000 choix&nbsp;: pour une grille nouvelle, testez d'abord ce que rend
+  <code>CHERCHE</code>, qui peut être <code>ABANDON</code> ou la liste vide.</p>
+
+  <pre><code>PREPARE <span class="num">9</span>
+<span class="kw">DONNE</span> <span class="str">&quot;UNITES</span> TOUTESUNITES
+<span class="kw">POURCHAQUE</span> [LIMPIDE RETORSE TENACE] [ <span class="kw">ECRIS</span> <span class="kw">PHRASE</span> <span class="var">:?</span> VALIDE? GRILLEDE <span class="var">:?</span> SOLUTIONDE <span class="var">:?</span> ]
+<span class="cmt">; deux chiffres echanges dans la solution de LIMPIDE</span>
+<span class="kw">DONNE</span> <span class="str">&quot;S</span> SOLUTIONDE <span class="str">&quot;LIMPIDE</span>
+<span class="kw">DONNE</span> <span class="str">&quot;FAUSSE</span> ( <span class="kw">PHRASE</span> <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:S</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:S</span> <span class="kw">SP</span> <span class="kw">SP</span> <span class="var">:S</span> )
+<span class="kw">ECRIS</span> VALIDE? GRILLEDE <span class="str">&quot;LIMPIDE</span> <span class="var">:FAUSSE</span>
+<span class="cmt">; chaque chiffre remplace par le suivant : les unites restent justes, pas les donnees</span>
+<span class="kw">ECRIS</span> VALIDE? GRILLEDE <span class="str">&quot;LIMPIDE</span> <span class="kw">APPLIQUE</span> <span class="var">:S</span> [ <span class="kw">ITEM</span> <span class="var">:?</span> [<span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span> <span class="num">6</span> <span class="num">7</span> <span class="num">8</span> <span class="num">9</span> <span class="num">1</span>] ]
+<span class="kw">POURCHAQUE</span> [LIMPIDE RETORSE TENACE PIEGEE] [ <span class="kw">ECRIS</span> <span class="kw">PHRASE</span> <span class="var">:?</span> COMPTESOL DOMAINES GRILLEDE <span class="var">:?</span> <span class="num">2</span> ]
+<span class="cmt">; LIMPIDE privee de sa premiere donnee</span>
+<span class="kw">DONNE</span> <span class="str">&quot;G</span> GRILLEDE <span class="str">&quot;LIMPIDE</span>
+<span class="kw">DONNE</span> <span class="str">&quot;K</span> <span class="kw">TROUVE</span> <span class="var">:CASES</span> [ ( <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:G</span> ) &gt; <span class="num">0</span> ]
+<span class="kw">DONNE</span> <span class="str">&quot;T</span> <span class="kw">LISTEVERSTABLEAU</span> <span class="var">:G</span>
+<span class="kw">FIXEITEM</span> <span class="var">:K</span> <span class="var">:T</span> <span class="num">0</span>
+<span class="kw">ECRIS</span> <span class="kw">PHRASE</span> <span class="var">:K</span> COMPTESOL DOMAINES <span class="kw">TABLEAUVERSLISTE</span> <span class="var">:T</span> <span class="num">2</span></code></pre>
+
+  <pre class="repl"><code><span class="sortie">LIMPIDE VRAI</span>
+<span class="sortie">RETORSE VRAI</span>
+<span class="sortie">TENACE VRAI</span>
+<span class="sortie">FAUX</span>
+<span class="sortie">FAUX</span>
+<span class="sortie">LIMPIDE 1</span>
+<span class="sortie">RETORSE 1</span>
+<span class="sortie">TENACE 1</span>
+<span class="sortie">PIEGEE 0</span>
+<span class="sortie">1 2</span></code></pre>
+
+  <p>Les trois solutions sont valides. La solution où l'on a échangé les deux premiers
+  chiffres ne l'est pas&nbsp;: deux colonnes ont maintenant un chiffre en double. Celle où
+  chaque chiffre est remplacé par le suivant, 9 devenant 1, respecte encore toutes les
+  unités, mais elle contredit les chiffres donnés&nbsp;: elle est refusée elle aussi, ce qui
+  vérifie la seconde moitié de <code>VALIDE?</code>. Chaque grille du fichier a une solution, sauf <code>PIEGEE</code>,
+  qui n'en a aucune. La dernière ligne enlève à <code>LIMPIDE</code> son premier chiffre
+  donné, celui de la case 1&nbsp;: la grille a alors au moins deux solutions. Les grilles du
+  fichier qui ont une solution ont été fabriquées ainsi, en retirant des chiffres tant que
+  la solution restait unique&nbsp;; <code>PIEGEE</code> est venue ensuite, en ajoutant un
+  chiffre faux à une grille correcte.</p>
+
+  <p>Voici la solution de <code>RETORSE</code>, dessinée par la tortue&nbsp;: les chiffres
+  donnés en noir, les chiffres trouvés en bleu.</p>
+
+  <figure class="tuto-fig"><img src="../images/tuto/tprojet-3-s-grille.png" alt="une grille de Sudoku remplie, 25 chiffres en noir et les autres en bleu" width="668" height="668"><figcaption>La solution de RETORSE. Les chiffres noirs étaient donnés.</figcaption></figure>
+
+  <p>Le dessin utilise les procédures du solveur&nbsp;; chaque chiffre est centré dans sa
+  case, en tenant compte de ce qu'<code>ETIQUETTE</code> place le texte par son coin en haut
+  à gauche&nbsp;:</p>
+
+  <pre><code><span class="cmt">; la grille resolue : chiffres donnes en noir, chiffres trouves en bleu</span>
+<span class="cmt">; cases de 50 pas, le centre de la case :I en ( -200 + 50 x colonne , 200 - 50 x ligne )</span>
+<span class="kw">POUR</span> TRAITS
+  <span class="kw">REPETEPOUR</span> [ K <span class="num">0</span> <span class="num">9</span> ] [
+    <span class="kw">SISINON</span> ( <span class="kw">MODULO</span> <span class="var">:K</span> <span class="num">3</span> ) = <span class="num">0</span> [ <span class="kw">FCC</span> <span class="num">0</span> <span class="kw">FIXETAILLECRAYON</span> <span class="num">4</span> ] [ <span class="kw">FCC</span> [<span class="num">150</span> <span class="num">150</span> <span class="num">150</span>] <span class="kw">FIXETAILLECRAYON</span> <span class="num">1</span> ]
+    <span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">-225</span> + <span class="num">50</span> * <span class="var">:K</span> <span class="num">225</span> <span class="kw">BC</span> <span class="kw">FXY</span> <span class="num">-225</span> + <span class="num">50</span> * <span class="var">:K</span> <span class="num">-225</span>
+    <span class="kw">LC</span> <span class="kw">FXY</span> <span class="num">-225</span> <span class="num">225</span> - <span class="num">50</span> * <span class="var">:K</span> <span class="kw">BC</span> <span class="kw">FXY</span> <span class="num">225</span> <span class="num">225</span> - <span class="num">50</span> * <span class="var">:K</span>
+  ]
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> CHIFFRE <span class="var">:G</span> <span class="var">:S</span> <span class="var">:I</span>
+  <span class="kw">SISINON</span> ( <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:G</span> ) &gt; <span class="num">0</span> [ <span class="kw">FCC</span> <span class="num">0</span> ] [ <span class="kw">FCC</span> [<span class="num">40</span> <span class="num">90</span> <span class="num">210</span>] ]
+  <span class="kw">LC</span> <span class="kw">FXY</span> ( <span class="num">-200</span> + <span class="num">50</span> * COLONNEDE <span class="var">:I</span> ) - <span class="num">9</span> ( <span class="num">200</span> - <span class="num">50</span> * LIGNEDE <span class="var">:I</span> ) + <span class="num">17</span>
+  <span class="kw">ETIQUETTE</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:S</span>
+<span class="kw">FIN</span>
+
+PREPARE <span class="num">9</span>
+<span class="kw">DONNE</span> <span class="str">&quot;UNITES</span> TOUTESUNITES
+<span class="kw">DONNE</span> <span class="str">&quot;G</span> GRILLEDE <span class="str">&quot;RETORSE</span>
+<span class="kw">DONNE</span> <span class="str">&quot;S</span> SOLUTIONDE <span class="str">&quot;RETORSE</span>
+<span class="kw">VE</span> <span class="kw">CT</span> <span class="kw">FCFG</span> <span class="num">7</span>
+<span class="kw">REPETEPOUR</span> [ I <span class="num">1</span> <span class="num">81</span> ] [ CHIFFRE <span class="var">:G</span> <span class="var">:S</span> <span class="var">:I</span> ]
+TRAITS</code></pre>
+
+  <h2 id="cout">Le coût</h2>
+
+  <p>Pour comparer les deux versions, commencez par l'élimination seule&nbsp;: rechargez
+  <code>s-propage-def</code>, dont le <code>PROPAGE</code> remplace celui de
+  <code>s-place-def</code>. Puis chronométrez chaque grille avec
+  <code>CHRONOMETRE</code>&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> PREPARE <span class="num">9</span>
+<span class="invite">?</span> <span class="kw">DONNE</span> <span class="str">&quot;BUDGET</span> <span class="num">1000</span>
+<span class="invite">?</span> <span class="kw">DONNE</span> <span class="str">&quot;PASSES</span> <span class="num">0</span>
+<span class="invite">?</span> <span class="kw">POURCHAQUE</span> [LIMPIDE RETORSE TENACE PIEGEE] [ <span class="kw">DONNE</span> <span class="str">&quot;CHOIX</span> <span class="num">0</span> ( <span class="kw">ECRIS</span> <span class="var">:?</span> <span class="kw">CHRONOMETRE</span> [ <span class="kw">DONNE</span> <span class="str">&quot;R</span> CHERCHE DOMAINES GRILLEDE <span class="var">:?</span> ] <span class="var">:CHOIX</span> ) ]
+<span class="sortie">LIMPIDE 46 0</span>
+<span class="sortie">RETORSE 4833 370</span>
+<span class="sortie">TENACE 2974 228</span>
+<span class="sortie">PIEGEE 497 30</span></code></pre>
+
+  <p>Puis avec la place unique, après avoir rechargé <code>s-place-def</code> et recalculé
+  <code>UNITES</code>&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">POURCHAQUE</span> [LIMPIDE RETORSE TENACE PIEGEE] [ <span class="kw">DONNE</span> <span class="str">&quot;CHOIX</span> <span class="num">0</span> ( <span class="kw">ECRIS</span> <span class="var">:?</span> <span class="kw">CHRONOMETRE</span> [ <span class="kw">DONNE</span> <span class="str">&quot;R</span> CHERCHE DOMAINES GRILLEDE <span class="var">:?</span> ] <span class="var">:CHOIX</span> ) ]
+<span class="sortie">LIMPIDE 26 0</span>
+<span class="sortie">RETORSE 38 0</span>
+<span class="sortie">TENACE 462 22</span>
+<span class="sortie">PIEGEE 37 0</span></code></pre>
+
+  <p>Les durées sont en millisecondes et dépendent de la machine. Une passe coûte toujours à
+  peu près la même chose&nbsp;: 81 cases, 20 voisines chacune. Le temps suit donc surtout le
+  nombre de choix, car chaque choix relance une propagation complète. La place unique rend
+  chaque passe plus chère, mais elle supprime tant de choix que le total baisse fortement.</p>
+
+  <h2 id="pistes">Pistes d'amélioration</h2>
+
+  <ul>
+    <li><strong>Les paires.</strong> Si deux cases d'une même unité ont le même domaine de
+        deux chiffres, par exemple <code>[3 8]</code>, ces deux chiffres sont pris&nbsp;: on
+        peut les retirer des autres cases de l'unité. Ajoutez cette règle à
+        <code>PROPAGE</code> et mesurez ce qu'elle fait gagner sur <code>TENACE</code>.</li>
+    <li><strong>L'ordre des chiffres.</strong> <code>CHERCHE</code> essaie les chiffres
+        d'une case dans l'ordre croissant. Essayez d'abord celui qui apparaît le moins dans
+        les domaines voisins, et comparez les nombres de choix.</li>
+    <li><strong>Fabriquer des grilles.</strong> Partez d'une grille pleine, retirez des
+        chiffres un à un en vérifiant avec <code>COMPTESOL</code> que la solution reste
+        unique. Le nombre de choix nécessaires donne une idée de la difficulté.</li>
+    <li><strong>D'autres formats.</strong> Le solveur n'est pas propre au
+        9&nbsp;×&nbsp;9&nbsp;: essayez une grille de 16&nbsp;×&nbsp;16, avec des carrés de
+        4&nbsp;×&nbsp;4. Écrivez les nombres de 10 à 16 séparés par des espaces dans le
+        fichier, et appelez <code>PREPARE 16</code>, puis recalculez <code>UNITES</code> avec
+        <code>TOUTESUNITES</code>. Le
+        dessin, lui, suppose 9 lignes&nbsp;: il faut adapter ses dimensions, ses traits
+        épais et la place des nombres à deux chiffres.</li>
+    <li><strong>Une interface.</strong> Dessinez la grille au départ, puis coloriez chaque
+        case au moment où la propagation la fixe, pour voir le solveur raisonner.</li>
+  </ul>
+
+  <div class="chap-nav">
+    <a href="tutoriel-projet-2.html">← Projet 2. Un outil graphique de recherche de chemins</a>
+    <a href="tutoriel.html#projets">Sommaire du manuel</a>
+    <a href="tutoriel-projet-4.html">Projet 4. Un outil d'analyse de données →</a>
+  </div>
+
+</main>
+</body>
+</html>

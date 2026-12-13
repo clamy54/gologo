@@ -108,7 +108,7 @@ func (i *Interp) procsText(names []string) (string, error) {
 		} else {
 			lit, ok := nameLiteral(n)
 			if !ok {
-				return "", &badData{n}
+				return "", &badData{obj: n}
 			}
 			fmt.Fprintf(&b, "%s\n\nFIN", guardLineEnd("POUR "+lit)) // nouvelle procedure : squelette vide
 		}
@@ -344,7 +344,9 @@ func formeSi(e *eval) (Value, error) {
 	}
 	var els []Datum
 	hasElse := false
-	if !e.atEnd() && (e.data[e.pos].Kind == DList || e.data[e.pos].Kind == DGroup) {
+	// seule une liste [ ] fait une branche sinon : une ligne suivante entre
+	// parentheses est une instruction a part
+	if !e.atEnd() && e.data[e.pos].Kind == DList {
 		els, err = e.listArg("SI")
 		if err != nil {
 			return Value{}, err
@@ -418,22 +420,23 @@ func formeScene(e *eval) (Value, error) {
 // REPETEPOUR [var debut fin (pas)] [instructions] : var prend les valeurs de debut
 // a fin (par pas, defaut 1). var est locale a la boucle
 func formeRepetepour(e *eval) (Value, error) {
-	spec, err := e.listArg("REPETEPOUR")
+	spec, err := e.listOuCalcul("REPETEPOUR")
 	if err != nil {
 		return Value{}, err
 	}
-	body, err := e.listArg("REPETEPOUR")
+	body, err := e.listOuCalcul("REPETEPOUR")
 	if err != nil {
 		return Value{}, err
 	}
 	se := &eval{i: e.i, data: spec}
 	if se.atEnd() {
-		return Value{}, &badData{"[]"} // "REPETEPOUR N'AIME PAS ..."
+		return Value{}, &badData{obj: "[]"} // "REPETEPOUR N'AIME PAS ..."
 	}
-	specText := apercu(ListValue(spec))
+	specVal := ListValue(spec)
+	specText := apercu(specVal)
 	nd := se.next() // la variable de boucle : un nom (nu ou "mot)
 	if (nd.Kind != DSymbol && nd.Kind != DWord) || nd.Text == "" {
-		return Value{}, &badData{specText}
+		return Value{}, &badData{obj: specText, val: &specVal}
 	}
 	name := strings.ToUpper(nd.Text)
 	start, err := se.expr(0)
@@ -463,10 +466,10 @@ func formeRepetepour(e *eval) (Value, error) {
 		}
 	}
 	if !se.atEnd() { // [var debut fin pas] et rien d'autre
-		return Value{}, &badData{specText}
+		return Value{}, &badData{obj: specText, val: &specVal}
 	}
 	if step == 0 {
-		return Value{}, &badData{"0"}
+		return Value{}, &badData{obj: "0"}
 	}
 	// la variable de boucle est locale : on l'empile comme pour un appel
 	frame := map[string]Value{name: NumberValue(from)}

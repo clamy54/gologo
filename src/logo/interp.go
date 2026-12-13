@@ -30,7 +30,10 @@ var errTropProfond = errors.New("IMBRICATION TROP PROFONDE")
 
 // erreur de conversion ; invoke y accroche le nom de la primitive pour faire
 // "<PRIMITIVE> N'AIME PAS <objet>"
-type badData struct{ obj string }
+type badData struct {
+	obj string
+	val *Value // la valeur refusee, pour l'ecrire dans la langue courante
+}
 
 func (e *badData) Error() string { return "N'AIME PAS " + e.obj }
 
@@ -599,7 +602,11 @@ func (e *eval) invoke(name string, tail bool) (Value, error) {
 	if err != nil {
 		var bd *badData
 		if errors.As(err, &bd) {
-			return Value{}, avecFormes(up, fmt.Errorf("%s N'AIME PAS %s", up, bd.obj))
+			obj := bd.obj
+			if bd.val != nil && e.i.Lang() == "EN" {
+				obj = apercuLangue(*bd.val, true)
+			}
+			return Value{}, avecFormes(up, fmt.Errorf("%s N'AIME PAS %s", up, obj))
 		}
 		if erreurDeDonnees(up, err) {
 			return Value{}, avecFormes(up, err)
@@ -871,7 +878,11 @@ func (e *eval) exprFrom(left Value, minPrec int) (Value, error) {
 		if err != nil {
 			var bd *badData // l'operateur, pas la primitive qui l'entoure
 			if errors.As(err, &bd) {
-				return Value{}, fmt.Errorf("%s N'AIME PAS %s", d.Text, bd.obj)
+				obj := bd.obj
+				if bd.val != nil && e.i.Lang() == "EN" {
+					obj = apercuLangue(*bd.val, true)
+				}
+				return Value{}, fmt.Errorf("%s N'AIME PAS %s", d.Text, obj)
 			}
 			return Value{}, err
 		}

@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoLogo · De la tortue aux algorithmes · Projet 6. Un grand problème par programmation dynamique hiérarchique</title>
+  <meta name="description" content="Projet 6 du manuel GoLogo : un réseau de transport à plusieurs étages, villes, régions et pays, compressé par les tables de portes et la détection de cycle, vérifié contre la version développée.">
+  <link rel="alternate" hreflang="fr" href="https://gologo.be-root.com/fr/tutoriel-projet-6.html">
+  <link rel="alternate" hreflang="en" href="https://gologo.be-root.com/en/tutorial-project-6.html">
+  <link rel="icon" type="image/png" href="../images/gologo-logo.png">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .invite { color: #8fa8c8; }
+    .sortie { color: #e8e8e8; }
+    .frappe { color: #9fe39f; }
+    .tuto-fig { margin: 8px 0 22px; }
+    .tuto-fig img { display: block; max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--bordure); box-shadow: 0 2px 8px rgba(0,0,0,0.12); image-rendering: pixelated; }
+    .tuto-fig figcaption { font-size: 0.82rem; color: #667; font-style: italic; margin-top: 6px; max-width: 520px; }
+    .tuto-galerie { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+    .tuto-galerie .tuto-fig { flex: 0 1 auto; }
+    details.corrige { margin: 6px 0 20px; border: 1px solid var(--bordure); border-radius: 6px; padding: 8px 14px; background: #fbfcfe; }
+    details.corrige summary { cursor: pointer; font-weight: 600; color: var(--bleu-fond); }
+    details.corrige[open] summary { margin-bottom: 8px; }
+    .exo { font-weight: 600; }
+    table.pas td, table.pas th { font-size: 0.9rem; }
+    table.pas td:first-child { font-family: 'Consolas', 'Courier New', monospace; white-space: nowrap; }
+    .chap-nav { display: flex; justify-content: space-between; gap: 12px; margin: 40px 0 10px; padding-top: 14px; border-top: 1px solid var(--bordure); font-size: 0.95rem; }
+    pre.fichier { background: #fffdf5; color: #223; border: 1px solid var(--bordure); }
+    pre.fichier .fnom { display: block; font-size: 0.75rem; color: #8a5a12; border-bottom: 1px dashed var(--bordure); margin-bottom: 4px; }
+    pre.appels { background: #fbfcfe; color: #223; border: 1px solid var(--bordure); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">
+    <img src="../images/gologo-logo.png" alt="tortue GoLogo">
+    <span>GoLogo</span>
+  </a>
+  <ul>
+    <li class="section-title">Démarrer</li>
+    <li><a href="index.html">Présentation</a></li>
+    <li><a href="installation.html">Installation</a></li>
+    <li><a href="prise-en-main.html">Prise en main</a></li>
+    <li class="section-title">Apprendre</li>
+    <li><a href="parcours.html">Du carré au jeu vidéo</a></li>
+    <li><a href="tutoriel.html" class="active">De la tortue aux algorithmes</a></li>
+    <li><a href="langage.html">Le langage Logo</a></li>
+    <li><a href="exemples.html">Programmes exemples</a></li>
+    <li class="section-title">Référence</li>
+    <li><a href="interface.html">Interface &amp; raccourcis</a></li>
+    <li><a href="commandes.html">Toutes les commandes</a></li>
+    <li><a href="index-commandes.html">Index des commandes</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h1>Projet 6. Un grand problème par programmation dynamique hiérarchique</h1>
+    <p><a href="tutoriel.html" style="color:inherit">De la tortue aux algorithmes</a> · un projet de synthèse, après les chapitres 7 et 8 de la partie IX.</p>
+  </div>
+
+  <p>Ce projet calcule le plus court trajet à travers un pays immense&nbsp;: plus de vingt
+  mille milliards de carrefours, si l'on voulait tous les construire. Le pays est fait de régions,
+  les régions de villes, les villes de quelques routes entre des entrepôts. Chaque étage ne
+  voit de l'étage du dessous qu'une petite table, celle des distances entre ses portes, et
+  c'est ce qui rend le calcul possible.</p>
+
+  <p>Il s'appuie sur la <a href="tutoriel-9.html">partie IX</a>&nbsp;: les tables de portes et
+  le collage du <a href="tutoriel-9.html#chap-IX-7">chapitre 7</a>, la détection de cycle du
+  <a href="tutoriel-9.html#chap-IX-8">chapitre 8</a>. Les plus courts chemins,
+  <code>TOUTESDISTANCES</code> et <code>NOTECOUTS</code>, viennent de la
+  <a href="tutoriel-6.html">partie VI</a>.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="cahier">Le cahier des charges</h2>
+
+  <p>Un transporteur traverse un pays d'ouest en est. Le pays est une longue bande de régions
+  posées les unes à côté des autres, chaque région une bande de quatre villes, chaque ville
+  un petit réseau de routes entre deux entrepôts et une plateforme. Chaque route est
+  donnée par sa durée de parcours, en minutes&nbsp;; on dira simplement sa longueur. Le programme doit&nbsp;:</p>
+
+  <ul>
+    <li>fabriquer le réseau de façon reproductible, à partir d'un seul nombre&nbsp;;</li>
+    <li>rendre la durée du plus court trajet d'une porte ouest du pays à une porte est&nbsp;;</li>
+    <li>le faire pour un pays de mille milliards de régions, en moins d'une seconde&nbsp;;</li>
+    <li>montrer qu'il ne se trompe pas, en comparant avec le réseau construit en entier
+        partout où c'est encore possible.</li>
+  </ul>
+
+  <p>Le dernier point compte autant que les autres. Le programme rapide ne construit jamais
+  le pays&nbsp;: il n'y a donc rien à regarder pour le croire. La méthode du projet est de
+  développer un étage en entier, de vérifier que la version compressée donne la même chose,
+  puis seulement de passer à la grande échelle.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="main">Une version réduite, à la main</h2>
+
+  <p>Commençons par une seule ville. Elle a quatre portes aux coins, NO, SO, NE et SE, deux
+  entrepôts A et B, une plateforme C, et neuf routes à double sens. Les portes ouest sont
+  partagées avec la ville voisine à l'ouest, les portes est avec la voisine à l'est.</p>
+
+  <figure class="tuto-fig"><img src="../images/tuto/tprojet-6-p6-ville.png" alt="une ville&amp;nbsp;: quatre portes aux coins, deux entrepôts A et B, une plateforme C, neuf routes avec leur longueur" width="434" height="266"><figcaption>Une ville de type 7 et la longueur de ses routes, en minutes.</figcaption></figure>
+
+  <p>Pour aller de NO à NE, deux chemins raisonnables&nbsp;: par A directement,
+  2&nbsp;+&nbsp;6&nbsp;=&nbsp;8, ou par A puis C, 2&nbsp;+&nbsp;8&nbsp;+&nbsp;2&nbsp;=&nbsp;12. La distance est 8.
+  On remplit de même les seize cases de la <strong>table des portes</strong>, les distances
+  entre les quatre portes&nbsp;:</p>
+
+  <table class="pas">
+    <tr><th>de \ vers</th><th>NO</th><th>SO</th><th>NE</th><th>SE</th></tr>
+    <tr><th>NO</th><td>0</td><td>12 (A, B)</td><td>8 (A)</td><td>14 (A, C)</td></tr>
+    <tr><th>SO</th><td>12</td><td>0</td><td>16 (B, A ou B, C)</td><td>12 (B)</td></tr>
+    <tr><th>NE</th><td>8</td><td>16</td><td>0</td><td>6 (C)</td></tr>
+    <tr><th>SE</th><td>14</td><td>12</td><td>6</td><td>0</td></tr>
+  </table>
+
+  <p>Cette table est tout ce que le reste du pays a besoin de savoir de la ville&nbsp;: un
+  trajet qui la traverse y entre par une porte et en sort par une autre, et seule compte la
+  durée entre les deux. Le programme doit retrouver exactement ces seize nombres.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> <span class="kw">INTERVALLE</span> <span class="num">1</span> <span class="num">9</span> [ LONGUEUR <span class="num">7</span> <span class="var">:?</span> ]
+<span class="sortie">[2 4 6 8 10 2 4 6 8]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> TABLEVILLE <span class="num">7</span>
+<span class="sortie">[[0 12 8 14] [12 0 16 12] [8 16 0 6] [14 12 6 0]]</span></code></pre>
+
+  <p>Deuxième vérification à la main&nbsp;: deux villes côte à côte, de types 2 et 0. Leurs
+  tables sont données par <code>TABLEVILLE</code>. De la porte NO de la première à la porte
+  NE de la seconde, on passe forcément par une porte commune, N1 ou S1&nbsp;: par N1,
+  3&nbsp;+&nbsp;11&nbsp;=&nbsp;14, par S1, 9&nbsp;+&nbsp;16&nbsp;=&nbsp;25. La distance est 14, et c'est la
+  case de la ligne N0, colonne N2, de la table collée, dont les portes sont N0, S0, N2 et
+  S2.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> TABLEVILLE <span class="num">2</span>
+<span class="sortie">[[0 17 3 9] [17 0 16 17] [3 16 0 8] [9 17 8 0]]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> TABLEVILLE <span class="num">0</span>
+<span class="sortie">[[0 9 11 15] [9 0 16 13] [11 16 0 15] [15 13 15 0]]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> COLLE TABLEVILLE <span class="num">2</span> TABLEVILLE <span class="num">0</span>
+<span class="sortie">[[0 17 14 18] [17 0 27 30] [14 27 0 15] [18 30 15 0]]</span></code></pre>
+
+  <!-- ============================================================ -->
+  <h2 id="conception">Conception</h2>
+
+  <p>Le réseau a trois étages au-dessus des routes&nbsp;:</p>
+
+  <ol>
+    <li><strong>La ville.</strong> Les neuf routes sont toujours les mêmes, seules leurs
+        longueurs changent. Une ville a un <em>type</em>, un chiffre D de 0 à 9, et la route
+        numéro J mesure 1&nbsp;+&nbsp;(3DJ&nbsp;+&nbsp;D²&nbsp;+&nbsp;J) modulo 10 minutes. Les dix
+        types donnent dix tables différentes.</li>
+    <li><strong>La région.</strong> Quatre villes en bande. Son <em>plan</em> est un nombre de
+        quatre chiffres, un type de ville par chiffre&nbsp;: la région 2026 enchaîne des
+        villes de types 2, 0, 2 et 6.</li>
+    <li><strong>Le pays.</strong> N régions en bande. Le plan de la première est donné, celui
+        de chaque suivante est calculé à partir du précédent&nbsp;: on l'élève au carré et
+        l'on garde les quatre chiffres du milieu, ceux des centaines aux centaines de
+        mille. Le carré est lu sur huit chiffres, complété par des zéros à gauche, et un
+        plan est toujours lu sur quatre chiffres&nbsp;: 941 est le plan 0941, des villes de
+        types 0, 9, 4 et 1.</li>
+  </ol>
+
+  <figure class="tuto-fig"><img src="../images/tuto/tprojet-6-p6-region.png" alt="quatre villes en bande, de types 2, 0, 2 et 6, et leurs portes partagées N0 à N4 et S0 à S4" width="594" height="220"><figcaption>La région 2026&nbsp;: chaque porte intérieure est partagée par deux villes.</figcaption></figure>
+
+  <p>Un seul nombre, le plan de départ, décrit donc tout le pays. La suite des plans relève
+  du chapitre IX.8&nbsp;: chaque plan détermine entièrement le suivant, la suite ne prend que
+  dix mille valeurs, elle finit forcément par
+  repasser par un plan déjà vu, et à partir de là elle tourne en rond.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> CHIFFRES <span class="num">2026</span>
+<span class="sortie">[2 0 2 6]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> CYCLE <span class="num">2026</span> [ CARREMEDIAN <span class="var">:?</span> ]
+<span class="sortie">[93 4]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> <span class="kw">INTERVALLE</span> <span class="num">0</span> <span class="num">6</span> [ <span class="kw">PROP</span> <span class="str">&quot;HISTO</span> <span class="var">:?</span> ]
+<span class="sortie">[2026 1046 941 8854 3933 4684 9398]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> <span class="kw">INTERVALLE</span> <span class="num">92</span> <span class="num">97</span> [ <span class="kw">PROP</span> <span class="str">&quot;HISTO</span> <span class="var">:?</span> ]
+<span class="sortie">[2900 4100 8100 6100 2100 []]</span></code></pre>
+
+  <p>Les étapes sont numérotées à partir de 0. Après 93 régions toutes différentes, aux
+  étapes 0 à 92, le pays répète sans fin le motif de quatre régions
+  4100, 8100, 6100, 2100. L'étape 97 est vide dans <code>HISTO</code>&nbsp;: c'est là que
+  <code>CYCLE</code> a reconnu 4100 et s'est arrêté.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="algorithmes">Le choix des algorithmes</h2>
+
+  <ul>
+    <li><strong>Floyd dans chaque ville, une fois par type.</strong> Une ville n'a que sept
+        endroits&nbsp;: <code>TOUTESDISTANCES</code> donne toutes les distances d'un coup. Il
+        n'y a que dix types, et chaque table est rangée dans un carnet la première fois
+        qu'on la calcule&nbsp;: la mémoïsation du chapitre V.7.</li>
+    <li><strong>Le collage du chapitre IX.7 pour monter d'un étage.</strong> La table de deux
+        morceaux voisins se calcule à partir de leurs deux tables seules&nbsp;: un petit
+        réseau de six portes, où l'on efface ensuite les deux portes du milieu. Une région
+        est trois collages, et chaque plan de région n'est calculé qu'une fois, lui
+        aussi.</li>
+    <li><strong>La détection de cycle du chapitre IX.8 pour le pays.</strong> Les 93
+        premières régions sont collées une à une. Le motif de 4 régions est collé en une
+        table, puis répété par <code>BLOC</code>, qui double à chaque étape&nbsp;: Q répétitions
+        coûtent de l'ordre de log Q collages. Un morceau de motif termine le pays.</li>
+    <li><strong>Dijkstra sur le réseau entier pour vérifier.</strong> La version développée
+        construit toutes les routes dans un carnet et lance <code>NOTECOUTS</code> depuis les
+        deux portes ouest. Elle utilise la même construction des villes et la même suite de
+        plans, mais calcule les distances sans tables collées ni répétition du motif&nbsp;: si
+        les deux sont d'accord, une erreur de collage ou de cycle est très improbable.</li>
+  </ul>
+
+  <p>Le pays de mille milliards de régions demande ainsi 92 collages pour les 93 régions du
+  début, quelques dizaines pour les répétitions du motif, et une poignée pour coller les
+  trois morceaux, sans compter les trois collages qui fabriquent chacune des 97 tables de
+  région.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="programme">Le programme complet</h2>
+
+  <h3>Les outils du chapitre IX.7</h3>
+
+  <pre><code><span class="cmt">; outils de IX.7 : carnets de rues, table des ports, collage, blocs</span>
+<span class="cmt">; vide un carnet (partie IV)</span>
+<span class="kw">POUR</span> VIDECARNET <span class="var">:NOM</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;L</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;L</span> <span class="kw">LISTEPROP</span> <span class="var">:NOM</span>
+  <span class="kw">REPETEPOUR</span> [ I <span class="num">1</span> <span class="kw">COMPTE</span> <span class="var">:L</span> <span class="num">2</span> ] [ <span class="kw">EFPROP</span> <span class="var">:NOM</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:L</span> ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; rue a sens unique de :A vers :B</span>
+<span class="kw">POUR</span> LIEN <span class="var">:C</span> <span class="var">:A</span> <span class="var">:B</span> <span class="var">:COUT</span>
+  <span class="kw">DONNEPROP</span> <span class="var">:C</span> <span class="var">:A</span> <span class="kw">MD</span> ( <span class="kw">LISTE</span> <span class="var">:B</span> <span class="var">:COUT</span> ) <span class="kw">PROP</span> <span class="var">:C</span> <span class="var">:A</span>
+<span class="kw">FIN</span>
+<span class="cmt">; rue a double sens</span>
+<span class="kw">POUR</span> RUE <span class="var">:C</span> <span class="var">:A</span> <span class="var">:B</span> <span class="var">:COUT</span>
+  LIEN <span class="var">:C</span> <span class="var">:A</span> <span class="var">:B</span> <span class="var">:COUT</span>
+  LIEN <span class="var">:C</span> <span class="var">:B</span> <span class="var">:A</span> <span class="var">:COUT</span>
+<span class="kw">FIN</span>
+<span class="cmt">; distances depuis :I vers chaque endroit de :G, lues dans le carnet D</span>
+<span class="kw">POUR</span> LIGNE <span class="var">:I</span> <span class="var">:G</span>
+  <span class="kw">RENDS</span> <span class="kw">APPLIQUE</span> <span class="var">:G</span> [ <span class="kw">PROP</span> <span class="str">&quot;D</span> <span class="kw">LISTE</span> <span class="var">:I</span> <span class="var">:?</span> ]
+<span class="kw">FIN</span>
+<span class="cmt">; table des distances entre les ports d&#x27;un module range dans le carnet :C</span>
+<span class="kw">POUR</span> TABLEDE <span class="var">:C</span> <span class="var">:NOEUDS</span> <span class="var">:PORTS</span>
+  VIDECARNET <span class="str">&quot;D</span>
+  <span class="kw">TOUTESDISTANCES</span> <span class="str">&quot;D</span> <span class="var">:NOEUDS</span> [ <span class="kw">PROP</span> <span class="var">:C</span> <span class="var">:?</span> ]
+  <span class="kw">RENDS</span> <span class="kw">APPLIQUE</span> <span class="var">:PORTS</span> [ LIGNE <span class="var">:?</span> <span class="var">:PORTS</span> ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; table de :A suivi de :B, l&#x27;est de :A etant l&#x27;ouest de :B</span>
+<span class="kw">POUR</span> COLLE <span class="var">:A</span> <span class="var">:B</span>
+  <span class="kw">LOCAL</span> [ K GARDES ]
+  <span class="kw">DONNE</span> <span class="str">&quot;K</span> <span class="kw">QUOT</span> <span class="kw">COMPTE</span> <span class="var">:A</span> <span class="num">2</span>
+  VIDECARNET <span class="str">&quot;PORTS</span>
+  <span class="kw">REPETEPOUR</span> [ I <span class="num">1</span> <span class="num">2</span> * <span class="var">:K</span> ] [ <span class="kw">REPETEPOUR</span> [ J <span class="num">1</span> <span class="num">2</span> * <span class="var">:K</span> ] [ RELIEPORTS <span class="var">:A</span> <span class="var">:B</span> <span class="var">:K</span> <span class="var">:I</span> <span class="var">:J</span> ] ]
+  VIDECARNET <span class="str">&quot;D</span>
+  <span class="kw">TOUTESDISTANCES</span> <span class="str">&quot;D</span> <span class="kw">INTERVALLE</span> <span class="num">1</span> <span class="num">3</span> * <span class="var">:K</span> [ <span class="kw">PROP</span> <span class="str">&quot;PORTS</span> <span class="var">:?</span> ]
+  <span class="kw">DONNE</span> <span class="str">&quot;GARDES</span> <span class="kw">PHRASE</span> <span class="kw">INTERVALLE</span> <span class="num">1</span> <span class="var">:K</span> <span class="kw">INTERVALLE</span> <span class="num">2</span> * <span class="var">:K</span> + <span class="num">1</span> <span class="num">3</span> * <span class="var">:K</span>
+  <span class="kw">RENDS</span> <span class="kw">APPLIQUE</span> <span class="var">:GARDES</span> [ LIGNE <span class="var">:?</span> <span class="var">:GARDES</span> ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; ports 1 a 2K pour :A, K+1 a 3K pour :B</span>
+<span class="kw">POUR</span> RELIEPORTS <span class="var">:A</span> <span class="var">:B</span> <span class="var">:K</span> <span class="var">:I</span> <span class="var">:J</span>
+  <span class="kw">SI</span> <span class="var">:I</span> = <span class="var">:J</span> [ <span class="kw">STOP</span> ]
+  LIEN <span class="str">&quot;PORTS</span> <span class="var">:I</span> <span class="var">:J</span> <span class="kw">ITEM</span> <span class="var">:J</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:A</span>
+  LIEN <span class="str">&quot;PORTS</span> <span class="var">:I</span> + <span class="var">:K</span> <span class="var">:J</span> + <span class="var">:K</span> <span class="kw">ITEM</span> <span class="var">:J</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:B</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; table d&#x27;un bloc de :N modules :T a la suite</span>
+<span class="kw">POUR</span> BLOC <span class="var">:T</span> <span class="var">:N</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;H</span>
+  <span class="kw">SI</span> <span class="var">:N</span> = <span class="num">1</span> [ <span class="kw">RENDS</span> <span class="var">:T</span> ]
+  <span class="kw">SI</span> ( <span class="kw">RESTE</span> <span class="var">:N</span> <span class="num">2</span> ) = <span class="num">1</span> [ <span class="kw">RENDS</span> COLLE <span class="var">:T</span> BLOC <span class="var">:T</span> <span class="var">:N</span> - <span class="num">1</span> ]
+  <span class="kw">DONNE</span> <span class="str">&quot;H</span> BLOC <span class="var">:T</span> <span class="kw">QUOT</span> <span class="var">:N</span> <span class="num">2</span>
+  <span class="kw">RENDS</span> COLLE <span class="var">:H</span> <span class="var">:H</span>
+<span class="kw">FIN</span></code></pre>
+
+  <p>Ce sont les procédures du chapitre IX.7, sans changement. <code>TABLEDE</code> calcule
+  la table des portes d'un module rangé dans un carnet, <code>COLLE</code> colle deux
+  tables, <code>BLOC</code> répète une table par doublements.</p>
+
+  <pre><code><span class="cmt">; detection de cycle de IX.8</span>
+<span class="cmt">; etat suivant : dans la regle, :? designe l&#x27;etat</span>
+<span class="kw">POUR</span> PROCHAIN <span class="var">:E</span> <span class="var">:REGLE</span>
+  <span class="kw">RENDS</span> <span class="kw">PREM</span> <span class="kw">APPLIQUE</span> ( <span class="kw">LISTE</span> <span class="var">:E</span> ) <span class="var">:REGLE</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; avance jusqu&#x27;a retrouver un etat, rend [ avant-cycle periode ]</span>
+<span class="cmt">; VU : etape de chaque etat, HISTO : etat de chaque etape</span>
+<span class="kw">POUR</span> CYCLE <span class="var">:E</span> <span class="var">:REGLE</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;K</span>
+  VIDECARNET <span class="str">&quot;VU</span>
+  VIDECARNET <span class="str">&quot;HISTO</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;K</span> <span class="num">0</span>
+  <span class="kw">TANTQUE</span> [ <span class="kw">VIDE?</span> <span class="kw">PROP</span> <span class="str">&quot;VU</span> <span class="var">:E</span> ] [
+    <span class="kw">DONNEPROP</span> <span class="str">&quot;VU</span> <span class="var">:E</span> <span class="var">:K</span>
+    <span class="kw">DONNEPROP</span> <span class="str">&quot;HISTO</span> <span class="var">:K</span> <span class="var">:E</span>
+    <span class="kw">DONNE</span> <span class="str">&quot;E</span> PROCHAIN <span class="var">:E</span> <span class="var">:REGLE</span>
+    <span class="kw">DONNE</span> <span class="str">&quot;K</span> <span class="var">:K</span> + <span class="num">1</span>
+  ]
+  <span class="kw">RENDS</span> <span class="kw">LISTE</span> <span class="kw">PROP</span> <span class="str">&quot;VU</span> <span class="var">:E</span> <span class="var">:K</span> - <span class="kw">PROP</span> <span class="str">&quot;VU</span> <span class="var">:E</span>
+<span class="kw">FIN</span></code></pre>
+
+  <p>Et voici <code>CYCLE</code>, du chapitre IX.8. Elle rend la longueur de l'avant-cycle
+  et la période, et laisse dans le carnet <code>HISTO</code> l'état de chaque étape.</p>
+
+  <h3>Les villes et les régions</h3>
+
+  <pre><code><span class="cmt">; les neuf routes d&#x27;une ville : 1 NO, 2 SO, 3 NE, 4 SE sont les portes,</span>
+<span class="cmt">; 5 et 6 deux entrepots, 7 la plateforme centrale</span>
+<span class="kw">DONNE</span> <span class="str">&quot;ROUTES</span> [[<span class="num">1</span> <span class="num">5</span>] [<span class="num">2</span> <span class="num">6</span>] [<span class="num">5</span> <span class="num">6</span>] [<span class="num">5</span> <span class="num">7</span>] [<span class="num">6</span> <span class="num">7</span>] [<span class="num">7</span> <span class="num">3</span>] [<span class="num">7</span> <span class="num">4</span>] [<span class="num">5</span> <span class="num">3</span>] [<span class="num">6</span> <span class="num">4</span>]]
+
+<span class="cmt">; longueur en minutes de la route :J dans une ville de type :D (0 a 9)</span>
+<span class="kw">POUR</span> LONGUEUR <span class="var">:D</span> <span class="var">:J</span>
+  <span class="kw">RENDS</span> <span class="num">1</span> + <span class="kw">RESTE</span> <span class="num">3</span> * <span class="var">:D</span> * <span class="var">:J</span> + <span class="var">:D</span> * <span class="var">:D</span> + <span class="var">:J</span> <span class="num">10</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; ecrit dans le carnet :C une ville de type :D dont les sept endroits sont :NOMS</span>
+<span class="kw">POUR</span> VILLE <span class="var">:C</span> <span class="var">:D</span> <span class="var">:NOMS</span>
+  <span class="kw">REPETEPOUR</span> [ J <span class="num">1</span> <span class="num">9</span> ] [ RUE <span class="var">:C</span> <span class="kw">ITEM</span> <span class="kw">PREM</span> <span class="kw">ITEM</span> <span class="var">:J</span> <span class="var">:ROUTES</span> <span class="var">:NOMS</span> <span class="kw">ITEM</span> <span class="kw">DER</span> <span class="kw">ITEM</span> <span class="var">:J</span> <span class="var">:ROUTES</span> <span class="var">:NOMS</span> LONGUEUR <span class="var">:D</span> <span class="var">:J</span> ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; table des portes d&#x27;une ville de type :D, calculee une seule fois par type</span>
+<span class="kw">POUR</span> TABLEVILLE <span class="var">:D</span>
+  <span class="kw">SI</span> <span class="kw">NON</span> <span class="kw">VIDE?</span> <span class="kw">PROP</span> <span class="str">&quot;VILLES</span> <span class="var">:D</span> [ <span class="kw">RENDS</span> <span class="kw">PROP</span> <span class="str">&quot;VILLES</span> <span class="var">:D</span> ]
+  VIDECARNET <span class="str">&quot;SEUL</span>
+  VILLE <span class="str">&quot;SEUL</span> <span class="var">:D</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span> <span class="num">6</span> <span class="num">7</span>]
+  <span class="kw">DONNEPROP</span> <span class="str">&quot;VILLES</span> <span class="var">:D</span> TABLEDE <span class="str">&quot;SEUL</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span> <span class="num">6</span> <span class="num">7</span>] [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span>]
+  <span class="kw">RENDS</span> <span class="kw">PROP</span> <span class="str">&quot;VILLES</span> <span class="var">:D</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; le plan d&#x27;une region est un nombre de 4 chiffres, un type de ville par chiffre</span>
+<span class="kw">POUR</span> CHIFFRES <span class="var">:X</span>
+  <span class="kw">RENDS</span> ( <span class="kw">LISTE</span> <span class="kw">QUOT</span> <span class="var">:X</span> <span class="num">1000</span> <span class="kw">RESTE</span> <span class="kw">QUOT</span> <span class="var">:X</span> <span class="num">100</span> <span class="num">10</span> <span class="kw">RESTE</span> <span class="kw">QUOT</span> <span class="var">:X</span> <span class="num">10</span> <span class="num">10</span> <span class="kw">RESTE</span> <span class="var">:X</span> <span class="num">10</span> )
+<span class="kw">FIN</span>
+
+<span class="cmt">; table des portes d&#x27;une region : ses quatre villes collees d&#x27;ouest en est</span>
+<span class="kw">POUR</span> TABLEREGION <span class="var">:X</span>
+  <span class="kw">LOCAL</span> [ T C ]
+  <span class="kw">SI</span> <span class="kw">NON</span> <span class="kw">VIDE?</span> <span class="kw">PROP</span> <span class="str">&quot;REGIONS</span> <span class="var">:X</span> [ <span class="kw">RENDS</span> <span class="kw">PROP</span> <span class="str">&quot;REGIONS</span> <span class="var">:X</span> ]
+  <span class="kw">DONNE</span> <span class="str">&quot;C</span> CHIFFRES <span class="var">:X</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;T</span> TABLEVILLE <span class="kw">PREM</span> <span class="var">:C</span>
+  <span class="kw">POURCHAQUE</span> <span class="kw">SP</span> <span class="var">:C</span> [ <span class="kw">DONNE</span> <span class="str">&quot;T</span> COLLE <span class="var">:T</span> TABLEVILLE <span class="var">:?</span> ]
+  <span class="kw">DONNEPROP</span> <span class="str">&quot;REGIONS</span> <span class="var">:X</span> <span class="var">:T</span>
+  <span class="kw">RENDS</span> <span class="var">:T</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; plan de la region suivante : les 4 chiffres du milieu du carre</span>
+<span class="kw">POUR</span> CARREMEDIAN <span class="var">:X</span>
+  <span class="kw">RENDS</span> <span class="kw">RESTE</span> <span class="kw">QUOT</span> <span class="var">:X</span> * <span class="var">:X</span> <span class="num">100</span> <span class="num">10000</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; le meilleur trajet d&#x27;une porte ouest a une porte est</span>
+<span class="kw">POUR</span> TRAVERSEE <span class="var">:T</span>
+  <span class="kw">RENDS</span> <span class="kw">MINIMUM</span> ( <span class="kw">LISTE</span> <span class="kw">ITEM</span> <span class="num">3</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:T</span> <span class="kw">ITEM</span> <span class="num">4</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:T</span> <span class="kw">ITEM</span> <span class="num">3</span> <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:T</span> <span class="kw">ITEM</span> <span class="num">4</span> <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:T</span> )
+<span class="kw">FIN</span></code></pre>
+
+  <p><code>ROUTES</code> décrit les neuf routes par les numéros de leurs extrémités&nbsp;:
+  1 à 4 pour les portes NO, SO, NE, SE, 5 et 6 pour les entrepôts, 7 pour la plateforme.
+  <code>VILLE</code> écrit les routes d'une ville dans un carnet, en donnant aux sept
+  endroits les noms qu'on lui passe. <code>TABLEVILLE</code> et <code>TABLEREGION</code>
+  commencent par regarder si la table est déjà dans leur carnet. <code>TRAVERSEE</code> lit
+  dans une table la plus courte des quatre durées d'une porte ouest à une porte est.</p>
+
+  <h3>Le pays compressé</h3>
+
+  <pre><code><span class="cmt">; table des regions des etapes :DE a :A, lues dans HISTO ; [] s&#x27;il n&#x27;y en a aucune</span>
+<span class="kw">POUR</span> ENCHAINE <span class="var">:DE</span> <span class="var">:A</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;T</span>
+  <span class="kw">SI</span> <span class="var">:A</span> &lt; <span class="var">:DE</span> [ <span class="kw">RENDS</span> [] ]
+  <span class="kw">DONNE</span> <span class="str">&quot;T</span> TABLEREGION <span class="kw">PROP</span> <span class="str">&quot;HISTO</span> <span class="var">:DE</span>
+  <span class="kw">SI</span> <span class="var">:A</span> &gt; <span class="var">:DE</span> [ <span class="kw">REPETEPOUR</span> [ K <span class="var">:DE</span> + <span class="num">1</span> <span class="var">:A</span> ] [ <span class="kw">DONNE</span> <span class="str">&quot;T</span> COLLE <span class="var">:T</span> TABLEREGION <span class="kw">PROP</span> <span class="str">&quot;HISTO</span> <span class="var">:K</span> ] ]
+  <span class="kw">RENDS</span> <span class="var">:T</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; collage qui accepte un morceau vide</span>
+<span class="kw">POUR</span> RACCORDE <span class="var">:A</span> <span class="var">:B</span>
+  <span class="kw">SI</span> <span class="kw">VIDE?</span> <span class="var">:A</span> [ <span class="kw">RENDS</span> <span class="var">:B</span> ]
+  <span class="kw">SI</span> <span class="kw">VIDE?</span> <span class="var">:B</span> [ <span class="kw">RENDS</span> <span class="var">:A</span> ]
+  <span class="kw">RENDS</span> COLLE <span class="var">:A</span> <span class="var">:B</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; table d&#x27;un pays de :N regions, la premiere de plan :X</span>
+<span class="kw">POUR</span> TABLEPAYS <span class="var">:X</span> <span class="var">:N</span>
+  <span class="kw">LOCAL</span> [ C MU LAMBDA Q R ]
+  <span class="kw">DONNE</span> <span class="str">&quot;C</span> CYCLE <span class="var">:X</span> [ CARREMEDIAN <span class="var">:?</span> ]
+  <span class="kw">DONNE</span> <span class="str">&quot;MU</span> <span class="kw">PREM</span> <span class="var">:C</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;LAMBDA</span> <span class="kw">DER</span> <span class="var">:C</span>
+  <span class="kw">SI</span> <span class="var">:N</span> &lt;= <span class="var">:MU</span> + <span class="var">:LAMBDA</span> [ <span class="kw">RENDS</span> ENCHAINE <span class="num">0</span> <span class="var">:N</span> - <span class="num">1</span> ]
+  <span class="kw">DONNE</span> <span class="str">&quot;Q</span> <span class="kw">QUOT</span> <span class="var">:N</span> - <span class="var">:MU</span> <span class="var">:LAMBDA</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;R</span> <span class="kw">RESTE</span> <span class="var">:N</span> - <span class="var">:MU</span> <span class="var">:LAMBDA</span>
+  <span class="kw">RENDS</span> RACCORDE RACCORDE ENCHAINE <span class="num">0</span> <span class="var">:MU</span> - <span class="num">1</span> BLOC ENCHAINE <span class="var">:MU</span> <span class="var">:MU</span> + <span class="var">:LAMBDA</span> - <span class="num">1</span> <span class="var">:Q</span> ENCHAINE <span class="var">:MU</span> <span class="var">:MU</span> + <span class="var">:R</span> - <span class="num">1</span>
+<span class="kw">FIN</span></code></pre>
+
+  <p><code>ENCHAINE</code> colle les régions des étapes DE à A, dans l'ordre, en lisant leurs
+  plans dans <code>HISTO</code>. Le pays se découpe en trois morceaux&nbsp;: les MU régions
+  avant le cycle, Q fois le motif complet de LAMBDA régions, puis les R premières régions
+  du motif. Le premier et le dernier morceau peuvent être vides, d'où
+  <code>RACCORDE</code>. Un pays assez court pour finir avant la fin du premier tour est
+  simplement enchaîné, ce qui évite d'appeler <code>BLOC</code> avec zéro répétition. Pour
+  10<sup>12</sup> régions, MU&nbsp;=&nbsp;93, Q&nbsp;=&nbsp;249&nbsp;999&nbsp;999&nbsp;976 et R&nbsp;=&nbsp;3. Le plan de
+  départ est un nombre de 0 à 9999, et N vaut au moins 1.</p>
+
+  <h3>Le pays développé</h3>
+
+  <pre><code><span class="cmt">; tout le pays dans le carnet PAYS : la ville G a pour portes N(G-1) S(G-1) NG SG</span>
+<span class="kw">POUR</span> CONSTRUISPAYS <span class="var">:X</span> <span class="var">:N</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;G</span>
+  VIDECARNET <span class="str">&quot;PAYS</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;G</span> <span class="num">0</span>
+  <span class="kw">REPETE</span> <span class="var">:N</span> [
+    <span class="kw">POURCHAQUE</span> CHIFFRES <span class="var">:X</span> [
+      <span class="kw">DONNE</span> <span class="str">&quot;G</span> <span class="var">:G</span> + <span class="num">1</span>
+      VILLE <span class="str">&quot;PAYS</span> <span class="var">:?</span> ( <span class="kw">LISTE</span> <span class="kw">MOT</span> <span class="str">&quot;N</span> <span class="var">:G</span> - <span class="num">1</span> <span class="kw">MOT</span> <span class="str">&quot;S</span> <span class="var">:G</span> - <span class="num">1</span> <span class="kw">MOT</span> <span class="str">&quot;N</span> <span class="var">:G</span> <span class="kw">MOT</span> <span class="str">&quot;S</span> <span class="var">:G</span> ( <span class="kw">MOT</span> <span class="str">&quot;E</span> <span class="var">:G</span> <span class="str">&quot;A</span> ) ( <span class="kw">MOT</span> <span class="str">&quot;E</span> <span class="var">:G</span> <span class="str">&quot;B</span> ) ( <span class="kw">MOT</span> <span class="str">&quot;E</span> <span class="var">:G</span> <span class="str">&quot;C</span> ) )
+    ]
+    <span class="kw">DONNE</span> <span class="str">&quot;X</span> CARREMEDIAN <span class="var">:X</span>
+  ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; Dijkstra depuis les deux portes ouest, vers les deux portes est</span>
+<span class="kw">POUR</span> TRAVERSEENAIVE <span class="var">:X</span> <span class="var">:N</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;DERNIERE</span>
+  CONSTRUISPAYS <span class="var">:X</span> <span class="var">:N</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;DERNIERE</span> <span class="num">4</span> * <span class="var">:N</span>
+  VIDECARNET <span class="str">&quot;CN</span>
+  <span class="kw">NOTECOUTS</span> <span class="str">&quot;CN</span> <span class="str">&quot;N0</span> [ <span class="kw">PROP</span> <span class="str">&quot;PAYS</span> <span class="var">:?</span> ]
+  VIDECARNET <span class="str">&quot;CS</span>
+  <span class="kw">NOTECOUTS</span> <span class="str">&quot;CS</span> <span class="str">&quot;S0</span> [ <span class="kw">PROP</span> <span class="str">&quot;PAYS</span> <span class="var">:?</span> ]
+  <span class="kw">RENDS</span> <span class="kw">MINIMUM</span> ( <span class="kw">LISTE</span> <span class="kw">PROP</span> <span class="str">&quot;CN</span> <span class="kw">MOT</span> <span class="str">&quot;N</span> <span class="var">:DERNIERE</span> <span class="kw">PROP</span> <span class="str">&quot;CN</span> <span class="kw">MOT</span> <span class="str">&quot;S</span> <span class="var">:DERNIERE</span> <span class="kw">PROP</span> <span class="str">&quot;CS</span> <span class="kw">MOT</span> <span class="str">&quot;N</span> <span class="var">:DERNIERE</span> <span class="kw">PROP</span> <span class="str">&quot;CS</span> <span class="kw">MOT</span> <span class="str">&quot;S</span> <span class="var">:DERNIERE</span> )
+<span class="kw">FIN</span>
+
+<span class="cmt">; la table d&#x27;une region, recalculee sur la region construite en entier</span>
+<span class="kw">POUR</span> TABLEDEVELOPPEE <span class="var">:X</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;PORTES</span>
+  CONSTRUISPAYS <span class="var">:X</span> <span class="num">1</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;PORTES</span> [N0 S0 N4 S4]
+  <span class="kw">RENDS</span> <span class="kw">APPLIQUE</span> <span class="var">:PORTES</span> [ DISTANCESDEPUIS <span class="var">:?</span> <span class="var">:PORTES</span> ]
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> DISTANCESDEPUIS <span class="var">:P</span> <span class="var">:PORTES</span>
+  VIDECARNET <span class="str">&quot;CD</span>
+  <span class="kw">NOTECOUTS</span> <span class="str">&quot;CD</span> <span class="var">:P</span> [ <span class="kw">PROP</span> <span class="str">&quot;PAYS</span> <span class="var">:?</span> ]
+  <span class="kw">RENDS</span> <span class="kw">APPLIQUE</span> <span class="var">:PORTES</span> [ <span class="kw">PROP</span> <span class="str">&quot;CD</span> <span class="var">:?</span> ]
+<span class="kw">FIN</span></code></pre>
+
+  <p><code>CONSTRUISPAYS</code> écrit toutes les routes de toutes les villes dans le carnet
+  <code>PAYS</code>. Les portes sont numérotées d'ouest en est&nbsp;: la ville numéro G a
+  pour portes N(G−1), S(G−1), NG et SG, et ses autres endroits s'appellent EGA, EGB et EGC.
+  Deux villes voisines partagent ainsi leurs portes, sans rien à recoller.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="verifier">Vérifier un étage développé</h2>
+
+  <p>La première vérification porte sur une seule région. <code>TABLEREGION</code> la calcule
+  par collages, <code>TABLEDEVELOPPEE</code> par Dijkstra sur ses vingt-deux endroits
+  construits en entier. Les portes ouest de la région sont N0 et S0, les portes est N4 et
+  S4.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> TABLEREGION <span class="num">2026</span>
+<span class="sortie">[[0 17 27 35] [17 0 40 48] [27 40 0 11] [35 48 11 0]]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> TABLEDEVELOPPEE <span class="num">2026</span>
+<span class="sortie">[[0 17 27 35] [17 0 40 48] [27 40 0 11] [35 48 11 0]]</span>
+<span class="invite">?</span> <span class="kw">DONNE</span> <span class="str">&quot;C</span> CYCLE <span class="num">2026</span> [ CARREMEDIAN <span class="var">:?</span> ]
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">COMPTE</span> <span class="kw">FILTRE</span> <span class="kw">INTERVALLE</span> <span class="num">0</span> <span class="num">96</span> [ <span class="kw">NON</span> ( TABLEREGION <span class="kw">PROP</span> <span class="str">&quot;HISTO</span> <span class="var">:?</span> ) = TABLEDEVELOPPEE <span class="kw">PROP</span> <span class="str">&quot;HISTO</span> <span class="var">:?</span> ]
+<span class="sortie">0</span></code></pre>
+
+  <p>Les deux tables sont identiques, et pas seulement pour 2026&nbsp;: la dernière ligne
+  compare les deux calculs pour les 97 plans de région que le pays utilisera, et ne trouve
+  aucune différence. Ce n'est pas une preuve à elle seule, mais elle confirme sur tous les
+  cas utiles l'argument du chapitre IX.7&nbsp;: tout trajet passe d'une porte à la suivante,
+  chaque morceau entre deux portes est au mieux la distance de la table, et chaque distance
+  de la table est celle d'un vrai trajet.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="pays">Le pays, développé puis compressé</h2>
+
+  <p>On compare maintenant les traversées du pays entier, pour des longueurs choisies autour
+  des endroits délicats&nbsp;: avant le cycle (1, 2, 5, 20), juste au début du cycle (93, 94),
+  à la fin du premier tour (97), et après (100).</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">5</span> <span class="num">20</span> <span class="num">93</span> <span class="num">94</span> <span class="num">97</span> <span class="num">100</span>] [ TRAVERSEE TABLEPAYS <span class="num">2026</span> <span class="var">:?</span> ]
+<span class="sortie">[27 67 237 950 4087 4130 4254 4386]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">5</span> <span class="num">20</span> <span class="num">93</span> <span class="num">94</span> <span class="num">97</span> <span class="num">100</span>] [ TRAVERSEENAIVE <span class="num">2026</span> <span class="var">:?</span> ]
+<span class="sortie">[27 67 237 950 4087 4130 4254 4386]</span></code></pre>
+
+  <p>Les huit valeurs sont les mêmes. Pour une région, la traversée vaut 27, le minimum de la
+  table de 2026 entre ses portes ouest et est. Entre 93 et 97 régions, un tour complet du
+  motif, elle augmente de 167 minutes.</p>
+
+  <h3>La grande échelle</h3>
+
+  <p>La version développée n'ira pas beaucoup plus loin&nbsp;: elle construit environ vingt
+  endroits par région, exactement 20N&nbsp;+&nbsp;2 pour N régions, et son temps est proportionnel à N. La version compressée, elle, ne dépend presque
+  plus de N.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> TABLEPAYS <span class="num">2026</span> <span class="num">1000000000000</span>
+<span class="sortie">[[0 17 41750000000211 41750000000215] [17 0 41750000000224 41750000000228] [41750000000211 41750000000224 0 15] [41750000000215 41750000000228 15 0]]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> TRAVERSEE TABLEPAYS <span class="num">2026</span> <span class="num">1000000000000</span>
+<span class="sortie">41750000000211</span></code></pre>
+
+  <p>Mille milliards de régions, vingt mille milliards d'endroits, et une réponse
+  exacte&nbsp;: 41&nbsp;750&nbsp;000&nbsp;000&nbsp;211 minutes. Un contrôle de vraisemblance, de tête&nbsp;: si
+  chaque tour de quatre régions ajoute 167 minutes, comme entre 93 et 97, il faut partir de
+  4386 pour 100 régions et ajouter (10<sup>12</sup>&nbsp;−&nbsp;100)&nbsp;/&nbsp;4 tours&nbsp;:
+  4386&nbsp;+&nbsp;167&nbsp;×&nbsp;249&nbsp;999&nbsp;999&nbsp;975&nbsp;=&nbsp;41&nbsp;750&nbsp;000&nbsp;000&nbsp;211. Le programme, lui,
+  n'a rien supposé de tel.</p>
+
+  <p>Les durées mesurées sur une machine, en millisecondes, chaque mesure dans un GoLogo
+  qui vient de lire les procédures&nbsp;; elles varieront d'une machine à l'autre&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">POURCHAQUE</span> [ <span class="num">100</span> <span class="num">1000</span> <span class="num">10000</span> ] [ ( <span class="kw">ECRIS</span> <span class="var">:?</span> <span class="kw">CHRONOMETRE</span> [ <span class="kw">DONNE</span> <span class="str">&quot;R</span> TRAVERSEENAIVE <span class="num">2026</span> <span class="var">:?</span> ] <span class="var">:R</span> ) ]
+<span class="sortie">100 37 4386</span>
+<span class="sortie">1000 392 41961</span>
+<span class="sortie">10000 4042 417711</span>
+<span class="invite">?</span> <span class="kw">POURCHAQUE</span> [ <span class="num">1000</span> <span class="num">1000000</span> <span class="num">1000000000000</span> ] [ ( <span class="kw">ECRIS</span> <span class="var">:?</span> <span class="kw">CHRONOMETRE</span> [ <span class="kw">DONNE</span> <span class="str">&quot;R</span> TRAVERSEE TABLEPAYS <span class="num">2026</span> <span class="var">:?</span> ] <span class="var">:R</span> ) ]
+<span class="sortie">1000 19 41961</span>
+<span class="sortie">1000000 21 41750211</span>
+<span class="sortie">1000000000000 39 41750000000211</span></code></pre>
+
+  <p>Les deux versions donnent 41&nbsp;961 pour mille régions. Le temps de la version
+  développée est multiplié par dix quand N l'est&nbsp;: en prolongeant, il lui faudrait près de
+  treize ans pour mille milliards de régions, à condition d'avoir la mémoire. La version
+  compressée passe de mille régions à mille milliards en doublant tout juste son temps&nbsp;:
+  le début du pays et la recherche du cycle restent de taille fixe, seul le nombre de
+  doublements de <code>BLOC</code> augmente.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="pistes">Pistes d'amélioration</h2>
+
+  <ul>
+    <li><strong>Partir d'un entrepôt.</strong> Pour un trajet d'un entrepôt de la ville G à un
+        autre très loin, il faut garder l'entrepôt comme porte supplémentaire de sa ville,
+        jusqu'au calcul final. <code>COLLE</code> attend deux groupes de portes de même
+        taille&nbsp;: il faut donc généraliser la liste des portes gardées, puis coller le
+        pays à gauche, la ville et le pays à droite.</li>
+    <li><strong>D'autres plans de départ.</strong> Avec 1234, <code>CYCLE</code> rend
+        <code>[56 1]</code>&nbsp;: la suite tombe sur un plan qui se reproduit lui-même, et le
+        motif n'a qu'une région. Rien à changer au programme, mais il vaut la peine
+        d'essayer plusieurs plans et de vérifier chaque fois une région développée.</li>
+    <li><strong>Un autre générateur.</strong> Avec la règle «&nbsp;plan suivant = 21&nbsp;×&nbsp;plan
+        +&nbsp;1, modulo 10&nbsp;000&nbsp;», deux plans n'ont jamais le même suivant&nbsp;: la suite
+        repasse par son point de départ, sans avant-cycle, après les dix mille plans. Le
+        premier morceau de <code>TABLEPAYS</code> est alors vide, cas que
+        <code>RACCORDE</code> sait déjà traiter, mais il faut calculer dix mille tables de
+        région.</li>
+    <li><strong>Une grille de régions.</strong> Si les régions forment une grille et non une
+        bande, chaque région a des portes sur ses quatre côtés&nbsp;: les tables grandissent,
+        et le collage doit savoir coller vers l'est comme vers le sud.</li>
+    <li><strong>Une ville en travaux.</strong> Si une seule ville, à une position donnée,
+        voit une route s'allonger, elle n'a plus la table de son type. On calcule sa table à
+        part, puis celle de sa région, et l'on colle trois morceaux&nbsp;: le pays avant cette
+        région, la région modifiée, le pays après. Les carnets <code>VILLES</code> et
+        <code>REGIONS</code>, indexés par type et par plan, restent valables pour tout le
+        reste.</li>
+  </ul>
+
+
+  <div class="chap-nav">
+    <a href="tutoriel-projet-5.html">← Projet 5. Un solveur de problèmes mathématiques</a>
+    <a href="tutoriel.html#projets">Sommaire du manuel</a>
+    <span></span>
+  </div>
+
+</main>
+</body>
+</html>

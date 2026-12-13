@@ -468,9 +468,13 @@ func (tr *translator) markCodeLists(k, to int, fr string) {
 		if expr() && expr() && expr() {
 			codeList()
 		}
-	case "REPETEPOUR": // [var debut fin pas] reste une donnee, puis le bloc
+	case "REPETEPOUR":
+		// [var debut fin pas] reste une donnee ; un controle calcule (:C,
+		// ( PHRASE ... )) se traduit comme une expression. puis le bloc
 		if l, ok := tr.listAt(m, to); ok {
 			m = tr.match[l] + 1
+			codeList()
+		} else if expr() {
 			codeList()
 		}
 	case "SI", "SISINON": // predicat [alors] puis [sinon] eventuel

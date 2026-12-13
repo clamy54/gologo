@@ -12,7 +12,9 @@ package logo
 
 import (
 	"fmt"
+	"math"
 	"math/big"
+	"math/cmplx"
 	"sort"
 	"strconv"
 	"strings"
@@ -1414,11 +1416,17 @@ func (c *algCtx) rationalRoot(p poly, v string) (*big.Rat, bool) {
 		return big.NewRat(0, 1), true // 0 est racine (rare ici : monome commun deja sorti)
 	}
 	an := coeffDeg(p, v, deg)
-	if !a0.Num().IsInt64() || !an.Num().IsInt64() {
-		return nil, false
+	if !an.Num().IsInt64() {
+		// degre 2, ou facteurs repetes qui ramenent au degre 1 ou 2 : exact
+		return c.racineApprochee(p, v, deg, nil)
 	}
-	for _, pp := range divisors(a0.Num()) {
-		for _, qq := range divisors(an.Num()) {
+	qs := divisors(an.Num())
+	var ps []int64
+	if a0.Num().IsInt64() {
+		ps = divisors(a0.Num())
+	}
+	for _, pp := range ps {
+		for _, qq := range qs {
 			for _, s := range []int64{1, -1} {
 				r := new(big.Rat).SetFrac(big.NewInt(s*pp), big.NewInt(qq))
 				if c.evalPolyAt(p, v, r).Sign() == 0 {
@@ -1427,7 +1435,285 @@ func (c *algCtx) rationalRoot(p poly, v string) (*big.Rat, bool) {
 			}
 		}
 	}
+	// constante trop grande pour tous ses diviseurs : on approche les racines,
+	// puis on verifie exactement les fractions p/q voisines
+	return c.racineApprochee(p, v, deg, qs)
+}
+
+// racine rationnelle quand la constante est trop grande pour essayer tous ses
+// diviseurs. degre 2 : discriminant exact. sinon on retire les facteurs repetes
+// (P / PGCD(P, P')), on approche les racines (Durand-Kerner) puis on teste
+// exactement les fractions p/q voisines, q parmi les diviseurs du terme de tete.
+// une racine approchee ne sert qu'a proposer : seule la verification exacte compte
+func (c *algCtx) racineApprochee(p poly, v string, deg int, qs []int64) (*big.Rat, bool) {
+	if deg == 2 {
+		return c.racineDegre2(p, v)
+	}
+	if deg < 2 || deg > 60 {
+		return nil, false
+	}
+	// le PGCD rationnel peut faire gonfler les coefficients : on ne le calcule que
+	// si un facteur repete est possible (test modulaire d'abord)
+	if !sansCarreModulaire(p, v, deg) {
+		if g := c.polyGCD(p, deriveePoly(p, v)); maxDeg(g, v) > 0 {
+			sf := c.exactQuo(p, g) // memes racines, toutes simples
+			if d := maxDeg(sf, v); d < deg {
+				if d == 1 || d == 2 {
+					if d == 1 {
+						return c.racineDegre1(sf, v)
+					}
+					return c.racineDegre2(sf, v)
+				}
+				p, deg = sf, d
+			}
+		}
+	}
+	if len(qs) == 0 { // terme de tete trop grand : pas de denominateurs a essayer
+		return nil, false
+	}
+	an, _ := coeffDeg(p, v, deg).Float64()
+	if an == 0 || math.IsInf(an, 0) {
+		return nil, false
+	}
+	a := make([]float64, deg+1) // unitaire : a[deg] = 1
+	for k := 0; k <= deg; k++ {
+		f, _ := coeffDeg(p, v, k).Float64()
+		a[k] = f / an
+		if math.IsInf(a[k], 0) || math.IsNaN(a[k]) {
+			return nil, false
+		}
+	}
+	// mise a l'echelle x = s*y, s borne de Fujiwara : les racines en y tombent dans
+	// le disque unite, les produits de differences ne debordent pas
+	s := 0.0
+	for k := 0; k < deg; k++ {
+		if a[k] != 0 {
+			s = math.Max(s, math.Pow(math.Abs(a[k]), 1/float64(deg-k)))
+		}
+	}
+	if s == 0 || math.IsInf(s, 0) {
+		return nil, false
+	}
+	s *= 2
+	b := make([]float64, deg+1)
+	for k := 0; k <= deg; k++ {
+		b[k] = a[k] / math.Pow(s, float64(deg-k))
+	}
+	val := func(z complex128) complex128 {
+		r := complex(1, 0)
+		for k := deg - 1; k >= 0; k-- {
+			r = r*z + complex(b[k], 0)
+		}
+		return r
+	}
+	z := make([]complex128, deg)
+	for k := range z {
+		z[k] = cmplx.Pow(complex(0.4, 0.9), complex(float64(k), 0))
+	}
+	for it := 0; it < 500; it++ {
+		c.tick(deg) // budget et Ctrl+C
+		bouge := 0.0
+		for k := range z {
+			den := complex(1, 0)
+			for j := range z {
+				if j != k {
+					den *= z[k] - z[j]
+				}
+			}
+			if den == 0 {
+				den = complex(1e-12, 0)
+			}
+			d := val(z[k]) / den
+			z[k] -= d
+			bouge = math.Max(bouge, cmplx.Abs(d))
+		}
+		if math.IsNaN(bouge) || math.IsInf(bouge, 0) {
+			return nil, false
+		}
+		if bouge < 1e-15 {
+			break
+		}
+	}
+	coefs := make([]*big.Float, deg+1) // pour l'affinage en haute precision
+	for k := 0; k <= deg; k++ {
+		coefs[k] = new(big.Float).SetPrec(precAffinage).SetRat(coeffDeg(p, v, k))
+	}
+	for _, y := range z {
+		x := y * complex(s, 0)
+		re := real(x)
+		// des racines proches les unes des autres sont mal approchees en float64 :
+		// on garde les candidates franchement complexes de cote, puis Newton en
+		// haute precision recentre une racine reelle avant l'arrondi
+		if math.Abs(imag(x)) > 1e-3*math.Max(1, math.Abs(re)) {
+			continue
+		}
+		xr := c.newtonAffine(coefs, re)
+		for _, qq := range qs {
+			fq := new(big.Float).SetPrec(precAffinage).Mul(xr, new(big.Float).SetInt64(qq))
+			if fq.IsInf() {
+				continue
+			}
+			centre := arrondiBig(fq)
+			for d := int64(-1); d <= 1; d++ {
+				c.tick(0)
+				num := new(big.Int).Add(centre, big.NewInt(d))
+				r := new(big.Rat).SetFrac(num, big.NewInt(qq))
+				if c.evalPolyAt(p, v, r).Sign() == 0 {
+					return r, true
+				}
+			}
+		}
+	}
 	return nil, false
+}
+
+const precAffinage = 256
+
+// Newton en big.Float sur le polynome (coefs[k] devant x^k), depuis x0. rend
+// l'approximation atteinte, meme si elle n'a pas converge
+func (c *algCtx) newtonAffine(coefs []*big.Float, x0 float64) *big.Float {
+	x := new(big.Float).SetPrec(precAffinage).SetFloat64(x0)
+	for it := 0; it < 200; it++ {
+		c.tick(len(coefs))
+		pv := new(big.Float).SetPrec(precAffinage)
+		dv := new(big.Float).SetPrec(precAffinage)
+		for k := len(coefs) - 1; k >= 0; k-- {
+			dv.Mul(dv, x).Add(dv, pv)
+			pv.Mul(pv, x).Add(pv, coefs[k])
+		}
+		if pv.Sign() == 0 || dv.Sign() == 0 {
+			break
+		}
+		pas := new(big.Float).SetPrec(precAffinage).Quo(pv, dv)
+		x.Sub(x, pas)
+		if pas.Sign() == 0 || pas.MantExp(nil)-x.MantExp(nil) < -precAffinage+8 {
+			break
+		}
+	}
+	return x
+}
+
+// entier le plus proche d'un big.Float
+func arrondiBig(f *big.Float) *big.Int {
+	h := new(big.Float).SetPrec(f.Prec()).SetFloat64(0.5)
+	if f.Sign() < 0 {
+		h.Neg(h)
+	}
+	n, _ := new(big.Float).SetPrec(f.Prec()).Add(f, h).Int(nil)
+	return n
+}
+
+// vrai si P n'a surement pas de facteur repete : PGCD(P, P') = 1 modulo un grand
+// premier qui ne divise pas le terme de tete. faux = peut-etre (a verifier)
+func sansCarreModulaire(p poly, v string, deg int) bool {
+	den := big.NewInt(1)
+	for k := 0; k <= deg; k++ {
+		den = lcmInt(den, coeffDeg(p, v, k).Denom())
+	}
+	ent := make([]*big.Int, deg+1)
+	for k := 0; k <= deg; k++ {
+		r := coeffDeg(p, v, k)
+		ent[k] = new(big.Int).Mul(r.Num(), new(big.Int).Quo(den, r.Denom()))
+	}
+	for _, m := range []uint64{2147483647, 2147483629, 2147483587} {
+		bm := new(big.Int).SetUint64(m)
+		a := make([]uint64, deg+1)
+		for k := range a {
+			a[k] = new(big.Int).Mod(ent[k], bm).Uint64()
+		}
+		if a[deg] == 0 {
+			continue
+		}
+		d := make([]uint64, deg)
+		for k := 1; k <= deg; k++ {
+			d[k-1] = a[k] * uint64(k) % m
+		}
+		return len(pgcdModulaire(a, d, m)) == 1
+	}
+	return false
+}
+
+// PGCD de deux polynomes a coefficients modulo m premier (coefs[k] devant x^k)
+func pgcdModulaire(a, b []uint64, m uint64) []uint64 {
+	norm := func(p []uint64) []uint64 {
+		for len(p) > 0 && p[len(p)-1] == 0 {
+			p = p[:len(p)-1]
+		}
+		return p
+	}
+	puiss := func(x, e uint64) uint64 {
+		r := uint64(1)
+		for x %= m; e > 0; e >>= 1 {
+			if e&1 == 1 {
+				r = r * x % m
+			}
+			x = x * x % m
+		}
+		return r
+	}
+	a, b = norm(append([]uint64(nil), a...)), norm(append([]uint64(nil), b...))
+	for len(b) > 0 {
+		inv := puiss(b[len(b)-1], m-2)
+		for len(a) >= len(b) {
+			f := a[len(a)-1] * inv % m
+			dec := len(a) - len(b)
+			for k := range b {
+				a[dec+k] = (a[dec+k] + m - f*b[k]%m) % m
+			}
+			a = norm(a)
+			if len(a) == 0 {
+				break
+			}
+		}
+		a, b = b, a
+	}
+	return a
+}
+
+// derivee d'un polynome a une variable
+func deriveePoly(p poly, v string) poly {
+	r := poly{}
+	for _, t := range p {
+		k := t.exps[v]
+		if k == 0 {
+			continue
+		}
+		exps := map[string]int{}
+		if k > 1 {
+			exps[v] = k - 1
+		}
+		r.add(exps, new(big.Rat).Mul(t.coeff, big.NewRat(int64(k), 1)))
+	}
+	return r
+}
+
+// racine de a x + b
+func (c *algCtx) racineDegre1(p poly, v string) (*big.Rat, bool) {
+	a := coeffDeg(p, v, 1)
+	if a.Sign() == 0 {
+		return nil, false
+	}
+	return new(big.Rat).Quo(new(big.Rat).Neg(coeffDeg(p, v, 0)), a), true
+}
+
+// racine rationnelle de a x^2 + b x + c : discriminant carre parfait
+func (c *algCtx) racineDegre2(p poly, v string) (*big.Rat, bool) {
+	a, b, k := coeffDeg(p, v, 2), coeffDeg(p, v, 1), coeffDeg(p, v, 0)
+	if a.Sign() == 0 {
+		return nil, false
+	}
+	disc := new(big.Rat).Mul(b, b)
+	disc.Sub(disc, new(big.Rat).Mul(big.NewRat(4, 1), new(big.Rat).Mul(a, k)))
+	rd, ok := ratSqrt(disc)
+	if !ok {
+		return nil, false
+	}
+	r := new(big.Rat).Sub(rd, b)
+	r.Quo(r, new(big.Rat).Mul(big.NewRat(2, 1), a))
+	if c.evalPolyAt(p, v, r).Sign() != 0 { // garde-fou : ne rend qu'une vraie racine
+		return nil, false
+	}
+	return r, true
 }
 
 // la valeur du polynome (a une variable) en r

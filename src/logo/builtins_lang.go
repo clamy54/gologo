@@ -53,6 +53,9 @@ func (i *Interp) registerOperations() {
 			}
 			return v, nil
 		}
+		if v, ok := divJuste(a[0], a[1]); ok {
+			return v, nil
+		}
 		x, y, err := twoNums(a)
 		if err != nil {
 			return Value{}, err
@@ -401,7 +404,7 @@ func (i *Interp) registerOperations() {
 		w := a[0].String()
 		n := nbCar(w)
 		if n == 0 {
-			return Value{}, &badData{`""`}
+			return Value{}, &badData{obj: `""`}
 		}
 		c, _ := carA(w, in.randN(n)+1)
 		return WordValue(c), nil
@@ -414,6 +417,9 @@ func (i *Interp) registerOperations() {
 			w, err := toWord(v)
 			if err != nil {
 				return Value{}, err
+			}
+			if v.Kind == KBool {
+				w = in.display(v) // TRUE/FALSE en anglais
 			}
 			b.WriteString(w)
 		}
@@ -829,7 +835,40 @@ func (e *eval) listArg(name string) ([]Datum, error) {
 	if d.Kind == DList || d.Kind == DGroup {
 		return d.List, nil
 	}
-	return nil, &badData{apercuDatum(d)} // -> "SI N'AIME PAS ..." (nom ajoute par invoke)
+	return nil, &badData{obj: apercuDatum(d)} // -> "SI N'AIME PAS ..." (nom ajoute par invoke)
+}
+
+// liste ecrite telle quelle [ ... ], ou expression qui rend une liste
+// (:CONTROLE, ( PHRASE "K 1 :N )). un groupe ( ... ) reste du code comme avant,
+// sauf s'il commence par une primitive qui rend une valeur
+func (e *eval) listOuCalcul(name string) ([]Datum, error) {
+	if e.atEnd() {
+		return nil, fmt.Errorf("PAS ASSEZ DE DONNEES POUR %s", name)
+	}
+	d := e.data[e.pos]
+	if d.Kind == DList {
+		return e.next().List, nil
+	}
+	if d.Kind == DGroup && (len(d.List) == 0 || d.List[0].Kind != DSymbol || !e.i.isOperationName(d.List[0].Text)) {
+		return e.next().List, nil
+	}
+	// un nom qui n'est ni primitive ni procedure (crochets oublies :
+	// REPETEPOUR I 1 10 [..]) : refuse tel quel plutot que COMMENT FAIRE I
+	if d.Kind == DSymbol {
+		up := strings.ToUpper(d.Text)
+		if e.i.prims[up] == nil && e.i.procs[up] == nil {
+			e.next()
+			return nil, &badData{obj: apercuDatum(d)}
+		}
+	}
+	v, err := e.expr(0)
+	if err != nil {
+		return nil, err
+	}
+	if v.Kind != KList {
+		return nil, nAimePas(v)
+	}
+	return v.List, nil
 }
 
 // helpers numeriques / listes

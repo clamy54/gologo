@@ -18,7 +18,7 @@ func datumParamNames(items []Datum) ([]string, error) {
 	for _, d := range items {
 		name := strings.TrimPrefix(d.Text, ":")
 		if name == "" {
-			return nil, &badData{"[" + d.String() + "]"}
+			return nil, &badData{obj: "[" + d.String() + "]"}
 		}
 		params = append(params, strings.ToUpper(name))
 	}

@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoLogo · From the turtle to algorithms · Part I. Taming the turtle</title>
+  <meta name="description" content="Part one of the GoLogo manual: give the turtle its first orders, turn the right amount, repeat, colour, find your way with coordinates, and draw circles, arcs and text.">
+  <link rel="alternate" hreflang="fr" href="https://gologo.be-root.com/fr/tutoriel-1.html">
+  <link rel="alternate" hreflang="en" href="https://gologo.be-root.com/en/tutorial-1.html">
+  <link rel="icon" type="image/png" href="../images/gologo-logo.png">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .invite { color: #8fa8c8; }
+    .sortie { color: #e8e8e8; }
+    .tuto-fig { margin: 8px 0 22px; }
+    .tuto-fig img { display: block; max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--bordure); box-shadow: 0 2px 8px rgba(0,0,0,0.12); image-rendering: pixelated; }
+    .tuto-fig figcaption { font-size: 0.82rem; color: #667; font-style: italic; margin-top: 6px; max-width: 520px; }
+    .tuto-galerie { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+    .tuto-galerie .tuto-fig { flex: 0 1 auto; }
+    details.corrige { margin: 6px 0 20px; border: 1px solid var(--bordure); border-radius: 6px; padding: 8px 14px; background: #fbfcfe; }
+    details.corrige summary { cursor: pointer; font-weight: 600; color: var(--bleu-fond); }
+    details.corrige[open] summary { margin-bottom: 8px; }
+    .exo { font-weight: 600; }
+    .frappe { color: #9fe39f; }
+    table.pas td, table.pas th { font-size: 0.9rem; }
+    table.pas td:first-child { font-family: 'Consolas', 'Courier New', monospace; white-space: nowrap; }
+    .chap-nav { display: flex; justify-content: space-between; gap: 12px; margin: 40px 0 10px; padding-top: 14px; border-top: 1px solid var(--bordure); font-size: 0.95rem; }
+    .tuto-schema { display: block; max-width: 100%; height: auto; margin: 10px 0 18px; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">
+    <img src="../images/gologo-logo.png" alt="GoLogo turtle">
+    <span>GoLogo</span>
+  </a>
+  <ul>
+    <li class="section-title">Get started</li>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="installation.html">Installation</a></li>
+    <li><a href="getting-started.html">Getting started</a></li>
+    <li class="section-title">Learn</li>
+    <li><a href="journey.html">From the square to the arcade</a></li>
+    <li><a href="tutorial.html" class="active">From the turtle to algorithms</a></li>
+    <li><a href="language.html">The Logo language</a></li>
+    <li><a href="examples.html">Example programs</a></li>
+    <li class="section-title">Reference</li>
+    <li><a href="interface.html">Interface &amp; shortcuts</a></li>
+    <li><a href="commands.html">All commands</a></li>
+    <li><a href="index-commands.html">Command index</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h1>Part I. Taming the turtle</h1>
+    <p><a href="tutorial.html" style="color:inherit">From the turtle to algorithms</a> · seven chapters to give your first orders and draw methodically.</p>
+  </div>
+
+  <p>This first part assumes nothing. No particular mathematics, no programming
+  experience, not even being used to a keyboard. All you need is GoLogo installed (see the
+  <a href="installation.html">Installation</a> page) and a little curiosity.</p>
+
+  <p>You will learn to talk to a turtle. It only understands very simple orders, but it
+  carries them out without ever making a mistake, and it leaves a pencil line behind it.
+  Chapter after chapter, those orders become squares, stars, a coloured house, a
+  chessboard, a target. Above all, you will pick up habits that will serve you until the
+  last page of this manual: thinking like the turtle as it carries out your orders,
+  checking what you believe, and reading an error message instead of putting up with
+  it.</p>
+
+  <h2 id="avant">Before you start</h2>
+
+  <p>Start GoLogo. It starts up in French: type <code>ENGLISH</code> and press Enter to
+  switch its messages and help to English. First you see the <strong>text area</strong>: this is where you type
+  your orders, after the question mark called the <em>prompt</em>, and where GoLogo
+  answers. As soon as you give your first drawing order, a blue field appears above it:
+  the <strong>graphics field</strong>, where the turtle draws. It sits in the middle, as a
+  small triangle pointing up.</p>
+
+  <p>In this manual, conversations with GoLogo look like this:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">FORWARD</span> <span class="num">100</span>
+<span class="invite">?</span> <span class="kw">FORWARD</span>
+<span class="sortie">NOT ENOUGH INPUTS TO FORWARD</span></code></pre>
+
+  <p>Lines that start with <code>?</code> are the ones you type (without the question
+  mark, which is already on screen), each followed by the Enter key. Lines without
+  <code>?</code> are GoLogo's answers. Here, the first order moved the turtle forward
+  without any answer; the second one was incomplete, and GoLogo said so.</p>
+
+  <p>Longer programs are written without a prompt. When each line holds complete orders,
+  you can type them one at a time, pressing Enter at the end of each. If a block in square
+  brackets spreads over several lines, copy it whole from this page and paste it into the
+  text area with <kbd>Ctrl</kbd>+<kbd>V</kbd> before pressing Enter. When you paste,
+  GoLogo joins all the lines into a single one: that is normal. On a Mac, the
+  <kbd>⌘</kbd> key replaces <kbd>Ctrl</kbd>.</p>
+
+  <div class="conseil">
+    Orders are written in capitals here, because it is easier to read and it is the Logo
+    tradition. GoLogo accepts lower case too: <code>forward 100</code> works just as
+    well. The up arrow <kbd>↑</kbd> brings back the lines you already typed, so you don't
+    have to type everything again to fix a typo.
+  </div>
+
+  <p>Every chapter follows the same plan, described on the page
+  <a href="tutorial.html#chapitre-type">From the turtle to algorithms</a>: goal,
+  situation, idea, minimal example, complete program, step by step, result, common
+  mistakes, three exercises with solutions. Do the exercises before you open the
+  solutions. Getting an exercise wrong teaches you more than reading a right answer.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-I-1">1. First step: FORWARD 100</h2>
+
+  <h3>Goal</h3>
+
+  <p>Move the turtle forward and back, turn it, clear the screen to start again, read an
+  error message and ask for help on a command.</p>
+
+  <h3>Situation</h3>
+
+  <p>A friend stands blindfolded in the middle of the playground. To lead them to the
+  bench, you may only give very simple orders: "walk three steps", "turn right". They
+  see nothing and guess nothing. If you just say "walk", they will ask you: how far?</p>
+
+  <p>GoLogo's turtle is that friend. It does exactly what it is told, no more and no
+  less. And since it holds a pencil, it leaves a trace of its path.</p>
+
+  <h3>The idea</h3>
+
+  <p>At every moment, the turtle has only two things in mind: where it is, its
+  <strong>position</strong>, and the direction it is facing, its
+  <strong>heading</strong>. At the start, it is in the centre of the field and faces
+  up.</p>
+
+  <p>The first orders fall into two families.</p>
+
+  <ul>
+    <li><code>FORWARD</code> and <code>BACK</code> change its position, in the direction
+        of its heading. The number that follows is a distance, counted in turtle
+        steps.</li>
+    <li><code>RIGHT</code> and <code>LEFT</code> change its heading without moving it.
+        The number that follows is an angle, in degrees: 90 is a quarter turn.</li>
+  </ul>
+
+  <p>Right and left are meant from the turtle's point of view, as for your friend. When
+  it faces the bottom of the screen, its right is your left. Finally, you need a space
+  between the name of the order and its number.</p>
+
+  <h3>Minimal example</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">FORWARD</span> <span class="num">100</span></code></pre>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-11-trait.png" alt="a vertical line, the turtle at its end" width="242" height="210"><figcaption>One order, one line of 100 steps. The turtle stayed at the end of the line, still facing up.</figcaption></figure>
+
+  <p>Carry on:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">RIGHT</span> <span class="num">90</span>
+<span class="invite">?</span> <span class="kw">FORWARD</span> <span class="num">100</span>
+<span class="invite">?</span> <span class="kw">CS</span></code></pre>
+
+  <p>The turtle turns a quarter turn to the right, then draws a second line. The last
+  order, <code>CS</code> (short for CLEARSCREEN), wipes everything and puts the turtle
+  back in the centre, facing up. It is the "start again" button.</p>
+
+  <h3>The complete program</h3>
+
+  <p>Let's draw a staircase with three steps. For each step, the turtle goes up, turns to
+  the right, walks along the step, then turns to face up again.</p>
+
+  <pre><code><span class="kw">CS</span>
+<span class="kw">FORWARD</span> <span class="num">60</span> <span class="kw">RIGHT</span> <span class="num">90</span> <span class="kw">FORWARD</span> <span class="num">60</span> <span class="kw">LEFT</span> <span class="num">90</span>
+<span class="kw">FORWARD</span> <span class="num">60</span> <span class="kw">RIGHT</span> <span class="num">90</span> <span class="kw">FORWARD</span> <span class="num">60</span> <span class="kw">LEFT</span> <span class="num">90</span>
+<span class="kw">FORWARD</span> <span class="num">60</span> <span class="kw">RIGHT</span> <span class="num">90</span> <span class="kw">FORWARD</span> <span class="num">60</span> <span class="kw">LEFT</span> <span class="num">90</span></code></pre>
+
+  <p>Each line draws one step. The <code>LEFT 90</code> at the end of it is essential:
+  without it, the turtle would still face right and the next step would go off
+  crooked.</p>
+
+  <h3>Step by step</h3>
+
+  <p>Let's follow the turtle's position and heading. A position is written with two
+  numbers: the first counts steps to the right of the centre, the second steps upwards.
+  Chapter 5 will come back to this in detail. For the heading, 0 means "up" and 90 means
+  "to the right".</p>
+
+  <table class="pas">
+    <tr><th>After</th><th>Position</th><th>Heading</th></tr>
+    <tr><td>(start)</td><td>0 0</td><td>0, up</td></tr>
+    <tr><td>FORWARD 60</td><td>0 60</td><td>0</td></tr>
+    <tr><td>RIGHT 90</td><td>0 60</td><td>90, to the right</td></tr>
+    <tr><td>FORWARD 60</td><td>60 60</td><td>90</td></tr>
+    <tr><td>LEFT 90</td><td>60 60</td><td>0</td></tr>
+    <tr><td>(after step 2)</td><td>120 120</td><td>0</td></tr>
+    <tr><td>(after step 3)</td><td>180 180</td><td>0</td></tr>
+  </table>
+
+  <p>Notice one thing. At the end of each line, the turtle has the same heading as at the
+  start of the line, 60 steps further right and 60 steps higher. That is why the same line
+  can be used three times. Keep this idea in mind: it will be at the heart of
+  chapter 3.</p>
+
+  <h3>Expected result</h3>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-11-escalier.png" alt="a staircase with three steps" width="294" height="306"><figcaption>The staircase. The turtle ended at the top right, facing up, ready for a fourth step.</figcaption></figure>
+
+  <p>Typing <code>RIGHT</code> in full soon gets tiring. These four orders also have a
+  short name: <code>FD</code> for <code>FORWARD</code>, <code>BK</code> for
+  <code>BACK</code>, <code>RT</code> for <code>RIGHT</code>, <code>LT</code> for
+  <code>LEFT</code>. The rest of the manual uses them. Several orders can share a line;
+  GoLogo runs them from left to right.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">CS</span>
+<span class="invite">?</span> <span class="kw">FD</span> <span class="num">60</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">60</span> <span class="kw">LT</span> <span class="num">90</span></code></pre>
+
+  <h3>Asking for help</h3>
+
+  <p>Nobody remembers everything. Type <code>HELP FORWARD</code>: GoLogo shows the
+  command's card, with what it does, what it expects and its other names.
+  <code>HELP</code> on its own lists every command, and the <kbd>F1</kbd> key opens the
+  help too (first a selection of commands for beginners; <kbd>Shift</kbd>+<kbd>F1</kbd>
+  switches to the full list). The <kbd>Esc</kbd> key closes the help and takes you back
+  to your drawing. Use it whenever a new word shows up.</p>
+
+  <h3>Common mistakes</h3>
+
+  <p>An error message is not a punishment. It is GoLogo telling you where it got stuck.
+  Read it to the end: it almost always names the word that causes the problem. Here are
+  the four you will meet first.</p>
+
+<pre class="repl"><code><span class="invite">?</span> FD100
+<span class="sortie">I DON&#x27;T KNOW HOW TO FD100</span>
+<span class="invite">?</span> <span class="kw">FORWARD</span>
+<span class="sortie">NOT ENOUGH INPUTS TO FORWARD</span>
+<span class="invite">?</span> <span class="kw">FORWARD</span> HELLO
+<span class="sortie">I DON&#x27;T KNOW HOW TO HELLO</span>
+<span class="invite">?</span> <span class="kw">FORWARD</span> <span class="num">600</span>
+<span class="sortie">TURTLE OUT OF BOUNDS</span></code></pre>
+
+  <ul>
+    <li><strong>I DON'T KNOW HOW TO FD100</strong>. Without a space, GoLogo reads a single
+        word, <code>FD100</code>, which it doesn't know.</li>
+    <li><strong>NOT ENOUGH INPUTS TO FORWARD</strong>. Forward, fine, but how far? The
+        number is missing.</li>
+    <li><strong>I DON'T KNOW HOW TO HELLO</strong>. GoLogo expected a number after
+        <code>FORWARD</code>; it tried to understand <code>HELLO</code> as an order and
+        failed.</li>
+    <li><strong>TURTLE OUT OF BOUNDS</strong>. The field has edges. The top edge is 500
+        steps from the centre: moving 600 would cross it. The order is refused, the turtle
+        stays where it is and nothing is drawn.</li>
+  </ul>
+
+  <p>One last mistake produces no message at all, and it is the sneakiest: turning the
+  wrong way. The drawing comes out mirrored. GoLogo did what you said, not what you meant.
+  The cure is simple: put yourself in the turtle's place. Some programmers stand up and
+  turn round on the spot, and they are right to.</p>
+
+  <h3>Exercises</h3>
+
+  <p><span class="exo">1. The letter L.</span> <em>(practice)</em> Draw a capital L: a
+  vertical bar of 100 steps, and a horizontal bar of 60 steps starting from the
+  bottom.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">CS</span>
+<span class="kw">FD</span> <span class="num">100</span> <span class="kw">BK</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">60</span></code></pre>
+  <p>The turtle goes up 100, then <code>BK 100</code> brings it back down along the same
+  line, without turning round: going back keeps the heading. All that is left is to turn
+  right and draw the bottom bar.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-11-ex1.png" alt="the letter L" width="240" height="198"><figcaption>The L. The turtle is at the end of the horizontal bar, facing right.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">2. Back to the start.</span> <em>(going further)</em> After the
+  staircase, bring the turtle back to its starting point, facing up, drawing only two
+  straight lines.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+  <p>At the end of the staircase, the turtle is at <code>180 180</code>, facing up. It
+  must go down 180 and come back 180 to the left.</p>
+<pre><code><span class="kw">CS</span>
+<span class="kw">FD</span> <span class="num">60</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">60</span> <span class="kw">LT</span> <span class="num">90</span>
+<span class="kw">FD</span> <span class="num">60</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">60</span> <span class="kw">LT</span> <span class="num">90</span>
+<span class="kw">FD</span> <span class="num">60</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">60</span> <span class="kw">LT</span> <span class="num">90</span>
+<span class="kw">BK</span> <span class="num">180</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">180</span> <span class="kw">RT</span> <span class="num">90</span></code></pre>
+  <p><code>BK 180</code> takes the turtle down without turning it round. <code>LT 90</code>
+  turns it to the left, <code>FD 180</code> brings it back to the centre, and
+  <code>RT 90</code> gives it back its starting heading. Another solution:
+  <code>RT 180 FD 180 RT 90 FD 180 RT 90</code>, with one more turn.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-11-ex2.png" alt="the staircase closed by two lines" width="292" height="298"><figcaption>The staircase and the way back.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">3. The cross.</span> <em>(challenge)</em> Draw a cross, a "plus"
+  sign, whose centre is the starting point and whose four arms are 50 steps long. At the
+  end, the turtle must be in the centre, facing up.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">CS</span>
+<span class="kw">FD</span> <span class="num">50</span> <span class="kw">BK</span> <span class="num">100</span> <span class="kw">FD</span> <span class="num">50</span>
+<span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">50</span> <span class="kw">BK</span> <span class="num">100</span> <span class="kw">FD</span> <span class="num">50</span> <span class="kw">LT</span> <span class="num">90</span></code></pre>
+  <p>The first line draws the vertical bar: up 50, down 100 through the centre, up 50
+  again. The second does the same horizontally, then <code>LT 90</code> gives the turtle
+  its starting heading back. There are other solutions. What matters is to check both
+  requirements of the exercise: the turtle is in the centre and faces up.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-11-ex3.png" alt="a cross" width="240" height="188"><figcaption>The cross. The turtle is in the centre.</figcaption></figure>
+  </details>
+
+  <h3>What next?</h3>
+
+  <p>You can drive the turtle order by order. The next chapter takes a closer look at
+  turns: why a square closes with quarter turns, and why a triangle refuses to close when
+  you turn by 60 degrees.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-I-2">2. Turning the right amount: squares and triangles</h2>
+
+  <h3>Goal</h3>
+
+  <p>Understand what a turn measures, know that a full turn is 360 degrees, and use it to
+  close any figure: square, rectangle, triangle, rhombus. Hide and show the turtle.</p>
+
+  <h3>Situation</h3>
+
+  <p>You want to draw a warning sign, the triangle you see by the roadside. Its three
+  sides are equal, and geometry tells us that its three angles are 60 degrees each. So it
+  seems logical to turn the turtle by 60 at each corner. Let's try.</p>
+
+  <h3>Minimal example</h3>
+
+  <p>Let's start with a figure that works, the square:</p>
+
+  <pre><code><span class="kw">CS</span>
+<span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">90</span>
+<span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">90</span>
+<span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">90</span>
+<span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">90</span></code></pre>
+
+  <p>Four times, the turtle moves forward and turns a quarter turn. It comes back to its
+  starting point, facing up as at the beginning. Now the triangle with 60-degree
+  turns:</p>
+
+  <pre><code><span class="kw">CS</span>
+<span class="kw">FD</span> <span class="num">150</span> <span class="kw">RT</span> <span class="num">60</span> <span class="kw">FD</span> <span class="num">150</span> <span class="kw">RT</span> <span class="num">60</span> <span class="kw">FD</span> <span class="num">150</span> <span class="kw">RT</span> <span class="num">60</span></code></pre>
+
+  <div class="tuto-galerie"><figure class="tuto-fig"><img src="../images/tuto/en-t1-12-carre.png" alt="a square" width="240" height="202"><figcaption>The square closes.</figcaption></figure><figure class="tuto-fig"><img src="../images/tuto/en-t1-12-faux.png" alt="three sides that do not close" width="390" height="338"><figcaption>With RT 60, the figure stays open.</figcaption></figure></div>
+
+  <p>That didn't work: the turtle only went round half a hexagon, a six-sided figure. What
+  happened?</p>
+
+  <h3>The idea</h3>
+
+  <p>Think of a wheel that makes one full turn: we say it turned by 360 degrees. When the
+  turtle goes once round a figure with no dents, always turning the same way, its turns add
+  up to exactly one full turn: 360 degrees. For the square, four turns of 90 do make 360.
+  For a triangle, you need three equal turns, so 360 divided by 3: <strong>120</strong>.</p>
+
+  <p>And the 60 degrees from geometry class? They do exist, but inside the triangle. The
+  turtle doesn't measure the angle of the figure: it measures how much it changes
+  direction. At a corner, if it didn't turn, it would carry straight on. To set off along
+  the next side, it must turn by 120. The angle of the figure and the turtle's turn always
+  add up to 180, a half turn.</p>
+
+  <svg class="tuto-schema" viewBox="0 0 380 190" width="380" role="img" aria-labelledby="coin-t coin-d">
+    <title id="coin-t">Inside angle and turn</title>
+    <desc id="coin-d">At a corner of the triangle, the inside angle is 60 degrees; the turtle, which would carry straight on, must turn by 120 degrees.</desc>
+    <line x1="40" y1="160" x2="240" y2="160" stroke="#1a3060" stroke-width="3"/>
+    <line x1="240" y1="160" x2="350" y2="160" stroke="#8a94a6" stroke-width="2" stroke-dasharray="6 5"/>
+    <line x1="240" y1="160" x2="165" y2="30" stroke="#1a3060" stroke-width="3"/>
+    <path d="M 215 160 A 25 25 0 0 1 227.5 138.3" fill="none" stroke="#2a8a2a" stroke-width="2"/>
+    <path d="M 290 160 A 50 50 0 0 0 215 116.7" fill="none" stroke="#e08030" stroke-width="2"/>
+    <text x="196" y="150" font-size="13" font-family="sans-serif" fill="#2a8a2a">60°</text>
+    <text x="276" y="112" font-size="13" font-family="sans-serif" fill="#e08030">turn 120°</text>
+    <text x="290" y="180" font-size="12" font-family="sans-serif" fill="#8a94a6">straight on</text>
+    <text x="60" y="180" font-size="12" font-family="sans-serif" fill="#1a3060">the turtle comes this way</text>
+  </svg>
+
+  <p>The same rule explains the square: 90 inside, a turn of 90, 180 in total. Above all,
+  remember the first idea, the full turn. It is simpler, and it works for every figure
+  without dents that you go round once.</p>
+
+  <p>Two handy orders to finish: <code>HT</code> (HIDETURTLE) hides the turtle and
+  <code>ST</code> (SHOWTURTLE) shows it. Hidden, it keeps obeying and drawing; you just
+  see the drawing better.</p>
+
+  <h3>The complete program</h3>
+
+  <p>The warning sign, point up. To get a horizontal base, the turtle first turns to the
+  right. It then goes round the triangle turning left, which puts the point at the
+  top.</p>
+
+  <pre><code><span class="kw">CS</span>
+<span class="kw">RT</span> <span class="num">90</span>
+<span class="kw">FD</span> <span class="num">150</span> <span class="kw">LT</span> <span class="num">120</span> <span class="kw">FD</span> <span class="num">150</span> <span class="kw">LT</span> <span class="num">120</span> <span class="kw">FD</span> <span class="num">150</span> <span class="kw">LT</span> <span class="num">120</span>
+<span class="kw">LT</span> <span class="num">90</span>
+<span class="kw">HT</span></code></pre>
+
+  <h3>Step by step</h3>
+
+  <table class="pas">
+    <tr><th>After</th><th>Position</th><th>Heading</th></tr>
+    <tr><td>CS</td><td>0 0</td><td>0</td></tr>
+    <tr><td>RT 90</td><td>0 0</td><td>90</td></tr>
+    <tr><td>FD 150 LT 120</td><td>150 0</td><td>330</td></tr>
+    <tr><td>FD 150 LT 120</td><td>75 129.9</td><td>210</td></tr>
+    <tr><td>FD 150 LT 120</td><td>0 0</td><td>90</td></tr>
+    <tr><td>LT 90</td><td>0 0</td><td>0</td></tr>
+  </table>
+
+  <p>One oddity in this table: from heading 90, a left turn of 120 leads to heading 330.
+  Headings always stay between 0 and 360, like on a compass: turning 30 to the left or
+  330 to the right gets you facing the same way.</p>
+
+  <p>The last <code>LT 90</code> isn't needed for the drawing. It gives the turtle back its
+  starting heading, so the next figure holds no surprises.</p>
+
+  <h3>Expected result</h3>
+
+  <div class="tuto-galerie"><figure class="tuto-fig"><img src="../images/tuto/en-t1-12-vrai.png" alt="a triangle with one vertical side" width="240" height="262"><figcaption>With RT 120, the triangle closes.</figcaption></figure><figure class="tuto-fig"><img src="../images/tuto/en-t1-12-panneau.png" alt="a triangle pointing up" width="248" height="224"><figcaption>The sign, horizontal base, turtle hidden.</figcaption></figure></div>
+
+  <h3>Common mistakes</h3>
+
+  <ul>
+    <li><strong>Turning by the angle of the figure.</strong> That is the mistake from the
+        start of this chapter. The turn is 180 minus the figure's angle.</li>
+    <li><strong>Forgetting the last turn.</strong> The figure still closes, but the turtle
+        no longer faces its starting direction. After a square without its fourth
+        <code>RT 90</code>, it faces left, and the next figure goes off crooked.</li>
+    <li><strong>Mixing RT and LT in one figure.</strong> The turns no longer add up to a
+        full turn: <code>FD 100 RT 90 FD 100 LT 90</code> draws a stair step, not the corner
+        of a square.</li>
+    <li><strong>Thinking HT stops the drawing.</strong> <code>HT</code> hides the turtle,
+        not its pencil. To move without drawing, you will lift the pencil
+        (chapter 4).</li>
+  </ul>
+
+  <h3>Exercises</h3>
+
+  <p><span class="exo">1. The rectangle.</span> <em>(practice)</em> Draw a rectangle 200
+  steps wide and 100 steps high.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">CS</span>
+<span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">200</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">200</span> <span class="kw">RT</span> <span class="num">90</span></code></pre>
+  <p>The turns are still quarter turns: only the length of the sides changes. Four turns
+  of 90, still 360 in total.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-12-ex1.png" alt="a rectangle" width="316" height="202"><figcaption>The 200 by 100 rectangle.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">2. The rhombus.</span> <em>(going further)</em> A rhombus has four
+  equal sides. Draw a rhombus with side 100, two angles of 60 degrees and two of 120.
+  Hint: the turns are not all equal, but they still add up to 360.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">CS</span>
+<span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">60</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">120</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">60</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">120</span></code></pre>
+  <p>At a 120 corner, the turtle turns by 60; at a 60 corner, it turns by 120. The turns
+  alternate: 60 + 120 + 60 + 120 = 360. The figure closes.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-12-ex2.png" alt="a rhombus" width="240" height="262"><figcaption>The rhombus, leaning to the right.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">3. The house.</span> <em>(challenge)</em> Draw a house: a square of
+  100 topped by a triangular roof of side 100. At the end, the turtle must be back at its
+  starting point, facing up.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">CS</span>
+<span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">90</span>
+<span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">30</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">120</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">120</span> <span class="kw">FD</span> <span class="num">100</span>
+<span class="kw">RT</span> <span class="num">90</span> <span class="kw">BK</span> <span class="num">100</span></code></pre>
+  <p>The first line draws the square, from its bottom left corner. Then
+  <code>FD 100</code> goes back up the left wall, over a line already drawn: going over a
+  line again doesn't show. Where the wall meets the roof, the turtle turns by 30: the side
+  of the roof must make 60 degrees with the horizontal, so 30 with the vertical. Two turns
+  of 120 go round the roof, then <code>FD 100</code> goes back over the ceiling. The turtle
+  is now at the top left, facing left (heading 270): <code>RT 90</code> turns it up and
+  <code>BK 100</code> takes it back down to the start.</p>
+  <p>Checking the heading: after the square, the turns add up to
+  30 + 120 + 120 + 90 = 360, a full turn. So the turtle faces up again.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-12-ex3.png" alt="a simple house" width="240" height="306"><figcaption>The house. The turtle is back at the starting corner.</figcaption></figure>
+  </details>
+
+  <h3>What next?</h3>
+
+  <p>The square takes four identical lines to type. An eight-sided stop sign would take
+  eight, and a circle dozens. Time to learn how to make the turtle repeat.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-I-3">3. Clever laziness: REPEAT</h2>
+
+  <h3>Goal</h3>
+
+  <p>Repeat a block of orders with <code>REPEAT</code>, build any regular polygon thanks to
+  the full-turn rule, let GoLogo work out the angle, and draw circles and stars.</p>
+
+  <h3>Situation</h3>
+
+  <p>A stop sign has eight sides. Drawing it by hand means typing <code>FD 80 RT 45</code>
+  eight times: sixteen orders, and a single typo ruins everything. Programmers have a
+  precious quality, laziness: they refuse to write the same thing twice. They ask the
+  machine to repeat.</p>
+
+  <h3>The idea</h3>
+
+  <p><code>REPEAT</code> expects two things: a number of times, and a block of orders
+  between square brackets. The square from chapter 2 becomes:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">CS</span>
+<span class="invite">?</span> <span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">90</span> ]</code></pre>
+
+  <p>The brackets mark what is repeated. Everything inside is run four times, in
+  order.</p>
+
+  <p>Chapter 2 gave the full-turn rule. A <strong>regular polygon</strong> is a figure
+  without dents whose sides are all equal, and its turns too. So all you have to do is
+  share the 360 degrees out into equal turns: for 8 sides, 8 turns of 360 divided by 8. The
+  number of sides is often called <em>n</em>; each turn is then 360 divided by
+  <em>n</em>.</p>
+
+  <p>GoLogo can divide: you can write the division straight into the order, with the
+  slash <code>/</code>. In <code>RT 360 / 8</code>, GoLogo works out 45 before turning.
+  Writing <code>RT 360 / 8</code> rather than <code>RT 45</code> changes nothing for the
+  turtle, but a lot for the reader: you can see where the angle comes from.</p>
+
+  <h3>Minimal example</h3>
+
+  <pre><code><span class="kw">CS</span>
+<span class="kw">REPEAT</span> <span class="num">8</span> [ <span class="kw">FD</span> <span class="num">80</span> <span class="kw">RT</span> <span class="num">360</span> / <span class="num">8</span> ]
+<span class="kw">HT</span></code></pre>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-13-stop.png" alt="an octagon" width="300" height="300"><figcaption>The stop sign octagon: one line instead of sixteen orders.</figcaption></figure>
+
+  <h3>The complete program</h3>
+
+  <p>A family of polygons, all starting from the same point with the same first side.</p>
+
+  <pre><code><span class="kw">CS</span>
+<span class="kw">REPEAT</span> <span class="num">3</span> [ <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">360</span> / <span class="num">3</span> ]
+<span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">360</span> / <span class="num">4</span> ]
+<span class="kw">REPEAT</span> <span class="num">5</span> [ <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">360</span> / <span class="num">5</span> ]
+<span class="kw">REPEAT</span> <span class="num">6</span> [ <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">360</span> / <span class="num">6</span> ]
+<span class="kw">REPEAT</span> <span class="num">8</span> [ <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">360</span> / <span class="num">8</span> ]
+<span class="kw">REPEAT</span> <span class="num">12</span> [ <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">360</span> / <span class="num">12</span> ]
+<span class="kw">HT</span></code></pre>
+
+  <h3>Step by step</h3>
+
+  <table class="pas">
+    <tr><th>Sides</th><th>Turn (360 / n)</th><th>Total of the turns</th></tr>
+    <tr><td>3</td><td>120</td><td>3 × 120 = 360</td></tr>
+    <tr><td>4</td><td>90</td><td>4 × 90 = 360</td></tr>
+    <tr><td>5</td><td>72</td><td>5 × 72 = 360</td></tr>
+    <tr><td>6</td><td>60</td><td>6 × 60 = 360</td></tr>
+    <tr><td>8</td><td>45</td><td>8 × 45 = 360</td></tr>
+    <tr><td>12</td><td>30</td><td>12 × 30 = 360</td></tr>
+  </table>
+
+  <p>Each polygon brings the turtle back to its starting point, facing up. That is why
+  the next one can start from the same place without adding anything. The more sides,
+  the smaller the turns and the rounder the figure.</p>
+
+  <h3>Expected result</h3>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-13-polygones.png" alt="six nested polygons sharing one side" width="516" height="516"><figcaption>From the triangle to the dodecagon. They all share the vertical side on the left.</figcaption></figure>
+
+  <h3>Circles and stars</h3>
+
+  <p>Let's push the rule: 36 sides of 20 steps, turns of 10 degrees.</p>
+
+  <pre><code><span class="kw">CS</span>
+<span class="kw">REPEAT</span> <span class="num">36</span> [ <span class="kw">FD</span> <span class="num">20</span> <span class="kw">RT</span> <span class="num">10</span> ]
+<span class="kw">HT</span></code></pre>
+
+  <p>To the eye, it is a circle: the 36 small sides are too short to notice. The way
+  round measures 36 × 20 = 720 steps.</p>
+
+  <p>And the five-pointed star? Its points, called <em>vertices</em>, are placed like
+  those of a pentagon. To draw it in one stroke, the turtle skips every other point: from
+  the point numbered 1, it goes to the point numbered 2, skipping the one in between, then
+  to 3, and so on. The numbers on the figure show the order of the path. This path makes it
+  turn round twice before coming back to the start: 5 turns for 720 degrees, so
+  720 / 5 = 144.</p>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-13-sommets.png" alt="a star whose vertices are numbered in the order they are visited" width="406" height="434"><figcaption>The order in which the turtle visits the points: it always skips one.</figcaption></figure>
+
+  <pre><code><span class="kw">CS</span>
+<span class="kw">REPEAT</span> <span class="num">5</span> [ <span class="kw">FD</span> <span class="num">200</span> <span class="kw">RT</span> <span class="num">144</span> ]
+<span class="kw">HT</span></code></pre>
+
+  <div class="tuto-galerie"><figure class="tuto-fig"><img src="../images/tuto/en-t1-13-cercle.png" alt="a 36-sided polygon" width="342" height="344"><figcaption>36 sides: a circle to the naked eye.</figcaption></figure><figure class="tuto-fig"><img src="../images/tuto/en-t1-13-etoile.png" alt="a five-pointed star" width="294" height="308"><figcaption>The star: two full turns in five turns.</figcaption></figure></div>
+
+  <h3>Common mistakes</h3>
+
+  <p>Here are three failed attempts. In the third one, we ask for two and a half
+  repetitions: GoLogo writes decimal numbers with a point, so two and a half is written
+  <code>2.5</code>.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">90</span>
+<span class="sortie">] missing</span>
+<span class="invite">?</span> <span class="kw">REPEAT</span> <span class="num">4</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">90</span>
+<span class="sortie">NOT ENOUGH INPUTS TO REPEAT</span>
+<span class="invite">?</span> <span class="kw">REPEAT</span> <span class="num">2.5</span> [ <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">90</span> ]
+<span class="sortie">REPEAT DOESN&#x27;T LIKE 2.5</span></code></pre>
+
+  <ul>
+    <li><strong>] missing</strong>: a bracket was opened and never closed. Count
+        them.</li>
+    <li><strong>NOT ENOUGH INPUTS TO REPEAT</strong>: REPEAT expects a block in brackets
+        after the number. It finds none here: <code>FD 100</code> is an order, not a
+        block.</li>
+    <li><strong>DOESN'T LIKE</strong>: the input is not of the right kind. You can't
+        repeat something two and a half times.</li>
+    <li><strong>A wrong total.</strong> <code>REPEAT 6 [ FD 100 RT 50 ]</code> doesn't
+        close: the turns only add up to 300. When a figure stays open, add up its
+        turns.</li>
+  </ul>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-13-pasferme.png" alt="an open polygon" width="338" height="362"><figcaption>Six turns of 50: 60 degrees are missing to go all the way round.</figcaption></figure>
+
+  <div class="note">
+    <strong>A curiosity.</strong> 360 / 7 doesn't come out even: 51.428571… GoLogo rounds
+    the angle given to <code>RT</code> to one decimal, so it turns by 51.4. After seven
+    turns, the turtle has turned by 359.8 instead of 360. With sides of 100 steps, the
+    heptagon still closes to the eye: the gap is less than half a step, invisible on
+    screen.
+  </div>
+
+  <h3>Exercises</h3>
+
+  <p><span class="exo">1. The hexagon.</span> <em>(practice)</em> Draw a regular hexagon
+  (six sides) with side 100.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">CS</span>
+<span class="kw">REPEAT</span> <span class="num">6</span> [ <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">60</span> ]
+<span class="kw">HT</span></code></pre>
+  <p>Six turns of 360 / 6 = 60. Beware of the trap: the inside angle of the hexagon is
+  120, and it is the turn that is 60. Together they make 180.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-13-ex1.png" alt="a hexagon" width="276" height="308"><figcaption>The hexagon, like a honeycomb cell.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">2. The seven-pointed star.</span> <em>(going further)</em> Draw a
+  seven-pointed star in one stroke, skipping two vertices each time.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+  <p>Skipping two vertices, the turtle goes round three times before coming back:
+  3 × 360 = 1080 degrees in seven turns.</p>
+<pre><code><span class="kw">CS</span>
+<span class="kw">REPEAT</span> <span class="num">7</span> [ <span class="kw">FD</span> <span class="num">200</span> <span class="kw">RT</span> <span class="num">1080</span> / <span class="num">7</span> ]
+<span class="kw">HT</span></code></pre>
+  <p>With <code>RT 720 / 7</code>, skipping only one vertex, you get another
+  seven-pointed star, wider.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-13-ex2.png" alt="a seven-pointed star" width="302" height="308"><figcaption>The seven-pointed star.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">3. The eight-pointed star.</span> <em>(challenge)</em> First try
+  <code>REPEAT 8 [ FD 200 RT 90 ]</code>, skipping one vertex. What do you get, and why?
+  Then find the angle that gives a real eight-pointed star in one stroke. Hint: in
+  exercise 2, skipping two vertices took three full turns.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+  <p>With <code>RT 90</code>, the turtle goes twice round the same square. Skipping every
+  other vertex out of eight means never touching the odd vertices: you are back at the
+  start after four sides. You must skip two vertices: three turns, 1080 degrees, and
+  1080 / 8 = 135.</p>
+<pre><code><span class="kw">CS</span>
+<span class="kw">REPEAT</span> <span class="num">8</span> [ <span class="kw">FD</span> <span class="num">200</span> <span class="kw">RT</span> <span class="num">1080</span> / <span class="num">8</span> ]
+<span class="kw">HT</span></code></pre>
+  <div class="tuto-galerie"><figure class="tuto-fig"><img src="../images/tuto/en-t1-13-ex3faux.png" alt="a square" width="308" height="308"><figcaption>RT 90: a square drawn twice.</figcaption></figure><figure class="tuto-fig"><img src="../images/tuto/en-t1-13-ex3.png" alt="an eight-pointed star" width="308" height="308"><figcaption>RT 1080 / 8: the star.</figcaption></figure></div>
+  <div class="note"><strong>To go further.</strong> The one-stroke star exists when the
+  number of points and the number of turns have no common divisor other than 1. Eight and
+  two have one, two. Eight and three have none. You will meet this idea of a common
+  divisor again in Part II.</div>
+  </details>
+
+  <h3>What next?</h3>
+
+  <p>A remark that looks harmless. <code>REPEAT 36 [ FD 20 RT 10 ]</code> fits on one
+  line, but the turtle carries out 72 orders. What you write and what the machine does
+  aren't measured the same way. Counting what a program really does will be, much later,
+  the first step in measuring the cost of an algorithm.</p>
+
+  <p>Meanwhile, our figures are all cyan, all joined in one stroke. The next chapter gives
+  the turtle colours, and the right to lift its pencil.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-I-4">4. The pencil, colours and filling</h2>
+
+  <h3>Goal</h3>
+
+  <p>Move without drawing, change the colour and thickness of the line, change the
+  background, go back to the centre, and colour a closed shape.</p>
+
+  <h3>Situation</h3>
+
+  <p>In a colouring book, you find a house: walls, a roof, a door. Each area is waiting
+  for its colour. So far, the turtle could only draw cyan lines, all joined together. It
+  lacks three things: moving without leaving a trace, changing colour, and filling an
+  area.</p>
+
+  <h3>The idea</h3>
+
+  <p>The pencil is a set of settings the turtle carries with it: down or up, its colour,
+  its thickness. A setting stays in place until you change it, just like with a real
+  pencil.</p>
+
+  <ul>
+    <li><code>PU</code> (PENUP) lifts the pencil: the turtle moves without drawing.
+        <code>PD</code> (PENDOWN) puts it down.</li>
+    <li><code>SETPC n</code> (SETPENCOLOR) sets the pencil colour, <code>SETBG n</code>
+        (SETBACKGROUND) the background colour. Colours are numbered from 0 to 15 (see the
+        chart below).</li>
+    <li><code>SETPENSIZE n</code> sets the thickness of the line, 2 by default.</li>
+    <li><code>HOME</code> takes the turtle back to the centre, facing up. If the pencil is
+        down, it draws the way back.</li>
+    <li><code>FILL</code> colours the closed area the turtle is in, like the paint pot of
+        a drawing program. The colour is the one chosen with <code>SETFC n</code>
+        (SETFLOODCOLOR); if you never chose one, it is the pencil colour.</li>
+  </ul>
+
+  <div class="palette">
+    <div class="palette-cell" style="background:#000">0 black</div>
+    <div class="palette-cell" style="background:#dc0000">1 red</div>
+    <div class="palette-cell" style="background:#00c800">2 green</div>
+    <div class="palette-cell" style="background:#e6e600;color:#333;text-shadow:none">3 yellow</div>
+    <div class="palette-cell" style="background:#283ce6">4 blue</div>
+    <div class="palette-cell" style="background:#dc00dc">5 magenta</div>
+    <div class="palette-cell" style="background:#00e6e6;color:#333;text-shadow:none">6 cyan</div>
+    <div class="palette-cell" style="background:#fff;color:#333;text-shadow:none;border:1px solid #ccc">7 white</div>
+    <div class="palette-cell" style="background:#808080">8 grey</div>
+    <div class="palette-cell" style="background:#ff7878">9 light red</div>
+    <div class="palette-cell" style="background:#8cff8c;color:#333;text-shadow:none">10 light green</div>
+    <div class="palette-cell" style="background:#ffffa0;color:#333;text-shadow:none">11 light yellow</div>
+    <div class="palette-cell" style="background:#96aaff">12 light blue</div>
+    <div class="palette-cell" style="background:#ff96ff">13 light magenta</div>
+    <div class="palette-cell" style="background:#aaffff;color:#333;text-shadow:none">14 light cyan</div>
+    <div class="palette-cell" style="background:#ffa500">15 orange</div>
+  </div>
+
+  <p>At start-up and after <code>CS</code>, the pencil is down, cyan (6), thickness 2,
+  and the background is blue (4).</p>
+
+  <p>To fill a shape whose outline the turtle has just drawn, there are three moves: lift
+  the pencil, step inside, then fill.</p>
+
+  <h3>Minimal example</h3>
+
+  <pre><code><span class="kw">CS</span>
+<span class="kw">SETPC</span> <span class="num">1</span> <span class="kw">FD</span> <span class="num">100</span>
+<span class="kw">PU</span> <span class="kw">FD</span> <span class="num">50</span> <span class="kw">PD</span> <span class="kw">FD</span> <span class="num">50</span></code></pre>
+
+  <p>Then a square filled with red: the turtle draws the square, steps in diagonally with
+  the pencil up, and fills.</p>
+
+  <pre><code><span class="kw">CS</span>
+<span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">90</span> ]
+<span class="kw">PU</span> <span class="kw">RT</span> <span class="num">45</span> <span class="kw">FD</span> <span class="num">20</span>
+<span class="kw">SETFC</span> <span class="num">1</span> <span class="kw">FILL</span></code></pre>
+
+  <div class="tuto-galerie"><figure class="tuto-fig"><img src="../images/tuto/en-t1-14-min.png" alt="a broken red line" width="242" height="330"><figcaption>A red line, a gap, a red line: the lifted pencil left nothing.</figcaption></figure><figure class="tuto-fig"><img src="../images/tuto/en-t1-14-carrerempli.png" alt="a square filled with red" width="240" height="188"><figcaption>The filled square. The turtle is inside.</figcaption></figure></div>
+
+  <h3>The complete program</h3>
+
+  <p>The coloured house, against a sky background.</p>
+
+  <pre><code><span class="kw">CS</span>
+<span class="kw">SETBG</span> <span class="num">12</span>
+<span class="kw">SETPENSIZE</span> <span class="num">3</span>
+<span class="kw">SETPC</span> <span class="num">0</span>
+<span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">FD</span> <span class="num">160</span> <span class="kw">RT</span> <span class="num">90</span> ]
+<span class="kw">FD</span> <span class="num">160</span> <span class="kw">RT</span> <span class="num">30</span>
+<span class="kw">REPEAT</span> <span class="num">3</span> [ <span class="kw">FD</span> <span class="num">160</span> <span class="kw">RT</span> <span class="num">120</span> ]
+<span class="kw">PU</span> <span class="kw">HOME</span>
+<span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">60</span> <span class="kw">LT</span> <span class="num">90</span>
+<span class="kw">PD</span> <span class="kw">REPEAT</span> <span class="num">2</span> [ <span class="kw">FD</span> <span class="num">70</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">40</span> <span class="kw">RT</span> <span class="num">90</span> ]
+<span class="kw">PU</span> <span class="kw">HOME</span>
+<span class="kw">RT</span> <span class="num">45</span> <span class="kw">FD</span> <span class="num">30</span> <span class="kw">SETFC</span> <span class="num">11</span> <span class="kw">FILL</span>
+<span class="kw">PU</span> <span class="kw">HOME</span>
+<span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">80</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">30</span> <span class="kw">SETFC</span> <span class="num">15</span> <span class="kw">FILL</span>
+<span class="kw">PU</span> <span class="kw">HOME</span>
+<span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">80</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">200</span> <span class="kw">SETFC</span> <span class="num">1</span> <span class="kw">FILL</span>
+<span class="kw">PU</span> <span class="kw">HOME</span> <span class="kw">HT</span></code></pre>
+
+  <h3>Step by step</h3>
+
+  <table class="pas">
+    <tr><th>Lines</th><th>What happens</th></tr>
+    <tr><td>SETBG 12</td><td>light blue background, for the sky</td></tr>
+    <tr><td>SETPENSIZE 3, SETPC 0</td><td>thick black pencil; it stays so until the end</td></tr>
+    <tr><td>REPEAT 4 [ … ]</td><td>the walls, a 160 square whose bottom left corner is at the centre</td></tr>
+    <tr><td>FD 160 RT 30, REPEAT 3 [ … ]</td><td>the roof, a triangle sitting on the wall</td></tr>
+    <tr><td>PU HOME</td><td>back to the corner, pencil up, so no line</td></tr>
+    <tr><td>RT 90 FD 60 LT 90</td><td>at the foot of the future door, at 60 0</td></tr>
+    <tr><td>PD REPEAT 2 [ … ]</td><td>the door, 40 wide and 70 high</td></tr>
+    <tr><td>RT 45 FD 30</td><td>at 21.2 21.2, in the wall, left of the door: light yellow</td></tr>
+    <tr><td>RT 90 FD 80 LT 90 FD 30</td><td>at 80 30, in the door: orange</td></tr>
+    <tr><td>RT 90 FD 80 LT 90 FD 200</td><td>at 80 200, under the tip of the roof: red</td></tr>
+  </table>
+
+  <p>Notice the role of <code>PU HOME</code>. Each filling starts by going back to the
+  corner of the house: a safe landmark, from which it is easy to work out the path to the
+  next area. The pencil stays up during all these moves, otherwise the trips would leave
+  lines.</p>
+
+  <h3>Expected result</h3>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-14-maison.png" alt="a coloured house" width="264" height="430"><figcaption>The house: light yellow walls, orange door, red roof, against a light blue sky.</figcaption></figure>
+
+  <h3>Common mistakes</h3>
+
+  <ul>
+    <li><strong>Filling outside any shape.</strong> The "closed" area that holds the
+        turtle is then the whole rest of the field: the paint floods the screen.
+        <code>CS</code> wipes everything. To change the background colour, you need
+        <code>SETBG</code>.</li>
+    <li><strong>Filling while sitting on a line.</strong> Just after drawing a square, the
+        turtle is on a corner, so on the line. <code>FILL</code> then recolours the line
+        itself. You must first step into the area.</li>
+    <li><strong>A badly closed shape.</strong> If a side doesn't meet the previous one, the
+        colour escapes through the gap and spreads outside.</li>
+    <li><strong>HOME with the pencil down.</strong> The turtle draws a line to the centre.
+        Lift the pencil first.</li>
+    <li><strong>An invisible pencil.</strong> <code>SETPC 4</code> on the blue starting
+        background draws blue on blue. The program works, but you see nothing.</li>
+    <li><strong>Forgetting PD.</strong> After a <code>PU</code>, moves leave no line until
+        the next <code>PD</code>.</li>
+  </ul>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-14-deborde.png" alt="the whole screen is red except the inside of a square" width="960" height="600"><figcaption>FILL with the turtle outside the square: the outside got filled.</figcaption></figure>
+
+  <h3>Exercises</h3>
+
+  <p><span class="exo">1. Dotted line.</span> <em>(practice)</em> Draw a horizontal line of
+  six dashes of 20 steps, separated by gaps of 20 steps.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">CS</span>
+<span class="kw">RT</span> <span class="num">90</span>
+<span class="kw">REPEAT</span> <span class="num">6</span> [ <span class="kw">PD</span> <span class="kw">FD</span> <span class="num">20</span> <span class="kw">PU</span> <span class="kw">FD</span> <span class="num">20</span> ]</code></pre>
+  <p>Each round of <code>REPEAT</code> puts the pencil down, draws a dash, lifts the
+  pencil and skips a gap. The pencil stays up at the end: remember <code>PD</code> before
+  drawing anything else.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-14-ex1.png" alt="six dashes" width="380" height="162"><figcaption>Six dashes.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">2. Three tiles.</span> <em>(going further)</em> On a black
+  background, draw three squares of 80 steps, side by side and 20 apart, filled with
+  green, yellow and red.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">CS</span>
+<span class="kw">SETBG</span> <span class="num">0</span>
+<span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">FD</span> <span class="num">80</span> <span class="kw">RT</span> <span class="num">90</span> ] <span class="kw">PU</span> <span class="kw">RT</span> <span class="num">45</span> <span class="kw">FD</span> <span class="num">20</span> <span class="kw">SETFC</span> <span class="num">2</span> <span class="kw">FILL</span> <span class="kw">BK</span> <span class="num">20</span> <span class="kw">LT</span> <span class="num">45</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">PD</span>
+<span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">FD</span> <span class="num">80</span> <span class="kw">RT</span> <span class="num">90</span> ] <span class="kw">PU</span> <span class="kw">RT</span> <span class="num">45</span> <span class="kw">FD</span> <span class="num">20</span> <span class="kw">SETFC</span> <span class="num">3</span> <span class="kw">FILL</span> <span class="kw">BK</span> <span class="num">20</span> <span class="kw">LT</span> <span class="num">45</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">PD</span>
+<span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">FD</span> <span class="num">80</span> <span class="kw">RT</span> <span class="num">90</span> ] <span class="kw">PU</span> <span class="kw">RT</span> <span class="num">45</span> <span class="kw">FD</span> <span class="num">20</span> <span class="kw">SETFC</span> <span class="num">1</span> <span class="kw">FILL</span> <span class="kw">BK</span> <span class="num">20</span> <span class="kw">LT</span> <span class="num">45</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">PD</span>
+<span class="kw">HT</span></code></pre>
+  <p>Each line does the same thing: draw the square, step in diagonally with
+  <code>RT 45 FD 20</code>, fill, then step out exactly the way you came in
+  (<code>BK 20 LT 45</code>). The turtle is back at the corner, facing up, and can shift
+  100 to the right for the next square. Only the colour changes from one line to the
+  next.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-14-ex2.png" alt="three coloured squares" width="404" height="164"><figcaption>The three tiles.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">3. A seamless flag.</span> <em>(challenge)</em> On a grey
+  background, draw a flag with three vertical stripes (blue, white, red), each 80 by 160,
+  with no visible line between the stripes.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+  <p>The trick is to draw the outline of each stripe in its own colour: the line then
+  melts into the filling.</p>
+<pre><code><span class="kw">CS</span>
+<span class="kw">SETBG</span> <span class="num">8</span>
+<span class="kw">SETPC</span> <span class="num">4</span> <span class="kw">SETFC</span> <span class="num">4</span> <span class="kw">REPEAT</span> <span class="num">2</span> [ <span class="kw">FD</span> <span class="num">160</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">80</span> <span class="kw">RT</span> <span class="num">90</span> ] <span class="kw">PU</span> <span class="kw">RT</span> <span class="num">45</span> <span class="kw">FD</span> <span class="num">20</span> <span class="kw">FILL</span> <span class="kw">BK</span> <span class="num">20</span> <span class="kw">LT</span> <span class="num">45</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">80</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">PD</span>
+<span class="kw">SETPC</span> <span class="num">7</span> <span class="kw">SETFC</span> <span class="num">7</span> <span class="kw">REPEAT</span> <span class="num">2</span> [ <span class="kw">FD</span> <span class="num">160</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">80</span> <span class="kw">RT</span> <span class="num">90</span> ] <span class="kw">PU</span> <span class="kw">RT</span> <span class="num">45</span> <span class="kw">FD</span> <span class="num">20</span> <span class="kw">FILL</span> <span class="kw">BK</span> <span class="num">20</span> <span class="kw">LT</span> <span class="num">45</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">80</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">PD</span>
+<span class="kw">SETPC</span> <span class="num">1</span> <span class="kw">SETFC</span> <span class="num">1</span> <span class="kw">REPEAT</span> <span class="num">2</span> [ <span class="kw">FD</span> <span class="num">160</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">80</span> <span class="kw">RT</span> <span class="num">90</span> ] <span class="kw">PU</span> <span class="kw">RT</span> <span class="num">45</span> <span class="kw">FD</span> <span class="num">20</span> <span class="kw">FILL</span> <span class="kw">BK</span> <span class="num">20</span> <span class="kw">LT</span> <span class="num">45</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">80</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">PD</span>
+<span class="kw">HT</span></code></pre>
+  <p>The right edge of the blue stripe is then covered by the left edge of the white
+  stripe, drawn in white: all you see is a clean border between two colours.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-14-ex3.png" alt="a flag with three stripes" width="356" height="260"><figcaption>The flag, with no dividing lines.</figcaption></figure>
+  </details>
+
+  <h3>What next?</h3>
+
+  <p>To reach each area of the house, we had to work out paths with turns and steps. The
+  next chapter gives a much more direct way: sending the turtle to a precise point, given
+  by its coordinates.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-I-5">5. Finding your way: coordinates and heading</h2>
+
+  <h3>Goal</h3>
+
+  <p>Use the graphics field's coordinate system to send the turtle straight to a point,
+  display its position and heading with <code>PRINT</code>, and tell turning, which
+  depends on the current heading, from setting the heading, which doesn't.</p>
+
+  <h3>Situation</h3>
+
+  <p>There are two ways to describe a route. The first is a treasure map's: "from the old
+  oak, thirty steps north, then twelve east". Each instruction depends on where you are.
+  The second is a grid street map's: "the bakery is in C4". That one depends on nothing.
+  So far, the turtle only knew the first. Here is the second.</p>
+
+  <h3>The idea</h3>
+
+  <p>The graphics field has a <strong>coordinate system</strong>. The centre is the point
+  <code>0 0</code>. The first number, the <em>x</em> coordinate, counts steps to the right.
+  The second, the <em>y</em> coordinate, counts steps upwards. The minus sign means the
+  opposite side: for x, -100 means 100 steps left of the centre; for y, 100 steps below.
+  The field goes from -800 to 800 across and from -500 to 500 up and down.</p>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-15-repere.png" alt="the graphics field with its axes and two points" width="960" height="600"><figcaption>The field's coordinate system. The point 300 200 is 300 steps right of the centre and 200 steps above; the point -500 -300 is at the bottom left.</figcaption></figure>
+
+  <ul>
+    <li><code>SETXY x y</code> sends the turtle straight to the point <em>x y</em>. It
+        draws if the pencil is down. Its heading doesn't change.</li>
+    <li><code>SETPOS [ x y ]</code> does the same with a point written in brackets. You
+        can even give several points in a row: <code>SETPOS [ 0 100 100 100 ]</code> goes
+        through <code>0 100</code> then <code>100 100</code>.</li>
+    <li><code>POS</code> gives the turtle's position, <code>XCOR</code> and
+        <code>YCOR</code> each of its two numbers, <code>HEADING</code> its heading.</li>
+    <li><code>PRINT</code> shows in the text area whatever you give it: a position, a
+        heading.</li>
+    <li><code>SETH n</code> (SETHEADING) sets the heading to <em>n</em>, whatever it was
+        before. That is the difference with <code>RT n</code>, which adds <em>n</em> to
+        the current heading.</li>
+  </ul>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-15-caps.png" alt="a compass with headings 0, 90, 180 and 270" width="506" height="444"><figcaption>The heading is a compass: 0 up, 90 to the right, 180 down, 270 to the left.</figcaption></figure>
+
+  <h3>Minimal example</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">CS</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">POS</span>
+<span class="sortie">0 0</span>
+<span class="invite">?</span> <span class="kw">SETXY</span> <span class="num">300</span> <span class="num">200</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">POS</span>
+<span class="sortie">300 200</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">HEADING</span>
+<span class="sortie">0</span></code></pre>
+
+  <p>After <code>SETXY</code>, the turtle still faces up. And <code>PRINT POS</code>
+  shows the two numbers without the brackets. Now try a slanted move:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">CS</span>
+<span class="invite">?</span> <span class="kw">RT</span> <span class="num">30</span> <span class="kw">FD</span> <span class="num">100</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">POS</span>
+<span class="sortie">50 86.6</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">HEADING</span>
+<span class="sortie">30</span></code></pre>
+
+  <p>Moving 100 on a heading of 30, the turtle went 50 to the right and 86.6 up. GoLogo
+  shows positions rounded to a tenth of a step.</p>
+
+  <h3>The complete program</h3>
+
+  <p>A grey grid every 100 steps, its two axes in white, and on top of it a yellow kite
+  drawn point by point. As on a map, you can read each corner on the grid.</p>
+
+  <pre><code><span class="kw">CS</span>
+<span class="kw">SETPC</span> <span class="num">8</span> <span class="kw">SETPENSIZE</span> <span class="num">1</span>
+<span class="kw">PU</span> <span class="kw">SETXY</span> <span class="num">-400</span> <span class="num">-300</span>
+<span class="kw">REPEAT</span> <span class="num">9</span> [ <span class="kw">PD</span> <span class="kw">FD</span> <span class="num">600</span> <span class="kw">PU</span> <span class="kw">BK</span> <span class="num">600</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">LT</span> <span class="num">90</span> ]
+<span class="kw">PU</span> <span class="kw">SETXY</span> <span class="num">-400</span> <span class="num">-300</span> <span class="kw">RT</span> <span class="num">90</span>
+<span class="kw">REPEAT</span> <span class="num">7</span> [ <span class="kw">PD</span> <span class="kw">FD</span> <span class="num">800</span> <span class="kw">PU</span> <span class="kw">BK</span> <span class="num">800</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">90</span> ]
+<span class="kw">SETPC</span> <span class="num">7</span> <span class="kw">SETPENSIZE</span> <span class="num">2</span>
+<span class="kw">PU</span> <span class="kw">SETXY</span> <span class="num">-400</span> <span class="num">0</span> <span class="kw">PD</span> <span class="kw">SETXY</span> <span class="num">400</span> <span class="num">0</span>
+<span class="kw">PU</span> <span class="kw">SETXY</span> <span class="num">0</span> <span class="num">-300</span> <span class="kw">PD</span> <span class="kw">SETXY</span> <span class="num">0</span> <span class="num">300</span>
+<span class="kw">SETPC</span> <span class="num">3</span> <span class="kw">SETPENSIZE</span> <span class="num">3</span>
+<span class="kw">PU</span> <span class="kw">SETXY</span> <span class="num">0</span> <span class="num">250</span> <span class="kw">PD</span>
+<span class="kw">SETPOS</span> [ <span class="num">200</span> <span class="num">50</span>  <span class="num">0</span> <span class="num">-150</span>  <span class="num">-200</span> <span class="num">50</span>  <span class="num">0</span> <span class="num">250</span> ]
+<span class="kw">PU</span> <span class="kw">SETXY</span> <span class="num">0</span> <span class="num">-150</span> <span class="kw">PD</span>
+<span class="kw">SETPOS</span> [ <span class="num">-50</span> <span class="num">-200</span>  <span class="num">0</span> <span class="num">-250</span>  <span class="num">-50</span> <span class="num">-300</span> ]
+<span class="kw">PRINT</span> <span class="kw">POS</span>
+<span class="kw">PRINT</span> <span class="kw">HEADING</span></code></pre>
+
+  <p>After the drawing, GoLogo answers:</p>
+
+<pre class="repl"><code><span class="sortie">-50 -300</span>
+<span class="sortie">90</span></code></pre>
+
+  <p>These are the answers to the program's last two orders, <code>PRINT POS</code> and
+  <code>PRINT HEADING</code>.</p>
+
+  <h3>Step by step</h3>
+
+  <p>The vertical lines: the turtle starts at the corner <code>-400 -300</code>, facing
+  up. Each round, it draws a line of 600 upwards, goes back down with the pencil up, then
+  shifts 100 to the right. Nine rounds give nine lines, from <code>-400</code> to
+  <code>400</code>. The horizontal lines work the same way after an <code>RT 90</code>:
+  the turtle draws to the right and shifts upwards.</p>
+
+  <table class="pas">
+    <tr><th>Point</th><th>Role</th></tr>
+    <tr><td>0 250</td><td>top point, reached with the pencil up</td></tr>
+    <tr><td>200 50</td><td>right point</td></tr>
+    <tr><td>0 -150</td><td>bottom point, where the tail starts</td></tr>
+    <tr><td>-200 50</td><td>left point</td></tr>
+    <tr><td>0 250</td><td>back to the top point: the diamond is closed</td></tr>
+    <tr><td>-50 -200, 0 -250, -50 -300</td><td>the tail, zigzagging</td></tr>
+  </table>
+
+  <p>And why a heading of 90 at the end? Because <code>SETXY</code> and
+  <code>SETPOS</code> never change the heading. The turtle has faced right since the
+  <code>RT 90</code> of the horizontal lines, and no order has turned it since.</p>
+
+  <h3>Expected result</h3>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-15-quadrillage.png" alt="a yellow kite on a grid" width="514" height="399"><figcaption>The kite on its grid. Each square measures 100 steps.</figcaption></figure>
+
+  <h3>Common mistakes</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SETPOS</span> <span class="num">100</span> <span class="num">50</span>
+<span class="sortie">SETPOS DOESN&#x27;T LIKE 100</span>
+<span class="invite">?</span> <span class="kw">SETXY</span> [ <span class="num">100</span> <span class="num">50</span> ]
+<span class="sortie">NOT ENOUGH INPUTS TO SETXY</span>
+<span class="invite">?</span> <span class="kw">SETXY</span> <span class="num">900</span> <span class="num">0</span>
+<span class="sortie">TURTLE OUT OF BOUNDS</span></code></pre>
+
+  <ul>
+    <li><strong>Brackets too many or too few.</strong> <code>SETPOS</code> wants its
+        points in brackets, <code>SETXY</code> wants two numbers without brackets.</li>
+    <li><strong>Leaving the field.</strong> 900 is past the right edge, which is at
+        800.</li>
+    <li><strong>Forgetting PU before SETXY.</strong> A stray line joins the old position
+        to the new one.</li>
+    <li><strong>Swapping x and y.</strong> <code>SETXY 200 300</code> and
+        <code>SETXY 300 200</code> are two different points. The x coordinate always comes
+        first.</li>
+    <li><strong>Thinking SETXY turns the turtle.</strong> After <code>SETXY</code>, an
+        <code>FD</code> goes off in the old direction.</li>
+    <li><strong>Expecting a negative heading.</strong> After <code>CS LT 90</code>,
+        <code>PRINT HEADING</code> shows 270, not -90.</li>
+  </ul>
+
+  <h3>Exercises</h3>
+
+  <p><span class="exo">1. Three corners.</span> <em>(practice)</em> With a single
+  <code>SETPOS</code>, draw the triangle whose corners are <code>0 0</code>,
+  <code>300 0</code> and <code>150 250</code>.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">CS</span>
+<span class="kw">SETPOS</span> [ <span class="num">300</span> <span class="num">0</span>  <span class="num">150</span> <span class="num">250</span>  <span class="num">0</span> <span class="num">0</span> ]</code></pre>
+  <p>The turtle starts from <code>0 0</code>, which is already the first corner. Just give
+  the other two, then come back to the start to close the triangle.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-15-ex1.png" alt="a triangle" width="436" height="382"><figcaption>The triangle. No angle was worked out.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">2. Predict, then check.</span> <em>(going further)</em> Without
+  GoLogo, predict the turtle's position and heading after
+  <code>CS FD 100 RT 90 FD 50 RT 90 FD 30</code>. Then check with <code>PRINT POS</code>
+  and <code>PRINT HEADING</code>.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+  <p>The turtle goes up to <code>0 100</code>, turns right and goes to
+  <code>50 100</code>, turns to face down (heading 180) and goes down 30, to
+  <code>50 70</code>.</p>
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">CS</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">50</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">30</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">POS</span>
+<span class="sortie">50 70</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">HEADING</span>
+<span class="sortie">180</span></code></pre>
+  <p>Predicting before running is a precious habit. When GoLogo's answer differs from
+  yours, go through the orders one by one and look for the first difference.</p>
+  </details>
+
+  <p><span class="exo">3. A square without turns.</span> <em>(challenge)</em> Draw a square
+  with side 100 without using <code>RT</code> or <code>LT</code>. Then compare. For each
+  try, first type <code>CS RT 20</code>, then only the orders that draw the square,
+  without starting with <code>CS</code> again: once <code>REPEAT 4 [ FD 100 RT 90 ]</code>,
+  once your solution. What do you notice?</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">CS</span>
+<span class="kw">SETH</span> <span class="num">0</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">SETH</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">SETH</span> <span class="num">180</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">SETH</span> <span class="num">270</span> <span class="kw">FD</span> <span class="num">100</span>
+<span class="kw">SETH</span> <span class="num">0</span></code></pre>
+  <p><code>SETH</code> sets each direction once and for all: up, right, down, left. So this
+  square is always straight, whatever the starting heading. The square made with
+  <code>RT</code>, on the other hand, sets off in the turtle's direction: after
+  <code>RT 20</code>, it leans. Neither way is better. You choose <code>RT</code> for a
+  figure that must follow the turtle, <code>SETH</code> for a figure lined up with the
+  screen.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-15-ex3.png" alt="a square" width="240" height="202"><figcaption>The square drawn with SETH.</figcaption></figure>
+  </details>
+
+  <h3>What next?</h3>
+
+  <p>The grid repeated the same move, shifting by 100 each time. You can go further:
+  repeat a move that changes a little each round, and repeat repetitions. That is the
+  subject of chapter 6.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-I-6">6. Repetitions inside repetitions</h2>
+
+  <h3>Goal</h3>
+
+  <p>Put a <code>REPEAT</code> inside another, use <code>REPCOUNT</code>, the number of the
+  current round, to vary a length, and build an intricate pattern by assembling a basic
+  block.</p>
+
+  <h3>Situation</h3>
+
+  <p>A chessboard has 64 squares, 32 of them black. Drawing them one by one would take
+  forever. Yet the chessboard is very regular, on several levels at once: a black square,
+  then a row alternating black and white, then two shifted rows, then four times those two
+  rows. Each level repeats the one below.</p>
+
+  <h3>The idea</h3>
+
+  <p>The block of a <code>REPEAT</code> can hold any orders, including another
+  <code>REPEAT</code>. These are called <strong>nested</strong> repetitions. To read such a
+  line, start from the inside:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">CS</span>
+<span class="invite">?</span> <span class="kw">REPEAT</span> <span class="num">6</span> [ <span class="kw">REPEAT</span> <span class="num">6</span> [ <span class="kw">FD</span> <span class="num">60</span> <span class="kw">RT</span> <span class="num">60</span> ] <span class="kw">RT</span> <span class="num">60</span> ]</code></pre>
+
+  <p>The inner <code>REPEAT</code> draws a hexagon. The outer one draws six hexagons,
+  turning 60 degrees between each. A flower.</p>
+
+  <p>Second tool: <code>REPCOUNT</code>. Inside a <code>REPEAT</code>, it is the number of
+  the current round: 1 in the first round, 2 in the second, and so on. When several
+  <code>REPEAT</code>s are nested, the nearest one counts. Outside any repetition,
+  <code>REPCOUNT</code> is -1.</p>
+
+  <p>With it, each round can be a little different. The star <code>*</code> is the
+  multiplication sign: <code>FD 8 * REPCOUNT</code> moves forward 8 in the first round,
+  16 in the second, 24 in the third.</p>
+
+  <h3>Minimal example</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">REPEAT</span> <span class="num">3</span> [ <span class="kw">PRINT</span> <span class="kw">REPCOUNT</span> ]
+<span class="sortie">1</span>
+<span class="sortie">2</span>
+<span class="sortie">3</span></code></pre>
+
+  <pre><code><span class="kw">CS</span>
+<span class="kw">REPEAT</span> <span class="num">50</span> [ <span class="kw">FD</span> <span class="num">8</span> * <span class="kw">REPCOUNT</span> <span class="kw">RT</span> <span class="num">90</span> ]
+<span class="kw">HT</span></code></pre>
+
+  <div class="tuto-galerie"><figure class="tuto-fig"><img src="../images/tuto/en-t1-16-spirale.png" alt="a square spiral" width="548" height="538"><figcaption>Each side is longer than the one before: the figure never closes, it winds up.</figcaption></figure><figure class="tuto-fig"><img src="../images/tuto/en-t1-16-fleur.png" alt="six hexagons forming a flower" width="316" height="356"><figcaption>The flower of hexagons.</figcaption></figure></div>
+
+  <h3>The complete program</h3>
+
+  <p>Let's build the chessboard in stages, on a white background, with a black pencil and
+  black filling. Each square measures 40 steps.</p>
+
+  <p><strong>Stage 1, a black square and a jump.</strong> The turtle draws a square, steps
+  inside, fills it, comes back to the corner, then shifts 80 to the right to skip the next
+  white square.</p>
+
+  <pre><code><span class="kw">CS</span> <span class="kw">HT</span>
+<span class="kw">SETBG</span> <span class="num">7</span> <span class="kw">SETPC</span> <span class="num">0</span> <span class="kw">SETFC</span> <span class="num">0</span>
+<span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">FD</span> <span class="num">40</span> <span class="kw">RT</span> <span class="num">90</span> ] <span class="kw">PU</span> <span class="kw">RT</span> <span class="num">45</span> <span class="kw">FD</span> <span class="num">20</span> <span class="kw">FILL</span> <span class="kw">BK</span> <span class="num">20</span> <span class="kw">LT</span> <span class="num">45</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">80</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">PD</span></code></pre>
+
+  <p><strong>Stage 2, a row.</strong> Four times stage 1 gives a row of eight squares,
+  starting with a black one.</p>
+
+  <pre><code><span class="kw">CS</span> <span class="kw">HT</span>
+<span class="kw">SETBG</span> <span class="num">7</span> <span class="kw">SETPC</span> <span class="num">0</span> <span class="kw">SETFC</span> <span class="num">0</span>
+<span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">FD</span> <span class="num">40</span> <span class="kw">RT</span> <span class="num">90</span> ] <span class="kw">PU</span> <span class="kw">RT</span> <span class="num">45</span> <span class="kw">FD</span> <span class="num">20</span> <span class="kw">FILL</span> <span class="kw">BK</span> <span class="num">20</span> <span class="kw">LT</span> <span class="num">45</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">80</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">PD</span> ]</code></pre>
+
+  <div class="tuto-galerie"><figure class="tuto-fig"><img src="../images/tuto/en-t1-16-case.png" alt="a black square" width="240" height="160"><figcaption>Stage 1.</figcaption></figure><figure class="tuto-fig"><img src="../images/tuto/en-t1-16-rangee.png" alt="four spaced black squares" width="404" height="160"><figcaption>Stage 2: the white squares are the ones we skipped.</figcaption></figure></div>
+
+  <p><strong>Stage 3, two rows.</strong> After the first row, the turtle moves up one
+  square and comes back to the left, but one square further than the start: the second row
+  begins with a white square.</p>
+
+  <pre><code><span class="kw">CS</span> <span class="kw">HT</span>
+<span class="kw">SETBG</span> <span class="num">7</span> <span class="kw">SETPC</span> <span class="num">0</span> <span class="kw">SETFC</span> <span class="num">0</span>
+<span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">FD</span> <span class="num">40</span> <span class="kw">RT</span> <span class="num">90</span> ] <span class="kw">PU</span> <span class="kw">RT</span> <span class="num">45</span> <span class="kw">FD</span> <span class="num">20</span> <span class="kw">FILL</span> <span class="kw">BK</span> <span class="num">20</span> <span class="kw">LT</span> <span class="num">45</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">80</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">PD</span> ]
+<span class="kw">PU</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">280</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">40</span> <span class="kw">PD</span>
+<span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">FD</span> <span class="num">40</span> <span class="kw">RT</span> <span class="num">90</span> ] <span class="kw">PU</span> <span class="kw">RT</span> <span class="num">45</span> <span class="kw">FD</span> <span class="num">20</span> <span class="kw">FILL</span> <span class="kw">BK</span> <span class="num">20</span> <span class="kw">LT</span> <span class="num">45</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">80</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">PD</span> ]</code></pre>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-16-deuxrangees.png" alt="two shifted rows of black squares" width="452" height="164"><figcaption>Stage 3: two rows shifted by one square.</figcaption></figure>
+
+  <p><strong>Stage 4, the chessboard.</strong> Four times the two rows, and a frame
+  around them.</p>
+
+  <pre><code><span class="kw">CS</span> <span class="kw">HT</span>
+<span class="kw">SETBG</span> <span class="num">7</span> <span class="kw">SETPC</span> <span class="num">0</span> <span class="kw">SETFC</span> <span class="num">0</span>
+<span class="kw">PU</span> <span class="kw">SETXY</span> <span class="num">-160</span> <span class="num">-160</span> <span class="kw">PD</span>
+<span class="kw">REPEAT</span> <span class="num">4</span> [
+  <span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">FD</span> <span class="num">40</span> <span class="kw">RT</span> <span class="num">90</span> ] <span class="kw">PU</span> <span class="kw">RT</span> <span class="num">45</span> <span class="kw">FD</span> <span class="num">20</span> <span class="kw">FILL</span> <span class="kw">BK</span> <span class="num">20</span> <span class="kw">LT</span> <span class="num">45</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">80</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">PD</span> ]
+  <span class="kw">PU</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">280</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">40</span> <span class="kw">PD</span>
+  <span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">FD</span> <span class="num">40</span> <span class="kw">RT</span> <span class="num">90</span> ] <span class="kw">PU</span> <span class="kw">RT</span> <span class="num">45</span> <span class="kw">FD</span> <span class="num">20</span> <span class="kw">FILL</span> <span class="kw">BK</span> <span class="num">20</span> <span class="kw">LT</span> <span class="num">45</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">80</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">PD</span> ]
+  <span class="kw">PU</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">360</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">40</span> <span class="kw">PD</span>
+]
+<span class="kw">PU</span> <span class="kw">SETXY</span> <span class="num">-160</span> <span class="num">-160</span> <span class="kw">PD</span>
+<span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">FD</span> <span class="num">320</span> <span class="kw">RT</span> <span class="num">90</span> ]</code></pre>
+
+  <p>The line breaks inside the brackets are only there for reading. In the text area, an
+  instruction must fit on one line: paste the program with <kbd>Ctrl</kbd>+<kbd>V</kbd>,
+  and GoLogo joins the lines together. If you would rather type it, write the whole
+  <code>REPEAT 4 [ … ]</code> on a single line.</p>
+
+  <h3>Step by step</h3>
+
+  <p>First, <code>REPCOUNT</code> in two nested repetitions:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">REPEAT</span> <span class="num">2</span> [ <span class="kw">REPEAT</span> <span class="num">3</span> [ <span class="kw">PRINT</span> <span class="kw">REPCOUNT</span> ] <span class="kw">PRINT</span> <span class="kw">REPCOUNT</span> ]
+<span class="sortie">1</span>
+<span class="sortie">2</span>
+<span class="sortie">3</span>
+<span class="sortie">1</span>
+<span class="sortie">1</span>
+<span class="sortie">2</span>
+<span class="sortie">3</span>
+<span class="sortie">2</span></code></pre>
+
+  <p>In the inner block, <code>REPCOUNT</code> counts from 1 to 3. Right after, we have
+  left the inner block: it is the outer loop's round again, 1 the first time, 2 the
+  second.</p>
+
+  <p>Next, the chessboard's moves. The corner of the board is at <code>-160 -160</code>.</p>
+
+  <table class="pas">
+    <tr><th>Piece</th><th>Turtle's x</th></tr>
+    <tr><td>start of row A</td><td>-160, column 1, black square</td></tr>
+    <tr><td>end of row A</td><td>-160 + 4 × 80 = 160</td></tr>
+    <tr><td>LT 90 FD 280 RT 90 FD 40</td><td>160 - 280 = -120, one row up, column 2</td></tr>
+    <tr><td>end of row B</td><td>-120 + 4 × 80 = 200, just past the edge</td></tr>
+    <tr><td>LT 90 FD 360 RT 90 FD 40</td><td>200 - 360 = -160, column 1, next row</td></tr>
+  </table>
+
+  <p>The golden rule of repetitions: <em>at the end of the block, the turtle must be
+  exactly where the next round expects it</em>. If the shift is wrong by a single step,
+  the error repeats every round and the pattern drifts.</p>
+
+  <p>Finally, let's count the work. The block for one square runs 4 times per row,
+  2 rows per pair, 4 pairs: 4 × 2 × 4 = 32 black squares. When repetitions are nested,
+  their numbers of rounds multiply.</p>
+
+  <h3>Expected result</h3>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-16-damier.png" alt="an eight by eight chessboard" width="452" height="452"><figcaption>The chessboard: 32 black squares, a single REPEAT instruction to draw them all.</figcaption></figure>
+
+  <h3>Common mistakes</h3>
+
+  <ul>
+    <li><strong>Mismatched brackets.</strong> With three levels of nesting, it is easy to
+        forget one. Write the skeleton first, <code>REPEAT 4 [ ]</code>, then fill in the
+        inside.</li>
+    <li><strong>A wrong shift at the end of the block.</strong> The pattern slides a little
+        more every round. Check where the turtle is after a single round, with
+        <code>PRINT POS</code>.</li>
+    <li><strong>Using the wrong counter.</strong> In nested repetitions,
+        <code>REPCOUNT</code> belongs to the nearest repetition, not the outer one.</li>
+    <li><strong>REPCOUNT outside a repetition.</strong> It is -1: <code>FD 8 * REPCOUNT</code>
+        then moves the turtle back 8.</li>
+  </ul>
+
+  <h3>Exercises</h3>
+
+  <p><span class="exo">1. A row of squares.</span> <em>(practice)</em> Draw five squares
+  with side 50, lined up horizontally, 20 steps apart.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">CS</span>
+<span class="kw">REPEAT</span> <span class="num">5</span> [ <span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">FD</span> <span class="num">50</span> <span class="kw">RT</span> <span class="num">90</span> ] <span class="kw">PU</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">70</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">PD</span> ]
+<span class="kw">HT</span></code></pre>
+  <p>The block draws a square, then shifts 50 + 20 = 70 with the pencil up. Since the
+  square brings the turtle back to its corner, facing up, the shift is simple.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-16-ex1.png" alt="five squares in a row" width="464" height="160"><figcaption>Five squares.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">2. The triangular spiral.</span> <em>(going further)</em> Following
+  the square spiral, draw a spiral with 120-degree turns, whose sides grow by 10 each
+  round.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">CS</span>
+<span class="kw">REPEAT</span> <span class="num">30</span> [ <span class="kw">FD</span> <span class="num">10</span> * <span class="kw">REPCOUNT</span> <span class="kw">RT</span> <span class="num">120</span> ]
+<span class="kw">HT</span></code></pre>
+  <p>Same principle as the square spiral, with 30 sides, growth of 10 steps and turns of
+  120 degrees. Try <code>RT 121</code> or <code>RT 119</code>: the spiral starts to
+  twist.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-16-ex2.png" alt="a triangular spiral" width="380" height="422"><figcaption>The triangular spiral.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">3. The brick wall.</span> <em>(challenge)</em> Draw in red a wall of
+  four rows of four bricks of 100 by 30. Each row is shifted by half a brick from the one
+  below.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">CS</span> <span class="kw">HT</span>
+<span class="kw">SETPC</span> <span class="num">1</span>
+<span class="kw">PU</span> <span class="kw">SETXY</span> <span class="num">-200</span> <span class="num">-100</span> <span class="kw">PD</span>
+<span class="kw">REPEAT</span> <span class="num">2</span> [
+  <span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">REPEAT</span> <span class="num">2</span> [ <span class="kw">FD</span> <span class="num">30</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">90</span> ] <span class="kw">PU</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">PD</span> ]
+  <span class="kw">PU</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">350</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">30</span> <span class="kw">PD</span>
+  <span class="kw">REPEAT</span> <span class="num">4</span> [ <span class="kw">REPEAT</span> <span class="num">2</span> [ <span class="kw">FD</span> <span class="num">30</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">RT</span> <span class="num">90</span> ] <span class="kw">PU</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">PD</span> ]
+  <span class="kw">PU</span> <span class="kw">LT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">450</span> <span class="kw">RT</span> <span class="num">90</span> <span class="kw">FD</span> <span class="num">30</span> <span class="kw">PD</span>
+]</code></pre>
+  <p>It is the chessboard's structure: a block (a brick and a shift), a row (four
+  blocks), a pair of rows (the second shifted by 50), then two pairs. A brick is a
+  rectangle drawn with <code>REPEAT 2 [ FD 30 RT 90 FD 100 RT 90 ]</code>. Neighbouring
+  bricks share a side: no need to leave a gap.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-16-ex3.png" alt="a red brick wall" width="608" height="212"><figcaption>The brick wall.</figcaption></figure>
+  </details>
+
+  <h3>What next?</h3>
+
+  <p>The chessboard shows a method you will find everywhere: find the small block, check
+  that it leaves the turtle in the right place, then assemble it. It also shows a limit.
+  The block for one square is copied twice in the program, and the line becomes hard to
+  read. In Part II, you will be able to give it a name, <code>CELL</code>, and call it
+  like an ordinary order.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-I-7">7. Graphics workshop: circles, arcs and text</h2>
+
+  <h3>Goal</h3>
+
+  <p>Draw circles and arcs around the turtle, write text in the drawing, and save your
+  drawing to an image file.</p>
+
+  <h3>Situation</h3>
+
+  <p>For a school fair, you want a dartboard with its key: three coloured areas, the
+  number of points for each area, a title. And the picture must be printable.</p>
+
+  <h3>The idea</h3>
+
+  <ul>
+    <li><code>CIRCLE r</code> draws a circle of radius <em>r</em> centred on the turtle.
+        The radius is the distance from the centre to the edge. The turtle doesn't move and
+        its heading doesn't change. It is the opposite of the 36-sided circle of chapter 3,
+        where the turtle went round the edge.</li>
+    <li><code>ARC r h1 h2</code> draws only the part of the circle between two compass
+        headings (0 at the top, 90 on the right…). These headings don't depend on the
+        turtle's direction: <code>ARC 100 0 90</code> always draws the top right
+        quarter.</li>
+    <li><code>LABEL [ text ]</code> writes a text horizontally, starting from the turtle's
+        position, in the pencil colour. The brackets protect the text: GoLogo doesn't try
+        to run it.</li>
+    <li>For a single word, you can also write <code>LABEL "HELLO</code>. The quote mark in
+        front of a word means "this word itself", not an order to run. There is no quote
+        mark at the end.</li>
+    <li><code>SAVEPNG "TARGET</code> saves the drawing in the graphics field to an image
+        file <code>TARGET.PNG</code>, in GoLogo's working folder (the <code>Logo</code>
+        folder in your documents, by default). If the file already exists, GoLogo asks for
+        confirmation before replacing it. Here too, the name is preceded by a quote
+        mark.</li>
+  </ul>
+
+  <h3>Minimal example</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">CS</span>
+<span class="invite">?</span> <span class="kw">CIRCLE</span> <span class="num">100</span>
+<span class="invite">?</span> <span class="kw">ARC</span> <span class="num">150</span> <span class="num">0</span> <span class="num">90</span>
+<span class="invite">?</span> <span class="kw">LABEL</span> [HELLO]</code></pre>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-17-min.png" alt="a circle, a quarter circle and the word HELLO" width="424" height="424"><figcaption>The circle and the arc are centred on the turtle, which didn't move. The text starts from its position.</figcaption></figure>
+
+  <h3>The complete program</h3>
+
+  <pre><code><span class="kw">CS</span> <span class="kw">HT</span>
+<span class="kw">SETPC</span> <span class="num">7</span>
+<span class="kw">CIRCLE</span> <span class="num">150</span> <span class="kw">CIRCLE</span> <span class="num">100</span> <span class="kw">CIRCLE</span> <span class="num">50</span>
+<span class="kw">PU</span> <span class="kw">FD</span> <span class="num">125</span> <span class="kw">SETFC</span> <span class="num">1</span> <span class="kw">FILL</span>
+<span class="kw">BK</span> <span class="num">50</span> <span class="kw">SETFC</span> <span class="num">7</span> <span class="kw">FILL</span>
+<span class="kw">BK</span> <span class="num">75</span> <span class="kw">SETFC</span> <span class="num">1</span> <span class="kw">FILL</span>
+<span class="kw">SETPC</span> <span class="num">3</span>
+<span class="kw">SETXY</span> <span class="num">-102</span> <span class="num">210</span> <span class="kw">LABEL</span> [MY TARGET]
+<span class="kw">SETXY</span> <span class="num">170</span> <span class="num">125</span> <span class="kw">LABEL</span> [<span class="num">1</span> POINT]
+<span class="kw">SETXY</span> <span class="num">170</span> <span class="num">75</span> <span class="kw">LABEL</span> [<span class="num">2</span> POINTS]
+<span class="kw">SETXY</span> <span class="num">170</span> <span class="num">25</span> <span class="kw">LABEL</span> [<span class="num">3</span> POINTS]
+<span class="kw">SAVEPNG</span> <span class="str">&quot;TARGET</span></code></pre>
+
+  <h3>Step by step</h3>
+
+  <p>The three circles share the same centre: the turtle's starting point, since it
+  didn't move. That gives three areas: a <em>disc</em> in the middle (the inside of the
+  small circle), and two <em>rings</em>, the bands between two circles. All that is left
+  is to put the turtle in each one before filling it.</p>
+
+  <table class="pas">
+    <tr><th>Position</th><th>Area</th><th>Filling</th></tr>
+    <tr><td>0 125</td><td>ring between radii 100 and 150</td><td>red (1)</td></tr>
+    <tr><td>0 75</td><td>ring between radii 50 and 100</td><td>white (7)</td></tr>
+    <tr><td>0 0</td><td>central disc, radius 50</td><td>red (1)</td></tr>
+  </table>
+
+  <p>The pencil has stayed up since <code>PU FD 125</code>: so the key's
+  <code>SETXY</code>s draw nothing. Text is written whether the pencil is up or down; it
+  only takes the pencil colour, yellow here. The last line saves the picture.</p>
+
+  <h3>Expected result</h3>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-17-cible.png" alt="a red and white target with its key" width="726" height="550"><figcaption>The target and its key, a detail of the drawing saved in TARGET.PNG.</figcaption></figure>
+
+  <p>The file holds the whole graphics field, without the turtle.</p>
+
+  <h3>Common mistakes</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">LABEL</span> HELLO
+<span class="sortie">I DON&#x27;T KNOW HOW TO HELLO</span>
+<span class="invite">?</span> <span class="kw">SAVEPNG</span> TARGET
+<span class="sortie">I DON&#x27;T KNOW HOW TO TARGET</span>
+<span class="invite">?</span> <span class="kw">CS</span> <span class="kw">CIRCLE</span> <span class="num">600</span>
+<span class="sortie">TURTLE OUT OF BOUNDS</span></code></pre>
+
+  <ul>
+    <li><strong>Forgetting the brackets or the quote mark.</strong> Without them, GoLogo
+        takes <code>HELLO</code> or <code>TARGET</code> for an order it doesn't know.</li>
+    <li><strong>A circle that is too big.</strong> If the circle goes past the edge of the
+        field, GoLogo reports an error, even though the turtle doesn't move. Part of the
+        circle may already have been drawn.</li>
+    <li><strong>Mistaking ARC's headings for a turn.</strong> <code>ARC 100 0 90</code>
+        doesn't depend on the turtle's heading. For the bottom arc, you need headings 90 to
+        270.</li>
+    <li><strong>Filling an arc.</strong> An arc alone is not a closed shape: the colour
+        escapes. Close it with lines.</li>
+    <li><strong>A badly centred title.</strong> The text runs from the turtle to the
+        right. To centre it, shift the turtle to the left by about half its length.</li>
+  </ul>
+
+  <h3>Exercises</h3>
+
+  <p><span class="exo">1. The snowman.</span> <em>(practice)</em> Three white balls stacked
+  up, with radii 60, 40 and 25, touching each other.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">CS</span> <span class="kw">HT</span>
+<span class="kw">SETPC</span> <span class="num">7</span> <span class="kw">SETFC</span> <span class="num">7</span>
+<span class="kw">CIRCLE</span> <span class="num">60</span> <span class="kw">FILL</span>
+<span class="kw">PU</span> <span class="kw">FD</span> <span class="num">100</span> <span class="kw">PD</span> <span class="kw">CIRCLE</span> <span class="num">40</span> <span class="kw">FILL</span>
+<span class="kw">PU</span> <span class="kw">FD</span> <span class="num">65</span> <span class="kw">PD</span> <span class="kw">CIRCLE</span> <span class="num">25</span> <span class="kw">FILL</span></code></pre>
+  <p>For two circles to touch, the distance between their centres must be the sum of
+  their radii: 60 + 40 = 100, then 40 + 25 = 65. Each circle is filled at once, while the
+  turtle is still at its centre.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-17-ex1.png" alt="a snowman" width="240" height="368"><figcaption>The snowman.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">2. The rosette of circles.</span> <em>(going further)</em> Six
+  circles of radius 80, whose centres are spread on a circle of radius 80 around the
+  starting point, all surrounded by a large circle of radius 160.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">CS</span> <span class="kw">HT</span>
+<span class="kw">REPEAT</span> <span class="num">6</span> [ <span class="kw">PU</span> <span class="kw">FD</span> <span class="num">80</span> <span class="kw">PD</span> <span class="kw">CIRCLE</span> <span class="num">80</span> <span class="kw">PU</span> <span class="kw">BK</span> <span class="num">80</span> <span class="kw">RT</span> <span class="num">60</span> ]
+<span class="kw">PD</span> <span class="kw">CIRCLE</span> <span class="num">160</span></code></pre>
+  <p>Each round, the turtle goes to the centre of a small circle with the pencil up, draws
+  it, comes back to the start and turns a sixth of a turn. The pencil is up at the end of
+  the loop: put it down before the large circle. All the small circles go through the
+  centre of the rosette, since their radius equals the distance between their centre and
+  that point.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-17-ex2.png" alt="a rosette of six circles" width="452" height="452"><figcaption>The rosette.</figcaption></figure>
+  </details>
+
+  <p><span class="exo">3. The smiley face.</span> <em>(challenge)</em> A yellow face of
+  radius 150 outlined in black, two black eyes of radius 20 and an arc for the mouth.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">CS</span> <span class="kw">HT</span>
+<span class="kw">SETPC</span> <span class="num">0</span> <span class="kw">SETPENSIZE</span> <span class="num">3</span>
+<span class="kw">CIRCLE</span> <span class="num">150</span> <span class="kw">SETFC</span> <span class="num">3</span> <span class="kw">FILL</span>
+<span class="kw">PU</span> <span class="kw">SETXY</span> <span class="num">-50</span> <span class="num">50</span> <span class="kw">PD</span> <span class="kw">CIRCLE</span> <span class="num">20</span> <span class="kw">SETFC</span> <span class="num">0</span> <span class="kw">FILL</span>
+<span class="kw">PU</span> <span class="kw">SETXY</span> <span class="num">50</span> <span class="num">50</span> <span class="kw">PD</span> <span class="kw">CIRCLE</span> <span class="num">20</span> <span class="kw">FILL</span>
+<span class="kw">PU</span> <span class="kw">SETXY</span> <span class="num">0</span> <span class="num">0</span> <span class="kw">PD</span> <span class="kw">ARC</span> <span class="num">90</span> <span class="num">120</span> <span class="num">240</span></code></pre>
+  <p>The face is filled before the eyes are drawn: otherwise you would have to fill
+  around them. For each eye, the turtle is at the centre, so inside: <code>FILL</code>
+  works straight away. The mouth is the arc of radius 90 between headings 120 and 240,
+  that is the bottom of the circle, on either side of heading 180.</p>
+  <figure class="tuto-fig"><img src="../images/tuto/en-t1-17-ex3.png" alt="a smiley face" width="428" height="428"><figcaption>The smiley face.</figcaption></figure>
+  </details>
+
+  <h3>What next?</h3>
+
+  <p>The turtle can now draw, colour, find its way and write. With that, you can already
+  draw a great many things. But each drawing remains a long list of orders, to be typed or
+  pasted again every time.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="bilan">Summary of Part I</h2>
+
+  <p>You now know how to:</p>
+
+  <ul>
+    <li>drive the turtle with relative orders (move forward, turn) and absolute ones (go to
+        a point, set a heading);</li>
+    <li>work out the turns of a regular polygon with the full-turn rule, and build some
+        stars too;</li>
+    <li>repeat a block, nest repetitions, vary a move with the number of the round;</li>
+    <li>set up the pencil, colour a closed area, write text and save a picture;</li>
+    <li>read an error message and work out what is wrong.</li>
+  </ul>
+
+  <p>The primitives introduced in this part:</p>
+
+  <table class="pas">
+    <tr><th>Chapter</th><th>Primitives</th></tr>
+    <tr><td>1</td><td><a href="commands.html#cmd-forward">FORWARD</a> (FD), <a href="commands.html#cmd-back">BACK</a> (BK), <a href="commands.html#cmd-right">RIGHT</a> (RT), <a href="commands.html#cmd-left">LEFT</a> (LT), <a href="commands.html#cmd-clearscreen">CLEARSCREEN</a> (CS), <a href="commands.html#cmd-help">HELP</a></td></tr>
+    <tr><td>2</td><td><a href="commands.html#cmd-hideturtle">HIDETURTLE</a> (HT), <a href="commands.html#cmd-showturtle">SHOWTURTLE</a> (ST)</td></tr>
+    <tr><td>3</td><td><a href="commands.html#cmd-repeat">REPEAT</a></td></tr>
+    <tr><td>4</td><td><a href="commands.html#cmd-penup">PENUP</a> (PU), <a href="commands.html#cmd-pendown">PENDOWN</a> (PD), <a href="commands.html#cmd-setpencolor">SETPENCOLOR</a> (SETPC), <a href="commands.html#cmd-setbackground">SETBACKGROUND</a> (SETBG), <a href="commands.html#cmd-setpensize">SETPENSIZE</a>, <a href="commands.html#cmd-home">HOME</a>, <a href="commands.html#cmd-fill">FILL</a>, <a href="commands.html#cmd-setfloodcolor">SETFLOODCOLOR</a> (SETFC)</td></tr>
+    <tr><td>5</td><td><a href="commands.html#cmd-print">PRINT</a>, <a href="commands.html#cmd-setxy">SETXY</a>, <a href="commands.html#cmd-setpos">SETPOS</a>, <a href="commands.html#cmd-pos">POS</a>, <a href="commands.html#cmd-xcor">XCOR</a>, <a href="commands.html#cmd-ycor">YCOR</a>, <a href="commands.html#cmd-heading">HEADING</a>, <a href="commands.html#cmd-setheading">SETHEADING</a> (SETH)</td></tr>
+    <tr><td>6</td><td><a href="commands.html#cmd-repcount">REPCOUNT</a></td></tr>
+    <tr><td>7</td><td><a href="commands.html#cmd-circle">CIRCLE</a>, <a href="commands.html#cmd-arc">ARC</a>, <a href="commands.html#cmd-label">LABEL</a>, <a href="commands.html#cmd-savepng">SAVEPNG</a></td></tr>
+  </table>
+
+  <p>And the ways of writing: the brackets around a block to repeat (chapter 3), division
+  <code>/</code> (3), the point <code>[ x y ]</code> (5), multiplication <code>*</code>
+  (6), fixed text in brackets and the word preceded by a quote mark (7).</p>
+
+  <p>Part II starts where this one stops. The chessboard square block will get a name; the
+  square will take the length of its side as an input; the turtle will learn to compute, to
+  decide and to repeat while a condition is true. And you will discover a surprising idea:
+  a procedure that calls itself.</p>
+
+  <div class="chap-nav">
+    <a href="tutorial.html">← Contents of the manual</a>
+    <a href="tutorial-2.html">Part II. Learning to program →</a>
+  </div>
+
+</main>
+</body>
+</html>

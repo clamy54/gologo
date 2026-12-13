@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoLogo · From the turtle to algorithms · Project 5. A solver for mathematical problems</title>
+  <meta name="description" content="Project 5 of the GoLogo manual: read equations written in plain text, solve them exactly with Gauss-Jordan and with SOLVESYSTEM, check by substitution and draw the lines.">
+  <link rel="alternate" hreflang="fr" href="https://gologo.be-root.com/fr/tutoriel-projet-5.html">
+  <link rel="alternate" hreflang="en" href="https://gologo.be-root.com/en/tutorial-project-5.html">
+  <link rel="icon" type="image/png" href="../images/gologo-logo.png">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .invite { color: #8fa8c8; }
+    .sortie { color: #e8e8e8; }
+    .frappe { color: #9fe39f; }
+    .tuto-fig { margin: 8px 0 22px; }
+    .tuto-fig img { display: block; max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--bordure); box-shadow: 0 2px 8px rgba(0,0,0,0.12); image-rendering: pixelated; }
+    .tuto-fig figcaption { font-size: 0.82rem; color: #667; font-style: italic; margin-top: 6px; max-width: 520px; }
+    .tuto-galerie { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+    .tuto-galerie .tuto-fig { flex: 0 1 auto; }
+    details.corrige { margin: 6px 0 20px; border: 1px solid var(--bordure); border-radius: 6px; padding: 8px 14px; background: #fbfcfe; }
+    details.corrige summary { cursor: pointer; font-weight: 600; color: var(--bleu-fond); }
+    details.corrige[open] summary { margin-bottom: 8px; }
+    .exo { font-weight: 600; }
+    table.pas td, table.pas th { font-size: 0.9rem; }
+    table.pas td:first-child { font-family: 'Consolas', 'Courier New', monospace; white-space: nowrap; }
+    .chap-nav { display: flex; justify-content: space-between; gap: 12px; margin: 40px 0 10px; padding-top: 14px; border-top: 1px solid var(--bordure); font-size: 0.95rem; }
+    pre.fichier { background: #fffdf5; color: #223; border: 1px solid var(--bordure); }
+    pre.fichier .fnom { display: block; font-size: 0.75rem; color: #8a5a12; border-bottom: 1px dashed var(--bordure); margin-bottom: 4px; }
+    pre.appels { background: #fbfcfe; color: #223; border: 1px solid var(--bordure); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">
+    <img src="../images/gologo-logo.png" alt="GoLogo turtle">
+    <span>GoLogo</span>
+  </a>
+  <ul>
+    <li class="section-title">Get started</li>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="installation.html">Installation</a></li>
+    <li><a href="getting-started.html">Getting started</a></li>
+    <li class="section-title">Learn</li>
+    <li><a href="journey.html">From the square to the arcade</a></li>
+    <li><a href="tutorial.html" class="active">From the turtle to algorithms</a></li>
+    <li><a href="language.html">The Logo language</a></li>
+    <li><a href="examples.html">Example programs</a></li>
+    <li class="section-title">Reference</li>
+    <li><a href="interface.html">Interface &amp; shortcuts</a></li>
+    <li><a href="commands.html">All commands</a></li>
+    <li><a href="index-commands.html">Command index</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h1>Project 5. A solver for mathematical problems</h1>
+    <p><a href="tutorial.html" style="color:inherit">From the turtle to algorithms</a> · a capstone project, after chapter 7 of Part VII.</p>
+  </div>
+
+  <p>This project puts together a small but complete piece of software. You give it a file
+  where systems of equations are written almost as on paper, <code>2A + C + P = 12</code>,
+  and it outputs their exact solutions, checks them in two independent ways, and draws the
+  lines when there are only two unknowns.</p>
+
+  <p>It builds on <a href="tutorial-7.html">Part VII</a>: exact fractions from chapter 1,
+  <code>EVALUATE</code> from chapter 4 and Gauss-Jordan from chapter 7. Reading a file
+  comes from chapter 6 of <a href="tutorial-3.html">Part III</a>.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="cahier">The specification</h2>
+
+  <p>The program must:</p>
+
+  <ul>
+    <li>read a text file holding several systems, each one preceded by a title and
+        separated from the next by a blank line;</li>
+    <li>understand equations written in plain text, with one-letter unknowns, terms on
+        both sides of the <code>=</code> sign, and whole-number coefficients; the terms, the
+        <code>+</code> and <code>-</code> signs and the <code>=</code> sign are separated by
+        spaces, and the coefficient sticks to its letter, as in <code>2X</code>;</li>
+    <li>output the exact solution when there is exactly one, and otherwise say whether
+        there is none or infinitely many;</li>
+    <li>check each solution by substituting it into the equations, and compare it with the
+        one from <code>SOLVESYSTEM</code>;</li>
+    <li>draw the lines of a system with two unknowns.</li>
+  </ul>
+
+  <p>The project is a success if every system in the file gets the right answer, if both
+  checks agree on hundreds of randomly drawn systems, and if the picture shows what the
+  calculation says: two lines that cross, two parallel lines, or one single line.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="main">A small version, by hand</h2>
+
+  <p>Two numbers add up to 10 and differ by 4. You write:</p>
+
+  <p style="text-align:center"><code>X + Y = 10</code> and <code>X - Y = 4</code></p>
+
+  <p>Adding the two equations makes Y vanish: 2X&nbsp;=&nbsp;14, so X&nbsp;=&nbsp;7, and
+  Y&nbsp;=&nbsp;10&nbsp;−&nbsp;7&nbsp;=&nbsp;3. With the augmented matrix of chapter VII.7, the same
+  calculation becomes:</p>
+
+  <table class="pas">
+    <tr><th>Step</th><th>Row 1</th><th>Row 2</th></tr>
+    <tr><td>start</td><td>1 1 10</td><td>1 −1 4</td></tr>
+    <tr><td>row 2 − row 1</td><td>1 1 10</td><td>0 −2 −6</td></tr>
+    <tr><td>row 2 ÷ (−2)</td><td>1 1 10</td><td>0 1 3</td></tr>
+    <tr><td>row 1 − row 2</td><td>1 0 7</td><td>0 1 3</td></tr>
+  </table>
+
+<pre class="repl"><code><span class="invite">?</span> SHOWMATRIX GAUSSJORDAN [[<span class="num">1</span> <span class="num">1</span> <span class="num">10</span>] [<span class="num">1</span> <span class="num">-1</span> <span class="num">4</span>]]
+<span class="sortie">[1 0 7]</span>
+<span class="sortie">[0 1 3]</span></code></pre>
+
+  <p>This little system will be the control case at every step: if the full program
+  doesn't find X&nbsp;=&nbsp;7 and Y&nbsp;=&nbsp;3, there's no point going further. What's left
+  is to go automatically from the text <code>X - Y = 4</code> to the row
+  <code>[1 -1 4]</code>.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="conception">Design</h2>
+
+  <p>The work splits into four stages, each of which can be tested on its own:</p>
+
+  <ol>
+    <li><strong>Read.</strong> An equation written in plain text becomes a list of words
+        (<code>SPLIT</code>), then a reduced form: the list of unknowns with their
+        coefficients, and the number on the right-hand side. <code>2A + C + P = 12</code>
+        becomes <code>[[[A 2] [C 1] [P 1]] 12]</code>. This is exactly the form that
+        <code>SOLVESYSTEM</code> accepts too, which will make the comparison easy.</li>
+    <li><strong>Arrange.</strong> Make the list of the system's unknowns, in alphabetical
+        order, and turn each equation into a row of the augmented matrix, with a 0 for a
+        missing unknown.</li>
+    <li><strong>Solve.</strong> <code>GAUSSJORDAN</code> reduces the matrix,
+        <code>SOLUTION</code> reads off the result, and each value goes back next to its
+        unknown.</li>
+    <li><strong>Check and show.</strong> Substitute the values into the original text,
+        compare with the primitive, and draw.</li>
+  </ol>
+
+  <p>Only one representation travels between the stages: the reduced form. The text is
+  read only once, at the first stage, and read again just one more time, for the
+  check.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="algorithmes">Choosing the algorithms</h2>
+
+  <ul>
+    <li><strong>Gauss-Jordan rather than determinants.</strong> Chapter VII.7 showed why:
+        around n³ operations for n unknowns, against n! to expand a determinant. With
+        <code>EXACTMATH</code>, divisions give fractions, and the result is exact.</li>
+    <li><strong>A hand-written reader.</strong> <code>EXPAND</code> can reduce an
+        expression, but it outputs a word that you would have to split up again anyway. A
+        term-by-term reader is short, and you know exactly what it accepts.</li>
+    <li><strong>Two independent checks.</strong> Substitution goes through
+        <code>EVALUATE</code>, which reads the original text with its own rules: it checks
+        both the reading and the calculation. <code>SOLVESYSTEM</code> solves the same
+        system with a different program: if the two agree, a shared mistake is very
+        unlikely.</li>
+  </ul>
+
+  <p>This brings one constraint: <code>EVALUATE</code> expects one-letter unknowns. The
+  solver sticks to that.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="programme">The complete program</h2>
+
+  <h3>Gauss-Jordan</h3>
+
+  <p>These are the procedures from chapter VII.7, with no change at all.</p>
+
+  <pre><code><span class="cmt">; an augmented matrix is the list of rows [a1 a2 ... an b]: a1*X1 + ... + an*Xn = b</span>
+
+<span class="cmt">; row L times K</span>
+<span class="kw">TO</span> RTIMES <span class="var">:L</span> <span class="var">:K</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="var">:L</span> [ <span class="var">:?</span> * <span class="var">:K</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; row L minus K times row P</span>
+<span class="kw">TO</span> RMINUS <span class="var">:L</span> <span class="var">:P</span> <span class="var">:K</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:L</span> [ ( <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:L</span> ) - <span class="var">:K</span> * <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:P</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; matrix M with rows I and J swapped</span>
+<span class="kw">TO</span> SWAPROWS <span class="var">:M</span> <span class="var">:I</span> <span class="var">:J</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:M</span> [ <span class="kw">ITEM</span> ROWPICK <span class="var">:?</span> <span class="var">:I</span> <span class="var">:J</span> <span class="var">:M</span> ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> ROWPICK <span class="var">:N</span> <span class="var">:I</span> <span class="var">:J</span>
+  <span class="kw">IF</span> <span class="var">:N</span> = <span class="var">:I</span> [ <span class="kw">OUTPUT</span> <span class="var">:J</span> ]
+  <span class="kw">IF</span> <span class="var">:N</span> = <span class="var">:J</span> [ <span class="kw">OUTPUT</span> <span class="var">:I</span> ]
+  <span class="kw">OUTPUT</span> <span class="var">:N</span>
+<span class="kw">END</span>
+
+<span class="cmt">; row J once column K is cleared with pivot row P (row R)</span>
+<span class="kw">TO</span> ROWJ <span class="var">:J</span> <span class="var">:M</span> <span class="var">:P</span> <span class="var">:R</span> <span class="var">:K</span>
+  <span class="kw">IF</span> <span class="var">:J</span> = <span class="var">:R</span> [ <span class="kw">OUTPUT</span> <span class="var">:P</span> ]
+  <span class="kw">OUTPUT</span> RMINUS <span class="kw">ITEM</span> <span class="var">:J</span> <span class="var">:M</span> <span class="var">:P</span> <span class="kw">ITEM</span> <span class="var">:K</span> <span class="kw">ITEM</span> <span class="var">:J</span> <span class="var">:M</span>
+<span class="kw">END</span>
+
+<span class="cmt">; Gauss-Jordan: one pivot equal to 1 per column, zeros above and below</span>
+<span class="kw">TO</span> GAUSSJORDAN <span class="var">:M</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;R</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;I</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;P</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;N</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;R</span> <span class="num">1</span>
+  <span class="cmt">; N unknowns: the last column is the right-hand side</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;N</span> ( <span class="kw">COUNT</span> <span class="kw">FIRST</span> <span class="var">:M</span> ) - <span class="num">1</span>
+  <span class="kw">FOR</span> [ K <span class="num">1</span> <span class="var">:N</span> ] [
+    <span class="kw">IF</span> <span class="kw">NOT</span> <span class="var">:R</span> &gt; <span class="kw">COUNT</span> <span class="var">:M</span> [
+      <span class="cmt">; a row, from R on, with a non-zero number in column K</span>
+      <span class="kw">MAKE</span> <span class="str">&quot;I</span> <span class="kw">FIND</span> <span class="kw">RANGE</span> <span class="var">:R</span> <span class="kw">COUNT</span> <span class="var">:M</span> [ <span class="kw">NOT</span> ( <span class="kw">ITEM</span> <span class="var">:K</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:M</span> ) = <span class="num">0</span> ]
+      <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EMPTY?</span> <span class="var">:I</span> [
+        <span class="kw">MAKE</span> <span class="str">&quot;M</span> SWAPROWS <span class="var">:M</span> <span class="var">:R</span> <span class="var">:I</span>
+        <span class="kw">MAKE</span> <span class="str">&quot;P</span> RTIMES <span class="kw">ITEM</span> <span class="var">:R</span> <span class="var">:M</span> <span class="num">1</span> / <span class="kw">ITEM</span> <span class="var">:K</span> <span class="kw">ITEM</span> <span class="var">:R</span> <span class="var">:M</span>
+        <span class="kw">MAKE</span> <span class="str">&quot;M</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:M</span> [ ROWJ <span class="var">:?</span> <span class="var">:M</span> <span class="var">:P</span> <span class="var">:R</span> <span class="var">:K</span> ]
+        <span class="kw">MAKE</span> <span class="str">&quot;R</span> <span class="var">:R</span> + <span class="num">1</span>
+      ]
+    ]
+  ]
+  <span class="kw">OUTPUT</span> <span class="var">:M</span>
+<span class="kw">END</span>
+
+<span class="cmt">; print a matrix, one row per line</span>
+<span class="kw">TO</span> SHOWMATRIX <span class="var">:M</span>
+  <span class="kw">FOREACH</span> <span class="var">:M</span> [ <span class="kw">SHOW</span> <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; a row of zeros only</span>
+<span class="kw">TO</span> ALLZERO? <span class="var">:L</span>
+  <span class="kw">OUTPUT</span> <span class="kw">EMPTY?</span> <span class="kw">FILTER</span> <span class="var">:L</span> [ <span class="kw">NOT</span> <span class="var">:?</span> = <span class="num">0</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; read the solution off a matrix reduced by GAUSSJORDAN</span>
+<span class="kw">TO</span> SOLUTION <span class="var">:M</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;N</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;N</span> ( <span class="kw">COUNT</span> <span class="kw">FIRST</span> <span class="var">:M</span> ) - <span class="num">1</span>
+  <span class="cmt">; a row 0 = b with b non-zero: contradiction</span>
+  <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EMPTY?</span> <span class="kw">FILTER</span> <span class="var">:M</span> [ <span class="kw">AND</span> ALLZERO? <span class="kw">BUTLAST</span> <span class="var">:?</span> <span class="kw">NOT</span> ( <span class="kw">LAST</span> <span class="var">:?</span> ) = <span class="num">0</span> ] [ <span class="kw">OUTPUT</span> [NO SOLUTION] ]
+  <span class="cmt">; fewer pivots than unknowns: some unknowns are free</span>
+  <span class="kw">IF</span> ( <span class="kw">COUNT</span> <span class="kw">FILTER</span> <span class="var">:M</span> [ <span class="kw">NOT</span> ALLZERO? <span class="kw">BUTLAST</span> <span class="var">:?</span> ] ) &lt; <span class="var">:N</span> [ <span class="kw">OUTPUT</span> [INFINITELY MANY SOLUTIONS] ]
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="var">:N</span> [ <span class="kw">LAST</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:M</span> ]
+<span class="kw">END</span></code></pre>
+
+  <h3>Reading an equation</h3>
+
+  <pre><code><span class="cmt">; number of letters at the end of word :M</span>
+<span class="kw">TO</span> LETTERS <span class="var">:M</span>
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:M</span> [ <span class="kw">OUTPUT</span> <span class="num">0</span> ]
+  <span class="kw">IF</span> <span class="kw">MEMBER?</span> <span class="kw">LAST</span> <span class="var">:M</span> [ A B C D E F G H I J K L M N O P Q R S T U V W X Y Z ] [ <span class="kw">OUTPUT</span> <span class="num">1</span> + LETTERS <span class="kw">BUTLAST</span> <span class="var">:M</span> ]
+  <span class="kw">OUTPUT</span> <span class="num">0</span>
+<span class="kw">END</span>
+
+<span class="cmt">; a term: 3X gives [3 X], -Y gives [-1 Y], 12 gives [12 []]</span>
+<span class="kw">TO</span> TERM <span class="var">:M</span>
+  <span class="kw">LOCAL</span> [ K P V ]
+  <span class="kw">MAKE</span> <span class="str">&quot;K</span> LETTERS <span class="var">:M</span>
+  <span class="kw">IF</span> <span class="var">:K</span> = <span class="num">0</span> [ <span class="kw">OUTPUT</span> <span class="kw">LIST</span> <span class="var">:M</span> [] ]
+  <span class="kw">MAKE</span> <span class="str">&quot;V</span> <span class="kw">SLICE</span> <span class="var">:M</span> ( <span class="kw">COUNT</span> <span class="var">:M</span> ) - <span class="var">:K</span> + <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:M</span>
+  <span class="kw">IF</span> <span class="var">:K</span> = <span class="kw">COUNT</span> <span class="var">:M</span> [ <span class="kw">OUTPUT</span> <span class="kw">LIST</span> <span class="num">1</span> <span class="var">:V</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;P</span> <span class="kw">SLICE</span> <span class="var">:M</span> <span class="num">1</span> ( <span class="kw">COUNT</span> <span class="var">:M</span> ) - <span class="var">:K</span>
+  <span class="kw">IF</span> <span class="var">:P</span> = <span class="str">&quot;-</span> [ <span class="kw">OUTPUT</span> <span class="kw">LIST</span> <span class="num">-1</span> <span class="var">:V</span> ]
+  <span class="kw">IF</span> <span class="var">:P</span> = <span class="str">&quot;+</span> [ <span class="kw">OUTPUT</span> <span class="kw">LIST</span> <span class="num">1</span> <span class="var">:V</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">LIST</span> <span class="var">:P</span> <span class="var">:V</span>
+<span class="kw">END</span>
+
+<span class="cmt">; add :C to the coefficient of :V in the list of pairs :TS</span>
+<span class="kw">TO</span> ADDCOEF <span class="var">:TS</span> <span class="var">:V</span> <span class="var">:C</span>
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:TS</span> [ <span class="kw">OUTPUT</span> ( <span class="kw">LIST</span> ( <span class="kw">LIST</span> <span class="var">:V</span> <span class="var">:C</span> ) ) ]
+  <span class="kw">IF</span> ( <span class="kw">FIRST</span> <span class="kw">FIRST</span> <span class="var">:TS</span> ) = <span class="var">:V</span> [ <span class="kw">OUTPUT</span> <span class="kw">FPUT</span> ( <span class="kw">LIST</span> <span class="var">:V</span> <span class="var">:C</span> + <span class="kw">LAST</span> <span class="kw">FIRST</span> <span class="var">:TS</span> ) <span class="kw">BUTFIRST</span> <span class="var">:TS</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">FPUT</span> <span class="kw">FIRST</span> <span class="var">:TS</span> ADDCOEF <span class="kw">BUTFIRST</span> <span class="var">:TS</span> <span class="var">:V</span> <span class="var">:C</span>
+<span class="kw">END</span>
+
+<span class="cmt">; [2X + 3Y = 12] gives [[[X 2] [Y 3]] 12]: everything moves left, except numbers</span>
+<span class="kw">TO</span> EQUATION <span class="var">:L</span>
+  <span class="kw">LOCAL</span> [ SIDE SIGN RHS TERMS T C ]
+  <span class="kw">MAKE</span> <span class="str">&quot;SIDE</span> <span class="num">1</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;SIGN</span> <span class="num">1</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;RHS</span> <span class="num">0</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;TERMS</span> []
+  <span class="kw">FOREACH</span> <span class="str">&quot;M</span> <span class="var">:L</span> [
+    <span class="kw">IF</span> <span class="var">:M</span> = <span class="str">&quot;-</span> [ <span class="kw">MAKE</span> <span class="str">&quot;SIGN</span> <span class="num">0</span> - <span class="var">:SIGN</span> ]
+    <span class="kw">IF</span> <span class="var">:M</span> = <span class="str">&quot;=</span> [ <span class="kw">MAKE</span> <span class="str">&quot;SIDE</span> <span class="num">-1</span> <span class="kw">MAKE</span> <span class="str">&quot;SIGN</span> <span class="num">1</span> ]
+    <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">MEMBER?</span> <span class="var">:M</span> [ + - = ] [
+      <span class="kw">MAKE</span> <span class="str">&quot;T</span> TERM <span class="var">:M</span>
+      <span class="kw">MAKE</span> <span class="str">&quot;C</span> <span class="var">:SIDE</span> * <span class="var">:SIGN</span> * <span class="kw">FIRST</span> <span class="var">:T</span>
+      <span class="kw">IFELSE</span> <span class="kw">EMPTY?</span> <span class="kw">LAST</span> <span class="var">:T</span> [ <span class="kw">MAKE</span> <span class="str">&quot;RHS</span> <span class="var">:RHS</span> - <span class="var">:C</span> ] [ <span class="kw">MAKE</span> <span class="str">&quot;TERMS</span> ADDCOEF <span class="var">:TERMS</span> <span class="kw">LAST</span> <span class="var">:T</span> <span class="var">:C</span> ]
+      <span class="kw">MAKE</span> <span class="str">&quot;SIGN</span> <span class="num">1</span>
+    ]
+  ]
+  <span class="kw">OUTPUT</span> <span class="kw">LIST</span> <span class="var">:TERMS</span> <span class="var">:RHS</span>
+<span class="kw">END</span>
+
+<span class="cmt">; the unknowns of a system, in alphabetical order</span>
+<span class="kw">TO</span> UNKNOWNS <span class="var">:EQS</span>
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:EQS</span> [ <span class="kw">OUTPUT</span> [] ]
+  <span class="kw">OUTPUT</span> <span class="kw">SORT</span> <span class="kw">REMDUP</span> <span class="kw">SENTENCE</span> <span class="kw">MAP</span> <span class="kw">FIRST</span> <span class="kw">FIRST</span> <span class="var">:EQS</span> [ <span class="kw">FIRST</span> <span class="var">:?</span> ] UNKNOWNS <span class="kw">BUTFIRST</span> <span class="var">:EQS</span>
+<span class="kw">END</span>
+
+<span class="cmt">; coefficient of :V in an equation, 0 if it does not appear</span>
+<span class="kw">TO</span> COEFOF <span class="var">:EQ</span> <span class="var">:V</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;P</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;P</span> <span class="kw">FIND</span> <span class="kw">FIRST</span> <span class="var">:EQ</span> [ ( <span class="kw">FIRST</span> <span class="var">:?</span> ) = <span class="var">:V</span> ]
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:P</span> [ <span class="kw">OUTPUT</span> <span class="num">0</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">LAST</span> <span class="var">:P</span>
+<span class="kw">END</span>
+
+<span class="cmt">; the row of the augmented matrix</span>
+<span class="kw">TO</span> ROWOF <span class="var">:EQ</span> <span class="var">:VARS</span>
+  <span class="kw">OUTPUT</span> <span class="kw">LPUT</span> <span class="kw">LAST</span> <span class="var">:EQ</span> <span class="kw">MAP</span> <span class="var">:VARS</span> [ COEFOF <span class="var">:EQ</span> <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> MATRIXOF <span class="var">:EQS</span> <span class="var">:VARS</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="var">:EQS</span> [ ROWOF <span class="var">:?</span> <span class="var">:VARS</span> ]
+<span class="kw">END</span></code></pre>
+
+  <p><code>TERM</code> splits a word like <code>3X</code> into its coefficient and its
+  unknown. It counts the letters at the end of the word: if there are none, it's a number,
+  and the unknown is the empty list. A missing coefficient counts as 1, and a lone
+  <code>-</code> counts as −1.</p>
+
+  <p><code>EQUATION</code> walks through the words keeping track of two signs:
+  <code>SIGN</code>, the sign of the next term, and <code>SIDE</code>, which switches to
+  −1 after the <code>=</code>. Everything is brought to the left: a term from the right
+  changes sign. Numbers, on the other hand, go to the right, so they change sign if they
+  were on the left. <code>ADDCOEF</code> adds up the coefficients of an unknown that
+  appears twice.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> EQUATION [X - Y = <span class="num">4</span>]
+<span class="sortie">[[[X 1] [Y -1]] 4]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> EQUATION [<span class="num">3</span> + <span class="num">2</span>X = Y - <span class="num">1</span>]
+<span class="sortie">[[[X 2] [Y -1]] -4]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> EQUATION [X + Y = <span class="num">2</span>X]
+<span class="sortie">[[[X -1] [Y 1]] 0]</span></code></pre>
+
+  <p>The second line reads 2X&nbsp;−&nbsp;Y&nbsp;=&nbsp;−4: the 3 and the −1 moved to the
+  right, Y to the left. In the third, the two Xs were added together.</p>
+
+  <h3>Solving and checking</h3>
+
+  <pre><code><span class="cmt">; solve a list of equations written in plain text</span>
+<span class="cmt">; output [[X 7] [Y 3]], or the message from SOLUTION</span>
+<span class="kw">TO</span> SOLVER <span class="var">:TEXT</span>
+  <span class="kw">LOCAL</span> [ EQS VARS S ]
+  <span class="kw">MAKE</span> <span class="str">&quot;EQS</span> <span class="kw">MAP</span> <span class="var">:TEXT</span> [ EQUATION <span class="var">:?</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;VARS</span> UNKNOWNS <span class="var">:EQS</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;S</span> SOLUTION GAUSSJORDAN MATRIXOF <span class="var">:EQS</span> <span class="var">:VARS</span>
+  <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">NUMBER?</span> <span class="kw">FIRST</span> <span class="var">:S</span> [ <span class="kw">OUTPUT</span> <span class="var">:S</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:VARS</span> [ <span class="kw">LIST</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:VARS</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:S</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; [[X 7] [Y 3]] gives [X 7 Y 3], the form EVALUATE expects</span>
+<span class="kw">TO</span> VALUES <span class="var">:SOL</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;V</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;V</span> []
+  <span class="kw">FOREACH</span> <span class="var">:SOL</span> [ <span class="kw">MAKE</span> <span class="str">&quot;V</span> <span class="kw">SENTENCE</span> <span class="var">:V</span> <span class="var">:?</span> ]
+  <span class="kw">OUTPUT</span> <span class="var">:V</span>
+<span class="kw">END</span>
+
+<span class="cmt">; do both sides of an equation have the same value?</span>
+<span class="kw">TO</span> CHECK? <span class="var">:L</span> <span class="var">:SOL</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;P</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;P</span> <span class="kw">POSITION</span> <span class="str">&quot;=</span> <span class="var">:L</span>
+  <span class="kw">OUTPUT</span> ( <span class="kw">EVALUATE</span> <span class="kw">SLICE</span> <span class="var">:L</span> <span class="num">1</span> <span class="var">:P</span> - <span class="num">1</span> VALUES <span class="var">:SOL</span> ) = <span class="kw">EVALUATE</span> <span class="kw">SLICE</span> <span class="var">:L</span> <span class="var">:P</span> + <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:L</span> VALUES <span class="var">:SOL</span>
+<span class="kw">END</span>
+
+<span class="cmt">; one block of the file: a title, then one equation per line</span>
+<span class="kw">TO</span> PROCESS <span class="var">:BLOCK</span>
+  <span class="kw">LOCAL</span> [ <span class="kw">TEXT</span> S ]
+  <span class="kw">MAKE</span> <span class="str">&quot;TEXT</span> <span class="kw">MAP</span> <span class="kw">BUTFIRST</span> <span class="var">:BLOCK</span> [ ( <span class="kw">SPLIT</span> <span class="var">:?</span> ) ]
+  <span class="kw">MAKE</span> <span class="str">&quot;S</span> SOLVER <span class="var">:TEXT</span>
+  <span class="kw">PRINT</span> <span class="kw">FIRST</span> <span class="var">:BLOCK</span>
+  <span class="kw">SHOW</span> <span class="var">:S</span>
+  <span class="kw">IF</span> <span class="kw">LIST?</span> <span class="kw">FIRST</span> <span class="var">:S</span> [ CROSSCHECK <span class="var">:TEXT</span> <span class="var">:S</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; substitute into each equation, then compare with the primitive</span>
+<span class="kw">TO</span> CROSSCHECK <span class="var">:TEXT</span> <span class="var">:S</span>
+  <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EMPTY?</span> <span class="kw">FILTER</span> <span class="var">:TEXT</span> [ <span class="kw">NOT</span> CHECK? <span class="var">:?</span> <span class="var">:S</span> ] [ <span class="kw">PRINT</span> [SUBSTITUTION ERROR] <span class="kw">STOP</span> ]
+  <span class="kw">IFELSE</span> ( <span class="kw">SORT</span> <span class="var">:S</span> ) = <span class="kw">SORT</span> <span class="kw">SOLVESYSTEM</span> <span class="kw">MAP</span> <span class="var">:TEXT</span> [ EQUATION <span class="var">:?</span> ] [ <span class="kw">PRINT</span> [CHECKED, SAME AS <span class="kw">SOLVESYSTEM</span>] ] [ <span class="kw">PRINT</span> [DIFFERENT FROM <span class="kw">SOLVESYSTEM</span>] ]
+<span class="kw">END</span></code></pre>
+
+  <p><code>SOLVER</code> chains the first three stages. It gets that name because
+  <code>SOLVE</code> is already a primitive. <code>CHECK?</code> cuts the equation at the
+  <code>=</code> sign and compares the values of the two sides. <code>CROSSCHECK</code>
+  runs both checks: the two lists of solutions are sorted before being compared, so that
+  the order of the unknowns doesn't matter.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> SOLVER [[X + Y = <span class="num">10</span>] [X - Y = <span class="num">4</span>]]
+<span class="sortie">[[X 7] [Y 3]]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> CHECK? [X - Y = <span class="num">4</span>] [[X <span class="num">7</span>] [Y <span class="num">3</span>]]
+<span class="sortie">TRUE</span></code></pre>
+
+  <p>The control case passes: X&nbsp;=&nbsp;7 and Y&nbsp;=&nbsp;3.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="donnees">The data sets</h2>
+
+  <p>The file holds six systems, picked to cover every case: the control case, a
+  price-per-kilo problem at a market, a solution in fractions, two parallel lines, the same
+  line twice, and four unknowns with terms on both sides.</p>
+
+  <p>The second one is a real little problem. At the market, apricots, cherries and pears
+  each have their own price per kilo, A, C and P euros. A first basket with 2&nbsp;kg of
+  apricots, 1&nbsp;kg of cherries and 1&nbsp;kg of pears costs 12&nbsp;euros; a second one,
+  1&nbsp;kg of apricots and 3&nbsp;kg of cherries, 15&nbsp;euros; a third one, 1&nbsp;kg of
+  cherries and 2&nbsp;kg of pears, 8&nbsp;euros. Each basket gives one equation: putting the
+  problem into equations is the only part of the work the program doesn't do for
+  you.</p>
+
+  <pre class="fichier"><code><span class="fnom">SYSTEMS.TXT</span>TWO NUMBERS
+X + Y = 10
+X - Y = 4
+
+AT THE MARKET
+2A + C + P = 12
+A + 3C = 15
+C + 2P = 8
+
+FRACTIONS
+2X + Y - Z = 3
+X - Y + 2Z = 4
+3X + 2Y + Z = 2
+
+TWO PARALLEL LINES
+X + 2Y = 2
+2X + 4Y = 14
+
+ONE SINGLE LINE
+X - Y = 1
+3X - 3Y = 3
+
+BOTH SIDES
+A + B = C + 4
+2B - D = A
+C + D = 11
+A + C = 2D - 15</code></pre>
+
+  <p>The <code>"BLOCKS</code> format of <code>READFILE</code> outputs one bundle of lines
+  per system: <code>PROCESS</code> takes its title, then splits each line into
+  words.</p>
+
+  <pre><code><span class="kw">EXACTMATH</span> <span class="str">&quot;TRUE</span>
+<span class="kw">FOREACH</span> <span class="kw">READFILE</span> <span class="str">&quot;SYSTEMS.TXT</span> <span class="str">&quot;BLOCKS</span> [ PROCESS <span class="var">:?</span> ]
+<span class="kw">EXACTMATH</span> <span class="str">&quot;FALSE</span></code></pre>
+
+  <pre class="repl"><code><span class="sortie">TWO NUMBERS</span>
+<span class="sortie">[[X 7] [Y 3]]</span>
+<span class="sortie">CHECKED, SAME AS SOLVESYSTEM</span>
+<span class="sortie">AT THE MARKET</span>
+<span class="sortie">[[A 3] [C 4] [P 2]]</span>
+<span class="sortie">CHECKED, SAME AS SOLVESYSTEM</span>
+<span class="sortie">FRACTIONS</span>
+<span class="sortie">[[X 5/2] [Y -5/2] [Z -1/2]]</span>
+<span class="sortie">CHECKED, SAME AS SOLVESYSTEM</span>
+<span class="sortie">TWO PARALLEL LINES</span>
+<span class="sortie">[NO SOLUTION]</span>
+<span class="sortie">ONE SINGLE LINE</span>
+<span class="sortie">[INFINITELY MANY SOLUTIONS]</span>
+<span class="sortie">BOTH SIDES</span>
+<span class="sortie">[[A 1] [B 5] [C 2] [D 9]]</span>
+<span class="sortie">CHECKED, SAME AS SOLVESYSTEM</span></code></pre>
+
+  <p>The four systems with a single solution pass both checks. The fractions in the third
+  one are exact: with decimal numbers, 5/2 would still come out right, but a third would
+  not. The two special systems are recognised, and they aren't sent to
+  <code>SOLVESYSTEM</code>: an impossible system would stop the program.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="tests">The tests</h2>
+
+  <p>Six systems isn't many. To try hundreds, start from the solution: draw it at random,
+  draw some coefficients, and compute the right-hand side. That way you know the answer
+  before running the solver. The equations are written in plain text, as in the file, so
+  that the reader gets tested too.</p>
+
+  <p>To make the tests reproducible, don't use <code>RANDOM</code>, whose draws change on
+  every run, but a small generator whose starting point you set: the <em>seed</em>. Each
+  call to <code>RAND</code> replaces the seed with
+  1103515245&nbsp;×&nbsp;seed&nbsp;+&nbsp;12345 modulo 2<sup>31</sup>, and draws a number from
+  1 to N out of it. This is a <em>linear congruential</em> generator: nothing random about
+  it, but a sequence mixed up enough to build tests with, and the same every time.</p>
+
+  <pre><code><span class="cmt">; pseudo-random generator: the same seed gives the same draws again</span>
+<span class="kw">TO</span> RAND <span class="var">:N</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;SEED</span> <span class="kw">REMAINDER</span> <span class="num">1103515245</span> * <span class="var">:SEED</span> + <span class="num">12345</span> <span class="num">2147483648</span>
+  <span class="kw">OUTPUT</span> <span class="num">1</span> + <span class="kw">REMAINDER</span> <span class="kw">INTQUOTIENT</span> <span class="var">:SEED</span> <span class="num">65536</span> <span class="var">:N</span>
+<span class="kw">END</span>
+
+<span class="cmt">; a non-zero coefficient between -5 and 5</span>
+<span class="kw">TO</span> RANDCOEF
+  <span class="kw">IF</span> ( RAND <span class="num">2</span> ) = <span class="num">1</span> [ <span class="kw">OUTPUT</span> <span class="num">0</span> - RAND <span class="num">5</span> ]
+  <span class="kw">OUTPUT</span> RAND <span class="num">5</span>
+<span class="kw">END</span>
+
+<span class="cmt">; write out the equation with coefficients :CS on the unknowns :VARS</span>
+<span class="kw">TO</span> WRITEEQ <span class="var">:CS</span> <span class="var">:VARS</span> <span class="var">:RHS</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;L</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;L</span> []
+  <span class="kw">FOR</span> [ K <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:VARS</span> ] [ <span class="kw">MAKE</span> <span class="str">&quot;L</span> <span class="kw">SENTENCE</span> <span class="var">:L</span> WRITETERM <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:CS</span> <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:VARS</span> <span class="kw">EMPTY?</span> <span class="var">:L</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">SENTENCE</span> <span class="var">:L</span> <span class="kw">LIST</span> <span class="str">&quot;=</span> <span class="var">:RHS</span>
+<span class="kw">END</span>
+
+<span class="cmt">; 3 and X give [+ 3X], -1 and Y give [- Y]; no + at the start</span>
+<span class="kw">TO</span> WRITETERM <span class="var">:C</span> <span class="var">:V</span> <span class="var">:LEAD</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;M</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;M</span> <span class="var">:V</span>
+  <span class="kw">IF</span> <span class="kw">NOT</span> ( <span class="kw">ABS</span> <span class="var">:C</span> ) = <span class="num">1</span> [ <span class="kw">MAKE</span> <span class="str">&quot;M</span> <span class="kw">WORD</span> <span class="kw">ABS</span> <span class="var">:C</span> <span class="var">:V</span> ]
+  <span class="kw">IF</span> <span class="var">:C</span> &lt; <span class="num">0</span> [ <span class="kw">OUTPUT</span> <span class="kw">LIST</span> <span class="str">&quot;-</span> <span class="var">:M</span> ]
+  <span class="kw">IF</span> <span class="var">:LEAD</span> [ <span class="kw">OUTPUT</span> ( <span class="kw">LIST</span> <span class="var">:M</span> ) ]
+  <span class="kw">OUTPUT</span> <span class="kw">LIST</span> <span class="str">&quot;+</span> <span class="var">:M</span>
+<span class="kw">END</span>
+
+<span class="cmt">; a system whose solution is :SOL, one equation per unknown</span>
+<span class="kw">TO</span> RANDSYSTEM <span class="var">:VARS</span> <span class="var">:SOL</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="var">:VARS</span> [ RANDEQ <span class="var">:VARS</span> <span class="var">:SOL</span> ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> RANDEQ <span class="var">:VARS</span> <span class="var">:SOL</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;CS</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;CS</span> <span class="kw">MAP</span> <span class="var">:VARS</span> [ RANDCOEF ]
+  <span class="kw">OUTPUT</span> WRITEEQ <span class="var">:CS</span> <span class="var">:VARS</span> <span class="kw">SUM</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:VARS</span> [ ( <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:CS</span> ) * <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:SOL</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; the drawn solution, the substitution and the primitive must agree</span>
+<span class="kw">TO</span> GOOD? <span class="var">:TEXT</span> <span class="var">:S</span> <span class="var">:SOL</span>
+  <span class="kw">IF</span> <span class="kw">NOT</span> ( <span class="kw">MAP</span> <span class="var">:S</span> [ <span class="kw">LAST</span> <span class="var">:?</span> ] ) = <span class="var">:SOL</span> [ <span class="kw">OUTPUT</span> <span class="str">&quot;FALSE</span> ]
+  <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EMPTY?</span> <span class="kw">FILTER</span> <span class="var">:TEXT</span> [ <span class="kw">NOT</span> CHECK? <span class="var">:?</span> <span class="var">:S</span> ] [ <span class="kw">OUTPUT</span> <span class="str">&quot;FALSE</span> ]
+  <span class="kw">OUTPUT</span> ( <span class="kw">SORT</span> <span class="var">:S</span> ) = <span class="kw">SORT</span> <span class="kw">SOLVESYSTEM</span> <span class="kw">MAP</span> <span class="var">:TEXT</span> [ EQUATION <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; :N trials: random solution, system built around it, then solved</span>
+<span class="kw">TO</span> TRIALS <span class="var">:N</span> <span class="var">:VARS</span>
+  <span class="kw">LOCAL</span> [ SOL <span class="kw">TEXT</span> S GOOD SING WRONG ]
+  <span class="kw">MAKE</span> <span class="str">&quot;GOOD</span> <span class="num">0</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;SING</span> <span class="num">0</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;WRONG</span> <span class="num">0</span>
+  <span class="kw">REPEAT</span> <span class="var">:N</span> [
+    <span class="kw">MAKE</span> <span class="str">&quot;SOL</span> <span class="kw">MAP</span> <span class="var">:VARS</span> [ ( RAND <span class="num">19</span> ) - <span class="num">10</span> ]
+    <span class="kw">MAKE</span> <span class="str">&quot;TEXT</span> RANDSYSTEM <span class="var">:VARS</span> <span class="var">:SOL</span>
+    <span class="kw">MAKE</span> <span class="str">&quot;S</span> SOLVER <span class="var">:TEXT</span>
+    <span class="kw">IF</span> <span class="kw">LIST?</span> <span class="kw">FIRST</span> <span class="var">:S</span> [ <span class="kw">IFELSE</span> GOOD? <span class="var">:TEXT</span> <span class="var">:S</span> <span class="var">:SOL</span> [ <span class="kw">MAKE</span> <span class="str">&quot;GOOD</span> <span class="var">:GOOD</span> + <span class="num">1</span> ] [ <span class="kw">MAKE</span> <span class="str">&quot;WRONG</span> <span class="var">:WRONG</span> + <span class="num">1</span> ] ]
+    <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">LIST?</span> <span class="kw">FIRST</span> <span class="var">:S</span> [ <span class="kw">IFELSE</span> <span class="var">:S</span> = [INFINITELY MANY SOLUTIONS] [ <span class="kw">MAKE</span> <span class="str">&quot;SING</span> <span class="var">:SING</span> + <span class="num">1</span> ] [ <span class="kw">MAKE</span> <span class="str">&quot;WRONG</span> <span class="var">:WRONG</span> + <span class="num">1</span> ] ]
+  ]
+  ( <span class="kw">PRINT</span> <span class="var">:GOOD</span> [CORRECT] <span class="var">:SING</span> [WITHOUT A UNIQUE SOLUTION] <span class="var">:WRONG</span> [WRONG] )
+<span class="kw">END</span></code></pre>
+
+  <pre><code><span class="kw">EXACTMATH</span> <span class="str">&quot;TRUE</span>
+<span class="kw">MAKE</span> <span class="str">&quot;SEED</span> <span class="num">2026</span>
+<span class="kw">SHOW</span> RANDSYSTEM [X Y Z] [<span class="num">4</span> <span class="num">-1</span> <span class="num">2</span>]
+TRIALS <span class="num">200</span> [X Y Z]
+TRIALS <span class="num">50</span> [A B C D E]
+<span class="kw">EXACTMATH</span> <span class="str">&quot;FALSE</span></code></pre>
+
+  <pre class="repl"><code><span class="sortie">[[- 4X + 3Y - Z = -21] [- X + 4Y - 4Z = -16] [- 2X + 5Y - 5Z = -23]]</span>
+<span class="sortie">197 CORRECT 3 WITHOUT A UNIQUE SOLUTION 0 WRONG</span>
+<span class="sortie">50 CORRECT 0 WITHOUT A UNIQUE SOLUTION 0 WRONG</span></code></pre>
+
+  <p>The first line shows a generated system whose solution is X&nbsp;=&nbsp;4,
+  Y&nbsp;=&nbsp;−1, Z&nbsp;=&nbsp;2. Out of 200 systems with three unknowns, 197 give the
+  expected solution and pass both checks, substitution and <code>SOLVESYSTEM</code>. The
+  other three don't have a unique solution: by bad luck, the random coefficients gave
+  linked equations. That isn't a mistake in the solver, and you can check it: the drawn
+  solution satisfies these systems, so they have at least one solution, and
+  <code>TRIALS</code> only counts them separately if the solver did answer that there are
+  infinitely many. No result is wrong, with three unknowns or with five.</p>
+
+  <p>The cost follows the prediction of chapter VII.7: when the number of unknowns
+  doubles, the time is multiplied by four to eight.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">EXACTMATH</span> <span class="str">&quot;TRUE</span>
+<span class="invite">?</span> <span class="kw">MAKE</span> <span class="str">&quot;SEED</span> <span class="num">7</span>
+<span class="invite">?</span> <span class="kw">MAKE</span> <span class="str">&quot;NAMES</span> [A B C D E F G H I J K L M N O P Q R S T U V W X Y Z]
+<span class="invite">?</span> <span class="kw">FOREACH</span> [<span class="num">5</span> <span class="num">10</span> <span class="num">20</span>] [ <span class="kw">MAKE</span> <span class="str">&quot;VARS</span> <span class="kw">SLICE</span> <span class="var">:NAMES</span> <span class="num">1</span> <span class="var">:?</span> <span class="kw">MAKE</span> <span class="str">&quot;SOL</span> <span class="kw">MAP</span> <span class="var">:VARS</span> [ ( RAND <span class="num">19</span> ) - <span class="num">10</span> ] <span class="kw">MAKE</span> <span class="str">&quot;TEXT</span> RANDSYSTEM <span class="var">:VARS</span> <span class="var">:SOL</span> ( <span class="kw">PRINT</span> <span class="var">:?</span> <span class="kw">STOPWATCH</span> [ <span class="kw">MAKE</span> <span class="str">&quot;S</span> SOLVER <span class="var">:TEXT</span> ] ) ]
+<span class="sortie">5 1</span>
+<span class="sortie">10 7</span>
+<span class="sortie">20 31</span></code></pre>
+
+  <p>Twenty unknowns in a few hundredths of a second. Beyond 26, you would need names
+  longer than one letter, which would mean changing the reader and giving up
+  <code>EVALUATE</code>.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="trace">Drawing the lines</h2>
+
+  <p>An equation aX&nbsp;+&nbsp;bY&nbsp;=&nbsp;c in two unknowns is a line, as long as a and b
+  aren't both zero: <code>X - X + Y - Y = 0</code> isn't a line, and
+  <code>ENDPOINTS</code> doesn't draw it. To draw it in the square from −10 to 10, you
+  need its two visible ends. Start with X&nbsp;=&nbsp;−10 and X&nbsp;=&nbsp;10; if the matching
+  Y falls outside the square, move the point onto the edge and work out X again. Two special
+  cases: a vertical line, when b&nbsp;=&nbsp;0, and a line that doesn't go through the square
+  at all.</p>
+
+  <pre><code><span class="cmt">; the square from -10 to 10, 15 steps per unit</span>
+<span class="kw">TO</span> SCREEN <span class="var">:P</span>
+  <span class="kw">OUTPUT</span> <span class="kw">LIST</span> <span class="num">15</span> * <span class="kw">FIRST</span> <span class="var">:P</span> <span class="num">15</span> * <span class="kw">LAST</span> <span class="var">:P</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> GRID <span class="var">:VARS</span>
+  <span class="kw">SETPENCOLOR</span> [<span class="num">225</span> <span class="num">225</span> <span class="num">225</span>] <span class="kw">SETPENSIZE</span> <span class="num">1</span>
+  <span class="kw">FOR</span> [ K <span class="num">-10</span> <span class="num">10</span> ] [ <span class="kw">PENUP</span> <span class="kw">SETXY</span> <span class="num">15</span> * <span class="var">:K</span> <span class="num">-150</span> <span class="kw">PENDOWN</span> <span class="kw">SETXY</span> <span class="num">15</span> * <span class="var">:K</span> <span class="num">150</span> <span class="kw">PENUP</span> <span class="kw">SETXY</span> <span class="num">-150</span> <span class="num">15</span> * <span class="var">:K</span> <span class="kw">PENDOWN</span> <span class="kw">SETXY</span> <span class="num">150</span> <span class="num">15</span> * <span class="var">:K</span> ]
+  <span class="kw">SETPENCOLOR</span> <span class="num">0</span> <span class="kw">SETPENSIZE</span> <span class="num">2</span>
+  <span class="kw">PENUP</span> <span class="kw">SETXY</span> <span class="num">-150</span> <span class="num">0</span> <span class="kw">PENDOWN</span> <span class="kw">SETXY</span> <span class="num">150</span> <span class="num">0</span> <span class="kw">PENUP</span> <span class="kw">SETXY</span> <span class="num">0</span> <span class="num">-150</span> <span class="kw">PENDOWN</span> <span class="kw">SETXY</span> <span class="num">0</span> <span class="num">150</span>
+  <span class="kw">PENUP</span> <span class="kw">SETXY</span> <span class="num">158</span> <span class="num">34</span> <span class="kw">LABEL</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:VARS</span>
+  <span class="kw">PENUP</span> <span class="kw">SETXY</span> <span class="num">-32</span> <span class="num">172</span> <span class="kw">LABEL</span> <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:VARS</span>
+<span class="kw">END</span>
+
+<span class="cmt">; point with abscissa :X on the line aX + bY = c, brought back to the edge of the square</span>
+<span class="kw">TO</span> ENDPOINT <span class="var">:A</span> <span class="var">:B</span> <span class="var">:C</span> <span class="var">:X</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;Y</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;Y</span> ( <span class="var">:C</span> - <span class="var">:A</span> * <span class="var">:X</span> ) / <span class="var">:B</span>
+  <span class="kw">IF</span> <span class="var">:Y</span> &gt; <span class="num">10</span> [ <span class="kw">OUTPUT</span> <span class="kw">LIST</span> ( <span class="var">:C</span> - <span class="var">:B</span> * <span class="num">10</span> ) / <span class="var">:A</span> <span class="num">10</span> ]
+  <span class="kw">IF</span> <span class="var">:Y</span> &lt; <span class="num">-10</span> [ <span class="kw">OUTPUT</span> <span class="kw">LIST</span> ( <span class="var">:C</span> + <span class="var">:B</span> * <span class="num">10</span> ) / <span class="var">:A</span> <span class="num">-10</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">LIST</span> <span class="var">:X</span> <span class="var">:Y</span>
+<span class="kw">END</span>
+
+<span class="cmt">; both ends of the visible part of the line, or [] if it misses the square</span>
+<span class="cmt">; or if a and b are both zero</span>
+<span class="kw">TO</span> ENDPOINTS <span class="var">:A</span> <span class="var">:B</span> <span class="var">:C</span>
+  <span class="kw">LOCAL</span> [ P Q ]
+  <span class="kw">IF</span> <span class="kw">AND</span> <span class="var">:A</span> = <span class="num">0</span> <span class="var">:B</span> = <span class="num">0</span> [ <span class="kw">OUTPUT</span> [] ]
+  <span class="kw">IF</span> <span class="var">:B</span> = <span class="num">0</span> [ <span class="kw">IFELSE</span> ( <span class="kw">ABS</span> <span class="var">:C</span> / <span class="var">:A</span> ) &gt; <span class="num">10</span> [ <span class="kw">OUTPUT</span> [] ] [ <span class="kw">OUTPUT</span> <span class="kw">LIST</span> <span class="kw">LIST</span> <span class="var">:C</span> / <span class="var">:A</span> <span class="num">-10</span> <span class="kw">LIST</span> <span class="var">:C</span> / <span class="var">:A</span> <span class="num">10</span> ] ]
+  <span class="kw">IF</span> <span class="kw">AND</span> <span class="var">:A</span> = <span class="num">0</span> ( <span class="kw">ABS</span> <span class="var">:C</span> / <span class="var">:B</span> ) &gt; <span class="num">10</span> [ <span class="kw">OUTPUT</span> [] ]
+  <span class="kw">MAKE</span> <span class="str">&quot;P</span> ENDPOINT <span class="var">:A</span> <span class="var">:B</span> <span class="var">:C</span> <span class="num">-10</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;Q</span> ENDPOINT <span class="var">:A</span> <span class="var">:B</span> <span class="var">:C</span> <span class="num">10</span>
+  <span class="kw">IF</span> ( <span class="kw">ABS</span> <span class="kw">FIRST</span> <span class="var">:P</span> ) &gt; <span class="num">10</span> [ <span class="kw">OUTPUT</span> [] ]
+  <span class="kw">OUTPUT</span> <span class="kw">LIST</span> <span class="var">:P</span> <span class="var">:Q</span>
+<span class="kw">END</span>
+
+<span class="cmt">; draw a system with two unknowns, with its key and its solution</span>
+<span class="kw">TO</span> PLOT <span class="var">:BLOCK</span>
+  <span class="kw">LOCAL</span> [ <span class="kw">TEXT</span> EQS VARS S PTS ]
+  <span class="kw">MAKE</span> <span class="str">&quot;TEXT</span> <span class="kw">MAP</span> <span class="kw">BUTFIRST</span> <span class="var">:BLOCK</span> [ ( <span class="kw">SPLIT</span> <span class="var">:?</span> ) ]
+  <span class="kw">MAKE</span> <span class="str">&quot;EQS</span> <span class="kw">MAP</span> <span class="var">:TEXT</span> [ EQUATION <span class="var">:?</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;VARS</span> UNKNOWNS <span class="var">:EQS</span>
+  <span class="kw">HIDETURTLE</span> <span class="kw">CLEARSCREEN</span> <span class="kw">SETBACKGROUND</span> <span class="num">7</span>
+  GRID <span class="var">:VARS</span>
+  <span class="kw">FOR</span> [ K <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:EQS</span> ] [
+    <span class="kw">MAKE</span> <span class="str">&quot;PTS</span> ENDPOINTS COEFOF <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:EQS</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:VARS</span> COEFOF <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:EQS</span> <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:VARS</span> <span class="kw">LAST</span> <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:EQS</span>
+    <span class="kw">SETPENCOLOR</span> <span class="kw">ITEM</span> <span class="var">:K</span> [[<span class="num">90</span> <span class="num">140</span> <span class="num">230</span>] [<span class="num">230</span> <span class="num">120</span> <span class="num">40</span>] [<span class="num">60</span> <span class="num">170</span> <span class="num">90</span>]] <span class="kw">SETPENSIZE</span> <span class="num">11</span> - <span class="num">4</span> * <span class="var">:K</span>
+    <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EMPTY?</span> <span class="var">:PTS</span> [ <span class="kw">PENUP</span> <span class="kw">SETPOS</span> SCREEN <span class="kw">FIRST</span> <span class="var">:PTS</span> <span class="kw">PENDOWN</span> <span class="kw">SETPOS</span> SCREEN <span class="kw">LAST</span> <span class="var">:PTS</span> ]
+    <span class="kw">PENUP</span> <span class="kw">SETXY</span> <span class="num">-140</span> <span class="num">-190</span> - <span class="num">40</span> * <span class="var">:K</span> <span class="kw">PENDOWN</span> <span class="kw">SETXY</span> <span class="num">-100</span> <span class="num">-190</span> - <span class="num">40</span> * <span class="var">:K</span>
+    <span class="kw">SETPENCOLOR</span> <span class="num">0</span> <span class="kw">PENUP</span> <span class="kw">SETXY</span> <span class="num">-85</span> <span class="num">-175</span> - <span class="num">40</span> * <span class="var">:K</span> <span class="kw">LABEL</span> <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:TEXT</span>
+  ]
+  <span class="kw">MAKE</span> <span class="str">&quot;S</span> SOLVER <span class="var">:TEXT</span>
+  <span class="kw">IF</span> <span class="kw">LIST?</span> <span class="kw">FIRST</span> <span class="var">:S</span> [ <span class="kw">PENUP</span> <span class="kw">SETPOS</span> SCREEN <span class="kw">LIST</span> <span class="kw">LAST</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:S</span> <span class="kw">LAST</span> <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:S</span> <span class="kw">SETPENCOLOR</span> <span class="num">0</span> <span class="kw">SETPENSIZE</span> <span class="num">2</span> <span class="kw">PENDOWN</span> <span class="kw">FOR</span> [ R <span class="num">1</span> <span class="num">6</span> ] [ <span class="kw">CIRCLE</span> <span class="var">:R</span> ] ]
+<span class="kw">END</span></code></pre>
+
+  <p>The first equation is drawn thick, the second thin: if they describe the same line,
+  you can still see both. The solution, when there is a single one, is marked with a dot.
+  Each figure comes from a line like this one, which takes the first system in the
+  file:</p>
+
+  <pre><code><span class="kw">EXACTMATH</span> <span class="str">&quot;TRUE</span>
+PLOT <span class="kw">ITEM</span> <span class="num">1</span> <span class="kw">READFILE</span> <span class="str">&quot;SYSTEMS.TXT</span> <span class="str">&quot;BLOCKS</span></code></pre>
+
+  <div class="tuto-galerie"><figure class="tuto-fig"><img src="../images/tuto/en-tproject-5-p5-fig-nombres.png" alt="two lines crossing at the point with coordinates 7 and 3" width="237" height="315"><figcaption>The control case: a single solution, X = 7 and Y = 3.</figcaption></figure><figure class="tuto-fig"><img src="../images/tuto/en-tproject-5-p5-fig-paralleles.png" alt="two parallel lines" width="248" height="315"><figcaption>Two parallel lines: no solution.</figcaption></figure><figure class="tuto-fig"><img src="../images/tuto/en-tproject-5-p5-fig-droite.png" alt="two lines on top of each other, one thick and one thin" width="237" height="315"><figcaption>The same line twice: infinitely many solutions.</figcaption></figure></div>
+
+  <p>The picture confirms the three verdicts of the calculation. The second equation of
+  the parallel lines, 2X&nbsp;+&nbsp;4Y&nbsp;=&nbsp;14, doesn't look like the first one; yet it
+  boils down to X&nbsp;+&nbsp;2Y&nbsp;=&nbsp;7, a line with the same slope.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="pistes">Ideas for improvement</h2>
+
+  <ul>
+    <li><strong>Fractional coefficients and brackets.</strong> You can hand each side to
+        <code>EXPAND</code>, which accepts <code>2(X + 1)</code>, then split the word it
+        outputs.</li>
+    <li><strong>Error messages.</strong> A line with no <code>=</code>, or with two, should
+        be reported with its number, instead of giving a strange result.</li>
+    <li><strong>Describing infinitely many solutions.</strong> In the reduced matrix, each
+        column without a pivot is a free unknown: you can write the others in terms of it,
+        for example Y&nbsp;=&nbsp;X&nbsp;−&nbsp;1 for the fifth system.</li>
+    <li><strong>Several right-hand sides.</strong> When only the right-hand side changes,
+        as for recipes with different stocks, you can reduce the matrix just once by
+        adding several columns on the right.</li>
+    <li><strong>Long names.</strong> Accepting <code>PRICE</code> or <code>WEIGHT</code>
+        means separating coefficient and name differently, and replacing
+        <code>EVALUATE</code> with a substitution you program yourself.</li>
+  </ul>
+
+  <div class="chap-nav">
+    <a href="tutorial-project-4.html">← Project 4. A data analysis tool</a>
+    <a href="tutorial.html#projets">Contents of the manual</a>
+    <a href="tutorial-project-6.html">Project 6. A large problem by hierarchical dynamic programming →</a>
+  </div>
+
+</main>
+</body>
+</html>

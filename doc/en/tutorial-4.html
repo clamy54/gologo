@@ -1,0 +1,1901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoLogo · From the turtle to algorithms · Part IV. Thinking differently: functional programming</title>
+  <meta name="description" content="Part four of the GoLogo manual: transform, select, accumulate and search a collection with MAP, FILTER, REDUCE and FIND, sort by a key, group, compute with vectors.">
+  <link rel="alternate" hreflang="fr" href="https://gologo.be-root.com/fr/tutoriel-4.html">
+  <link rel="alternate" hreflang="en" href="https://gologo.be-root.com/en/tutorial-4.html">
+  <link rel="icon" type="image/png" href="../images/gologo-logo.png">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .invite { color: #8fa8c8; }
+    .sortie { color: #e8e8e8; }
+    .frappe { color: #9fe39f; }
+    .tuto-fig { margin: 8px 0 22px; }
+    .tuto-fig img { display: block; max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--bordure); box-shadow: 0 2px 8px rgba(0,0,0,0.12); image-rendering: pixelated; }
+    .tuto-fig figcaption { font-size: 0.82rem; color: #667; font-style: italic; margin-top: 6px; max-width: 520px; }
+    .tuto-galerie { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+    .tuto-galerie .tuto-fig { flex: 0 1 auto; }
+    details.corrige { margin: 6px 0 20px; border: 1px solid var(--bordure); border-radius: 6px; padding: 8px 14px; background: #fbfcfe; }
+    details.corrige summary { cursor: pointer; font-weight: 600; color: var(--bleu-fond); }
+    details.corrige[open] summary { margin-bottom: 8px; }
+    .exo { font-weight: 600; }
+    table.pas td, table.pas th { font-size: 0.9rem; }
+    table.pas td:first-child { font-family: 'Consolas', 'Courier New', monospace; white-space: nowrap; }
+    .chap-nav { display: flex; justify-content: space-between; gap: 12px; margin: 40px 0 10px; padding-top: 14px; border-top: 1px solid var(--bordure); font-size: 0.95rem; }
+    pre.fichier { background: #fffdf5; color: #223; border: 1px solid var(--bordure); }
+    pre.fichier .fnom { display: block; font-size: 0.75rem; color: #8a5a12; border-bottom: 1px dashed var(--bordure); margin-bottom: 4px; }
+    pre.appels { background: #fbfcfe; color: #223; border: 1px solid var(--bordure); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">
+    <img src="../images/gologo-logo.png" alt="GoLogo turtle">
+    <span>GoLogo</span>
+  </a>
+  <ul>
+    <li class="section-title">Get started</li>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="installation.html">Installation</a></li>
+    <li><a href="getting-started.html">Getting started</a></li>
+    <li class="section-title">Learn</li>
+    <li><a href="journey.html">From the square to the arcade</a></li>
+    <li><a href="tutorial.html" class="active">From the turtle to algorithms</a></li>
+    <li><a href="language.html">The Logo language</a></li>
+    <li><a href="examples.html">Example programs</a></li>
+    <li class="section-title">Reference</li>
+    <li><a href="interface.html">Interface &amp; shortcuts</a></li>
+    <li><a href="commands.html">All commands</a></li>
+    <li><a href="index-commands.html">Command index</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h1>Part IV. Thinking differently: functional programming</h1>
+    <p><a href="tutorial.html" style="color:inherit">From the turtle to algorithms</a> · seven chapters to describe the result you want rather than the loop that builds it.</p>
+  </div>
+
+  <p>In Part III, we wrote many loops that look alike. A loop that builds a new list by
+  transforming each item. Another that keeps only some items. Another that sums up a
+  whole list in one number. Yet another that stops at the first item that fits. After a
+  while, you recognise these patterns at a glance.</p>
+
+  <p>This part gives them a name. Instead of writing the loop, you say what you want:
+  "map this computation over each item", "filter those that satisfy this", "reduce the
+  list with this operation". This way of writing is called <em>functional
+  programming</em>. It gives shorter programs, often easier to read, and leaves less room
+  for mistakes with work variables.</p>
+
+  <p>It is not always the best choice, and that is the second goal of this part: knowing
+  when it really helps. That is why each big traversal pattern (transform, select,
+  accumulate, search, group) is first written with a loop, then with the primitive. You
+  should have read <a href="tutorial-3.html">Part III</a>, especially lists, records and
+  traversals.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-IV-1">1. Transforming: MAP and templates</h2>
+
+  <h3>Goal</h3>
+
+  <p>Build a new list by transforming each item of another one, first with a loop, then
+  with <code>MAP</code>. Write a template, and understand what each way of writing offers.</p>
+
+  <h3>The situation</h3>
+
+  <p>A teacher has marked a test out of 20. The school software expects marks out of 100,
+  and the report must show a grade next to each mark. You have a list of marks; you want a
+  list of the same length, where every mark has gone through the same treatment.</p>
+
+  <h3>The idea</h3>
+
+  <p>You learnt how to do this with a loop in Part III: start from an empty list and add each
+  transformed item to it.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">TO</span> PERCENT <span class="var">:L</span>
+<span class="invite">&gt;</span> <span class="kw">LOCAL</span> <span class="str">&quot;R</span>
+<span class="invite">&gt;</span> <span class="kw">MAKE</span> <span class="str">&quot;R</span> []
+<span class="invite">&gt;</span> <span class="kw">FOREACH</span> <span class="str">&quot;N</span> <span class="var">:L</span> [ <span class="kw">MAKE</span> <span class="str">&quot;R</span> <span class="kw">LPUT</span> <span class="var">:N</span> * <span class="num">5</span> <span class="var">:R</span> ]
+<span class="invite">&gt;</span> <span class="kw">OUTPUT</span> <span class="var">:R</span>
+<span class="invite">&gt;</span> <span class="kw">END</span>
+<span class="sortie">PERCENT DEFINED</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> PERCENT [<span class="num">12</span> <span class="num">15</span> <span class="num">8</span>]
+<span class="sortie">[60 75 40]</span></code></pre>
+
+  <p>The part that belongs to this problem is just <code>:N * 5</code>. The rest, the
+  variable <code>R</code>, the empty list, the <code>LPUT</code>, the <code>OUTPUT</code>,
+  is the machinery shared by every loop that transforms. <code>MAP</code> takes care of
+  that machinery. You only give it the list and the computation to do on each item:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">MAP</span> [<span class="num">12</span> <span class="num">15</span> <span class="num">8</span>] [ <span class="var">:?</span> * <span class="num">5</span> ]
+<span class="sortie">[60 75 40]</span></code></pre>
+
+  <p>The computation in square brackets is called a <strong>template</strong>. In it,
+  <code>:?</code> stands for the current item: 12, then 15, then 8. <code>MAP</code>
+  computes the template for each item and puts the results in a new list, in the same
+  order. The original list does not change.</p>
+
+  <h3>A minimal example</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">MAP</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span>] [ <span class="var">:?</span> * <span class="var">:?</span> ]
+<span class="sortie">[1 4 9 16]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">MAP</span> [BREAD MILK APPLES] [ <span class="kw">COUNT</span> <span class="var">:?</span> ]
+<span class="sortie">[5 4 6]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">MAP</span> [[ALICE <span class="num">12</span>] [BEN <span class="num">15</span>]] [ <span class="kw">FIRST</span> <span class="var">:?</span> ]
+<span class="sortie">[ALICE BEN]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">MAP</span> [] [ <span class="var">:?</span> * <span class="num">5</span> ]
+<span class="sortie">[]</span></code></pre>
+
+  <p>The third line does in one line what <code>FIRSTNAMES</code> did in chapter 2 of
+  Part III: <code>:?</code> is a whole record there, and <code>FIRST :?</code> its first
+  name. A template can hold any computation that outputs a value, including a call to your
+  own operations.</p>
+
+  <h3>The complete program</h3>
+
+  <p>The report. <code>GRADE</code> is an ordinary operation, written as in Part II.
+  <code>REPORT</code> uses it in a template that turns each record
+  <code>[name mark]</code> into a new record <code>[name percent grade]</code>.</p>
+
+  <pre><code><span class="kw">TO</span> GRADE <span class="var">:N</span>
+  <span class="kw">IF</span> <span class="var">:N</span> &gt;= <span class="num">16</span> [ <span class="kw">OUTPUT</span> <span class="str">&quot;VERY-GOOD</span> ]
+  <span class="kw">IF</span> <span class="var">:N</span> &gt;= <span class="num">14</span> [ <span class="kw">OUTPUT</span> <span class="str">&quot;GOOD</span> ]
+  <span class="kw">IF</span> <span class="var">:N</span> &gt;= <span class="num">12</span> [ <span class="kw">OUTPUT</span> <span class="str">&quot;FAIR</span> ]
+  <span class="kw">IF</span> <span class="var">:N</span> &gt;= <span class="num">10</span> [ <span class="kw">OUTPUT</span> <span class="str">&quot;PASS</span> ]
+  <span class="kw">OUTPUT</span> <span class="str">&quot;FAIL</span>
+<span class="kw">END</span>
+
+<span class="cmt">; a record [ name mark ] becomes [ name percent grade ]</span>
+<span class="kw">TO</span> REPORT <span class="var">:C</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="var">:C</span> [ ( <span class="kw">LIST</span> <span class="kw">FIRST</span> <span class="var">:?</span> ( <span class="kw">LAST</span> <span class="var">:?</span> ) * <span class="num">5</span> GRADE <span class="kw">LAST</span> <span class="var">:?</span> ) ]
+<span class="kw">END</span></code></pre>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">&quot;CLASS</span> [[ALICE <span class="num">12</span>] [BEN <span class="num">15</span>] [CHLOE <span class="num">8</span>] [DAVID <span class="num">17</span>] [EMMA <span class="num">10</span>]]
+<span class="kw">SHOW</span> <span class="kw">MAP</span> <span class="var">:CLASS</span> [ <span class="kw">FIRST</span> <span class="var">:?</span> ]
+<span class="kw">SHOW</span> <span class="kw">MAP</span> <span class="var">:CLASS</span> [ GRADE <span class="kw">LAST</span> <span class="var">:?</span> ]
+<span class="kw">FOREACH</span> <span class="str">&quot;F</span> REPORT <span class="var">:CLASS</span> [ <span class="kw">PRINT</span> <span class="var">:F</span> ]</code></pre>
+
+  <h3>Step by step</h3>
+
+  <p>Here is the template of <code>REPORT</code>, computed for each record.</p>
+
+  <table class="pas">
+    <tr><th>:?</th><th>FIRST :?</th><th>( LAST :? ) * 5</th><th>GRADE LAST :?</th><th>Result</th></tr>
+    <tr><td>[ALICE 12]</td><td>ALICE</td><td>60</td><td>FAIR</td><td>[ALICE 60 FAIR]</td></tr>
+    <tr><td>[BEN 15]</td><td>BEN</td><td>75</td><td>GOOD</td><td>[BEN 75 GOOD]</td></tr>
+    <tr><td>[CHLOE 8]</td><td>CHLOE</td><td>40</td><td>FAIL</td><td>[CHLOE 40 FAIL]</td></tr>
+    <tr><td>[DAVID 17]</td><td>DAVID</td><td>85</td><td>VERY-GOOD</td><td>[DAVID 85 VERY-GOOD]</td></tr>
+    <tr><td>[EMMA 10]</td><td>EMMA</td><td>50</td><td>PASS</td><td>[EMMA 50 PASS]</td></tr>
+  </table>
+
+  <p>Five records in, five records out: <code>MAP</code> always outputs a list of the same
+  length as the one it receives.</p>
+
+  <h3>Expected result</h3>
+
+  <pre class="repl"><code><span class="sortie">[ALICE BEN CHLOE DAVID EMMA]</span>
+<span class="sortie">[FAIR GOOD FAIL VERY-GOOD PASS]</span>
+<span class="sortie">ALICE 60 FAIR</span>
+<span class="sortie">BEN 75 GOOD</span>
+<span class="sortie">CHLOE 40 FAIL</span>
+<span class="sortie">DAVID 85 VERY-GOOD</span>
+<span class="sortie">EMMA 50 PASS</span></code></pre>
+
+  <h3>What each way of writing offers</h3>
+
+  <p>The loop shows everything. You can add a display to it, stop halfway, build two
+  lists at once. It suits processing that involves several steps.</p>
+
+  <p><code>MAP</code> handles the building of the list and states the intention in one
+  word: "transform each item". Reading it, you know in advance that the result will have
+  the same length as the list, and that the original list will not be touched. There is
+  no work variable left to declare, to initialise, to remember in <code>LOCAL</code>, so
+  no mistake possible about its declaration or its starting value. The procedures called
+  inside the template still follow the scope rules of Part II.</p>
+
+  <p>A template can use the inputs and variables of the procedure that calls it. The
+  conversion rate can therefore become an input:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">TO</span> CONVERT <span class="var">:L</span> <span class="var">:RATE</span>
+<span class="invite">&gt;</span> <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="var">:L</span> [ <span class="var">:?</span> * <span class="var">:RATE</span> ]
+<span class="invite">&gt;</span> <span class="kw">END</span>
+<span class="sortie">CONVERT DEFINED</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> CONVERT [<span class="num">12</span> <span class="num">15</span> <span class="num">8</span>] <span class="num">5</span>
+<span class="sortie">[60 75 40]</span></code></pre>
+
+  <h3>Common mistakes</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">MAP</span> [<span class="num">1</span> <span class="num">2</span>] <span class="var">:?</span> * <span class="num">2</span>
+<span class="sortie">? HAS NO VALUE</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">MAP</span> [<span class="num">1</span> <span class="num">2</span>] [ <span class="kw">PRINT</span> <span class="var">:?</span> ]
+<span class="sortie">1</span>
+<span class="sortie">THE TEMPLATE OUTPUTS NOTHING</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">MAP</span> [<span class="num">1</span> <span class="num">2</span>] [ <span class="kw">IFELSE</span> <span class="var">:?</span> &gt; <span class="num">1</span> [ <span class="str">&quot;BIG</span> ] [ <span class="str">&quot;SMALL</span> ] ]
+<span class="sortie">YOU DON&#x27;T SAY WHAT TO DO WITH SMALL</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">MAP</span> <span class="str">&quot;ABC</span> [ <span class="kw">WORD</span> <span class="var">:?</span> <span class="str">&quot;!</span> ]
+<span class="sortie">MAP DOESN&#x27;T LIKE ABC</span></code></pre>
+
+  <ul>
+    <li><strong>? HAS NO VALUE</strong>: the template must be in square brackets.
+        Without them, GoLogo computes <code>:? * 2</code> straight away, before
+        <code>MAP</code> even starts, and <code>:?</code> has no value yet.</li>
+    <li><strong>THE TEMPLATE OUTPUTS NOTHING</strong>: a template is a computation, not a
+        series of commands. <code>PRINT</code> displays, but outputs no value to put in
+        the new list.</li>
+    <li><strong>YOU DON'T SAY WHAT TO DO WITH SMALL</strong>: <code>IF</code> and <code>IFELSE</code>
+        choose which commands to run; they do not output a value. In a template, call an
+        operation that makes the choice with <code>OUTPUT</code> instead, like
+        <code>GRADE</code>.</li>
+    <li><strong>MAP DOESN'T LIKE ABC</strong>: <code>MAP</code> works on a list. For an
+        array, convert it first with <code>ARRAYTOLIST</code>.</li>
+  </ul>
+
+  <h3>Exercises</h3>
+
+  <p><span class="exo">1. Prices.</span> <em>(practice)</em> A shop's prices before tax
+  are <code>[10 25 4]</code>. Compute the prices with a 20% tax, that is, multiplied by
+  1.2.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">SHOW</span> <span class="kw">MAP</span> [<span class="num">10</span> <span class="num">25</span> <span class="num">4</span>] [ <span class="var">:?</span> * <span class="num">1.2</span> ]</code></pre>
+<pre class="repl"><code><span class="sortie">[12 30 4.8]</span></code></pre>
+  <p>In GoLogo, decimal numbers are written with a point: <code>1.2</code>.</p>
+  </details>
+
+  <p><span class="exo">2. One year later.</span> <em>(going further)</em> Take the pen
+  pal book from Part III, made of records <code>[name town age]</code>. In a single
+  instruction, build next year's book, where everyone is one year older.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">MAKE</span> <span class="str">&quot;PENPALS</span> [[ALICE NANCY <span class="num">12</span>] [BEN LYON <span class="num">13</span>] [CHLOE BREST <span class="num">11</span>]]
+<span class="kw">SHOW</span> <span class="kw">MAP</span> <span class="var">:PENPALS</span> [ ( <span class="kw">LIST</span> <span class="kw">FIRST</span> <span class="var">:?</span> <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:?</span> ( <span class="kw">LAST</span> <span class="var">:?</span> ) + <span class="num">1</span> ) ]</code></pre>
+<pre class="repl"><code><span class="sortie">[[ALICE NANCY 13] [BEN LYON 14] [CHLOE BREST 12]]</span></code></pre>
+  <p>The template rebuilds each record with <code>LIST</code>, in parentheses so that it
+  takes three inputs. The original book has not aged: <code>MAP</code> built a new
+  one.</p>
+  </details>
+
+  <p><span class="exo">3. The times table.</span> <em>(challenge)</em> Without any loop,
+  build the multiplication table from 1 to 5, as a list of five rows. Try
+  <code>MAP [1 2 3] [ MAP [1 2 3] [ :? * :? ] ]</code> first: why that result?</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">MAP</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span>] [ <span class="kw">MAP</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span>] [ <span class="var">:?</span> * <span class="var">:?</span> ] ]
+<span class="sortie">[[1 4 9] [1 4 9] [1 4 9]]</span></code></pre>
+  <p>In the inner template, <code>:?</code> stands for the item of the inner list: it
+  hides the one of the outer list. You get the squares three times. The way out is to
+  give the outer item a name, by going through an operation that receives it as an
+  input:</p>
+<pre><code><span class="cmt">; row :N of the table</span>
+<span class="kw">TO</span> ROW <span class="var">:N</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span>] [ <span class="var">:?</span> * <span class="var">:N</span> ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> TABLE
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span>] [ ROW <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="kw">FOREACH</span> <span class="str">&quot;L</span> TABLE [ <span class="kw">PRINT</span> <span class="var">:L</span> ]</code></pre>
+<pre class="repl"><code><span class="sortie">ROW DEFINED</span>
+<span class="sortie">TABLE DEFINED</span>
+<span class="sortie">1 2 3 4 5</span>
+<span class="sortie">2 4 6 8 10</span>
+<span class="sortie">3 6 9 12 15</span>
+<span class="sortie">4 8 12 16 20</span>
+<span class="sortie">5 10 15 20 25</span></code></pre>
+  <p>In <code>ROW</code>, the template uses both <code>:?</code>, the multiplier, and
+  <code>:N</code>, the row number. Each template has only one <code>:?</code>: when you
+  need two, one more procedure does the job.</p>
+  </details>
+
+  <h3>What next?</h3>
+
+  <p><code>MAP</code> transforms every item. Often you would rather keep some of them and
+  leave the others: that is the job of <code>FILTER</code>.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-IV-2">2. Selecting: FILTER</h2>
+
+  <h3>Goal</h3>
+
+  <p>Keep the items of a list that satisfy a condition, first with a loop, then with
+  <code>FILTER</code>. Filter records on one of their fields.</p>
+
+  <h3>The situation</h3>
+
+  <p>A weather station has recorded the rain that fell each day of a week, in
+  millimetres. On which days did it rain? How many dry days were there? Which days should
+  be flagged as "very rainy", above 5 millimetres? Each time, it is about sorting the wheat
+  from the chaff: keeping some records and setting the others aside.</p>
+
+  <h3>The idea</h3>
+
+  <p>With a loop: an empty list to start with, and an <code>IF</code> that decides, for
+  each item, whether it goes into the result.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">TO</span> BIGONES <span class="var">:L</span>
+<span class="invite">&gt;</span> <span class="kw">LOCAL</span> <span class="str">&quot;R</span>
+<span class="invite">&gt;</span> <span class="kw">MAKE</span> <span class="str">&quot;R</span> []
+<span class="invite">&gt;</span> <span class="kw">FOREACH</span> <span class="str">&quot;X</span> <span class="var">:L</span> [ <span class="kw">IF</span> <span class="var">:X</span> &gt; <span class="num">4</span> [ <span class="kw">MAKE</span> <span class="str">&quot;R</span> <span class="kw">LPUT</span> <span class="var">:X</span> <span class="var">:R</span> ] ]
+<span class="invite">&gt;</span> <span class="kw">OUTPUT</span> <span class="var">:R</span>
+<span class="invite">&gt;</span> <span class="kw">END</span>
+<span class="sortie">BIGONES DEFINED</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> BIGONES [<span class="num">3</span> <span class="num">8</span> <span class="num">12</span> <span class="num">5</span> <span class="num">2</span>]
+<span class="sortie">[8 12 5]</span></code></pre>
+
+  <p>As with <code>MAP</code>, the part that belongs to the problem is just the condition
+  <code>:X > 4</code>; the rest is the machinery of traversal and selection, which
+  <code>FILTER</code> takes care of. It takes a list and a condition written as a template,
+  and outputs the items for which the condition is <code>TRUE</code>, in their original
+  order.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">FILTER</span> [<span class="num">3</span> <span class="num">8</span> <span class="num">12</span> <span class="num">5</span> <span class="num">2</span>] [ <span class="var">:?</span> &gt; <span class="num">4</span> ]
+<span class="sortie">[8 12 5]</span></code></pre>
+
+  <p>The template of a filter does not output a number but <code>TRUE</code> or
+  <code>FALSE</code>: it is called a <em>predicate</em>. The operations of Part II that
+  end with a question mark, like <code>EVEN?</code> or <code>PRIME?</code>, are ready-made
+  predicates.</p>
+
+  <h3>A minimal example</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">FILTER</span> [APPLE KIWI BANANA] [ ( <span class="kw">COUNT</span> <span class="var">:?</span> ) &gt; <span class="num">4</span> ]
+<span class="sortie">[APPLE BANANA]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">FILTER</span> [[ALICE <span class="num">12</span>] [BEN <span class="num">8</span>] [CHLOE <span class="num">15</span>]] [ ( <span class="kw">LAST</span> <span class="var">:?</span> ) &gt;= <span class="num">10</span> ]
+<span class="sortie">[[ALICE 12] [CHLOE 15]]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">FILTER</span> [<span class="num">3</span> <span class="num">8</span> <span class="num">12</span>] [ <span class="var">:?</span> &gt; <span class="num">100</span> ]
+<span class="sortie">[]</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="kw">FILTER</span> [<span class="num">3</span> <span class="num">8</span> <span class="num">12</span> <span class="num">5</span> <span class="num">2</span>] [ <span class="var">:?</span> &gt; <span class="num">4</span> ]
+<span class="sortie">3</span></code></pre>
+
+  <p>On records, <code>FILTER</code> keeps whole records: you choose on one field, but you
+  do not lose the others. And <code>COUNT FILTER</code> answers the question "how many?"
+  with no loop and no counter.</p>
+
+  <h3>The complete program</h3>
+
+  <pre><code><span class="cmt">; one week of readings: [ day rain-in-millimetres ]</span>
+<span class="kw">MAKE</span> <span class="str">&quot;READINGS</span> [[MONDAY <span class="num">0</span>] [TUESDAY <span class="num">4</span>] [WEDNESDAY <span class="num">12</span>] [THURSDAY <span class="num">0</span>] [FRIDAY <span class="num">1</span>] [SATURDAY <span class="num">0</span>] [SUNDAY <span class="num">7</span>]]
+
+<span class="cmt">; the days with at least :LIMIT millimetres of rain</span>
+<span class="kw">TO</span> RAINYDAYS <span class="var">:R</span> <span class="var">:LIMIT</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="kw">FILTER</span> <span class="var">:R</span> [ ( <span class="kw">LAST</span> <span class="var">:?</span> ) &gt;= <span class="var">:LIMIT</span> ] [ <span class="kw">FIRST</span> <span class="var">:?</span> ]
+<span class="kw">END</span></code></pre>
+
+  <p><code>RAINYDAYS</code> chains two operations: <code>FILTER</code> keeps the records
+  of the days that were rainy enough, then <code>MAP</code> keeps only their name. You read
+  it from the inside out, as with <code>ITEM 2 ITEM 1</code>. The limit is an input, which
+  the template uses freely.</p>
+
+  <pre><code><span class="kw">SHOW</span> <span class="kw">FILTER</span> <span class="var">:READINGS</span> [ ( <span class="kw">LAST</span> <span class="var">:?</span> ) &gt; <span class="num">0</span> ]
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="kw">FILTER</span> <span class="var">:READINGS</span> [ ( <span class="kw">LAST</span> <span class="var">:?</span> ) = <span class="num">0</span> ]
+<span class="kw">SHOW</span> RAINYDAYS <span class="var">:READINGS</span> <span class="num">1</span>
+<span class="kw">SHOW</span> RAINYDAYS <span class="var">:READINGS</span> <span class="num">5</span>
+<span class="kw">SHOW</span> RAINYDAYS <span class="var">:READINGS</span> <span class="num">50</span></code></pre>
+
+  <h3>Step by step</h3>
+
+  <p>Let us follow <code>RAINYDAYS :READINGS 5</code>.</p>
+
+  <table class="pas">
+    <tr><th>:?</th><th>( LAST :? ) >= 5</th><th>Kept?</th></tr>
+    <tr><td>[MONDAY 0]</td><td>FALSE</td><td>no</td></tr>
+    <tr><td>[TUESDAY 4]</td><td>FALSE</td><td>no</td></tr>
+    <tr><td>[WEDNESDAY 12]</td><td>TRUE</td><td>yes</td></tr>
+    <tr><td>[THURSDAY 0]</td><td>FALSE</td><td>no</td></tr>
+    <tr><td>[FRIDAY 1]</td><td>FALSE</td><td>no</td></tr>
+    <tr><td>[SATURDAY 0]</td><td>FALSE</td><td>no</td></tr>
+    <tr><td>[SUNDAY 7]</td><td>TRUE</td><td>yes</td></tr>
+  </table>
+
+  <p><code>FILTER</code> outputs <code>[[WEDNESDAY 12] [SUNDAY 7]]</code>, and
+  <code>MAP</code> turns it into <code>[WEDNESDAY SUNDAY]</code>.</p>
+
+  <h3>Expected result</h3>
+
+  <pre class="repl"><code><span class="sortie">[[TUESDAY 4] [WEDNESDAY 12] [FRIDAY 1] [SUNDAY 7]]</span>
+<span class="sortie">3</span>
+<span class="sortie">[TUESDAY WEDNESDAY FRIDAY SUNDAY]</span>
+<span class="sortie">[WEDNESDAY SUNDAY]</span>
+<span class="sortie">[]</span></code></pre>
+
+  <p>With a limit of 50 millimetres, no day fits: the result is the empty list, not an
+  error. A filter can always output anything from zero items to all of them.</p>
+
+  <h3>Common mistakes</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">FILTER</span> <span class="var">:READINGS</span> [ <span class="kw">LAST</span> <span class="var">:?</span> &gt; <span class="num">0</span> ]
+<span class="sortie">&gt; DOESN&#x27;T LIKE [MONDAY 0]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">FILTER</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span>] [ <span class="var">:?</span> ]
+<span class="sortie">[]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">FILTER</span> <span class="str">&quot;BANANA</span> [ <span class="var">:?</span> = <span class="str">&quot;A</span> ]
+<span class="sortie">FILTER DOESN&#x27;T LIKE BANANA</span></code></pre>
+
+  <ul>
+    <li><strong>&gt; DOESN'T LIKE [MONDAY 0]</strong>: the rule of computations, again.
+        <code>LAST :? > 0</code> first compares the whole record with 0. You need
+        <code>( LAST :? ) > 0</code>.</li>
+    <li><strong>A filter that keeps nothing.</strong> A template that outputs neither
+        <code>TRUE</code> nor <code>FALSE</code> keeps no item, without warning. If a filter
+        outputs an empty list when you expected items, check that the template really is a
+        condition.</li>
+    <li><strong>FILTER DOESN'T LIKE BANANA</strong>: like <code>MAP</code>,
+        <code>FILTER</code> wants a list. For the letters of a word, a
+        <code>FOREACH</code> loop does the job, or <code>POSITIONS</code> for one given
+        letter.</li>
+  </ul>
+
+  <h3>Exercises</h3>
+
+  <p><span class="exo">1. Even and short.</span> <em>(practice)</em> Keep the even numbers
+  of <code>[3 8 12 5 7 10]</code>, then the words of at most five letters of
+  <code>[APPLE KIWI BANANA FIG]</code>.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">SHOW</span> <span class="kw">FILTER</span> [<span class="num">3</span> <span class="num">8</span> <span class="num">12</span> <span class="num">5</span> <span class="num">7</span> <span class="num">10</span>] [ ( <span class="kw">REMAINDER</span> <span class="var">:?</span> <span class="num">2</span> ) = <span class="num">0</span> ]
+<span class="kw">SHOW</span> <span class="kw">FILTER</span> [APPLE KIWI BANANA FIG] [ ( <span class="kw">COUNT</span> <span class="var">:?</span> ) &lt;= <span class="num">5</span> ]</code></pre>
+<pre class="repl"><code><span class="sortie">[8 12 10]</span>
+<span class="sortie">[APPLE KIWI FIG]</span></code></pre>
+  </details>
+
+  <p><span class="exo">2. No mark under 10.</span> <em>(going further)</em> Each pupil has
+  a record <code>[name [marks]]</code>. Display the names of the pupils who have
+  <em>no</em> mark under 10.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">MAKE</span> <span class="str">&quot;PUPILS</span> [[ALICE [<span class="num">12</span> <span class="num">15</span> <span class="num">9</span>]] [BEN [<span class="num">11</span> <span class="num">10</span> <span class="num">14</span>]] [CHLOE [<span class="num">8</span> <span class="num">13</span> <span class="num">16</span>]] [DAVID [<span class="num">10</span> <span class="num">18</span> <span class="num">12</span>]]]
+<span class="cmt">; keep a pupil if the list of their marks under 10 is empty</span>
+<span class="kw">SHOW</span> <span class="kw">MAP</span> <span class="kw">FILTER</span> <span class="var">:PUPILS</span> [ <span class="kw">EMPTY?</span> <span class="kw">FILTER</span> <span class="kw">LAST</span> <span class="var">:?</span> [ <span class="var">:?</span> &lt; <span class="num">10</span> ] ] [ <span class="kw">FIRST</span> <span class="var">:?</span> ]</code></pre>
+<pre class="repl"><code><span class="sortie">[BEN DAVID]</span></code></pre>
+  <p>A filter inside a filter. The inner filter outputs a pupil's marks under 10, and the
+  pupil is kept if that list is empty. Here, nesting works, unlike the times table of
+  chapter 1: <code>LAST :?</code> is computed <em>before</em> entering the inner template,
+  while <code>:?</code> still stands for the pupil. Inside, <code>:?</code> stands for a
+  mark, and that is exactly what you want.</p>
+  </details>
+
+  <p><span class="exo">3. Quicksort.</span> <em>(challenge)</em> Here is another way to
+  sort a list of numbers. Take the first number as the <em>pivot</em>. Sort, the same way,
+  the numbers smaller than it, then the others. The result is made of the sorted small
+  ones, the pivot, then the sorted big ones. Write <code>QUICKSORT :L</code> with two
+  <code>FILTER</code>s and recursion.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="cmt">; quicksort: the ones smaller than the pivot, the pivot, then the others</span>
+<span class="kw">TO</span> QUICKSORT <span class="var">:L</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;PIVOT</span>
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:L</span> [ <span class="kw">OUTPUT</span> [] ]
+  <span class="kw">MAKE</span> <span class="str">&quot;PIVOT</span> <span class="kw">FIRST</span> <span class="var">:L</span>
+  <span class="kw">OUTPUT</span> ( <span class="kw">SENTENCE</span> QUICKSORT <span class="kw">FILTER</span> <span class="kw">BUTFIRST</span> <span class="var">:L</span> [ <span class="var">:?</span> &lt; <span class="var">:PIVOT</span> ] <span class="var">:PIVOT</span> QUICKSORT <span class="kw">FILTER</span> <span class="kw">BUTFIRST</span> <span class="var">:L</span> [ <span class="var">:?</span> &gt;= <span class="var">:PIVOT</span> ] )
+<span class="kw">END</span>
+
+<span class="kw">SHOW</span> QUICKSORT [<span class="num">33</span> <span class="num">4</span> <span class="num">15</span> <span class="num">8</span> <span class="num">42</span> <span class="num">16</span> <span class="num">23</span>]
+<span class="kw">SHOW</span> QUICKSORT [<span class="num">5</span> <span class="num">3</span> <span class="num">5</span> <span class="num">1</span>]</code></pre>
+<pre class="repl"><code><span class="sortie">QUICKSORT DEFINED</span>
+<span class="sortie">[4 8 15 16 23 33 42]</span>
+<span class="sortie">[1 3 5 5]</span></code></pre>
+  <p>The pivot is stored in a local variable, which the templates use. Numbers equal to
+  the pivot go with the big ones: otherwise duplicates would vanish. This sort was invented
+  by Tony Hoare in 1959. On varied data, the splits are fairly balanced, and it is usually
+  much faster than the selection sort of Part III. But with the first item as pivot, a list
+  that is already sorted, or full of equal values, gives very lopsided splits: it then
+  becomes just as costly. Written with <code>FILTER</code>, it is almost the definition of
+  the sort, copied as it stands.</p>
+  </details>
+
+  <h3>What next?</h3>
+
+  <p>Transforming, selecting: one pattern is missing, the one of the sum, the maximum, of
+  everything that sums up a list in a single value. That is the job of
+  <code>REDUCE</code>.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-IV-3">3. Accumulating: REDUCE</h2>
+
+  <h3>Goal</h3>
+
+  <p>Sum up a whole list in a single value, a sum, a product or a maximum, first with a loop
+  and an accumulator, then with <code>REDUCE</code>. Know what happens with an empty list,
+  and how to give a starting value yourself.</p>
+
+  <h3>The situation</h3>
+
+  <p>A week of midday temperatures. You want their sum, for the average, and the warmest
+  day. In both cases, you go through the week keeping a single provisional result, which
+  each day comes to update: this is the <em>accumulator</em> pattern, seen in chapter 3 of
+  Part III.</p>
+
+  <h3>The idea</h3>
+
+  <p>The classic loop: a variable that starts at 0 and receives each item.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">TO</span> TOTAL <span class="var">:L</span>
+<span class="invite">&gt;</span> <span class="kw">LOCAL</span> <span class="str">&quot;T</span>
+<span class="invite">&gt;</span> <span class="kw">MAKE</span> <span class="str">&quot;T</span> <span class="num">0</span>
+<span class="invite">&gt;</span> <span class="kw">FOREACH</span> <span class="str">&quot;X</span> <span class="var">:L</span> [ <span class="kw">MAKE</span> <span class="str">&quot;T</span> <span class="var">:T</span> + <span class="var">:X</span> ]
+<span class="invite">&gt;</span> <span class="kw">OUTPUT</span> <span class="var">:T</span>
+<span class="invite">&gt;</span> <span class="kw">END</span>
+<span class="sortie">TOTAL DEFINED</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> TOTAL [<span class="num">12</span> <span class="num">15</span> <span class="num">9</span> <span class="num">14</span>]
+<span class="sortie">50</span></code></pre>
+
+  <p><code>REDUCE</code> folds the list onto itself. Its template uses two placeholders:
+  <code>:?1</code> is the result accumulated so far, and <code>:?2</code> the next item.
+  The first item is the starting point.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">REDUCE</span> [<span class="num">12</span> <span class="num">15</span> <span class="num">9</span> <span class="num">14</span>] [ <span class="var">:?1</span> + <span class="var">:?2</span> ]
+<span class="sortie">50</span></code></pre>
+
+  <p>The computation goes like this: start from 12, then 12 + 15 = 27, then 27 + 9 = 36,
+  then 36 + 14 = 50. At each step, the previous result becomes the <code>:?1</code> of the
+  next step.</p>
+
+  <h3>A minimal example</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">REDUCE</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span>] [ <span class="var">:?1</span> * <span class="var">:?2</span> ]
+<span class="sortie">120</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">REDUCE</span> [TUR TLE] [ <span class="kw">WORD</span> <span class="var">:?1</span> <span class="var">:?2</span> ]
+<span class="sortie">TURTLE</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">REDUCE</span> [<span class="num">7</span>] [ <span class="var">:?1</span> + <span class="var">:?2</span> ]
+<span class="sortie">7</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">EMPTY?</span> <span class="kw">REDUCE</span> [] [ <span class="var">:?1</span> + <span class="var">:?2</span> ]
+<span class="sortie">TRUE</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">REDUCE</span> <span class="kw">FPUT</span> <span class="num">0</span> [] [ <span class="var">:?1</span> + <span class="var">:?2</span> ]
+<span class="sortie">0</span></code></pre>
+
+  <p>A list of one item reduces to that item, with no computation at all. An empty list
+  has no starting point: <code>REDUCE</code> then outputs the empty word, as
+  <code>EMPTY?</code> confirms. When the list may be empty, you put a starting value at
+  its front yourself with <code>FPUT</code>: 0 for a sum, 1 for a product.</p>
+
+  <h3>The complete program</h3>
+
+  <p>For the warmest day, the template must choose between two records. As in chapter 1,
+  an <code>IF</code> cannot be used in a template: you write a small operation that makes
+  the choice, and the template calls it.</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">&quot;WEEK</span> [[MONDAY <span class="num">12</span>] [TUESDAY <span class="num">15</span>] [WEDNESDAY <span class="num">9</span>] [THURSDAY <span class="num">14</span>] [FRIDAY <span class="num">18</span>] [SATURDAY <span class="num">21</span>] [SUNDAY <span class="num">17</span>]]
+
+<span class="cmt">; of two records [ day temperature ], the warmer one</span>
+<span class="kw">TO</span> WARMER <span class="var">:F1</span> <span class="var">:F2</span>
+  <span class="kw">IF</span> ( <span class="kw">LAST</span> <span class="var">:F1</span> ) &gt;= <span class="kw">LAST</span> <span class="var">:F2</span> [ <span class="kw">OUTPUT</span> <span class="var">:F1</span> ]
+  <span class="kw">OUTPUT</span> <span class="var">:F2</span>
+<span class="kw">END</span></code></pre>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">&quot;TEMPERATURES</span> <span class="kw">MAP</span> <span class="var">:WEEK</span> [ <span class="kw">LAST</span> <span class="var">:?</span> ]
+<span class="kw">SHOW</span> <span class="var">:TEMPERATURES</span>
+<span class="kw">PRINT</span> <span class="kw">REDUCE</span> <span class="var">:TEMPERATURES</span> [ <span class="var">:?1</span> + <span class="var">:?2</span> ]
+<span class="kw">PRINT</span> ( <span class="kw">REDUCE</span> <span class="var">:TEMPERATURES</span> [ <span class="var">:?1</span> + <span class="var">:?2</span> ] ) / <span class="kw">COUNT</span> <span class="var">:TEMPERATURES</span>
+<span class="kw">SHOW</span> <span class="kw">REDUCE</span> <span class="var">:WEEK</span> [ WARMER <span class="var">:?1</span> <span class="var">:?2</span> ]</code></pre>
+
+  <h3>Step by step</h3>
+
+  <p>Let us follow <code>REDUCE :WEEK [ WARMER :?1 :?2 ]</code>.</p>
+
+  <table class="pas">
+    <tr><th>:?1 (accumulated)</th><th>:?2 (next)</th><th>WARMER</th></tr>
+    <tr><td>[MONDAY 12]</td><td>[TUESDAY 15]</td><td>[TUESDAY 15]</td></tr>
+    <tr><td>[TUESDAY 15]</td><td>[WEDNESDAY 9]</td><td>[TUESDAY 15]</td></tr>
+    <tr><td>[TUESDAY 15]</td><td>[THURSDAY 14]</td><td>[TUESDAY 15]</td></tr>
+    <tr><td>[TUESDAY 15]</td><td>[FRIDAY 18]</td><td>[FRIDAY 18]</td></tr>
+    <tr><td>[FRIDAY 18]</td><td>[SATURDAY 21]</td><td>[SATURDAY 21]</td></tr>
+    <tr><td>[SATURDAY 21]</td><td>[SUNDAY 17]</td><td>[SATURDAY 21]</td></tr>
+  </table>
+
+  <p>This is exactly <code>HEAVIEST</code>, the record-keeping loop of Part III: the
+  <code>:?1</code> column plays the part of the variable <code>BEST</code>. The difference
+  is that you no longer have to declare that variable, initialise it or update it.</p>
+
+  <h3>Expected result</h3>
+
+  <pre class="repl"><code><span class="sortie">[12 15 9 14 18 21 17]</span>
+<span class="sortie">106</span>
+<span class="sortie">15.142857143</span>
+<span class="sortie">[SATURDAY 21]</span></code></pre>
+
+  <p>For the sum and the average, <code>SUM</code> would have been enough:
+  <code>REDUCE</code> is mostly useful when no primitive does the work already, as for the
+  product, or the item of a list of records with the highest value in a field.</p>
+
+  <h3>Common mistakes</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">PRINT</span> ( <span class="kw">REDUCE</span> [] [ <span class="var">:?1</span> + <span class="var">:?2</span> ] ) + <span class="num">1</span>
+<span class="sortie">+ DOESN&#x27;T LIKE &quot;&quot;</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">REDUCE</span> [<span class="num">5</span> <span class="num">3</span>] [ <span class="var">:?</span> + <span class="num">1</span> ]
+<span class="sortie">? HAS NO VALUE</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">REDUCE</span> [<span class="num">5</span> <span class="num">3</span>] [ <span class="var">:?2</span> - <span class="var">:?1</span> ]
+<span class="sortie">-2</span></code></pre>
+
+  <ul>
+    <li><strong>+ DOESN'T LIKE ""</strong>: the result for an empty list is the empty
+        word, written <code>""</code> in the message, and you cannot compute with it. Add a
+        starting value with <code>FPUT</code>.</li>
+    <li><strong>? HAS NO VALUE</strong>: in <code>REDUCE</code>, there is no plain
+        <code>:?</code>, only <code>:?1</code> and <code>:?2</code>.</li>
+    <li><strong>-2 instead of 2.</strong> For a sum or a product, the order of
+        <code>:?1</code> and <code>:?2</code> does not matter. For a subtraction, a
+        division or a word, it does: <code>:?1</code> is always what has been accumulated
+        on the left.</li>
+  </ul>
+
+  <h3>Exercises</h3>
+
+  <p><span class="exo">1. Product and words.</span> <em>(practice)</em> With
+  <code>REDUCE</code>, compute the product of the numbers from 1 to 5, then glue the words
+  <code>[TUR TLE]</code> together. What does
+  <code>REDUCE [A B C] [ WORD :?2 :?1 ]</code> give?</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">PRINT</span> <span class="kw">REDUCE</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span>] [ <span class="var">:?1</span> * <span class="var">:?2</span> ]
+<span class="kw">PRINT</span> <span class="kw">REDUCE</span> [TUR TLE] [ <span class="kw">WORD</span> <span class="var">:?1</span> <span class="var">:?2</span> ]
+<span class="kw">PRINT</span> <span class="kw">REDUCE</span> [A B C] [ <span class="kw">WORD</span> <span class="var">:?2</span> <span class="var">:?1</span> ]</code></pre>
+<pre class="repl"><code><span class="sortie">120</span>
+<span class="sortie">TURTLE</span>
+<span class="sortie">CBA</span></code></pre>
+  <p>The product of the numbers from 1 to 5 is the factorial of 5, met in Part II. The
+  last line glues each new letter <em>in front of</em> what has already been accumulated:
+  the word comes out reversed.</p>
+  </details>
+
+  <p><span class="exo">2. From digits to a number.</span> <em>(going further)</em> The
+  digits of a number are stored in a list, such as <code>[1 9 8 4]</code>. Get back the
+  number 1984 with a single <code>REDUCE</code>. Then do the same in base 2, with the
+  digits <code>[1 0 1 1]</code>. In base 2, each place is worth twice the previous one:
+  1011 reads 1 × 8 + 0 × 4 + 1 × 2 + 1, that is 11.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="cmt">; the digits of a number, most significant first, give the number</span>
+<span class="kw">PRINT</span> <span class="kw">REDUCE</span> [<span class="num">1</span> <span class="num">9</span> <span class="num">8</span> <span class="num">4</span>] [ <span class="var">:?1</span> * <span class="num">10</span> + <span class="var">:?2</span> ]
+<span class="cmt">; the same idea in base 2</span>
+<span class="kw">PRINT</span> <span class="kw">REDUCE</span> [<span class="num">1</span> <span class="num">0</span> <span class="num">1</span> <span class="num">1</span>] [ <span class="var">:?1</span> * <span class="num">2</span> + <span class="var">:?2</span> ]</code></pre>
+<pre class="repl"><code><span class="sortie">1984</span>
+<span class="sortie">11</span></code></pre>
+  <p>At each step, what has been read so far is shifted one place to the left by
+  multiplying it by 10, and the new digit takes the units place: 1, then 19, then 198,
+  then 1984. In base 2, you multiply by 2: 1, 2, 5, 11. This is how a computer reads a
+  number typed on the keyboard, digit after digit.</p>
+  </details>
+
+  <p><span class="exo">3. Evaluating a polynomial.</span> <em>(challenge)</em> The
+  polynomial 2x³ - 3x² + 5 is described by the list of its coefficients, from the highest
+  degree to the lowest: <code>[2 -3 0 5]</code>. The 0 says there is no term in x. Write
+  <code>POLYNOMIAL :C :X</code>, which computes its value for a given number
+  <code>x</code>, with a single <code>REDUCE</code>.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="cmt">; value at :X of the polynomial with coefficients :C, highest degree first</span>
+<span class="kw">TO</span> POLYNOMIAL <span class="var">:C</span> <span class="var">:X</span>
+  <span class="kw">OUTPUT</span> <span class="kw">REDUCE</span> <span class="var">:C</span> [ <span class="var">:?1</span> * <span class="var">:X</span> + <span class="var">:?2</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; 2X^3 - 3X^2 + 5</span>
+<span class="kw">PRINT</span> POLYNOMIAL [<span class="num">2</span> <span class="num">-3</span> <span class="num">0</span> <span class="num">5</span>] <span class="num">2</span>
+<span class="kw">PRINT</span> POLYNOMIAL [<span class="num">2</span> <span class="num">-3</span> <span class="num">0</span> <span class="num">5</span>] <span class="num">0</span>
+<span class="kw">PRINT</span> POLYNOMIAL [<span class="num">2</span> <span class="num">-3</span> <span class="num">0</span> <span class="num">5</span>] <span class="num">-1</span></code></pre>
+<pre class="repl"><code><span class="sortie">POLYNOMIAL DEFINED</span>
+<span class="sortie">9</span>
+<span class="sortie">5</span>
+<span class="sortie">0</span></code></pre>
+  <p>This is the previous exercise with 10 replaced by <code>x</code>: a number written in
+  base 10 is a polynomial evaluated at <code>x = 10</code>. For <code>x = 2</code>: 2,
+  then 2 × 2 - 3 = 1, then 1 × 2 + 0 = 2, then 2 × 2 + 5 = 9. This method, known as
+  Horner's method, does one multiplication per coefficient after the first: 3 here,
+  against 5 if you compute 2 × x × x × x and 3 × x × x separately without reusing the
+  powers. The gap grows with the degree. And <code>x = -1</code> gives 0: -1 is a root of
+  this polynomial.</p>
+  </details>
+
+  <h3>What next?</h3>
+
+  <p>The three primitives seen so far always go through the whole list. To look for the
+  first item that fits, there is no point going to the end: <code>FIND</code> stops as
+  soon as it has found one.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-IV-4">4. Searching: FIND and RANGE</h2>
+
+  <h3>Goal</h3>
+
+  <p>Find the first item that fits, stopping as soon as it is found: first with a loop,
+  then with <code>FIND</code>. Know what it outputs when nothing fits. Build sequences of
+  numbers with <code>RANGE</code>, to search among numbers.</p>
+
+  <h3>The situation</h3>
+
+  <p>A gardener writes down the temperature of each night. They want to know on which day
+  it froze for the first time, so as to bring the plants in on time next year. Once that
+  day is found, the following nights no longer matter.</p>
+
+  <h3>The idea</h3>
+
+  <p>A loop already knows how to stop: an <code>OUTPUT</code> in the middle of a
+  <code>FOREACH</code> interrupts everything, as in the searches of Part III.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MAKE</span> <span class="str">&quot;NIGHTS</span> [[MONDAY <span class="num">3</span>] [TUESDAY <span class="num">1</span>] [WEDNESDAY <span class="num">-2</span>] [THURSDAY <span class="num">-4</span>] [FRIDAY <span class="num">2</span>]]
+<span class="invite">?</span> <span class="kw">TO</span> FIRSTFROST <span class="var">:L</span>
+<span class="invite">&gt;</span> <span class="kw">FOREACH</span> <span class="str">&quot;F</span> <span class="var">:L</span> [ <span class="kw">IF</span> ( <span class="kw">LAST</span> <span class="var">:F</span> ) &lt; <span class="num">0</span> [ <span class="kw">OUTPUT</span> <span class="var">:F</span> ] ]
+<span class="invite">&gt;</span> <span class="kw">OUTPUT</span> []
+<span class="invite">&gt;</span> <span class="kw">END</span>
+<span class="sortie">FIRSTFROST DEFINED</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> FIRSTFROST <span class="var">:NIGHTS</span>
+<span class="sortie">[WEDNESDAY -2]</span></code></pre>
+
+  <p><code>FIND</code> does the same with a template: it outputs the first item for which
+  the condition is true, or the empty list if none fits.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">FIND</span> <span class="var">:NIGHTS</span> [ ( <span class="kw">LAST</span> <span class="var">:?</span> ) &lt; <span class="num">0</span> ]
+<span class="sortie">[WEDNESDAY -2]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">FIND</span> <span class="var">:NIGHTS</span> [ ( <span class="kw">LAST</span> <span class="var">:?</span> ) &lt; <span class="num">-10</span> ]
+<span class="sortie">[]</span></code></pre>
+
+  <p>To search among numbers, you first need a list of numbers. <code>RANGE 1 5</code>
+  outputs <code>[1 2 3 4 5]</code>. In parentheses, a third number gives the step:
+  <code>( RANGE 0 10 5 )</code> outputs <code>[0 5 10]</code>. With <code>FIND</code>, you
+  can then look for the first number that has a property.</p>
+
+  <h3>A minimal example</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">5</span>
+<span class="sortie">[1 2 3 4 5]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> ( <span class="kw">RANGE</span> <span class="num">0</span> <span class="num">10</span> <span class="num">5</span> )
+<span class="sortie">[0 5 10]</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">FIND</span> [<span class="num">3</span> <span class="num">8</span> <span class="num">12</span>] [ <span class="var">:?</span> &gt; <span class="num">5</span> ]
+<span class="sortie">8</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">FIND</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">100</span> [ ( <span class="var">:?</span> * <span class="var">:?</span> ) &gt; <span class="num">50</span> ]
+<span class="sortie">8</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">SUM</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">100</span>
+<span class="sortie">5050</span></code></pre>
+
+  <p>The fourth line looks, among the whole numbers from 1 to 100, for the first one whose
+  square goes over 50. The last one redoes Gauss's sum from Part II, without any loop.</p>
+
+  <p><code>FIND</code> really stops at the first item that fits. To see it, give it a
+  chatty predicate that announces each night it examines:</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">&quot;NIGHTS</span> [[MONDAY <span class="num">3</span>] [TUESDAY <span class="num">1</span>] [WEDNESDAY <span class="num">-2</span>] [THURSDAY <span class="num">-4</span>] [FRIDAY <span class="num">2</span>]]
+
+<span class="cmt">; a chatty predicate, to see which items are examined</span>
+<span class="kw">TO</span> FROST? <span class="var">:F</span>
+  ( <span class="kw">PRINT</span> [LOOKING AT] <span class="kw">FIRST</span> <span class="var">:F</span> )
+  <span class="kw">OUTPUT</span> ( <span class="kw">LAST</span> <span class="var">:F</span> ) &lt; <span class="num">0</span>
+<span class="kw">END</span></code></pre>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">FIND</span> <span class="var">:NIGHTS</span> [ FROST? <span class="var">:?</span> ]
+<span class="sortie">LOOKING AT MONDAY</span>
+<span class="sortie">LOOKING AT TUESDAY</span>
+<span class="sortie">LOOKING AT WEDNESDAY</span>
+<span class="sortie">[WEDNESDAY -2]</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="kw">FILTER</span> <span class="var">:NIGHTS</span> [ FROST? <span class="var">:?</span> ]
+<span class="sortie">LOOKING AT MONDAY</span>
+<span class="sortie">LOOKING AT TUESDAY</span>
+<span class="sortie">LOOKING AT WEDNESDAY</span>
+<span class="sortie">LOOKING AT THURSDAY</span>
+<span class="sortie">LOOKING AT FRIDAY</span>
+<span class="sortie">2</span></code></pre>
+
+  <p><code>FIND</code> looked at only three nights; <code>FILTER</code>, which has to examine
+  them all, looked at every one. When the condition is slow to compute, the difference
+  matters.</p>
+
+  <p>Be careful, though: <code>FIND</code> stops the examination, not the building of the
+  list. In <code>FIND RANGE 1 100 [ ... ]</code>, the hundred numbers are built before the
+  first question. To search a very large domain, a loop avoids building that list; and
+  <code>RANGE</code> refuses to go beyond a million numbers anyway
+  (<code>RANGE TOO BIG</code>).</p>
+
+  <h3>The complete program</h3>
+
+  <p>A town holds its Games every 4 years since 2024, and a kite festival every 7 years
+  since 2027. What is the first year, from 2027 on, when the two fall together?</p>
+
+  <pre><code><span class="cmt">; the first year, from :START on, when two festivals fall together.</span>
+<span class="cmt">; festival 1 takes place every :P1 years since :A1, festival 2 every :P2 years since :A2</span>
+<span class="kw">TO</span> TOGETHER? <span class="var">:YEAR</span> <span class="var">:A1</span> <span class="var">:P1</span> <span class="var">:A2</span> <span class="var">:P2</span>
+  <span class="kw">OUTPUT</span> <span class="kw">AND</span> ( <span class="kw">REMAINDER</span> <span class="var">:YEAR</span> - <span class="var">:A1</span> <span class="var">:P1</span> ) = <span class="num">0</span> ( <span class="kw">REMAINDER</span> <span class="var">:YEAR</span> - <span class="var">:A2</span> <span class="var">:P2</span> ) = <span class="num">0</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> NEXTTOGETHER <span class="var">:START</span> <span class="var">:A1</span> <span class="var">:P1</span> <span class="var">:A2</span> <span class="var">:P2</span>
+  <span class="cmt">; after P1 x P2 years everything starts again: no use looking further</span>
+  <span class="kw">OUTPUT</span> <span class="kw">FIND</span> <span class="kw">RANGE</span> <span class="var">:START</span> <span class="var">:START</span> + <span class="var">:P1</span> * <span class="var">:P2</span> [ TOGETHER? <span class="var">:?</span> <span class="var">:A1</span> <span class="var">:P1</span> <span class="var">:A2</span> <span class="var">:P2</span> ]
+<span class="kw">END</span></code></pre>
+
+  <p><code>TOGETHER?</code> checks that a year fits both calendars: since the starting
+  year of each festival, a whole number of periods has gone by.
+  <code>NEXTTOGETHER</code> looks for the first year that fits. Why stop after
+  <code>P1 × P2</code> years? Because after that, both calendars are back in exactly the
+  same position as at the start: if no year has fitted until then, none ever will.</p>
+
+  <pre><code><span class="kw">PRINT</span> NEXTTOGETHER <span class="num">2027</span> <span class="num">2024</span> <span class="num">4</span> <span class="num">2027</span> <span class="num">7</span>
+<span class="kw">PRINT</span> NEXTTOGETHER <span class="num">2027</span> <span class="num">2024</span> <span class="num">4</span> <span class="num">2026</span> <span class="num">6</span>
+<span class="kw">SHOW</span> NEXTTOGETHER <span class="num">2027</span> <span class="num">2024</span> <span class="num">4</span> <span class="num">2025</span> <span class="num">6</span></code></pre>
+
+  <h3>Step by step</h3>
+
+  <p>For the first line, <code>FIND</code> goes through the years from 2027.</p>
+
+  <table class="pas">
+    <tr><th>Year</th><th>REMAINDER (year - 2024) 4</th><th>REMAINDER (year - 2027) 7</th><th>Together?</th></tr>
+    <tr><td>2027</td><td>3</td><td>0</td><td>no</td></tr>
+    <tr><td>2028</td><td>0</td><td>1</td><td>no</td></tr>
+    <tr><td>2032</td><td>0</td><td>5</td><td>no</td></tr>
+    <tr><td>2034</td><td>2</td><td>0</td><td>no</td></tr>
+    <tr><td>2036</td><td>0</td><td>2</td><td>no</td></tr>
+    <tr><td>&hellip;</td><td></td><td></td><td></td></tr>
+    <tr><td>2048</td><td>0</td><td>0</td><td>yes</td></tr>
+  </table>
+
+  <h3>Expected result</h3>
+
+  <pre class="repl"><code><span class="sortie">2048</span>
+<span class="sortie">2032</span>
+<span class="sortie">[]</span></code></pre>
+
+  <p>The Games and the festival will meet again in 2048. With a festival every 6 years
+  since 2026, you only have to wait until 2032. But with a festival every 6 years since
+  2025, never: the Games always fall in an even year, and that festival always in an odd
+  year. <code>FIND</code> then outputs the empty list, the answer "nothing fits".</p>
+
+  <h3>Common mistakes</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">FIND</span> [<span class="num">1</span> <span class="num">2</span>] [ <span class="var">:?</span> &gt; <span class="num">5</span> ] + <span class="num">1</span>
+<span class="sortie">+ DOESN&#x27;T LIKE [:? &gt; 5]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">RANGE</span> <span class="num">5</span> <span class="num">1</span>
+<span class="sortie">[]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">RANGE</span> <span class="num">2</span> <span class="kw">SQRT</span> <span class="num">10</span>
+<span class="sortie">RANGE DOESN&#x27;T LIKE 3.1622776602 ; RANGE EXPECTS: START END  OR  ( RANGE START END STEP )</span></code></pre>
+
+  <ul>
+    <li><strong>+ DOESN'T LIKE [:? > 5]</strong>: the rule of computations. The
+        <code>+ 1</code> sticks to the template before <code>FIND</code> receives it. Put
+        <code>( FIND ... )</code> in parentheses. And remember that it may output
+        <code>[]</code>, which you cannot compute with: test <code>EMPTY?</code>
+        first.</li>
+    <li><strong>An empty range.</strong> <code>RANGE 5 1</code> does not count down:
+        without a negative step, it outputs the empty list. Write
+        <code>( RANGE 5 1 -1 )</code>.</li>
+    <li><strong>RANGE DOESN'T LIKE 3.16&hellip;</strong>: the bounds must be whole numbers.
+        <code>INT SQRT 10</code> gives 3.</li>
+    <li><strong>A search that runs off the end of the list.</strong> <code>FIND</code>
+        only searches the list it is given. If the answer may lie beyond
+        <code>RANGE 1 1000</code>, it will not be found: you need to know, as in
+        <code>NEXTTOGETHER</code>, how far it is worth searching.</li>
+  </ul>
+
+  <h3>Exercises</h3>
+
+  <p><span class="exo">1. First in the list.</span> <em>(practice)</em> Find the first
+  animal of <code>[CAT TURTLE ELEPHANT GIRAFFE HIPPOPOTAMUS]</code> whose name has more
+  than 6 letters, then the first multiple of 7 above 100. Also display the even numbers
+  from 10 down to 0.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">PRINT</span> <span class="kw">FIND</span> [<span class="kw">CAT</span> <span class="kw">TURTLE</span> ELEPHANT GIRAFFE HIPPOPOTAMUS] [ ( <span class="kw">COUNT</span> <span class="var">:?</span> ) &gt; <span class="num">6</span> ]
+<span class="kw">PRINT</span> <span class="kw">FIND</span> <span class="kw">RANGE</span> <span class="num">101</span> <span class="num">200</span> [ ( <span class="kw">REMAINDER</span> <span class="var">:?</span> <span class="num">7</span> ) = <span class="num">0</span> ]
+<span class="kw">SHOW</span> ( <span class="kw">RANGE</span> <span class="num">10</span> <span class="num">0</span> <span class="num">-2</span> )</code></pre>
+<pre class="repl"><code><span class="sortie">ELEPHANT</span>
+<span class="sortie">105</span>
+<span class="sortie">[10 8 6 4 2 0]</span></code></pre>
+  </details>
+
+  <p><span class="exo">2. The first prime after 1000.</span> <em>(going further)</em>
+  Rewrite <code>PRIME?</code>, the test of Part II, without a loop: a whole number N
+  greater than or equal to 2 is prime if it has no divisor between 2 and its square root,
+  both included. Then find the first prime after 1000, and the primes up to 30.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">TO</span> PRIME? <span class="var">:N</span>
+  <span class="kw">IF</span> <span class="var">:N</span> &lt; <span class="num">2</span> [ <span class="kw">OUTPUT</span> <span class="kw">FALSE</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">EMPTY?</span> <span class="kw">FILTER</span> <span class="kw">RANGE</span> <span class="num">2</span> <span class="kw">INT</span> <span class="kw">SQRT</span> <span class="var">:N</span> [ ( <span class="kw">REMAINDER</span> <span class="var">:N</span> <span class="var">:?</span> ) = <span class="num">0</span> ]
+<span class="kw">END</span>
+
+<span class="kw">PRINT</span> <span class="kw">FIND</span> <span class="kw">RANGE</span> <span class="num">1000</span> <span class="num">2000</span> [ PRIME? <span class="var">:?</span> ]
+<span class="kw">PRINT</span> <span class="kw">FILTER</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">30</span> [ PRIME? <span class="var">:?</span> ]</code></pre>
+<pre class="repl"><code><span class="sortie">PRIME? DEFINED</span>
+<span class="sortie">1009</span>
+<span class="sortie">2 3 5 7 11 13 17 19 23 29</span></code></pre>
+  <p>If <code>N</code> is not prime, it can be written N = a × b with 2 ≤ a ≤ b; then
+  a × a ≤ N, so a does not exceed the square root of N: no use searching further.
+  <code>FILTER</code> outputs the divisors found, and <code>EMPTY?</code> says whether
+  there are none. With <code>FIND</code> instead of <code>FILTER</code>, you would stop at
+  the first divisor: that is faster, but you would have to test that the result is the
+  empty list.</p>
+  </details>
+
+  <p><span class="exo">3. The farmer's eggs.</span> <em>(challenge)</em> A farmer counts
+  her eggs. By 2, by 3, by 4, by 5 or by 6, there is always one left over. But by 7, none
+  is left. How many eggs does she have, at the very least?</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="cmt">; does :N divided by 2, 3, 4, 5 and 6 always leave 1?</span>
+<span class="kw">TO</span> LEAVESONE? <span class="var">:N</span>
+  <span class="kw">OUTPUT</span> <span class="kw">EMPTY?</span> <span class="kw">FILTER</span> [<span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span> <span class="num">6</span>] [ ( <span class="kw">REMAINDER</span> <span class="var">:N</span> <span class="var">:?</span> ) &lt;&gt; <span class="num">1</span> ]
+<span class="kw">END</span>
+
+<span class="kw">PRINT</span> <span class="kw">FIND</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">1000</span> [ <span class="kw">AND</span> ( <span class="kw">REMAINDER</span> <span class="var">:?</span> <span class="num">7</span> ) = <span class="num">0</span> LEAVESONE? <span class="var">:?</span> ]</code></pre>
+<pre class="repl"><code><span class="sortie">LEAVESONE? DEFINED</span>
+<span class="sortie">301</span></code></pre>
+  <p><code>LEAVESONE?</code> filters the divisors for which the remainder is not 1. It is
+  needed: a template inside a template would hide the <code>:?</code> of the number behind
+  that of the divisor, as in the times table of chapter 1. The input <code>:N</code> gives
+  the number a name. The answer is 301. You could also reason it out: the number minus 1 is
+  a multiple of 2, 3, 4, 5 and 6, so of their LCM, 60. You then try 61, 121, 181, 241, 301,
+  and the first multiple of 7 is 301.</p>
+  </details>
+
+  <h3>What next?</h3>
+
+  <p>With <code>SORT</code>, we have sorted numbers and words. To rank the teams of a
+  tournament, you need to sort records by one field, then by another one in case of a tie.
+  The next chapter gives <code>SORT</code> a sort key, and teaches you to group.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-IV-5">5. Ranking and grouping</h2>
+
+  <h3>Goal</h3>
+
+  <p>Sort records by the field of your choice, in increasing or decreasing order, and break
+  ties with a second criterion. Gather the items that share the same key, first with a loop
+  and a property list, then with <code>GROUPBY</code>. Keep one counter per key with
+  <code>UPDATEPROP</code>.</p>
+
+  <h3>The situation</h3>
+
+  <p>Three clubs play a small tournament: each one meets the two others, home and away. A
+  win is worth 3 points, a draw 1 point, a defeat nothing. At the end you need a ranking.
+  And if two clubs have the same number of points, the goal difference (goals scored minus
+  goals conceded) decides between them.</p>
+
+  <h3>The idea</h3>
+
+  <p><strong>Sorting by a key.</strong> In Part III, <code>SORT</code> ordered records by
+  comparing their text, and the record <code>[812 ALICE]</code> came after
+  <code>[1045 BEN]</code>. You can tell it what to compare: a template, called the
+  <em>key</em>, computes for each record the value used for sorting. The call then takes
+  two inputs, and it must be put in parentheses. In the selection sort of Part III, you
+  would get the same effect by comparing the <code>LAST</code> of the records instead of
+  the whole records: the key is exactly that change of comparison.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> ( <span class="kw">SORT</span> [[ALICE <span class="num">812</span>] [BEN <span class="num">1045</span>] [CHLOE <span class="num">930</span>]] [ <span class="kw">LAST</span> <span class="var">:?</span> ] )
+<span class="sortie">[[ALICE 812] [CHLOE 930] [BEN 1045]]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> ( <span class="kw">SORT</span> [[ALICE <span class="num">812</span>] [BEN <span class="num">1045</span>] [CHLOE <span class="num">930</span>]] [ <span class="num">0</span> - <span class="kw">LAST</span> <span class="var">:?</span> ] )
+<span class="sortie">[[BEN 1045] [CHLOE 930] [ALICE 812]]</span></code></pre>
+
+  <p>For decreasing order, the key <code>0 - LAST :?</code> turns the numbers around: the
+  biggest becomes the smallest. To break ties, the key can be a list: <code>SORT</code>
+  first compares the first items of the two keys, and only looks at the second in case of
+  a tie, the way words are ordered in a dictionary. Finally, the sort is
+  <em>stable</em>: two items whose keys are equal stay in the order they were in.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> ( <span class="kw">SORT</span> [[A <span class="num">3</span> <span class="num">1</span>] [B <span class="num">3</span> <span class="num">4</span>] [C <span class="num">5</span> <span class="num">0</span>] [D <span class="num">3</span> <span class="num">4</span>]] [ <span class="kw">LIST</span> ( <span class="num">0</span> - <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:?</span> ) ( <span class="num">0</span> - <span class="kw">ITEM</span> <span class="num">3</span> <span class="var">:?</span> ) ] )
+<span class="sortie">[[C 5 0] [B 3 4] [D 3 4] [A 3 1]]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> ( <span class="kw">SORT</span> [WOLF OWL BEAR LION] [ <span class="kw">COUNT</span> <span class="var">:?</span> ] )
+<span class="sortie">[OWL WOLF BEAR LION]</span></code></pre>
+
+  <p>In the second line, WOLF, BEAR and LION all have four letters: they keep their
+  order.</p>
+
+  <p><strong>Counting by key.</strong> The property list of Part III stores a value under
+  each name. To add 2 goals to the counter of LEEDS, you must first make sure the counter
+  exists, then read the old value and write the new one:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="kw">GPROP</span> <span class="str">&quot;GOALS</span> <span class="str">&quot;LEEDS</span> [ <span class="kw">PPROP</span> <span class="str">&quot;GOALS</span> <span class="str">&quot;LEEDS</span> <span class="num">0</span> ]
+<span class="invite">?</span> <span class="kw">PPROP</span> <span class="str">&quot;GOALS</span> <span class="str">&quot;LEEDS</span> ( <span class="kw">GPROP</span> <span class="str">&quot;GOALS</span> <span class="str">&quot;LEEDS</span> ) + <span class="num">2</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">GPROP</span> <span class="str">&quot;GOALS</span> <span class="str">&quot;LEEDS</span>
+<span class="sortie">2</span></code></pre>
+
+  <p><code>UPDATEPROP</code> does both at once. It recomputes the value from the old one,
+  which it puts in <code>:?</code>. If the name has nothing yet, <code>:?</code> takes the
+  default value given as third input. A points counter fits on one line:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">UPDATEPROP</span> <span class="str">&quot;PTS</span> <span class="str">&quot;LEEDS</span> <span class="num">0</span> [ <span class="var">:?</span> + <span class="num">3</span> ]
+<span class="invite">?</span> <span class="kw">UPDATEPROP</span> <span class="str">&quot;PTS</span> <span class="str">&quot;LEEDS</span> <span class="num">0</span> [ <span class="var">:?</span> + <span class="num">1</span> ]
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">GPROP</span> <span class="str">&quot;PTS</span> <span class="str">&quot;LEEDS</span>
+<span class="sortie">4</span></code></pre>
+
+  <p><strong>Grouping.</strong> A pupil has written down their marks, subject by subject,
+  in the order they got them. To compute an average per subject, you first have to gather
+  the marks of each subject. With a loop, you store each mark in the property list
+  <code>BYSUBJECT</code>, under the name of its subject. The default value is the empty
+  list, and each mark is added at the end. The property list must be empty to start with:
+  run a second time, the loop would add every mark twice.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MAKE</span> <span class="str">&quot;MARKS</span> [[MATHS <span class="num">12</span>] [SCIENCE <span class="num">15</span>] [MATHS <span class="num">16</span>] [HISTORY <span class="num">11</span>] [SCIENCE <span class="num">9</span>] [MATHS <span class="num">8</span>]]
+<span class="invite">?</span> <span class="kw">FOREACH</span> <span class="str">&quot;F</span> <span class="var">:MARKS</span> [ <span class="kw">UPDATEPROP</span> <span class="str">&quot;BYSUBJECT</span> <span class="kw">FIRST</span> <span class="var">:F</span> [] [ <span class="kw">LPUT</span> <span class="kw">LAST</span> <span class="var">:F</span> <span class="var">:?</span> ] ]
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">PLIST</span> <span class="str">&quot;BYSUBJECT</span>
+<span class="sortie">[MATHS [12 16 8] SCIENCE [15 9] HISTORY [11]]</span></code></pre>
+
+  <p><code>GROUPBY</code> does this work in one go. The key says what to group by, and the
+  result is a list of groups: each group holds the value of the key, then the list of the
+  items that share it. The groups come in the order in which their key first
+  appeared.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">GROUPBY</span> <span class="var">:MARKS</span> [ <span class="kw">FIRST</span> <span class="var">:?</span> ]
+<span class="sortie">[[MATHS [[MATHS 12] [MATHS 16] [MATHS 8]]] [SCIENCE [[SCIENCE 15] [SCIENCE 9]]] [HISTORY [[HISTORY 11]]]]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">MAP</span> <span class="kw">GROUPBY</span> <span class="var">:MARKS</span> [ <span class="kw">FIRST</span> <span class="var">:?</span> ] [ <span class="kw">LIST</span> <span class="kw">FIRST</span> <span class="var">:?</span> ( <span class="kw">SUM</span> <span class="kw">MAP</span> <span class="kw">LAST</span> <span class="var">:?</span> [ <span class="kw">LAST</span> <span class="var">:?</span> ] ) / <span class="kw">COUNT</span> <span class="kw">LAST</span> <span class="var">:?</span> ]
+<span class="sortie">[[MATHS 12] [SCIENCE 12] [HISTORY 11]]</span></code></pre>
+
+  <p>Read the second line group by group. For each group, <code>FIRST :?</code> is the
+  subject, and <code>LAST :?</code> the list of its records.
+  <code>MAP LAST :? [ LAST :? ]</code> extracts the marks, which are added up and then
+  divided by their number. The first <code>LAST :?</code> is computed before the inner
+  template starts: the two <code>:?</code> do not get in each other's way.</p>
+
+  <h3>A minimal example</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> ( <span class="kw">SORT</span> [PEAR KIWI BANANA MANGO] [ <span class="kw">COUNT</span> <span class="var">:?</span> ] )
+<span class="sortie">[PEAR KIWI MANGO BANANA]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">GROUPBY</span> [PEAR KIWI BANANA MANGO] [ <span class="kw">COUNT</span> <span class="var">:?</span> ]
+<span class="sortie">[[4 [PEAR KIWI]] [6 [BANANA]] [5 [MANGO]]]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">GROUPBY</span> [<span class="num">3</span> <span class="num">8</span> <span class="num">12</span> <span class="num">5</span>] [ <span class="kw">REMAINDER</span> <span class="var">:?</span> <span class="num">2</span> ]
+<span class="sortie">[[1 [3 5]] [0 [8 12]]]</span></code></pre>
+
+  <p>Like property lists and sets, <code>GROUPBY</code> compares keys without telling
+  upper case from lower case: <code>"A</code> and <code>"a</code> fall into the same group.</p>
+
+  <h3>The complete program</h3>
+
+  <p>Each match is written <code>[club1 club2 goals1 goals2]</code>. Two property lists keep
+  the accounts: <code>POINTS</code> and <code>DIFF</code>, the goal difference. A set keeps
+  the list of the clubs met.</p>
+
+  <pre><code><span class="cmt">; a match: [ team1 team2 goals1 goals2 ]</span>
+<span class="kw">MAKE</span> <span class="str">&quot;MATCHES</span> [[LEEDS YORK <span class="num">2</span> <span class="num">1</span>] [BATH LEEDS <span class="num">0</span> <span class="num">0</span>] [YORK BATH <span class="num">4</span> <span class="num">1</span>] [LEEDS BATH <span class="num">1</span> <span class="num">2</span>] [YORK LEEDS <span class="num">2</span> <span class="num">2</span>] [BATH YORK <span class="num">1</span> <span class="num">1</span>]]
+
+<span class="kw">TO</span> CLEARPLIST <span class="var">:NAME</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;L</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;L</span> <span class="kw">PLIST</span> <span class="var">:NAME</span>
+  <span class="kw">FOR</span> [ I <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:L</span> <span class="num">2</span> ] [ <span class="kw">REMPROP</span> <span class="var">:NAME</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:L</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; points won with :SCORED goals scored and :CONCEDED goals conceded</span>
+<span class="kw">TO</span> POINTSFOR <span class="var">:SCORED</span> <span class="var">:CONCEDED</span>
+  <span class="kw">IF</span> <span class="var">:SCORED</span> &gt; <span class="var">:CONCEDED</span> [ <span class="kw">OUTPUT</span> <span class="num">3</span> ]
+  <span class="kw">IF</span> <span class="var">:SCORED</span> = <span class="var">:CONCEDED</span> [ <span class="kw">OUTPUT</span> <span class="num">1</span> ]
+  <span class="kw">OUTPUT</span> <span class="num">0</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> COUNTMATCH <span class="var">:M</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;A</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;B</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;BA</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;BB</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;A</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:M</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;B</span> <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:M</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;BA</span> <span class="kw">ITEM</span> <span class="num">3</span> <span class="var">:M</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;BB</span> <span class="kw">ITEM</span> <span class="num">4</span> <span class="var">:M</span>
+  <span class="kw">SETADD</span> <span class="str">&quot;TEAMS</span> <span class="var">:A</span>
+  <span class="kw">SETADD</span> <span class="str">&quot;TEAMS</span> <span class="var">:B</span>
+  <span class="kw">UPDATEPROP</span> <span class="str">&quot;POINTS</span> <span class="var">:A</span> <span class="num">0</span> [ <span class="var">:?</span> + POINTSFOR <span class="var">:BA</span> <span class="var">:BB</span> ]
+  <span class="kw">UPDATEPROP</span> <span class="str">&quot;POINTS</span> <span class="var">:B</span> <span class="num">0</span> [ <span class="var">:?</span> + POINTSFOR <span class="var">:BB</span> <span class="var">:BA</span> ]
+  <span class="kw">UPDATEPROP</span> <span class="str">&quot;DIFF</span> <span class="var">:A</span> <span class="num">0</span> [ <span class="var">:?</span> + <span class="var">:BA</span> - <span class="var">:BB</span> ]
+  <span class="kw">UPDATEPROP</span> <span class="str">&quot;DIFF</span> <span class="var">:B</span> <span class="num">0</span> [ <span class="var">:?</span> + <span class="var">:BB</span> - <span class="var">:BA</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; outputs the records [ team points difference ], from first to last</span>
+<span class="kw">TO</span> STANDINGS <span class="var">:MATCHES</span>
+  <span class="kw">CLEARSET</span> <span class="str">&quot;TEAMS</span>
+  CLEARPLIST <span class="str">&quot;POINTS</span>
+  CLEARPLIST <span class="str">&quot;DIFF</span>
+  <span class="kw">FOREACH</span> <span class="str">&quot;M</span> <span class="var">:MATCHES</span> [ COUNTMATCH <span class="var">:M</span> ]
+  <span class="kw">OUTPUT</span> ( <span class="kw">SORT</span> <span class="kw">MAP</span> <span class="kw">SETMEMBERS</span> <span class="str">&quot;TEAMS</span> [ ( <span class="kw">LIST</span> <span class="var">:?</span> <span class="kw">GPROP</span> <span class="str">&quot;POINTS</span> <span class="var">:?</span> <span class="kw">GPROP</span> <span class="str">&quot;DIFF</span> <span class="var">:?</span> ) ] [ <span class="kw">LIST</span> ( <span class="num">0</span> - <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:?</span> ) ( <span class="num">0</span> - <span class="kw">ITEM</span> <span class="num">3</span> <span class="var">:?</span> ) ] )
+<span class="kw">END</span></code></pre>
+
+  <p><code>POINTSFOR</code> turns a score into points, from one club's point of view.
+  <code>COUNTMATCH</code> updates both clubs of a match: the same goals count for one and
+  against the other. <code>STANDINGS</code> first clears the property lists, otherwise a
+  second call would add its points to those of the first. Then it counts all the matches,
+  builds a record <code>[club points difference]</code> for each club, and sorts them:
+  points decreasing, then difference decreasing.</p>
+
+  <pre><code><span class="kw">FOREACH</span> <span class="str">&quot;F</span> STANDINGS <span class="var">:MATCHES</span> [ <span class="kw">PRINT</span> <span class="var">:F</span> ]</code></pre>
+
+  <h3>Step by step</h3>
+
+  <table class="pas">
+    <tr><th>Match</th><th>LEEDS</th><th>YORK</th><th>BATH</th></tr>
+    <tr><td>LEEDS 2, YORK 1</td><td>3 pts, +1</td><td>0 pts, -1</td><td></td></tr>
+    <tr><td>BATH 0, LEEDS 0</td><td>4 pts, +1</td><td></td><td>1 pt, 0</td></tr>
+    <tr><td>YORK 4, BATH 1</td><td></td><td>3 pts, +2</td><td>1 pt, -3</td></tr>
+    <tr><td>LEEDS 1, BATH 2</td><td>4 pts, 0</td><td></td><td>4 pts, -2</td></tr>
+    <tr><td>YORK 2, LEEDS 2</td><td>5 pts, 0</td><td>4 pts, +2</td><td></td></tr>
+    <tr><td>BATH 1, YORK 1</td><td></td><td>5 pts, +2</td><td>5 pts, -2</td></tr>
+  </table>
+
+  <p>Each cell gives the club's total after the match. All three clubs end with 5 points:
+  the first criterion separates nobody, and the second one makes the whole ranking.</p>
+
+  <h3>Expected result</h3>
+
+  <pre class="repl"><code><span class="sortie">YORK 5 2</span>
+<span class="sortie">LEEDS 5 0</span>
+<span class="sortie">BATH 5 -2</span></code></pre>
+
+  <p>YORK wins thanks to its big victory over BATH. Without the sort key, you would have
+  had to write a complete selection sort, as in Part III, changing the comparison.</p>
+
+  <h3>Common mistakes</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">SORT</span> [[A <span class="num">3</span>] [B <span class="num">1</span>]] [ <span class="kw">LAST</span> <span class="var">:?</span> ]
+<span class="sortie">[[A 3] [B 1]]</span>
+<span class="sortie">YOU DON&#x27;T SAY WHAT TO DO WITH [LAST :?]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">SORT</span> <span class="str">&quot;DOG</span>
+<span class="sortie">SORT DOESN&#x27;T LIKE DOG ; SORT EXPECTS: LIST  OR  ( SORT LIST [ KEY WITH :? ] )</span></code></pre>
+
+  <ul>
+    <li><strong>YOU DON'T SAY WHAT TO DO WITH [LAST :?]</strong>: without parentheses,
+        <code>SORT</code> takes only one input. It sorts the list without a key,
+        <code>SHOW</code> displays the result, and the template is left over. Write
+        <code>( SORT list [ key ] )</code>.</li>
+    <li><strong>SORT DOESN'T LIKE DOG</strong>: <code>SORT</code> orders a list, not the
+        letters of a word. You must first cut the word into a list of letters
+        (exercise&nbsp;3).</li>
+    <li><strong>Points that double.</strong> A property list outlives the procedure that
+        filled it. If you run the count again without clearing it, every match counts twice.
+        That is the job of <code>CLEARPLIST</code> in <code>STANDINGS</code>.</li>
+    <li><strong>Decreasing order on words.</strong> <code>0 - :?</code> only works on
+        numbers. For words, sort in increasing order, then turn the result around with
+        <code>REVERSE</code>, which reverses a list as well as a word.</li>
+  </ul>
+
+  <h3>Exercises</h3>
+
+  <p><span class="exo">1. From longest to shortest.</span> <em>(practice)</em> Order
+  <code>[TURTLE CAT HIPPOPOTAMUS MAGPIE GIRAFFE]</code> from the longest name to the
+  shortest. Then order the pupils
+  <code>[[ALICE 14] [BEN 12] [CHLOE 14] [DAVID 13] [AARON 13]]</code> from oldest to
+  youngest, and alphabetically when they are the same age.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">MAKE</span> <span class="str">&quot;PUPILS</span> [[ALICE <span class="num">14</span>] [BEN <span class="num">12</span>] [CHLOE <span class="num">14</span>] [DAVID <span class="num">13</span>] [AARON <span class="num">13</span>]]
+<span class="kw">SHOW</span> ( <span class="kw">SORT</span> [<span class="kw">TURTLE</span> <span class="kw">CAT</span> HIPPOPOTAMUS MAGPIE GIRAFFE] [ <span class="num">0</span> - <span class="kw">COUNT</span> <span class="var">:?</span> ] )
+<span class="kw">SHOW</span> ( <span class="kw">SORT</span> <span class="var">:PUPILS</span> [ <span class="kw">LIST</span> ( <span class="num">0</span> - <span class="kw">LAST</span> <span class="var">:?</span> ) <span class="kw">FIRST</span> <span class="var">:?</span> ] )</code></pre>
+<pre class="repl"><code><span class="sortie">[HIPPOPOTAMUS GIRAFFE TURTLE MAGPIE CAT]</span>
+<span class="sortie">[[ALICE 14] [CHLOE 14] [AARON 13] [DAVID 13] [BEN 12]]</span></code></pre>
+  <p>The second key mixes a number and a word: <code>SORT</code> compares the negated
+  age, then, for equal ages, the first name. AARON thus comes before DAVID.</p>
+  </details>
+
+  <p><span class="exo">2. The index of a recipe book.</span> <em>(going further)</em> Group
+  the fruits <code>[PEAR APRICOT PEACH APPLE BANANA PLUM CHERRY AVOCADO]</code> by their
+  first letter. Display one line per letter, the letters in alphabetical order and the
+  fruits too.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">MAKE</span> <span class="str">&quot;FRUITS</span> [PEAR APRICOT PEACH APPLE BANANA PLUM CHERRY AVOCADO]
+<span class="kw">FOREACH</span> <span class="str">&quot;G</span> ( <span class="kw">SORT</span> <span class="kw">GROUPBY</span> <span class="var">:FRUITS</span> [ <span class="kw">FIRST</span> <span class="var">:?</span> ] [ <span class="kw">FIRST</span> <span class="var">:?</span> ] ) [ ( <span class="kw">PRINT</span> <span class="kw">WORD</span> <span class="kw">FIRST</span> <span class="var">:G</span> <span class="str">&quot;:</span> <span class="kw">SORT</span> <span class="kw">LAST</span> <span class="var">:G</span> ) ]</code></pre>
+<pre class="repl"><code><span class="sortie">A: APPLE APRICOT AVOCADO</span>
+<span class="sortie">B: BANANA</span>
+<span class="sortie">C: CHERRY</span>
+<span class="sortie">P: PEACH PEAR PLUM</span></code></pre>
+  <p><code>GROUPBY</code> outputs the groups in order of appearance: P, A, B, C. So you sort
+  the groups themselves, with the key <code>FIRST :?</code>, the letter. Then, inside each
+  group, <code>SORT LAST :G</code> orders the fruits.</p>
+  </details>
+
+  <p><span class="exo">3. Anagrams.</span> <em>(challenge)</em> Two words are anagrams if
+  they are written with the same letters: LISTEN and SILENT. Write
+  <code>ANAGRAMS</code>, which outputs the families of anagrams of a list of words, leaving
+  out the words that have none.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="cmt">; the letters of a word, in a list</span>
+<span class="kw">TO</span> LETTERS <span class="var">:W</span>
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:W</span> [ <span class="kw">OUTPUT</span> [] ]
+  <span class="kw">OUTPUT</span> <span class="kw">FPUT</span> <span class="kw">FIRST</span> <span class="var">:W</span> LETTERS <span class="kw">BUTFIRST</span> <span class="var">:W</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> ANAGRAMS <span class="var">:WORDS</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;GROUPS</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;GROUPS</span> <span class="kw">GROUPBY</span> <span class="var">:WORDS</span> [ <span class="kw">SORT</span> LETTERS <span class="var">:?</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="kw">FILTER</span> <span class="var">:GROUPS</span> [ ( <span class="kw">COUNT</span> <span class="kw">LAST</span> <span class="var">:?</span> ) &gt; <span class="num">1</span> ] [ <span class="kw">LAST</span> <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="kw">SHOW</span> ANAGRAMS [LISTEN ORANGE EARTH SILENT NIGHT ENLIST <span class="kw">TURTLE</span> <span class="kw">THING</span> HEART INLETS]</code></pre>
+<pre class="repl"><code><span class="sortie">LETTERS DEFINED</span>
+<span class="sortie">ANAGRAMS DEFINED</span>
+<span class="sortie">[[LISTEN SILENT ENLIST INLETS] [EARTH HEART] [NIGHT THING]]</span></code></pre>
+  <p>The whole trick is in the key. If you sort the letters of a word, two anagrams give
+  the same list: LISTEN, SILENT, ENLIST and INLETS all give <code>[E I L N S T]</code>.
+  <code>GROUPBY</code> therefore gathers the families in one go. <code>FILTER</code> drops
+  the groups of a single word, like TURTLE, and <code>MAP</code> keeps only the words.</p>
+  </details>
+
+  <h3>What next?</h3>
+
+  <p>Until now, a list of two numbers was a record like any other. The next chapter gives
+  it a geometric meaning: <code>[3 4]</code> becomes a move, which you add and stretch, to
+  follow a robot or transform a figure.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-IV-6">6. Vectors</h2>
+
+  <h3>Goal</h3>
+
+  <p>Describe a move with a pair of numbers. Add two moves component by component, first
+  with a loop, then with <code>VADD</code> and <code>VSUB</code>. Stretch a move with
+  <code>VMUL</code>. Keep a list of positions and a list of moves apart.</p>
+
+  <h3>The situation</h3>
+
+  <p>In a warehouse laid out as a grid, a robot receives a list of orders: "4 squares
+  right, 3 up, 2 left&hellip;". Before starting it, the team leader wants to know where the
+  robot will stop, and which squares it will pass through.</p>
+
+  <h3>The idea</h3>
+
+  <p>A move on a grid is described by two numbers: how far you go to the right, and how
+  far you go up. <code>[4 0]</code> goes 4 squares right, <code>[0 -2]</code> goes 2 down.
+  Such a pair is called a <em>vector</em>, and its two numbers are its
+  <em>components</em>. Making one move and then another comes down to adding the
+  components one by one: <code>[4 0]</code> then <code>[0 3]</code> is
+  <code>[4 3]</code>.</p>
+
+  <p>With a loop, you add the components that sit at the same place. This version also
+  works with three components, for moving around in space:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">TO</span> ADDV <span class="var">:A</span> <span class="var">:B</span>
+<span class="invite">&gt;</span> <span class="kw">LOCAL</span> <span class="str">&quot;R</span>
+<span class="invite">&gt;</span> <span class="kw">MAKE</span> <span class="str">&quot;R</span> []
+<span class="invite">&gt;</span> <span class="kw">FOR</span> [ I <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:A</span> ] [ <span class="kw">MAKE</span> <span class="str">&quot;R</span> <span class="kw">LPUT</span> ( <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:A</span> ) + <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:B</span> <span class="var">:R</span> ]
+<span class="invite">&gt;</span> <span class="kw">OUTPUT</span> <span class="var">:R</span>
+<span class="invite">&gt;</span> <span class="kw">END</span>
+<span class="sortie">ADDV DEFINED</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> ADDV [<span class="num">4</span> <span class="num">0</span>] [<span class="num">0</span> <span class="num">3</span>]
+<span class="sortie">[4 3]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> ADDV [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span>] [<span class="num">10</span> <span class="num">10</span> <span class="num">10</span>]
+<span class="sortie">[11 12 13]</span></code></pre>
+
+  <p>Replace <code>+</code> with <code>-</code> and you subtract component by component.
+  To multiply a move by a number, the loop multiplies each component:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">TO</span> TIMESV <span class="var">:K</span> <span class="var">:A</span>
+<span class="invite">&gt;</span> <span class="kw">LOCAL</span> <span class="str">&quot;R</span>
+<span class="invite">&gt;</span> <span class="kw">MAKE</span> <span class="str">&quot;R</span> []
+<span class="invite">&gt;</span> <span class="kw">FOREACH</span> <span class="str">&quot;X</span> <span class="var">:A</span> [ <span class="kw">MAKE</span> <span class="str">&quot;R</span> <span class="kw">LPUT</span> <span class="var">:K</span> * <span class="var">:X</span> <span class="var">:R</span> ]
+<span class="invite">&gt;</span> <span class="kw">OUTPUT</span> <span class="var">:R</span>
+<span class="invite">&gt;</span> <span class="kw">END</span>
+<span class="sortie">TIMESV DEFINED</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> TIMESV <span class="num">3</span> [<span class="num">1</span> <span class="num">2</span>]
+<span class="sortie">[3 6]</span></code></pre>
+
+  <p>GoLogo already knows these three operations: <code>VADD</code> adds,
+  <code>VSUB</code> subtracts, and <code>VMUL</code> multiplies every component by the
+  same number. A factor greater than 1 makes the move longer; between 0 and 1, it makes it
+  shorter; a negative factor turns it around, and 0 gives the zero move,
+  <code>[0 0]</code>.</p>
+
+  <h3>A minimal example</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">VADD</span> [<span class="num">4</span> <span class="num">0</span>] [<span class="num">0</span> <span class="num">3</span>]
+<span class="sortie">[4 3]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> ( <span class="kw">VADD</span> [<span class="num">1</span> <span class="num">2</span>] [<span class="num">3</span> <span class="num">4</span>] [<span class="num">10</span> <span class="num">10</span>] )
+<span class="sortie">[14 16]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">VSUB</span> [<span class="num">5</span> <span class="num">5</span>] [<span class="num">1</span> <span class="num">2</span>]
+<span class="sortie">[4 3]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">VMUL</span> <span class="num">3</span> [<span class="num">1</span> <span class="num">2</span>]
+<span class="sortie">[3 6]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">VMUL</span> <span class="num">0.5</span> [<span class="num">3</span> <span class="num">4</span>]
+<span class="sortie">[1.5 2]</span></code></pre>
+
+  <p>Inside parentheses, <code>VADD</code> takes more than two vectors.
+  <code>VSUB [5 5] [1 2]</code> answers the question "which move takes you from
+  <code>[1 2]</code> to <code>[5 5]</code>?": it is always the end minus the start.</p>
+
+  <p>So the same pair of numbers can mean two things: a <em>position</em>, one particular
+  square in the warehouse, or a <em>move</em>, a way of getting from one square to
+  another. A position plus a move gives a position. Two moves add up to a move. But adding
+  two positions does not give the end of any trip: square <code>[2 3]</code> plus square
+  <code>[4 1]</code> matches no move the robot makes. The sum can still be useful in a
+  geometry formula: half the sum of two positions is the point halfway between them
+  (exercise&nbsp;1).</p>
+
+  <h3>The complete program</h3>
+
+  <p>An order is a record <code>[direction length]</code>, where the direction is U, D, L
+  or R (up, down, left, right). A property list <code>STEP</code> gives the vector for one
+  step in each direction.</p>
+
+  <pre><code><span class="cmt">; an order: [direction length], direction is U, D, L or R</span>
+<span class="kw">MAKE</span> <span class="str">&quot;ORDERS</span> [[R <span class="num">4</span>] [U <span class="num">3</span>] [L <span class="num">2</span>] [U <span class="num">2</span>] [R <span class="num">5</span>] [D <span class="num">4</span>]]
+
+<span class="cmt">; the move for one step in each direction</span>
+<span class="kw">PPROP</span> <span class="str">&quot;STEP</span> <span class="str">&quot;U</span> [<span class="num">0</span> <span class="num">1</span>]
+<span class="kw">PPROP</span> <span class="str">&quot;STEP</span> <span class="str">&quot;D</span> [<span class="num">0</span> <span class="num">-1</span>]
+<span class="kw">PPROP</span> <span class="str">&quot;STEP</span> <span class="str">&quot;L</span> [<span class="num">-1</span> <span class="num">0</span>]
+<span class="kw">PPROP</span> <span class="str">&quot;STEP</span> <span class="str">&quot;R</span> [<span class="num">1</span> <span class="num">0</span>]
+
+<span class="cmt">; the move produced by an order</span>
+<span class="kw">TO</span> MOVE <span class="var">:O</span>
+  <span class="kw">OUTPUT</span> <span class="kw">VMUL</span> <span class="kw">LAST</span> <span class="var">:O</span> <span class="kw">GPROP</span> <span class="str">&quot;STEP</span> <span class="kw">FIRST</span> <span class="var">:O</span>
+<span class="kw">END</span>
+
+<span class="cmt">; successive positions of the robot, start included</span>
+<span class="kw">TO</span> ROUTE <span class="var">:START</span> <span class="var">:ORDERS</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;P</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;L</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;P</span> <span class="var">:START</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;L</span> ( <span class="kw">LIST</span> <span class="var">:P</span> )
+  <span class="kw">FOREACH</span> <span class="str">&quot;O</span> <span class="var">:ORDERS</span> [
+    <span class="kw">MAKE</span> <span class="str">&quot;P</span> <span class="kw">VADD</span> <span class="var">:P</span> MOVE <span class="var">:O</span>
+    <span class="kw">MAKE</span> <span class="str">&quot;L</span> <span class="kw">LPUT</span> <span class="var">:P</span> <span class="var">:L</span>
+  ]
+  <span class="kw">OUTPUT</span> <span class="var">:L</span>
+<span class="kw">END</span></code></pre>
+
+  <p><code>MOVE</code> turns an order into a vector: 4 steps to the right is
+  <code>VMUL 4 [1 0]</code>. <code>ROUTE</code> starts from a position and adds the moves
+  to it one at a time, writing down each position reached.</p>
+
+  <pre><code><span class="kw">SHOW</span> <span class="kw">MAP</span> <span class="var">:ORDERS</span> [ MOVE <span class="var">:?</span> ]
+<span class="kw">SHOW</span> ROUTE [<span class="num">0</span> <span class="num">0</span>] <span class="var">:ORDERS</span>
+<span class="kw">SHOW</span> <span class="kw">REDUCE</span> <span class="kw">FPUT</span> [<span class="num">0</span> <span class="num">0</span>] <span class="kw">MAP</span> <span class="var">:ORDERS</span> [ MOVE <span class="var">:?</span> ] [ <span class="kw">VADD</span> <span class="var">:?1</span> <span class="var">:?2</span> ]</code></pre>
+
+  <p>The first line turns the orders into moves. The second follows the robot square by
+  square. The third only wants the end point: the sum of all the moves, added to the
+  start. This is the <code>REDUCE</code> from chapter 3, with the starting value put in
+  front by <code>FPUT</code>.</p>
+
+  <h3>Step by step</h3>
+
+  <table class="pas">
+    <tr><th>Order</th><th>Move</th><th>Position before</th><th>Position after</th></tr>
+    <tr><td>[R 4]</td><td>[4 0]</td><td>[0 0]</td><td>[4 0]</td></tr>
+    <tr><td>[U 3]</td><td>[0 3]</td><td>[4 0]</td><td>[4 3]</td></tr>
+    <tr><td>[L 2]</td><td>[-2 0]</td><td>[4 3]</td><td>[2 3]</td></tr>
+    <tr><td>[U 2]</td><td>[0 2]</td><td>[2 3]</td><td>[2 5]</td></tr>
+    <tr><td>[R 5]</td><td>[5 0]</td><td>[2 5]</td><td>[7 5]</td></tr>
+    <tr><td>[D 4]</td><td>[0 -4]</td><td>[7 5]</td><td>[7 1]</td></tr>
+  </table>
+
+  <h3>Expected result</h3>
+
+  <pre class="repl"><code><span class="sortie">[[4 0] [0 3] [-2 0] [0 2] [5 0] [0 -4]]</span>
+<span class="sortie">[[0 0] [4 0] [4 3] [2 3] [2 5] [7 5] [7 1]]</span>
+<span class="sortie">[7 1]</span></code></pre>
+
+  <p>To draw the route, the turtle just has to go to each position, scaled up by
+  <code>VMUL 40</code> so that one square is 40 steps wide:</p>
+
+  <pre><code><span class="cmt">; grid from 0 to 7 by 0 to 5, one robot step = 40 turtle steps</span>
+<span class="kw">TO</span> GRID
+  <span class="kw">SETPENCOLOR</span> [<span class="num">210</span> <span class="num">210</span> <span class="num">210</span>]
+  <span class="kw">FOR</span> [ X <span class="num">0</span> <span class="num">7</span> ] [ <span class="kw">PENUP</span> <span class="kw">SETPOS</span> <span class="kw">LIST</span> <span class="var">:X</span> * <span class="num">40</span> <span class="num">0</span> <span class="kw">PENDOWN</span> <span class="kw">SETPOS</span> <span class="kw">LIST</span> <span class="var">:X</span> * <span class="num">40</span> <span class="num">200</span> ]
+  <span class="kw">FOR</span> [ Y <span class="num">0</span> <span class="num">5</span> ] [ <span class="kw">PENUP</span> <span class="kw">SETPOS</span> <span class="kw">LIST</span> <span class="num">0</span> <span class="var">:Y</span> * <span class="num">40</span> <span class="kw">PENDOWN</span> <span class="kw">SETPOS</span> <span class="kw">LIST</span> <span class="num">280</span> <span class="var">:Y</span> * <span class="num">40</span> ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> MARKER <span class="var">:P</span> <span class="var">:C</span>
+  <span class="kw">PENUP</span> <span class="kw">SETPOS</span> <span class="kw">VMUL</span> <span class="num">40</span> <span class="var">:P</span> <span class="kw">SETHEADING</span> <span class="num">270</span> <span class="kw">FD</span> <span class="num">4.6</span> <span class="kw">SETPENCOLOR</span> <span class="var">:C</span> <span class="kw">PENDOWN</span>
+  <span class="kw">SETPENSIZE</span> <span class="num">8</span> <span class="kw">SETHEADING</span> <span class="num">0</span> <span class="kw">REPEAT</span> <span class="num">36</span> [ <span class="kw">FD</span> <span class="num">0.8</span> <span class="kw">RT</span> <span class="num">10</span> ] <span class="kw">SETHEADING</span> <span class="num">0</span>
+<span class="kw">END</span>
+
+<span class="kw">CLEARSCREEN</span> <span class="kw">HIDETURTLE</span> <span class="kw">SETBACKGROUND</span> <span class="num">7</span> <span class="kw">SETPENSIZE</span> <span class="num">1</span>
+GRID
+<span class="kw">MAKE</span> <span class="str">&quot;T</span> ROUTE [<span class="num">0</span> <span class="num">0</span>] <span class="var">:ORDERS</span>
+<span class="kw">SETPENSIZE</span> <span class="num">3</span> <span class="kw">SETPENCOLOR</span> <span class="num">4</span> <span class="kw">PENUP</span> <span class="kw">SETPOS</span> <span class="kw">VMUL</span> <span class="num">40</span> <span class="kw">FIRST</span> <span class="var">:T</span> <span class="kw">PENDOWN</span>
+<span class="kw">FOREACH</span> <span class="str">&quot;P</span> <span class="var">:T</span> [ <span class="kw">SETPOS</span> <span class="kw">VMUL</span> <span class="num">40</span> <span class="var">:P</span> ]
+MARKER <span class="kw">FIRST</span> <span class="var">:T</span> <span class="num">2</span>
+MARKER <span class="kw">LAST</span> <span class="var">:T</span> <span class="num">1</span></code></pre>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t4-46-robot-fig.png" alt="a grey grid and a blue zigzag route starting from a green dot at the bottom left and ending on a red dot on the right" width="222" height="168"><figcaption>The robot's route, from the green start to the red finish.</figcaption></figure>
+
+  <h3>Moving and enlarging a shape</h3>
+
+  <p>A shape drawn point by point is a list of positions. Moving it means adding the same
+  vector to each one: a <em>translation</em>. Enlarging it from the origin means
+  multiplying each one by the same number.</p>
+
+  <pre><code><span class="cmt">; a shape is a list of positions, joined in order</span>
+<span class="kw">MAKE</span> <span class="str">&quot;HOUSE</span> [[<span class="num">0</span> <span class="num">0</span>] [<span class="num">4</span> <span class="num">0</span>] [<span class="num">4</span> <span class="num">3</span>] [<span class="num">2</span> <span class="num">5</span>] [<span class="num">0</span> <span class="num">3</span>] [<span class="num">0</span> <span class="num">0</span>]]
+
+<span class="cmt">; draw a shape, one shape step = 20 turtle steps</span>
+<span class="kw">TO</span> DRAWSHAPE <span class="var">:F</span> <span class="var">:C</span>
+  <span class="kw">SETPENCOLOR</span> <span class="var">:C</span>
+  <span class="kw">PENUP</span> <span class="kw">SETPOS</span> <span class="kw">VMUL</span> <span class="num">20</span> <span class="kw">FIRST</span> <span class="var">:F</span> <span class="kw">PENDOWN</span>
+  <span class="kw">FOREACH</span> <span class="str">&quot;P</span> <span class="kw">BUTFIRST</span> <span class="var">:F</span> [ <span class="kw">SETPOS</span> <span class="kw">VMUL</span> <span class="num">20</span> <span class="var">:P</span> ]
+<span class="kw">END</span></code></pre>
+
+  <pre><code><span class="kw">CLEARSCREEN</span> <span class="kw">HIDETURTLE</span> <span class="kw">SETBACKGROUND</span> <span class="num">7</span> <span class="kw">SETPENSIZE</span> <span class="num">3</span>
+DRAWSHAPE <span class="var">:HOUSE</span> <span class="num">4</span>
+DRAWSHAPE <span class="kw">MAP</span> <span class="var">:HOUSE</span> [ <span class="kw">VADD</span> <span class="var">:?</span> [<span class="num">10</span> <span class="num">0</span>] ] <span class="num">2</span>
+DRAWSHAPE <span class="kw">MAP</span> <span class="var">:HOUSE</span> [ <span class="kw">VMUL</span> <span class="num">2</span> <span class="var">:?</span> ] <span class="num">1</span>
+<span class="kw">SHOW</span> <span class="kw">MAP</span> <span class="var">:HOUSE</span> [ <span class="kw">VADD</span> <span class="var">:?</span> [<span class="num">10</span> <span class="num">0</span>] ]
+<span class="kw">SHOW</span> <span class="kw">MAP</span> <span class="var">:HOUSE</span> [ <span class="kw">VMUL</span> <span class="num">2</span> <span class="var">:?</span> ]</code></pre>
+  <pre class="repl"><code><span class="sortie">[[10 0] [14 0] [14 3] [12 5] [10 3] [10 0]]</span>
+<span class="sortie">[[0 0] [8 0] [8 6] [4 10] [0 6] [0 0]]</span></code></pre>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t4-46-maison.png" alt="three houses: a small blue one, an identical green one shifted to the right, and a red one twice as big that contains the blue one" width="212" height="163"><figcaption>The house (blue), moved by [10 0] (green) and enlarged by a factor of two (red).</figcaption></figure>
+
+  <p>The red house starts from the same corner as the blue one, because
+  <code>VMUL 2 [0 0]</code> is still <code>[0 0]</code>: the enlargement is done from the
+  origin. Its sides are twice as long, and its shape does not change.</p>
+
+  <h3>Common mistakes</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">VADD</span> [<span class="num">1</span> <span class="num">2</span>] [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span>]
+<span class="sortie">VADD: THE TWO LISTS ARE NOT THE SAME SIZE</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">VADD</span> [<span class="num">1</span> A] [<span class="num">1</span> <span class="num">2</span>]
+<span class="sortie">VADD DOESN&#x27;T LIKE A</span></code></pre>
+
+  <ul>
+    <li><strong>THE TWO LISTS ARE NOT THE SAME SIZE</strong>: a vector in the plane has two
+        components, a vector in space has three. Don't mix them.</li>
+    <li><strong>VADD DOESN'T LIKE A</strong>: every component must be a number. A record
+        such as <code>[R 4]</code> is not a vector: you must translate it first, as
+        <code>MOVE</code> does.</li>
+    <li><strong>Adding positions.</strong> If a list holds positions, <code>REDUCE</code>
+        with <code>VADD</code> does not give the end of the route. Always ask yourself
+        whether your pairs are squares or moves. To go from one to the other, see
+        exercise&nbsp;2.</li>
+  </ul>
+
+  <h3>Exercises</h3>
+
+  <p><span class="exo">1. Midpoint and reflection.</span> <em>(practice)</em> With
+  <code>A = [2 8]</code> and <code>B = [6 2]</code>, work out the midpoint of the segment
+  [AB], then the reflection of A through B, that is the point C such that B is the midpoint
+  of [AC]. Reminder: the coordinates of the midpoint are the averages of the coordinates of
+  the two points. Finally, check that a move followed by its opposite brings you back to
+  the starting point.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">MAKE</span> <span class="str">&quot;A</span> [<span class="num">2</span> <span class="num">8</span>]
+<span class="kw">MAKE</span> <span class="str">&quot;B</span> [<span class="num">6</span> <span class="num">2</span>]
+<span class="cmt">; midpoint of [AB]</span>
+<span class="kw">SHOW</span> <span class="kw">VMUL</span> <span class="num">0.5</span> <span class="kw">VADD</span> <span class="var">:A</span> <span class="var">:B</span>
+<span class="cmt">; reflection of A through B: B, plus the move from A to B</span>
+<span class="kw">SHOW</span> <span class="kw">VADD</span> <span class="var">:B</span> <span class="kw">VSUB</span> <span class="var">:B</span> <span class="var">:A</span>
+<span class="cmt">; a move followed by its opposite comes back to the start</span>
+<span class="kw">SHOW</span> <span class="kw">VADD</span> <span class="kw">VADD</span> <span class="var">:A</span> [<span class="num">3</span> <span class="num">-5</span>] <span class="kw">VMUL</span> <span class="num">-1</span> [<span class="num">3</span> <span class="num">-5</span>]</code></pre>
+<pre class="repl"><code><span class="sortie">[4 5]</span>
+<span class="sortie">[10 -4]</span>
+<span class="sortie">[2 8]</span></code></pre>
+  <p>The midpoint is the average of the two positions. For the reflection, start from B
+  and make again the move that took you from A to B. The opposite of a move is
+  <code>VMUL -1</code>.</p>
+  </details>
+
+  <p><span class="exo">2. A hiker's log.</span> <em>(going further)</em> A GPS recorded the
+  positions of a hiker, in kilometres: <code>[[0 0] [3 4] [3 10] [-5 4]]</code>. Find the
+  moves between two fixes, the length of each, the total distance walked, and the straight
+  line distance between the start and the end. Reminder: by Pythagoras' theorem, the move
+  <code>[x y]</code> has length √(x² + y²).</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">MAKE</span> <span class="str">&quot;FIXES</span> [[<span class="num">0</span> <span class="num">0</span>] [<span class="num">3</span> <span class="num">4</span>] [<span class="num">3</span> <span class="num">10</span>] [<span class="num">-5</span> <span class="num">4</span>]]
+
+<span class="cmt">; moves between two successive positions</span>
+<span class="kw">TO</span> LEGS <span class="var">:P</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">2</span> <span class="kw">COUNT</span> <span class="var">:P</span> [ <span class="kw">VSUB</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:P</span> <span class="kw">ITEM</span> ( <span class="var">:?</span> - <span class="num">1</span> ) <span class="var">:P</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; length of a move (Pythagoras)</span>
+<span class="kw">TO</span> LENGTH <span class="var">:V</span>
+  <span class="kw">OUTPUT</span> <span class="kw">SQRT</span> <span class="kw">SUM</span> <span class="kw">MAP</span> <span class="var">:V</span> [ <span class="var">:?</span> * <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="kw">SHOW</span> LEGS <span class="var">:FIXES</span>
+<span class="kw">SHOW</span> <span class="kw">MAP</span> LEGS <span class="var">:FIXES</span> [ LENGTH <span class="var">:?</span> ]
+<span class="kw">PRINT</span> <span class="kw">SUM</span> <span class="kw">MAP</span> LEGS <span class="var">:FIXES</span> [ LENGTH <span class="var">:?</span> ]
+<span class="kw">PRINT</span> LENGTH <span class="kw">VSUB</span> <span class="kw">LAST</span> <span class="var">:FIXES</span> <span class="kw">FIRST</span> <span class="var">:FIXES</span></code></pre>
+<pre class="repl"><code><span class="sortie">LEGS DEFINED</span>
+<span class="sortie">LENGTH DEFINED</span>
+<span class="sortie">[[3 4] [0 6] [-8 -6]]</span>
+<span class="sortie">[5 6 10]</span>
+<span class="sortie">21</span>
+<span class="sortie">6.4031242374</span></code></pre>
+  <p>Here the list holds positions. <code>LEGS</code> does the reverse of
+  <code>ROUTE</code>: each move is the end minus the start, the position at place
+  <code>:?</code> minus the one at place <code>:? - 1</code>. The length comes from
+  Pythagoras' theorem, and it works whatever the number of components. The hiker walked
+  21&nbsp;km and ended up 6.4&nbsp;km from the starting point.</p>
+  </details>
+
+  <p><span class="exo">3. The rosette.</span> <em>(challenge)</em> A quarter turn about
+  the origin, anticlockwise, sends <code>[x y]</code> to <code>[-y x]</code>. Write
+  <code>QUARTERTURN</code>, which rotates a shape, then draw four houses, each a quarter
+  turn from the previous one, each in its own colour.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="cmt">; quarter turn about the origin: [x y] becomes [-y x]</span>
+<span class="kw">TO</span> QUARTERTURN <span class="var">:F</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="var">:F</span> [ <span class="kw">LIST</span> <span class="num">0</span> - <span class="kw">LAST</span> <span class="var">:?</span> <span class="kw">FIRST</span> <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> ROSETTE <span class="var">:F</span>
+  <span class="kw">FOR</span> [ C <span class="num">1</span> <span class="num">4</span> ] [
+    DRAWSHAPE <span class="var">:F</span> <span class="var">:C</span>
+    <span class="kw">MAKE</span> <span class="str">&quot;F</span> QUARTERTURN <span class="var">:F</span>
+  ]
+<span class="kw">END</span>
+
+<span class="kw">SHOW</span> QUARTERTURN <span class="var">:HOUSE</span>
+<span class="kw">CLEARSCREEN</span> <span class="kw">HIDETURTLE</span> <span class="kw">SETBACKGROUND</span> <span class="num">7</span> <span class="kw">SETPENSIZE</span> <span class="num">3</span>
+ROSETTE <span class="kw">MAP</span> <span class="var">:HOUSE</span> [ <span class="kw">VADD</span> <span class="var">:?</span> [<span class="num">1</span> <span class="num">1</span>] ]</code></pre>
+<pre class="repl"><code><span class="sortie">QUARTERTURN DEFINED</span>
+<span class="sortie">ROSETTE DEFINED</span>
+<span class="sortie">[[0 0] [0 4] [-3 4] [-5 2] [-3 0] [0 0]]</span></code></pre>
+  <figure class="tuto-fig"><img src="../images/tuto/en-t4-46-ex3.png" alt="four houses of different colours arranged in a cross, roofs pointing outwards" width="200" height="186"><figcaption>Four quarter turns. The house is first shifted by [1 1] so that it does not touch the centre.</figcaption></figure>
+  <p>For <code>[4 0]</code>, the quarter turn gives <code>[0 4]</code>: the point on the
+  right moves to the top. Two quarter turns make a half turn, <code>[-x -y]</code>, which
+  is <code>VMUL -1</code>. And four quarter turns put the house back where it was.</p>
+  </details>
+
+  <h3>What next?</h3>
+
+  <p>Each chapter in this part has shown one tool on its own. The last one chains them:
+  transform, then filter, then accumulate, in a single expression. It will also tell you
+  when the chain gets too long, and when a good old loop reads better.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-IV-7">7. Combining transformations</h2>
+
+  <h3>Goal</h3>
+
+  <p>Chain <code>MAP</code>, <code>FILTER</code> and <code>REDUCE</code> in a single
+  expression, and know how to read it. Use an accumulator that is itself a list. Round a
+  result with <code>ROUND</code>. Recognise the moment when a loop reads better than a
+  chain.</p>
+
+  <h3>The situation</h3>
+
+  <p>At the checkout, a customer wants to check the receipt. Some items are on offer, with
+  a percentage discount. The customer wants the total to pay, to the cent, the list of
+  items on offer, and how much the discounts saved.</p>
+
+  <h3>The idea</h3>
+
+  <p>Every tool in this part outputs a list, or a value worked out from a list. So the
+  output of one can become the input of the next. To add up the squares of the multiples
+  of 3 up to 20, you chain four steps:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">20</span>
+<span class="sortie">[1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">FILTER</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">20</span> [ ( <span class="kw">REMAINDER</span> <span class="var">:?</span> <span class="num">3</span> ) = <span class="num">0</span> ]
+<span class="sortie">[3 6 9 12 15 18]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">MAP</span> <span class="kw">FILTER</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">20</span> [ ( <span class="kw">REMAINDER</span> <span class="var">:?</span> <span class="num">3</span> ) = <span class="num">0</span> ] [ <span class="var">:?</span> * <span class="var">:?</span> ]
+<span class="sortie">[9 36 81 144 225 324]</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">SUM</span> <span class="kw">MAP</span> <span class="kw">FILTER</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">20</span> [ ( <span class="kw">REMAINDER</span> <span class="var">:?</span> <span class="num">3</span> ) = <span class="num">0</span> ] [ <span class="var">:?</span> * <span class="var">:?</span> ]
+<span class="sortie">819</span></code></pre>
+
+  <p>A line like this is read <em>from the inside out</em>, which means from right to left
+  as far as the primitives go: first <code>RANGE</code>, which makes the numbers, then
+  <code>FILTER</code>, which keeps the multiples of 3, then <code>MAP</code>, which squares
+  them, and finally <code>SUM</code>. Each template follows the primitive it belongs to,
+  after the list that primitive receives. To understand a line written by someone else, do
+  as above: rebuild it step by step, showing each result.</p>
+
+  <p>An accumulator does not have to be a number. To work out two totals in a single pass,
+  you accumulate a pair, and move it forward with <code>VADD</code>:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">REDUCE</span> [[<span class="num">0</span> <span class="num">0</span>] [<span class="num">3</span> <span class="num">1</span>] [<span class="num">5</span> <span class="num">2</span>]] [ <span class="kw">VADD</span> <span class="var">:?1</span> <span class="var">:?2</span> ]
+<span class="sortie">[8 3]</span></code></pre>
+
+  <p>Finally, discounted prices often have more than two decimal places. <code>ROUND</code>
+  outputs the nearest whole number. To round to the cent, count in cents, round, then go
+  back to euros:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">ROUND</span> <span class="num">4.131</span>
+<span class="sortie">4</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">ROUND</span> <span class="num">4.131</span> * <span class="num">100</span>
+<span class="sortie">413</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> ( <span class="kw">ROUND</span> <span class="num">4.131</span> * <span class="num">100</span> ) / <span class="num">100</span>
+<span class="sortie">4.13</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="num">12.40</span>
+<span class="sortie">12.4</span></code></pre>
+
+  <p>Like every operation with one input, <code>ROUND</code> takes the whole calculation
+  that follows it: <code>ROUND 4.131 * 100</code> rounds 413.1. The last line is a reminder
+  that GoLogo does not write useless zeros: €12.40 is shown as <code>12.4</code>.</p>
+
+  <h3>A minimal example</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">MAP</span> <span class="kw">FILTER</span> [<span class="num">3</span> <span class="num">8</span> <span class="num">12</span> <span class="num">5</span>] [ <span class="var">:?</span> &gt; <span class="num">4</span> ] [ <span class="var">:?</span> * <span class="num">10</span> ]
+<span class="sortie">[80 120 50]</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">REDUCE</span> <span class="kw">MAP</span> [[A <span class="num">2</span>] [B <span class="num">5</span>] [C <span class="num">1</span>]] [ <span class="kw">LAST</span> <span class="var">:?</span> ] [ <span class="var">:?1</span> + <span class="var">:?2</span> ]
+<span class="sortie">8</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">ROUND</span> <span class="num">2.5</span>
+<span class="sortie">3</span></code></pre>
+
+  <h3>The complete program</h3>
+
+  <pre><code><span class="cmt">; an item: [name unit-price quantity discount-percent]</span>
+<span class="kw">MAKE</span> <span class="str">&quot;BASKET</span> [[BREAD <span class="num">1.15</span> <span class="num">2</span> <span class="num">0</span>] [CHEESE <span class="num">4.59</span> <span class="num">1</span> <span class="num">10</span>] [APPLES <span class="num">2.4</span> <span class="num">3</span> <span class="num">30</span>] [COFFEE <span class="num">3.95</span> <span class="num">2</span> <span class="num">20</span>] [MILK <span class="num">0.98</span> <span class="num">6</span> <span class="num">0</span>]]
+
+<span class="cmt">; round to the cent</span>
+<span class="kw">TO</span> TOCENT <span class="var">:X</span>
+  <span class="kw">OUTPUT</span> ( <span class="kw">ROUND</span> <span class="var">:X</span> * <span class="num">100</span> ) / <span class="num">100</span>
+<span class="kw">END</span>
+
+<span class="cmt">; cost of a line, discount taken off</span>
+<span class="kw">TO</span> TOPAY <span class="var">:A</span>
+  <span class="kw">OUTPUT</span> ( <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:A</span> ) * ( <span class="kw">ITEM</span> <span class="num">3</span> <span class="var">:A</span> ) * ( <span class="num">1</span> - ( <span class="kw">ITEM</span> <span class="num">4</span> <span class="var">:A</span> ) / <span class="num">100</span> )
+<span class="kw">END</span>
+
+<span class="cmt">; money saved by the discount on a line</span>
+<span class="kw">TO</span> SAVING <span class="var">:A</span>
+  <span class="kw">OUTPUT</span> ( <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:A</span> ) * ( <span class="kw">ITEM</span> <span class="num">3</span> <span class="var">:A</span> ) * ( <span class="kw">ITEM</span> <span class="num">4</span> <span class="var">:A</span> ) / <span class="num">100</span>
+<span class="kw">END</span></code></pre>
+
+  <p><code>TOPAY</code> and <code>SAVING</code> each work out one line of the receipt. The
+  rest is a handful of chains:</p>
+
+  <pre><code><span class="kw">SHOW</span> <span class="kw">MAP</span> <span class="var">:BASKET</span> [ TOPAY <span class="var">:?</span> ]
+<span class="kw">PRINT</span> TOCENT <span class="kw">SUM</span> <span class="kw">MAP</span> <span class="var">:BASKET</span> [ TOPAY <span class="var">:?</span> ]
+<span class="kw">SHOW</span> <span class="kw">MAP</span> <span class="kw">FILTER</span> <span class="var">:BASKET</span> [ ( <span class="kw">ITEM</span> <span class="num">4</span> <span class="var">:?</span> ) &gt; <span class="num">0</span> ] [ <span class="kw">FIRST</span> <span class="var">:?</span> ]
+<span class="kw">PRINT</span> TOCENT <span class="kw">SUM</span> <span class="kw">MAP</span> <span class="kw">FILTER</span> <span class="var">:BASKET</span> [ ( <span class="kw">ITEM</span> <span class="num">4</span> <span class="var">:?</span> ) &gt; <span class="num">0</span> ] [ SAVING <span class="var">:?</span> ]
+<span class="kw">SHOW</span> <span class="kw">MAP</span> <span class="kw">REDUCE</span> <span class="kw">FPUT</span> [<span class="num">0</span> <span class="num">0</span>] <span class="var">:BASKET</span> [ <span class="kw">VADD</span> <span class="var">:?1</span> <span class="kw">LIST</span> TOPAY <span class="var">:?2</span> SAVING <span class="var">:?2</span> ] [ TOCENT <span class="var">:?</span> ]</code></pre>
+
+  <ul>
+    <li>Line 1: the price of each line, discount taken off.</li>
+    <li>Line 2: their sum, rounded to the cent at the very end. Rounding each line and then
+        adding can be off by one cent: shops pick one rule or the other, and you need to
+        know which.</li>
+    <li>Line 3: <code>FILTER</code> keeps the items on offer, <code>MAP</code> keeps only
+        their names.</li>
+    <li>Line 4: the same filter, then the saving on each item, then the sum. Since items
+        with no discount save 0, the filter does not change the result, but it says clearly
+        what is being counted.</li>
+    <li>Line 5: both totals in a single pass. The accumulator is the pair
+        <code>[to pay, saving]</code>, starting from <code>[0 0]</code>. Each item adds its
+        own pair to it. Both numbers are rounded at the end.</li>
+  </ul>
+
+  <h3>Step by step</h3>
+
+  <p>For line 5, here is the accumulator <code>:?1</code> after each item:</p>
+
+  <table class="pas">
+    <tr><th>Item <code>:?2</code></th><th>Pair added</th><th>Accumulator</th></tr>
+    <tr><td>(start)</td><td></td><td>[0 0]</td></tr>
+    <tr><td>BREAD</td><td>[2.3 0]</td><td>[2.3 0]</td></tr>
+    <tr><td>CHEESE</td><td>[4.131 0.459]</td><td>[6.431 0.459]</td></tr>
+    <tr><td>APPLES</td><td>[5.04 2.16]</td><td>[11.471 2.619]</td></tr>
+    <tr><td>COFFEE</td><td>[6.32 1.58]</td><td>[17.791 4.199]</td></tr>
+    <tr><td>MILK</td><td>[5.88 0]</td><td>[23.671 4.199]</td></tr>
+  </table>
+
+  <h3>Expected result</h3>
+
+  <pre class="repl"><code><span class="sortie">[2.3 4.131 5.04 6.32 5.88]</span>
+<span class="sortie">23.67</span>
+<span class="sortie">[CHEESE APPLES COFFEE]</span>
+<span class="sortie">4.2</span>
+<span class="sortie">[23.67 4.2]</span></code></pre>
+
+  <p>The customer pays €23.67 and saves €4.20. The total without discounts would therefore
+  be €27.87, which you can check by adding the two numbers.</p>
+
+  <p>Line 5 is dense. The same thing can also be written by naming the steps: each
+  intermediate list gets a name with <code>MAKE</code>, and each line does only one
+  thing.</p>
+
+  <pre><code><span class="cmt">; the same receipt, step by step</span>
+<span class="kw">TO</span> RECEIPT <span class="var">:P</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;PRICES</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;OFFERS</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;SAVED</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;PRICES</span> <span class="kw">MAP</span> <span class="var">:P</span> [ TOPAY <span class="var">:?</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;OFFERS</span> <span class="kw">FILTER</span> <span class="var">:P</span> [ ( <span class="kw">ITEM</span> <span class="num">4</span> <span class="var">:?</span> ) &gt; <span class="num">0</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;SAVED</span> <span class="kw">MAP</span> <span class="var">:OFFERS</span> [ SAVING <span class="var">:?</span> ]
+  ( <span class="kw">PRINT</span> [<span class="kw">TO</span> PAY<span class="var">:</span>] TOCENT <span class="kw">SUM</span> <span class="var">:PRICES</span> )
+  ( <span class="kw">PRINT</span> [ON OFFER<span class="var">:</span>] <span class="kw">MAP</span> <span class="var">:OFFERS</span> [ <span class="kw">FIRST</span> <span class="var">:?</span> ] )
+  ( <span class="kw">PRINT</span> [SAVED<span class="var">:</span>] TOCENT <span class="kw">SUM</span> <span class="var">:SAVED</span> )
+<span class="kw">END</span>
+
+RECEIPT <span class="var">:BASKET</span></code></pre>
+  <pre class="repl"><code><span class="sortie">RECEIPT DEFINED</span>
+<span class="sortie">TO PAY: 23.67</span>
+<span class="sortie">ON OFFER: CHEESE APPLES COFFEE</span>
+<span class="sortie">SAVED: 4.2</span></code></pre>
+
+  <p>This version is longer, but it is easy to read, and each variable can be
+  shown to check a step. It also makes visible what chains hide: <code>MAP</code> and
+  <code>FILTER</code> each build a new list. For a shopping basket that does not matter;
+  for hundreds of thousands of elements, these intermediate lists take up room and
+  time.</p>
+
+  <h3>When a loop is still clearer</h3>
+
+  <p>A gardener is looking for the longest run of dry days (0&nbsp;mm of rain) in a rain
+  log. With a loop, you follow two numbers: the length of the current run, and the best
+  run seen so far. With <code>REDUCE</code>, these two numbers make up the accumulated
+  pair, and a helper procedure works out the next pair: an <code>IF</code> cannot go into
+  a template.</p>
+
+  <pre><code><span class="cmt">; rainfall for each day, in millimetres</span>
+<span class="kw">MAKE</span> <span class="str">&quot;RAIN</span> [<span class="num">0</span> <span class="num">0</span> <span class="num">3</span> <span class="num">0</span> <span class="num">0</span> <span class="num">0</span> <span class="num">1</span> <span class="num">0</span> <span class="num">0</span> <span class="num">0</span> <span class="num">0</span> <span class="num">5</span> <span class="num">0</span> <span class="num">2</span> <span class="num">0</span> <span class="num">0</span>]
+
+<span class="cmt">; with a loop: the current run and the best one</span>
+<span class="kw">TO</span> LONGESTRUN <span class="var">:L</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;CURRENT</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;BEST</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;CURRENT</span> <span class="num">0</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;BEST</span> <span class="num">0</span>
+  <span class="kw">FOREACH</span> <span class="str">&quot;MM</span> <span class="var">:L</span> [
+    <span class="kw">IFELSE</span> <span class="var">:MM</span> = <span class="num">0</span> [ <span class="kw">MAKE</span> <span class="str">&quot;CURRENT</span> <span class="var">:CURRENT</span> + <span class="num">1</span> ] [ <span class="kw">MAKE</span> <span class="str">&quot;CURRENT</span> <span class="num">0</span> ]
+    <span class="kw">IF</span> <span class="var">:CURRENT</span> &gt; <span class="var">:BEST</span> [ <span class="kw">MAKE</span> <span class="str">&quot;BEST</span> <span class="var">:CURRENT</span> ]
+  ]
+  <span class="kw">OUTPUT</span> <span class="var">:BEST</span>
+<span class="kw">END</span>
+
+<span class="cmt">; with REDUCE: the accumulator is the pair [current-run best]</span>
+<span class="kw">TO</span> ONEMOREDAY <span class="var">:ACC</span> <span class="var">:MM</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;C</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;C</span> <span class="num">0</span>
+  <span class="kw">IF</span> <span class="var">:MM</span> = <span class="num">0</span> [ <span class="kw">MAKE</span> <span class="str">&quot;C</span> ( <span class="kw">FIRST</span> <span class="var">:ACC</span> ) + <span class="num">1</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">LIST</span> <span class="var">:C</span> <span class="kw">MAXIMUM</span> <span class="kw">LIST</span> <span class="var">:C</span> <span class="kw">LAST</span> <span class="var">:ACC</span>
+<span class="kw">END</span></code></pre>
+  <pre><code><span class="kw">PRINT</span> LONGESTRUN <span class="var">:RAIN</span>
+<span class="kw">PRINT</span> <span class="kw">LAST</span> <span class="kw">REDUCE</span> <span class="kw">FPUT</span> [<span class="num">0</span> <span class="num">0</span>] <span class="var">:RAIN</span> [ ONEMOREDAY <span class="var">:?1</span> <span class="var">:?2</span> ]</code></pre>
+  <pre class="repl"><code><span class="sortie">4</span>
+<span class="sortie">4</span></code></pre>
+
+  <p>Both versions give 4, and they do exactly the same work. But the loop names its two
+  numbers, <code>CURRENT</code> and <code>BEST</code>, where the <code>REDUCE</code>
+  version talks about <code>FIRST :ACC</code> and <code>LAST :ACC</code>, and sends you to
+  a comment to find out what the pair means. When the state carried from one element to
+  the next has several parts, or when the calculation depends on conditions, the loop
+  often reads better. Chains shine when each step handles the elements one at a time,
+  without remembering anything about the previous ones: transform, keep, add up.</p>
+
+  <h3>Common mistakes</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">PRINT</span> ( <span class="kw">ROUND</span> <span class="num">12.345</span> <span class="num">2</span> )
+<span class="sortie">YOU DON&#x27;T SAY WHAT TO DO WITH 2</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">REDUCE</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span>] [ <span class="var">:?1</span> + <span class="var">:?2</span> ] + <span class="num">1</span>
+<span class="sortie">+ DOESN&#x27;T LIKE [:?1 + :?2]</span></code></pre>
+
+  <ul>
+    <li><strong>YOU DON'T SAY WHAT TO DO WITH 2</strong>: <code>ROUND</code> takes only one
+        input and always outputs a whole number. To keep decimals, multiply, round, then
+        divide, as <code>TOCENT</code> does.</li>
+    <li><strong>+ DOESN'T LIKE [:?1 + :?2]</strong>: the calculation rule again. Write
+        <code>( REDUCE ... ) + 1</code> with parentheses.</li>
+    <li><strong>A chain nobody can read.</strong> Beyond three or four primitives, a line
+        becomes hard to read. Give the intermediate steps a name with
+        <code>LOCAL</code> and <code>MAKE</code>, or write a small procedure:
+        <code>TOPAY</code> saves you from repeating three <code>ITEM</code>s in every
+        template.</li>
+    <li><strong>Rounding too early.</strong> Rounding at every step makes the errors pile
+        up. Don't round to the cent during the calculation: round the final result, unless a
+        rule (the shop's, for example) requires rounding each line. And keep in mind that
+        calculations with decimals are only approximate: <code>( 1 / 3 ) * 3</code> gives
+        <code>0.99999999999</code>.</li>
+  </ul>
+
+  <h3>Exercises</h3>
+
+  <p><span class="exo">1. Reading and rounding.</span> <em>(practice)</em> Without running
+  it, say what the line <code>PRINT SUM MAP FILTER RANGE 1 20 [ ( REMAINDER :? 3 ) = 0 ]
+  [ :? * :? ]</code> works out, then check. Next, work out the average of the marks
+  <code>[12 15 9 17 14 10]</code>, rounded to one decimal place.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">PRINT</span> <span class="kw">SUM</span> <span class="kw">MAP</span> <span class="kw">FILTER</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">20</span> [ ( <span class="kw">REMAINDER</span> <span class="var">:?</span> <span class="num">3</span> ) = <span class="num">0</span> ] [ <span class="var">:?</span> * <span class="var">:?</span> ]
+<span class="kw">MAKE</span> <span class="str">&quot;MARKS</span> [<span class="num">12</span> <span class="num">15</span> <span class="num">9</span> <span class="num">17</span> <span class="num">14</span> <span class="num">10</span>]
+<span class="kw">PRINT</span> ( <span class="kw">SUM</span> <span class="var">:MARKS</span> ) / <span class="kw">COUNT</span> <span class="var">:MARKS</span>
+<span class="kw">PRINT</span> ( <span class="kw">ROUND</span> <span class="num">10</span> * ( <span class="kw">SUM</span> <span class="var">:MARKS</span> ) / <span class="kw">COUNT</span> <span class="var">:MARKS</span> ) / <span class="num">10</span></code></pre>
+<pre class="repl"><code><span class="sortie">819</span>
+<span class="sortie">12.833333333</span>
+<span class="sortie">12.8</span></code></pre>
+  <p>This is the line from "The idea": the sum of the squares of the multiples of 3 up to
+  20. To round to one decimal place, multiply by 10 instead of 100. Watch the parentheses:
+  <code>ROUND</code> takes the whole expression
+  <code>10 * ( SUM :MARKS ) / COUNT :MARKS</code>, which is just what you want.</p>
+  </details>
+
+  <p><span class="exo">2. The bank statement.</span> <em>(going further)</em> An account
+  starts at 0 and receives the transactions <code>[100 -30 -50 20 -60 80 -120]</code>.
+  With <code>REDUCE</code> and an accumulator that is a list, work out the sequence of
+  balances. Find the first negative balance, then the lowest one.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">MAKE</span> <span class="str">&quot;MOVES</span> [<span class="num">100</span> <span class="num">-30</span> <span class="num">-50</span> <span class="num">20</span> <span class="num">-60</span> <span class="num">80</span> <span class="num">-120</span>]
+
+<span class="cmt">; list of balances, each one computed from the previous one</span>
+<span class="kw">TO</span> BALANCES <span class="var">:M</span>
+  <span class="kw">OUTPUT</span> <span class="kw">REDUCE</span> <span class="kw">FPUT</span> [<span class="num">0</span>] <span class="var">:M</span> [ <span class="kw">LPUT</span> ( <span class="kw">LAST</span> <span class="var">:?1</span> ) + <span class="var">:?2</span> <span class="var">:?1</span> ]
+<span class="kw">END</span>
+
+<span class="kw">SHOW</span> BALANCES <span class="var">:MOVES</span>
+<span class="kw">PRINT</span> <span class="kw">FIND</span> BALANCES <span class="var">:MOVES</span> [ <span class="var">:?</span> &lt; <span class="num">0</span> ]
+<span class="kw">PRINT</span> <span class="kw">MINIMUM</span> BALANCES <span class="var">:MOVES</span></code></pre>
+<pre class="repl"><code><span class="sortie">BALANCES DEFINED</span>
+<span class="sortie">[0 100 70 20 40 -20 60 -60]</span>
+<span class="sortie">-20</span>
+<span class="sortie">-60</span></code></pre>
+  <p>The accumulator is the list of balances already worked out. Each transaction adds a
+  new balance at the end: the last one plus the transaction. The <code>[0]</code> put in
+  front by <code>FPUT</code> is the opening balance. The account first goes below zero at
+  -20, and gets as low as -60.</p>
+  </details>
+
+  <p><span class="exo">3. Squeezing a sequence.</span> <em>(challenge)</em> A sequence
+  with long repeats can take less room if you replace <code>A A A B</code> by "3 times A,
+  1 time B", that is by pairs <code>[symbol number]</code>. The gain depends on the data:
+  without repeats, the sequence grows instead of shrinking. With <code>REDUCE</code>, turn
+  <code>[A A A B C C D D D D A]</code> into <code>[[A 3] [B 1] [C 2] [D 4] [A 1]]</code>.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="cmt">; add letter :L to the list of pairs :ACC</span>
+<span class="kw">TO</span> SQUEEZE <span class="var">:ACC</span> <span class="var">:L</span>
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:ACC</span> [ <span class="kw">OUTPUT</span> ( <span class="kw">LIST</span> <span class="kw">LIST</span> <span class="var">:L</span> <span class="num">1</span> ) ]
+  <span class="kw">IF</span> ( <span class="kw">FIRST</span> <span class="kw">LAST</span> <span class="var">:ACC</span> ) = <span class="var">:L</span> [ <span class="kw">OUTPUT</span> <span class="kw">LPUT</span> <span class="kw">LIST</span> <span class="var">:L</span> ( <span class="kw">LAST</span> <span class="kw">LAST</span> <span class="var">:ACC</span> ) + <span class="num">1</span> <span class="kw">BUTLAST</span> <span class="var">:ACC</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">LPUT</span> <span class="kw">LIST</span> <span class="var">:L</span> <span class="num">1</span> <span class="var">:ACC</span>
+<span class="kw">END</span>
+
+<span class="kw">SHOW</span> <span class="kw">REDUCE</span> <span class="kw">FPUT</span> [] [A A A B C C D D D D A] [ SQUEEZE <span class="var">:?1</span> <span class="var">:?2</span> ]</code></pre>
+<pre class="repl"><code><span class="sortie">SQUEEZE DEFINED</span>
+<span class="sortie">[[A 3] [B 1] [C 2] [D 4] [A 1]]</span></code></pre>
+  <p>The accumulator is the list of pairs built so far. If the letter is the one in the
+  last pair, its count goes up; otherwise, a new pair is started. The start is the empty
+  list. The final A gets a pair of its own: only letters <em>next to each other</em> are
+  counted, unlike <code>FREQUENCIES</code>. This way of compressing data is called
+  run-length encoding.</p>
+  </details>
+
+  <h3>What next?</h3>
+
+  <p>You can now write the same calculation in several ways: with a loop, with a recursive
+  procedure, with a chain of transformations. But how do you know a program is right, and
+  how long it will take on large data? Part V teaches you to reason about algorithms: to
+  justify them, and to predict their cost.</p>
+  <!-- ============================================================ -->
+  <h2 id="bilan">Part IV in review</h2>
+
+  <p>You can now:</p>
+
+  <ul>
+    <li>recognise, in a loop, the pattern it carries out: transform each element, keep
+        some of them, sum everything up into one value, look for the first one that
+        fits;</li>
+    <li>write that pattern with <code>MAP</code>, <code>FILTER</code>,
+        <code>REDUCE</code> or <code>FIND</code>, and a template;</li>
+    <li>predict what an empty list gives, and why <code>FIND</code> stops sooner than
+        <code>FILTER</code>;</li>
+    <li>sort by a key, in descending order or on several criteria, and group elements that
+        share a key;</li>
+    <li>calculate with vectors, without mixing up a position and a move;</li>
+    <li>chain several transformations, read the chain from the inside out, and round the
+        final result;</li>
+    <li>go back to a loop when it reads better.</li>
+  </ul>
+
+  <p>The primitives introduced in this part:</p>
+
+  <table class="pas">
+    <tr><th>Chapter</th><th>Primitives</th></tr>
+    <tr><td>1</td><td><a href="commands.html#cmd-map">MAP</a></td></tr>
+    <tr><td>2</td><td><a href="commands.html#cmd-filter">FILTER</a></td></tr>
+    <tr><td>3</td><td><a href="commands.html#cmd-reduce">REDUCE</a></td></tr>
+    <tr><td>4</td><td><a href="commands.html#cmd-find">FIND</a>, <a href="commands.html#cmd-range">RANGE</a></td></tr>
+    <tr><td>5</td><td><a href="commands.html#cmd-groupby">GROUPBY</a>, <a href="commands.html#cmd-updateprop">UPDATEPROP</a></td></tr>
+    <tr><td>6</td><td><a href="commands.html#cmd-vadd">VADD</a>, <a href="commands.html#cmd-vsub">VSUB</a>, <a href="commands.html#cmd-vmul">VMUL</a></td></tr>
+    <tr><td>7</td><td><a href="commands.html#cmd-round">ROUND</a></td></tr>
+  </table>
+
+  <p>And two ways of writing: the template, an expression in square brackets where
+  <code>:?</code> stands for the current element (chapter 1); and, for
+  <code>REDUCE</code>, <code>:?1</code> for the accumulated value and <code>:?2</code> for
+  the next element (chapter 3).</p>
+
+  <p>One trap ran through the whole part: a template inside a template hides the outer
+  <code>:?</code>. As soon as two elements have to meet, such as a number and its divisor,
+  or the row and the column of a table, a small procedure that gives one of them a name
+  solves the problem. The calculation rule has not changed:
+  <code>( REDUCE ... ) + 1</code> and <code>( SORT list [ key ] )</code> want their
+  parentheses.</p>
+
+  <div class="chap-nav">
+    <a href="tutorial-3.html">← Part III. Handling information</a>
+    <a href="tutorial.html">Contents of the manual</a>
+    <a href="tutorial-5.html">Part V. Learning to reason about algorithms →</a>
+  </div>
+
+</main>
+</body>
+</html>

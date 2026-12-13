@@ -1,0 +1,1938 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoLogo · De la tortue aux algorithmes · Partie IV. Penser autrement&nbsp;: la programmation fonctionnelle</title>
+  <meta name="description" content="Quatrième partie du manuel GoLogo : transformer, sélectionner, accumuler et chercher dans une collection avec APPLIQUE, FILTRE, REDUIS et TROUVE, trier selon une clé, regrouper, calculer avec des vecteurs.">
+  <link rel="alternate" hreflang="fr" href="https://gologo.be-root.com/fr/tutoriel-4.html">
+  <link rel="alternate" hreflang="en" href="https://gologo.be-root.com/en/tutorial-4.html">
+  <link rel="icon" type="image/png" href="../images/gologo-logo.png">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .invite { color: #8fa8c8; }
+    .sortie { color: #e8e8e8; }
+    .frappe { color: #9fe39f; }
+    .tuto-fig { margin: 8px 0 22px; }
+    .tuto-fig img { display: block; max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--bordure); box-shadow: 0 2px 8px rgba(0,0,0,0.12); image-rendering: pixelated; }
+    .tuto-fig figcaption { font-size: 0.82rem; color: #667; font-style: italic; margin-top: 6px; max-width: 520px; }
+    .tuto-galerie { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+    .tuto-galerie .tuto-fig { flex: 0 1 auto; }
+    details.corrige { margin: 6px 0 20px; border: 1px solid var(--bordure); border-radius: 6px; padding: 8px 14px; background: #fbfcfe; }
+    details.corrige summary { cursor: pointer; font-weight: 600; color: var(--bleu-fond); }
+    details.corrige[open] summary { margin-bottom: 8px; }
+    .exo { font-weight: 600; }
+    table.pas td, table.pas th { font-size: 0.9rem; }
+    table.pas td:first-child { font-family: 'Consolas', 'Courier New', monospace; white-space: nowrap; }
+    .chap-nav { display: flex; justify-content: space-between; gap: 12px; margin: 40px 0 10px; padding-top: 14px; border-top: 1px solid var(--bordure); font-size: 0.95rem; }
+    pre.fichier { background: #fffdf5; color: #223; border: 1px solid var(--bordure); }
+    pre.fichier .fnom { display: block; font-size: 0.75rem; color: #8a5a12; border-bottom: 1px dashed var(--bordure); margin-bottom: 4px; }
+    pre.appels { background: #fbfcfe; color: #223; border: 1px solid var(--bordure); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">
+    <img src="../images/gologo-logo.png" alt="tortue GoLogo">
+    <span>GoLogo</span>
+  </a>
+  <ul>
+    <li class="section-title">Démarrer</li>
+    <li><a href="index.html">Présentation</a></li>
+    <li><a href="installation.html">Installation</a></li>
+    <li><a href="prise-en-main.html">Prise en main</a></li>
+    <li class="section-title">Apprendre</li>
+    <li><a href="parcours.html">Du carré au jeu vidéo</a></li>
+    <li><a href="tutoriel.html" class="active">De la tortue aux algorithmes</a></li>
+    <li><a href="langage.html">Le langage Logo</a></li>
+    <li><a href="exemples.html">Programmes exemples</a></li>
+    <li class="section-title">Référence</li>
+    <li><a href="interface.html">Interface &amp; raccourcis</a></li>
+    <li><a href="commandes.html">Toutes les commandes</a></li>
+    <li><a href="index-commandes.html">Index des commandes</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h1>Partie IV. Penser autrement&nbsp;: la programmation fonctionnelle</h1>
+    <p><a href="tutoriel.html" style="color:inherit">De la tortue aux algorithmes</a> · sept chapitres pour décrire le résultat voulu plutôt que la boucle qui le construit.</p>
+  </div>
+
+  <p>Dans la partie III, nous avons écrit beaucoup de boucles qui se ressemblent. Une
+  boucle qui fabrique une nouvelle liste en transformant chaque élément. Une autre qui ne
+  garde que certains éléments. Une autre qui résume toute la liste en un nombre. Une autre
+  encore qui s'arrête au premier élément qui convient. À force, on reconnaît ces motifs
+  au premier coup d'œil.</p>
+
+  <p>Cette partie leur donne un nom. Au lieu d'écrire la boucle, on dit ce qu'on
+  veut&nbsp;: «&nbsp;applique ce calcul à chaque élément&nbsp;», «&nbsp;filtre ceux qui
+  vérifient ceci&nbsp;», «&nbsp;réduis la liste avec cette opération&nbsp;». Cette
+  manière d'écrire s'appelle la <em>programmation fonctionnelle</em>. Elle donne des
+  programmes plus courts, souvent plus faciles à relire, et qui laissent moins de place
+  aux erreurs de variables de travail.</p>
+
+  <p>Elle n'est pas toujours la meilleure, et c'est le second objectif de cette
+  partie&nbsp;: savoir quand elle aide vraiment. C'est pourquoi chaque grand motif de parcours
+  (transformer, sélectionner, accumuler, chercher, regrouper) est d'abord écrit avec une
+  boucle, puis avec la primitive. Il faut avoir lu la
+  <a href="tutoriel-3.html">partie III</a>, en particulier les listes, les fiches et les
+  parcours.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-IV-1">1. Transformer&nbsp;: APPLIQUE et les gabarits</h2>
+
+  <h3>Objectif</h3>
+
+  <p>Fabriquer une nouvelle liste en transformant chaque élément d'une autre, d'abord avec
+  une boucle, puis avec <code>APPLIQUE</code>. Écrire un gabarit, et savoir ce que chaque
+  écriture apporte.</p>
+
+  <h3>Situation</h3>
+
+  <p>Un professeur a noté un contrôle sur 20. Le logiciel de l'établissement attend des
+  notes sur 100, et le bulletin doit afficher une mention à côté de chaque note. On a une
+  liste de notes&nbsp;; on veut une liste de même longueur, où chaque note a subi le même
+  traitement.</p>
+
+  <h3>L'idée</h3>
+
+  <p>Avec une boucle, on sait faire depuis la partie III&nbsp;: partir d'une liste vide,
+  et y ajouter chaque élément transformé.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">POUR</span> SUR100 <span class="var">:L</span>
+<span class="invite">&gt;</span> <span class="kw">LOCAL</span> <span class="str">&quot;R</span>
+<span class="invite">&gt;</span> <span class="kw">DONNE</span> <span class="str">&quot;R</span> []
+<span class="invite">&gt;</span> <span class="kw">POURCHAQUE</span> <span class="str">&quot;N</span> <span class="var">:L</span> [ <span class="kw">DONNE</span> <span class="str">&quot;R</span> <span class="kw">MD</span> <span class="var">:N</span> * <span class="num">5</span> <span class="var">:R</span> ]
+<span class="invite">&gt;</span> <span class="kw">RENDS</span> <span class="var">:R</span>
+<span class="invite">&gt;</span> <span class="kw">FIN</span>
+<span class="sortie">VOUS VENEZ DE DEFINIR SUR100</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> SUR100 [<span class="num">12</span> <span class="num">15</span> <span class="num">8</span>]
+<span class="sortie">[60 75 40]</span></code></pre>
+
+  <p>Le calcul propre à ce problème tient dans <code>:N * 5</code>. Le reste, la case
+  <code>R</code>, la liste vide, le <code>MD</code>, le <code>RENDS</code>, est la
+  mécanique commune à toutes les boucles qui transforment.
+  <code>APPLIQUE</code> se charge de cette mécanique. On ne lui donne que la liste et le
+  calcul à faire sur chaque élément&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> [<span class="num">12</span> <span class="num">15</span> <span class="num">8</span>] [ <span class="var">:?</span> * <span class="num">5</span> ]
+<span class="sortie">[60 75 40]</span></code></pre>
+
+  <p>Le calcul entre crochets s'appelle un <strong>gabarit</strong>. Le signe
+  <code>:?</code> y désigne l'élément en cours&nbsp;: 12, puis 15, puis 8.
+  <code>APPLIQUE</code> calcule le gabarit pour chaque élément, et range les résultats
+  dans une nouvelle liste, dans le même ordre. La liste de départ ne change pas.</p>
+
+  <h3>Exemple minimal</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span>] [ <span class="var">:?</span> * <span class="var">:?</span> ]
+<span class="sortie">[1 4 9 16]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> [PAIN LAIT POMMES] [ <span class="kw">COMPTE</span> <span class="var">:?</span> ]
+<span class="sortie">[4 4 6]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> [[ALICE <span class="num">12</span>] [BASILE <span class="num">15</span>]] [ <span class="kw">PREM</span> <span class="var">:?</span> ]
+<span class="sortie">[ALICE BASILE]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> [] [ <span class="var">:?</span> * <span class="num">5</span> ]
+<span class="sortie">[]</span></code></pre>
+
+  <p>La troisième ligne fait en une ligne ce que faisait <code>PRENOMS</code> au chapitre 2
+  de la partie III&nbsp;: <code>:?</code> y est une fiche entière, et <code>PREM :?</code>
+  son prénom. Le gabarit peut contenir n'importe quel calcul qui rend une valeur, y compris
+  un appel à vos propres opérations.</p>
+
+  <h3>Programme complet</h3>
+
+  <p>Le bulletin. <code>MENTION</code> est une opération ordinaire, écrite comme dans la
+  partie II. <code>BULLETIN</code> l'utilise dans un gabarit, qui fabrique pour chaque
+  fiche <code>[prénom note]</code> une nouvelle fiche
+  <code>[prénom note-sur-100 mention]</code>.</p>
+
+  <pre><code><span class="kw">POUR</span> MENTION <span class="var">:N</span>
+  <span class="kw">SI</span> <span class="var">:N</span> &gt;= <span class="num">16</span> [ <span class="kw">RENDS</span> <span class="str">&quot;TRES-BIEN</span> ]
+  <span class="kw">SI</span> <span class="var">:N</span> &gt;= <span class="num">14</span> [ <span class="kw">RENDS</span> <span class="str">&quot;BIEN</span> ]
+  <span class="kw">SI</span> <span class="var">:N</span> &gt;= <span class="num">12</span> [ <span class="kw">RENDS</span> <span class="str">&quot;ASSEZ-BIEN</span> ]
+  <span class="kw">SI</span> <span class="var">:N</span> &gt;= <span class="num">10</span> [ <span class="kw">RENDS</span> <span class="str">&quot;PASSABLE</span> ]
+  <span class="kw">RENDS</span> <span class="str">&quot;INSUFFISANT</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; une fiche [ prenom note ] devient [ prenom note-sur-100 mention ]</span>
+<span class="kw">POUR</span> BULLETIN <span class="var">:C</span>
+  <span class="kw">RENDS</span> <span class="kw">APPLIQUE</span> <span class="var">:C</span> [ ( <span class="kw">LISTE</span> <span class="kw">PREM</span> <span class="var">:?</span> ( <span class="kw">DER</span> <span class="var">:?</span> ) * <span class="num">5</span> MENTION <span class="kw">DER</span> <span class="var">:?</span> ) ]
+<span class="kw">FIN</span></code></pre>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">&quot;CLASSE</span> [[ALICE <span class="num">12</span>] [BASILE <span class="num">15</span>] [CHLOE <span class="num">8</span>] [DAVID <span class="num">17</span>] [EMMA <span class="num">10</span>]]
+<span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> <span class="var">:CLASSE</span> [ <span class="kw">PREM</span> <span class="var">:?</span> ]
+<span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> <span class="var">:CLASSE</span> [ MENTION <span class="kw">DER</span> <span class="var">:?</span> ]
+<span class="kw">POURCHAQUE</span> <span class="str">&quot;F</span> BULLETIN <span class="var">:CLASSE</span> [ <span class="kw">ECRIS</span> <span class="var">:F</span> ]</code></pre>
+
+  <h3>Pas à pas</h3>
+
+  <p>Voici le gabarit de <code>BULLETIN</code> calculé pour chaque fiche.</p>
+
+  <table class="pas">
+    <tr><th>:?</th><th>PREM&nbsp;:?</th><th>( DER&nbsp;:? ) * 5</th><th>MENTION DER&nbsp;:?</th><th>Résultat</th></tr>
+    <tr><td>[ALICE 12]</td><td>ALICE</td><td>60</td><td>ASSEZ-BIEN</td><td>[ALICE 60 ASSEZ-BIEN]</td></tr>
+    <tr><td>[BASILE 15]</td><td>BASILE</td><td>75</td><td>BIEN</td><td>[BASILE 75 BIEN]</td></tr>
+    <tr><td>[CHLOE 8]</td><td>CHLOE</td><td>40</td><td>INSUFFISANT</td><td>[CHLOE 40 INSUFFISANT]</td></tr>
+    <tr><td>[DAVID 17]</td><td>DAVID</td><td>85</td><td>TRES-BIEN</td><td>[DAVID 85 TRES-BIEN]</td></tr>
+    <tr><td>[EMMA 10]</td><td>EMMA</td><td>50</td><td>PASSABLE</td><td>[EMMA 50 PASSABLE]</td></tr>
+  </table>
+
+  <p>Cinq fiches en entrée, cinq fiches en sortie&nbsp;: <code>APPLIQUE</code> rend
+  toujours une liste de la même longueur que celle qu'on lui donne.</p>
+
+  <h3>Résultat attendu</h3>
+
+  <pre class="repl"><code><span class="sortie">[ALICE BASILE CHLOE DAVID EMMA]</span>
+<span class="sortie">[ASSEZ-BIEN BIEN INSUFFISANT TRES-BIEN PASSABLE]</span>
+<span class="sortie">ALICE 60 ASSEZ-BIEN</span>
+<span class="sortie">BASILE 75 BIEN</span>
+<span class="sortie">CHLOE 40 INSUFFISANT</span>
+<span class="sortie">DAVID 85 TRES-BIEN</span>
+<span class="sortie">EMMA 50 PASSABLE</span></code></pre>
+
+  <h3>Ce que chaque écriture apporte</h3>
+
+  <p>La boucle montre tout. On peut y ajouter un affichage, s'arrêter en route, construire
+  deux listes à la fois. Elle convient quand le traitement fait plusieurs choses.</p>
+
+  <p><code>APPLIQUE</code> prend en charge la construction de la liste et dit d'un mot
+  l'intention&nbsp;: «&nbsp;transformer chaque élément&nbsp;». En le lisant, on sait d'avance que le résultat
+  aura la même longueur que la liste, et que la liste de départ ne sera pas touchée. Il n'y
+  a plus de variable de travail à déclarer, à initialiser, à ne pas oublier dans
+  <code>LOCAL</code>, donc plus d'erreur possible sur sa déclaration ou son départ. Les
+  procédures appelées dans le gabarit, elles, restent soumises aux règles de portée de la
+  partie II.</p>
+
+  <p>Un gabarit peut utiliser les paramètres et les variables de la procédure qui
+  l'appelle. Le taux de conversion peut donc devenir un paramètre&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">POUR</span> CONVERTIT <span class="var">:L</span> <span class="var">:TAUX</span>
+<span class="invite">&gt;</span> <span class="kw">RENDS</span> <span class="kw">APPLIQUE</span> <span class="var">:L</span> [ <span class="var">:?</span> * <span class="var">:TAUX</span> ]
+<span class="invite">&gt;</span> <span class="kw">FIN</span>
+<span class="sortie">VOUS VENEZ DE DEFINIR CONVERTIT</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> CONVERTIT [<span class="num">12</span> <span class="num">15</span> <span class="num">8</span>] <span class="num">5</span>
+<span class="sortie">[60 75 40]</span></code></pre>
+
+  <h3>Erreurs fréquentes</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> [<span class="num">1</span> <span class="num">2</span>] <span class="var">:?</span> * <span class="num">2</span>
+<span class="sortie">PAS DE CHOSE DONNEE A ?</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> [<span class="num">1</span> <span class="num">2</span>] [ <span class="kw">ECRIS</span> <span class="var">:?</span> ]
+<span class="sortie">1</span>
+<span class="sortie">LE GABARIT NE REND RIEN</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> [<span class="num">1</span> <span class="num">2</span>] [ <span class="kw">SISINON</span> <span class="var">:?</span> &gt; <span class="num">1</span> [ <span class="str">&quot;GRAND</span> ] [ <span class="str">&quot;PETIT</span> ] ]
+<span class="sortie">QUE FAIRE DE PETIT</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> <span class="str">&quot;ABC</span> [ <span class="kw">MOT</span> <span class="var">:?</span> <span class="str">&quot;!</span> ]
+<span class="sortie">APPLIQUE N&#x27;AIME PAS ABC</span></code></pre>
+
+  <ul>
+    <li><strong>PAS DE CHOSE DONNEE A&nbsp;?</strong>&nbsp;: le gabarit doit être entre
+        crochets. Sans eux, GoLogo calcule <code>:? * 2</code> tout de suite, avant même de
+        lancer <code>APPLIQUE</code>, et <code>:?</code> n'a pas encore de valeur.</li>
+    <li><strong>LE GABARIT NE REND RIEN</strong>&nbsp;: un gabarit est un calcul, pas une
+        suite d'ordres. <code>ECRIS</code> affiche, mais ne rend aucune valeur à ranger
+        dans la nouvelle liste.</li>
+    <li><strong>QUE FAIRE DE PETIT</strong>&nbsp;: <code>SI</code> et
+        <code>SISINON</code> choisissent quels ordres exécuter, ils ne rendent pas de
+        valeur. Dans un gabarit, appelez plutôt une opération qui fait le choix avec
+        <code>RENDS</code>, comme <code>MENTION</code>.</li>
+    <li><strong>APPLIQUE N'AIME PAS ABC</strong>&nbsp;: <code>APPLIQUE</code> travaille
+        sur une liste. Pour un tableau, convertissez-le d'abord avec
+        <code>TABLEAUVERSLISTE</code>.</li>
+  </ul>
+
+  <h3>Exercices</h3>
+
+  <p><span class="exo">1. Les prix.</span> <em>(application)</em> Les prix hors taxes
+  d'un magasin sont <code>[10 25 4]</code>. Calculez les prix avec une taxe de 20&nbsp;%,
+  c'est-à-dire multipliés par 1,2.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> [<span class="num">10</span> <span class="num">25</span> <span class="num">4</span>] [ <span class="var">:?</span> * <span class="num">1.2</span> ]</code></pre>
+<pre class="repl"><code><span class="sortie">[12 30 4.8]</span></code></pre>
+  <p>Dans GoLogo, la virgule des nombres décimaux s'écrit avec un point&nbsp;:
+  <code>1.2</code>.</p>
+  </details>
+
+  <p><span class="exo">2. Un an plus tard.</span> <em>(approfondissement)</em> Reprenez
+  le carnet de correspondants de la partie III, fait de fiches
+  <code>[prénom ville âge]</code>. En une seule instruction, fabriquez le carnet de
+  l'année prochaine, où chacun a un an de plus.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">DONNE</span> <span class="str">&quot;CARNET</span> [[ALICE NANCY <span class="num">12</span>] [BASILE LYON <span class="num">13</span>] [CHLOE BREST <span class="num">11</span>]]
+<span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> <span class="var">:CARNET</span> [ ( <span class="kw">LISTE</span> <span class="kw">PREM</span> <span class="var">:?</span> <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:?</span> ( <span class="kw">DER</span> <span class="var">:?</span> ) + <span class="num">1</span> ) ]</code></pre>
+<pre class="repl"><code><span class="sortie">[[ALICE NANCY 13] [BASILE LYON 14] [CHLOE BREST 12]]</span></code></pre>
+  <p>Le gabarit reconstruit chaque fiche avec <code>LISTE</code>, entre parenthèses pour
+  lui donner trois données. Le carnet de départ, lui, n'a pas vieilli&nbsp;:
+  <code>APPLIQUE</code> en a fabriqué un nouveau.</p>
+  </details>
+
+  <p><span class="exo">3. La table de Pythagore.</span> <em>(défi)</em> Fabriquez, sans
+  aucune boucle, la table de multiplication de 1 à 5, sous forme d'une liste de cinq
+  lignes. Essayez d'abord
+  <code>APPLIQUE [1 2 3] [ APPLIQUE [1 2 3] [ :? * :? ] ]</code>&nbsp;: pourquoi ce
+  résultat&nbsp;?</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span>] [ <span class="kw">APPLIQUE</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span>] [ <span class="var">:?</span> * <span class="var">:?</span> ] ]
+<span class="sortie">[[1 4 9] [1 4 9] [1 4 9]]</span></code></pre>
+  <p>Dans le gabarit intérieur, <code>:?</code> désigne l'élément de la liste
+  intérieure&nbsp;: il cache celui de la liste extérieure. On obtient trois fois les
+  carrés. La solution est de donner un nom à l'élément extérieur, en passant par une
+  opération qui le reçoit comme paramètre&nbsp;:</p>
+<pre><code><span class="cmt">; la ligne de la table de :N</span>
+<span class="kw">POUR</span> LIGNE <span class="var">:N</span>
+  <span class="kw">RENDS</span> <span class="kw">APPLIQUE</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span>] [ <span class="var">:?</span> * <span class="var">:N</span> ]
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> TABLE
+  <span class="kw">RENDS</span> <span class="kw">APPLIQUE</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span>] [ LIGNE <span class="var">:?</span> ]
+<span class="kw">FIN</span>
+
+<span class="kw">POURCHAQUE</span> <span class="str">&quot;L</span> TABLE [ <span class="kw">ECRIS</span> <span class="var">:L</span> ]</code></pre>
+<pre class="repl"><code><span class="sortie">VOUS VENEZ DE DEFINIR LIGNE</span>
+<span class="sortie">VOUS VENEZ DE DEFINIR TABLE</span>
+<span class="sortie">1 2 3 4 5</span>
+<span class="sortie">2 4 6 8 10</span>
+<span class="sortie">3 6 9 12 15</span>
+<span class="sortie">4 8 12 16 20</span>
+<span class="sortie">5 10 15 20 25</span></code></pre>
+  <p>Dans <code>LIGNE</code>, le gabarit utilise à la fois <code>:?</code>, le
+  multiplicateur, et <code>:N</code>, le numéro de la ligne. Chaque gabarit n'a qu'un
+  seul <code>:?</code>&nbsp;: quand il en faut deux, une procédure de plus fait
+  l'affaire.</p>
+  </details>
+
+  <h3>Et ensuite&nbsp;?</h3>
+
+  <p><code>APPLIQUE</code> transforme tous les éléments. Souvent, on veut plutôt en garder
+  certains et laisser les autres&nbsp;: c'est le rôle de <code>FILTRE</code>.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-IV-2">2. Sélectionner&nbsp;: FILTRE</h2>
+
+  <h3>Objectif</h3>
+
+  <p>Garder les éléments d'une liste qui vérifient une condition, d'abord avec une boucle,
+  puis avec <code>FILTRE</code>. Filtrer des fiches sur l'un de leurs champs.</p>
+
+  <h3>Situation</h3>
+
+  <p>Une station météo a relevé la pluie tombée chaque jour d'une semaine, en
+  millimètres. Quels jours a-t-il plu&nbsp;? Combien de jours secs&nbsp;? Quels jours
+  faut-il signaler comme «&nbsp;très pluvieux&nbsp;», au-delà de 5 millimètres&nbsp;?
+  Chaque fois, il s'agit de trier le bon grain de l'ivraie&nbsp;: garder certaines fiches,
+  écarter les autres.</p>
+
+  <h3>L'idée</h3>
+
+  <p>Avec une boucle&nbsp;: une liste vide au départ, et un <code>SI</code> qui décide,
+  pour chaque élément, s'il entre dans le résultat.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">POUR</span> GRANDS <span class="var">:L</span>
+<span class="invite">&gt;</span> <span class="kw">LOCAL</span> <span class="str">&quot;R</span>
+<span class="invite">&gt;</span> <span class="kw">DONNE</span> <span class="str">&quot;R</span> []
+<span class="invite">&gt;</span> <span class="kw">POURCHAQUE</span> <span class="str">&quot;X</span> <span class="var">:L</span> [ <span class="kw">SI</span> <span class="var">:X</span> &gt; <span class="num">4</span> [ <span class="kw">DONNE</span> <span class="str">&quot;R</span> <span class="kw">MD</span> <span class="var">:X</span> <span class="var">:R</span> ] ]
+<span class="invite">&gt;</span> <span class="kw">RENDS</span> <span class="var">:R</span>
+<span class="invite">&gt;</span> <span class="kw">FIN</span>
+<span class="sortie">VOUS VENEZ DE DEFINIR GRANDS</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> GRANDS [<span class="num">3</span> <span class="num">8</span> <span class="num">12</span> <span class="num">5</span> <span class="num">2</span>]
+<span class="sortie">[8 12 5]</span></code></pre>
+
+  <p>Comme pour <code>APPLIQUE</code>, le calcul propre au problème tient dans la
+  condition <code>:X > 4</code>&nbsp;; le reste est la mécanique du parcours et de la
+  sélection, dont <code>FILTRE</code> se charge. Il prend une liste et une condition
+  écrite en gabarit, et rend les éléments pour lesquels la condition vaut
+  <code>VRAI</code>, dans leur ordre d'origine.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">FILTRE</span> [<span class="num">3</span> <span class="num">8</span> <span class="num">12</span> <span class="num">5</span> <span class="num">2</span>] [ <span class="var">:?</span> &gt; <span class="num">4</span> ]
+<span class="sortie">[8 12 5]</span></code></pre>
+
+  <p>Le gabarit d'un filtre ne rend pas un nombre, mais <code>VRAI</code> ou
+  <code>FAUX</code>&nbsp;: on l'appelle un <em>prédicat</em>. Les opérations de la partie
+  II qui finissent par un point d'interrogation, comme <code>PAIR?</code> ou
+  <code>PREMIER?</code>, sont des prédicats tout prêts.</p>
+
+  <h3>Exemple minimal</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">FILTRE</span> [POMME KIWI ANANAS] [ ( <span class="kw">COMPTE</span> <span class="var">:?</span> ) &gt; <span class="num">4</span> ]
+<span class="sortie">[POMME ANANAS]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">FILTRE</span> [[ALICE <span class="num">12</span>] [BASILE <span class="num">8</span>] [CHLOE <span class="num">15</span>]] [ ( <span class="kw">DER</span> <span class="var">:?</span> ) &gt;= <span class="num">10</span> ]
+<span class="sortie">[[ALICE 12] [CHLOE 15]]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">FILTRE</span> [<span class="num">3</span> <span class="num">8</span> <span class="num">12</span>] [ <span class="var">:?</span> &gt; <span class="num">100</span> ]
+<span class="sortie">[]</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">COMPTE</span> <span class="kw">FILTRE</span> [<span class="num">3</span> <span class="num">8</span> <span class="num">12</span> <span class="num">5</span> <span class="num">2</span>] [ <span class="var">:?</span> &gt; <span class="num">4</span> ]
+<span class="sortie">3</span></code></pre>
+
+  <p>Sur des fiches, <code>FILTRE</code> garde les fiches entières&nbsp;: on choisit sur un
+  champ, mais on ne perd pas les autres. Et <code>COMPTE FILTRE</code> répond à la
+  question «&nbsp;combien&nbsp;?&nbsp;», sans boucle ni compteur.</p>
+
+  <h3>Programme complet</h3>
+
+  <pre><code><span class="cmt">; le releve d&#x27;une semaine : [ jour pluie-en-millimetres ]</span>
+<span class="kw">DONNE</span> <span class="str">&quot;RELEVE</span> [[LUNDI <span class="num">0</span>] [MARDI <span class="num">4</span>] [MERCREDI <span class="num">12</span>] [JEUDI <span class="num">0</span>] [VENDREDI <span class="num">1</span>] [SAMEDI <span class="num">0</span>] [DIMANCHE <span class="num">7</span>]]
+
+<span class="cmt">; les jours ou il est tombe au moins :SEUIL millimetres</span>
+<span class="kw">POUR</span> JOURSPLUIE <span class="var">:R</span> <span class="var">:SEUIL</span>
+  <span class="kw">RENDS</span> <span class="kw">APPLIQUE</span> <span class="kw">FILTRE</span> <span class="var">:R</span> [ ( <span class="kw">DER</span> <span class="var">:?</span> ) &gt;= <span class="var">:SEUIL</span> ] [ <span class="kw">PREM</span> <span class="var">:?</span> ]
+<span class="kw">FIN</span></code></pre>
+
+  <p><code>JOURSPLUIE</code> enchaîne deux opérations&nbsp;: <code>FILTRE</code> garde les
+  fiches des jours assez pluvieux, puis <code>APPLIQUE</code> n'en garde que le nom. On
+  lit de l'intérieur vers l'extérieur, comme pour <code>ITEM 2 ITEM 1</code>. Le seuil
+  est un paramètre, que le gabarit utilise librement.</p>
+
+  <pre><code><span class="kw">MONTRE</span> <span class="kw">FILTRE</span> <span class="var">:RELEVE</span> [ ( <span class="kw">DER</span> <span class="var">:?</span> ) &gt; <span class="num">0</span> ]
+<span class="kw">ECRIS</span> <span class="kw">COMPTE</span> <span class="kw">FILTRE</span> <span class="var">:RELEVE</span> [ ( <span class="kw">DER</span> <span class="var">:?</span> ) = <span class="num">0</span> ]
+<span class="kw">MONTRE</span> JOURSPLUIE <span class="var">:RELEVE</span> <span class="num">1</span>
+<span class="kw">MONTRE</span> JOURSPLUIE <span class="var">:RELEVE</span> <span class="num">5</span>
+<span class="kw">MONTRE</span> JOURSPLUIE <span class="var">:RELEVE</span> <span class="num">50</span></code></pre>
+
+  <h3>Pas à pas</h3>
+
+  <p>Suivons <code>JOURSPLUIE :RELEVE 5</code>.</p>
+
+  <table class="pas">
+    <tr><th>:?</th><th>( DER&nbsp;:? ) >= 5</th><th>Gardé&nbsp;?</th></tr>
+    <tr><td>[LUNDI 0]</td><td>FAUX</td><td>non</td></tr>
+    <tr><td>[MARDI 4]</td><td>FAUX</td><td>non</td></tr>
+    <tr><td>[MERCREDI 12]</td><td>VRAI</td><td>oui</td></tr>
+    <tr><td>[JEUDI 0]</td><td>FAUX</td><td>non</td></tr>
+    <tr><td>[VENDREDI 1]</td><td>FAUX</td><td>non</td></tr>
+    <tr><td>[SAMEDI 0]</td><td>FAUX</td><td>non</td></tr>
+    <tr><td>[DIMANCHE 7]</td><td>VRAI</td><td>oui</td></tr>
+  </table>
+
+  <p><code>FILTRE</code> rend <code>[[MERCREDI 12] [DIMANCHE 7]]</code>, et
+  <code>APPLIQUE</code> en tire <code>[MERCREDI DIMANCHE]</code>.</p>
+
+  <h3>Résultat attendu</h3>
+
+  <pre class="repl"><code><span class="sortie">[[MARDI 4] [MERCREDI 12] [VENDREDI 1] [DIMANCHE 7]]</span>
+<span class="sortie">3</span>
+<span class="sortie">[MARDI MERCREDI VENDREDI DIMANCHE]</span>
+<span class="sortie">[MERCREDI DIMANCHE]</span>
+<span class="sortie">[]</span></code></pre>
+
+  <p>Avec un seuil de 50 millimètres, aucun jour ne convient&nbsp;: le résultat est la
+  liste vide, et non une erreur. Un filtre peut toujours rendre de zéro à tous les
+  éléments.</p>
+
+  <h3>Erreurs fréquentes</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">FILTRE</span> <span class="var">:RELEVE</span> [ <span class="kw">DER</span> <span class="var">:?</span> &gt; <span class="num">0</span> ]
+<span class="sortie">&gt; N&#x27;AIME PAS [LUNDI 0]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">FILTRE</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span>] [ <span class="var">:?</span> ]
+<span class="sortie">[]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">FILTRE</span> <span class="str">&quot;BANANE</span> [ <span class="var">:?</span> = <span class="str">&quot;A</span> ]
+<span class="sortie">FILTRE N&#x27;AIME PAS BANANE</span></code></pre>
+
+  <ul>
+    <li><strong>&gt; N'AIME PAS [LUNDI 0]</strong>&nbsp;: la règle des calculs, encore.
+        <code>DER :? > 0</code> compare d'abord la fiche entière à 0. Il faut
+        <code>( DER :? ) > 0</code>.</li>
+    <li><strong>Un filtre qui ne garde rien.</strong> Un gabarit qui ne rend ni
+        <code>VRAI</code> ni <code>FAUX</code> ne garde aucun élément, sans prévenir.
+        Si un filtre rend une liste vide alors que vous attendiez des éléments, vérifiez
+        que le gabarit est bien une condition.</li>
+    <li><strong>FILTRE N'AIME PAS BANANE</strong>&nbsp;: comme <code>APPLIQUE</code>,
+        <code>FILTRE</code> veut une liste. Pour les lettres d'un mot, une boucle
+        <code>POURCHAQUE</code> fait l'affaire, ou <code>POSITIONS</code> pour une lettre
+        précise.</li>
+  </ul>
+
+  <h3>Exercices</h3>
+
+  <p><span class="exo">1. Pairs et courts.</span> <em>(application)</em> Gardez les
+  nombres pairs de <code>[3 8 12 5 7 10]</code>, puis les mots d'au plus cinq lettres de
+  <code>[POMME KIWI ANANAS FIGUE]</code>.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">MONTRE</span> <span class="kw">FILTRE</span> [<span class="num">3</span> <span class="num">8</span> <span class="num">12</span> <span class="num">5</span> <span class="num">7</span> <span class="num">10</span>] [ ( <span class="kw">RESTE</span> <span class="var">:?</span> <span class="num">2</span> ) = <span class="num">0</span> ]
+<span class="kw">MONTRE</span> <span class="kw">FILTRE</span> [POMME KIWI ANANAS FIGUE] [ ( <span class="kw">COMPTE</span> <span class="var">:?</span> ) &lt;= <span class="num">5</span> ]</code></pre>
+<pre class="repl"><code><span class="sortie">[8 12 10]</span>
+<span class="sortie">[POMME KIWI FIGUE]</span></code></pre>
+  </details>
+
+  <p><span class="exo">2. Aucune note sous la moyenne.</span> <em>(approfondissement)</em>
+  Chaque élève a une fiche <code>[prénom [notes]]</code>. Affichez les prénoms des élèves
+  qui n'ont <em>aucune</em> note sous 10.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">DONNE</span> <span class="str">&quot;ELEVES</span> [[ALICE [<span class="num">12</span> <span class="num">15</span> <span class="num">9</span>]] [BASILE [<span class="num">11</span> <span class="num">10</span> <span class="num">14</span>]] [CHLOE [<span class="num">8</span> <span class="num">13</span> <span class="num">16</span>]] [DAVID [<span class="num">10</span> <span class="num">18</span> <span class="num">12</span>]]]
+<span class="cmt">; on garde un eleve si la liste de ses notes sous 10 est vide</span>
+<span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> <span class="kw">FILTRE</span> <span class="var">:ELEVES</span> [ <span class="kw">VIDE?</span> <span class="kw">FILTRE</span> <span class="kw">DER</span> <span class="var">:?</span> [ <span class="var">:?</span> &lt; <span class="num">10</span> ] ] [ <span class="kw">PREM</span> <span class="var">:?</span> ]</code></pre>
+<pre class="repl"><code><span class="sortie">[BASILE DAVID]</span></code></pre>
+  <p>Un filtre dans un filtre. Le filtre intérieur rend les notes sous 10 d'un élève,
+  et l'élève est gardé si cette liste est vide. Ici, l'imbrication marche, contrairement à
+  la table de Pythagore du chapitre 1&nbsp;: <code>DER :?</code> est calculé
+  <em>avant</em> d'entrer dans le gabarit intérieur, quand <code>:?</code> désigne encore
+  l'élève. À l'intérieur, <code>:?</code> désigne une note, et c'est bien ce qu'on
+  veut.</p>
+  </details>
+
+  <p><span class="exo">3. Le tri rapide.</span> <em>(défi)</em> Voici une autre façon de
+  trier une liste de nombres. On prend le premier nombre comme <em>pivot</em>. On trie,
+  de la même façon, les nombres plus petits que lui, puis les autres. Le résultat est
+  formé des petits triés, du pivot, puis des grands triés. Écrivez
+  <code>TRIRAPIDE :L</code> avec deux <code>FILTRE</code> et la récursivité.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="cmt">; le tri rapide : les plus petits que le pivot, le pivot, puis les autres</span>
+<span class="kw">POUR</span> TRIRAPIDE <span class="var">:L</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;PIVOT</span>
+  <span class="kw">SI</span> <span class="kw">VIDE?</span> <span class="var">:L</span> [ <span class="kw">RENDS</span> [] ]
+  <span class="kw">DONNE</span> <span class="str">&quot;PIVOT</span> <span class="kw">PREM</span> <span class="var">:L</span>
+  <span class="kw">RENDS</span> ( <span class="kw">PHRASE</span> TRIRAPIDE <span class="kw">FILTRE</span> <span class="kw">SP</span> <span class="var">:L</span> [ <span class="var">:?</span> &lt; <span class="var">:PIVOT</span> ] <span class="var">:PIVOT</span> TRIRAPIDE <span class="kw">FILTRE</span> <span class="kw">SP</span> <span class="var">:L</span> [ <span class="var">:?</span> &gt;= <span class="var">:PIVOT</span> ] )
+<span class="kw">FIN</span>
+
+<span class="kw">MONTRE</span> TRIRAPIDE [<span class="num">33</span> <span class="num">4</span> <span class="num">15</span> <span class="num">8</span> <span class="num">42</span> <span class="num">16</span> <span class="num">23</span>]
+<span class="kw">MONTRE</span> TRIRAPIDE [<span class="num">5</span> <span class="num">3</span> <span class="num">5</span> <span class="num">1</span>]</code></pre>
+<pre class="repl"><code><span class="sortie">VOUS VENEZ DE DEFINIR TRIRAPIDE</span>
+<span class="sortie">[4 8 15 16 23 33 42]</span>
+<span class="sortie">[1 3 5 5]</span></code></pre>
+  <p>Le pivot est rangé dans une variable locale, que les gabarits utilisent. Les
+  nombres égaux au pivot partent du côté des grands&nbsp;: sans cela, les doublons
+  disparaîtraient. Ce tri a été inventé par Tony Hoare en 1959. Sur des données variées, les
+  partages sont assez équilibrés, et il est en général bien plus rapide que le tri par
+  sélection de la partie III. Mais avec le premier élément comme pivot, une liste déjà
+  triée, ou pleine de valeurs égales, donne des partages très déséquilibrés&nbsp;: il
+  devient alors aussi coûteux. Son écriture avec <code>FILTRE</code> est presque la
+  définition du tri, écrite telle quelle.</p>
+  </details>
+
+  <h3>Et ensuite&nbsp;?</h3>
+
+  <p>Transformer, sélectionner&nbsp;: il manque un motif, celui de la somme, du maximum,
+  de tout ce qui résume une liste en une seule valeur. C'est le rôle de
+  <code>REDUIS</code>.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-IV-3">3. Accumuler&nbsp;: REDUIS</h2>
+
+  <h3>Objectif</h3>
+
+  <p>Résumer toute une liste en une seule valeur, une somme, un produit, un record, d'abord
+  avec une boucle et un accumulateur, puis avec <code>REDUIS</code>. Savoir ce qui se passe
+  avec une liste vide, et comment donner soi-même une valeur de départ.</p>
+
+  <h3>Situation</h3>
+
+  <p>Une semaine de températures de midi. On veut leur somme, pour la moyenne, et le jour
+  le plus chaud. Dans les deux cas, on parcourt la semaine en gardant un seul résultat
+  provisoire, que chaque jour vient mettre à jour&nbsp;: c'est le motif de
+  l'<em>accumulateur</em>, vu au chapitre 3 de la partie III.</p>
+
+  <h3>L'idée</h3>
+
+  <p>La boucle classique&nbsp;: une case qui part de 0, et qui reçoit chaque élément.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">POUR</span> TOTAL <span class="var">:L</span>
+<span class="invite">&gt;</span> <span class="kw">LOCAL</span> <span class="str">&quot;T</span>
+<span class="invite">&gt;</span> <span class="kw">DONNE</span> <span class="str">&quot;T</span> <span class="num">0</span>
+<span class="invite">&gt;</span> <span class="kw">POURCHAQUE</span> <span class="str">&quot;X</span> <span class="var">:L</span> [ <span class="kw">DONNE</span> <span class="str">&quot;T</span> <span class="var">:T</span> + <span class="var">:X</span> ]
+<span class="invite">&gt;</span> <span class="kw">RENDS</span> <span class="var">:T</span>
+<span class="invite">&gt;</span> <span class="kw">FIN</span>
+<span class="sortie">VOUS VENEZ DE DEFINIR TOTAL</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> TOTAL [<span class="num">12</span> <span class="num">15</span> <span class="num">9</span> <span class="num">14</span>]
+<span class="sortie">50</span></code></pre>
+
+  <p><code>REDUIS</code> replie la liste sur elle-même. Son gabarit utilise deux
+  signes&nbsp;: <code>:?1</code> est le résultat accumulé jusque-là, et <code>:?2</code>
+  l'élément suivant. Le premier élément sert de point de départ.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">REDUIS</span> [<span class="num">12</span> <span class="num">15</span> <span class="num">9</span> <span class="num">14</span>] [ <span class="var">:?1</span> + <span class="var">:?2</span> ]
+<span class="sortie">50</span></code></pre>
+
+  <p>Le calcul se fait ainsi&nbsp;: on part de 12, puis 12 + 15 = 27, puis 27 + 9 = 36,
+  puis 36 + 14 = 50. À chaque étape, le résultat précédent devient le <code>:?1</code> de
+  l'étape suivante.</p>
+
+  <h3>Exemple minimal</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">REDUIS</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span>] [ <span class="var">:?1</span> * <span class="var">:?2</span> ]
+<span class="sortie">120</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">REDUIS</span> [TOR TUE] [ <span class="kw">MOT</span> <span class="var">:?1</span> <span class="var">:?2</span> ]
+<span class="sortie">TORTUE</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">REDUIS</span> [<span class="num">7</span>] [ <span class="var">:?1</span> + <span class="var">:?2</span> ]
+<span class="sortie">7</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">VIDE?</span> <span class="kw">REDUIS</span> [] [ <span class="var">:?1</span> + <span class="var">:?2</span> ]
+<span class="sortie">VRAI</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">REDUIS</span> <span class="kw">MP</span> <span class="num">0</span> [] [ <span class="var">:?1</span> + <span class="var">:?2</span> ]
+<span class="sortie">0</span></code></pre>
+
+  <p>Une liste d'un seul élément se réduit à cet élément, sans aucun calcul. Une liste vide
+  n'a pas de point de départ&nbsp;: <code>REDUIS</code> rend alors le mot vide, comme
+  le confirme <code>VIDE?</code>. Quand la liste peut être vide, on ajoute soi-même une
+  valeur de départ en tête avec <code>MP</code>&nbsp;: 0 pour une somme, 1 pour un
+  produit.</p>
+
+  <h3>Programme complet</h3>
+
+  <p>Pour le jour le plus chaud, le gabarit doit choisir entre deux fiches. Comme au
+  chapitre 1, un <code>SI</code> ne peut pas servir dans un gabarit&nbsp;: on écrit une
+  petite opération qui fait le choix, et le gabarit l'appelle.</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">&quot;SEMAINE</span> [[LUNDI <span class="num">12</span>] [MARDI <span class="num">15</span>] [MERCREDI <span class="num">9</span>] [JEUDI <span class="num">14</span>] [VENDREDI <span class="num">18</span>] [SAMEDI <span class="num">21</span>] [DIMANCHE <span class="num">17</span>]]
+
+<span class="cmt">; de deux fiches [ jour temperature ], la plus chaude</span>
+<span class="kw">POUR</span> PLUSCHAUDE <span class="var">:F1</span> <span class="var">:F2</span>
+  <span class="kw">SI</span> ( <span class="kw">DER</span> <span class="var">:F1</span> ) &gt;= <span class="kw">DER</span> <span class="var">:F2</span> [ <span class="kw">RENDS</span> <span class="var">:F1</span> ]
+  <span class="kw">RENDS</span> <span class="var">:F2</span>
+<span class="kw">FIN</span></code></pre>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">&quot;TEMPERATURES</span> <span class="kw">APPLIQUE</span> <span class="var">:SEMAINE</span> [ <span class="kw">DER</span> <span class="var">:?</span> ]
+<span class="kw">MONTRE</span> <span class="var">:TEMPERATURES</span>
+<span class="kw">ECRIS</span> <span class="kw">REDUIS</span> <span class="var">:TEMPERATURES</span> [ <span class="var">:?1</span> + <span class="var">:?2</span> ]
+<span class="kw">ECRIS</span> ( <span class="kw">REDUIS</span> <span class="var">:TEMPERATURES</span> [ <span class="var">:?1</span> + <span class="var">:?2</span> ] ) / <span class="kw">COMPTE</span> <span class="var">:TEMPERATURES</span>
+<span class="kw">MONTRE</span> <span class="kw">REDUIS</span> <span class="var">:SEMAINE</span> [ PLUSCHAUDE <span class="var">:?1</span> <span class="var">:?2</span> ]</code></pre>
+
+  <h3>Pas à pas</h3>
+
+  <p>Suivons <code>REDUIS :SEMAINE [ PLUSCHAUDE :?1 :?2 ]</code>.</p>
+
+  <table class="pas">
+    <tr><th>:?1 (accumulé)</th><th>:?2 (suivant)</th><th>PLUSCHAUDE</th></tr>
+    <tr><td>[LUNDI 12]</td><td>[MARDI 15]</td><td>[MARDI 15]</td></tr>
+    <tr><td>[MARDI 15]</td><td>[MERCREDI 9]</td><td>[MARDI 15]</td></tr>
+    <tr><td>[MARDI 15]</td><td>[JEUDI 14]</td><td>[MARDI 15]</td></tr>
+    <tr><td>[MARDI 15]</td><td>[VENDREDI 18]</td><td>[VENDREDI 18]</td></tr>
+    <tr><td>[VENDREDI 18]</td><td>[SAMEDI 21]</td><td>[SAMEDI 21]</td></tr>
+    <tr><td>[SAMEDI 21]</td><td>[DIMANCHE 17]</td><td>[SAMEDI 21]</td></tr>
+  </table>
+
+  <p>C'est exactement <code>PLUSLOURD</code>, la boucle du record de la partie III&nbsp;: la
+  colonne <code>:?1</code> joue le rôle de la case <code>MEILLEUR</code>. La différence est
+  qu'on n'a plus à déclarer cette case, ni à l'initialiser, ni à la mettre à jour.</p>
+
+  <h3>Résultat attendu</h3>
+
+  <pre class="repl"><code><span class="sortie">[12 15 9 14 18 21 17]</span>
+<span class="sortie">106</span>
+<span class="sortie">15.142857143</span>
+<span class="sortie">[SAMEDI 21]</span></code></pre>
+
+  <p>Pour la somme et la moyenne, <code>SOMME</code> aurait suffi&nbsp;:
+  <code>REDUIS</code> sert surtout quand aucune primitive ne fait déjà le travail, comme
+  pour le produit ou le record d'une fiche.</p>
+
+  <h3>Erreurs fréquentes</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">ECRIS</span> ( <span class="kw">REDUIS</span> [] [ <span class="var">:?1</span> + <span class="var">:?2</span> ] ) + <span class="num">1</span>
+<span class="sortie">+ N&#x27;AIME PAS &quot;&quot;</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">REDUIS</span> [<span class="num">5</span> <span class="num">3</span>] [ <span class="var">:?</span> + <span class="num">1</span> ]
+<span class="sortie">PAS DE CHOSE DONNEE A ?</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">REDUIS</span> [<span class="num">5</span> <span class="num">3</span>] [ <span class="var">:?2</span> - <span class="var">:?1</span> ]
+<span class="sortie">-2</span></code></pre>
+
+  <ul>
+    <li><strong>+ N'AIME PAS ""</strong>&nbsp;: le résultat d'une liste vide est le mot
+        vide, noté <code>""</code> dans le message, et on ne peut pas calculer avec.
+        Ajoutez une valeur de départ avec <code>MP</code>.</li>
+    <li><strong>PAS DE CHOSE DONNEE A&nbsp;?</strong>&nbsp;: dans <code>REDUIS</code>, il n'y a
+        pas de <code>:?</code> tout court, mais <code>:?1</code> et <code>:?2</code>.</li>
+    <li><strong>-2 au lieu de 2.</strong> Pour une somme ou un produit, l'ordre de
+        <code>:?1</code> et <code>:?2</code> ne compte pas. Pour une soustraction, une
+        division ou un mot, si&nbsp;: <code>:?1</code> est toujours ce qui a été accumulé
+        à gauche.</li>
+  </ul>
+
+  <h3>Exercices</h3>
+
+  <p><span class="exo">1. Produit et mots.</span> <em>(application)</em> Calculez avec
+  <code>REDUIS</code> le produit des nombres de 1 à 5, puis collez les mots
+  <code>[TOR TUE]</code>. Que donne <code>REDUIS [A B C] [ MOT :?2 :?1 ]</code>&nbsp;?</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">ECRIS</span> <span class="kw">REDUIS</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span>] [ <span class="var">:?1</span> * <span class="var">:?2</span> ]
+<span class="kw">ECRIS</span> <span class="kw">REDUIS</span> [TOR TUE] [ <span class="kw">MOT</span> <span class="var">:?1</span> <span class="var">:?2</span> ]
+<span class="kw">ECRIS</span> <span class="kw">REDUIS</span> [A B C] [ <span class="kw">MOT</span> <span class="var">:?2</span> <span class="var">:?1</span> ]</code></pre>
+<pre class="repl"><code><span class="sortie">120</span>
+<span class="sortie">TORTUE</span>
+<span class="sortie">CBA</span></code></pre>
+  <p>Le produit des nombres de 1 à 5 est la factorielle de 5, rencontrée dans la
+  partie II. La dernière ligne colle chaque nouvelle lettre <em>devant</em> ce qui a déjà
+  été accumulé&nbsp;: le mot est retourné.</p>
+  </details>
+
+  <p><span class="exo">2. Des chiffres au nombre.</span> <em>(approfondissement)</em> Les
+  chiffres d'un nombre sont rangés dans une liste, comme <code>[1 9 8 4]</code>. Retrouvez
+  le nombre 1984 avec un seul <code>REDUIS</code>. Puis faites de même en base 2, avec les
+  chiffres <code>[1 0 1 1]</code>. En base 2, chaque rang vaut deux fois le
+  précédent&nbsp;: 1011 se lit 1 × 8 + 0 × 4 + 1 × 2 + 1, soit 11.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="cmt">; les chiffres d&#x27;un nombre, du plus fort au plus faible, donnent le nombre</span>
+<span class="kw">ECRIS</span> <span class="kw">REDUIS</span> [<span class="num">1</span> <span class="num">9</span> <span class="num">8</span> <span class="num">4</span>] [ <span class="var">:?1</span> * <span class="num">10</span> + <span class="var">:?2</span> ]
+<span class="cmt">; la meme idee en base 2</span>
+<span class="kw">ECRIS</span> <span class="kw">REDUIS</span> [<span class="num">1</span> <span class="num">0</span> <span class="num">1</span> <span class="num">1</span>] [ <span class="var">:?1</span> * <span class="num">2</span> + <span class="var">:?2</span> ]</code></pre>
+<pre class="repl"><code><span class="sortie">1984</span>
+<span class="sortie">11</span></code></pre>
+  <p>À chaque étape, ce qui a été lu est décalé d'un rang vers la gauche, en le
+  multipliant par 10, et le nouveau chiffre prend la place des unités&nbsp;: 1, puis 19,
+  puis 198, puis 1984. En base 2, on multiplie par 2&nbsp;: 1, 2, 5, 11. C'est ainsi
+  qu'un ordinateur lit un nombre tapé au clavier, chiffre après chiffre.</p>
+  </details>
+
+  <p><span class="exo">3. Calculer un polynôme.</span> <em>(défi)</em> Le polynôme
+  2x³ - 3x² + 5 est décrit par la liste de ses coefficients, du plus haut degré au plus
+  bas&nbsp;: <code>[2 -3 0 5]</code>. Le 0 dit qu'il n'y a pas de terme en x. Écrivez <code>POLYNOME :C :X</code>, qui calcule sa
+  valeur pour un nombre <code>x</code> donné, avec un seul <code>REDUIS</code>.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="cmt">; valeur en :X du polynome de coefficients :C, du plus haut degre au plus bas</span>
+<span class="kw">POUR</span> POLYNOME <span class="var">:C</span> <span class="var">:X</span>
+  <span class="kw">RENDS</span> <span class="kw">REDUIS</span> <span class="var">:C</span> [ <span class="var">:?1</span> * <span class="var">:X</span> + <span class="var">:?2</span> ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; 2X^3 - 3X^2 + 5</span>
+<span class="kw">ECRIS</span> POLYNOME [<span class="num">2</span> <span class="num">-3</span> <span class="num">0</span> <span class="num">5</span>] <span class="num">2</span>
+<span class="kw">ECRIS</span> POLYNOME [<span class="num">2</span> <span class="num">-3</span> <span class="num">0</span> <span class="num">5</span>] <span class="num">0</span>
+<span class="kw">ECRIS</span> POLYNOME [<span class="num">2</span> <span class="num">-3</span> <span class="num">0</span> <span class="num">5</span>] <span class="num">-1</span></code></pre>
+<pre class="repl"><code><span class="sortie">VOUS VENEZ DE DEFINIR POLYNOME</span>
+<span class="sortie">9</span>
+<span class="sortie">5</span>
+<span class="sortie">0</span></code></pre>
+  <p>C'est l'exercice précédent, où 10 est remplacé par <code>x</code>&nbsp;: un nombre
+  écrit en base 10 est un polynôme calculé en <code>x = 10</code>. Pour
+  <code>x = 2</code>&nbsp;: 2, puis 2 × 2 - 3 = 1, puis 1 × 2 + 0 = 2, puis
+  2 × 2 + 5 = 9. Cette méthode, dite de Horner, fait une multiplication par
+  coefficient après le premier&nbsp;: 3 ici, contre 5 si l'on calcule séparément
+  2 × x × x × x et 3 × x × x sans réutiliser les puissances. L'écart grandit avec le
+  degré. Et <code>x = -1</code> donne 0&nbsp;: -1 est une racine de ce polynôme.</p>
+  </details>
+
+  <h3>Et ensuite&nbsp;?</h3>
+
+  <p>Les trois primitives vues jusqu'ici parcourent toujours toute la liste. Pour chercher
+  le premier élément qui convient, il est inutile d'aller jusqu'au bout&nbsp;:
+  <code>TROUVE</code> s'arrête dès qu'il a trouvé.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-IV-4">4. Chercher&nbsp;: TROUVE et INTERVALLE</h2>
+
+  <h3>Objectif</h3>
+
+  <p>Trouver le premier élément qui convient, en s'arrêtant dès qu'il est trouvé&nbsp;:
+  d'abord avec une boucle, puis avec <code>TROUVE</code>. Savoir ce qu'il rend quand rien
+  ne convient. Fabriquer des suites de nombres avec <code>INTERVALLE</code>, pour chercher
+  parmi des nombres.</p>
+
+  <h3>Situation</h3>
+
+  <p>Un jardinier note la température de chaque nuit. Il veut savoir quel jour il a gelé
+  pour la première fois, afin de rentrer ses plantes à temps l'an prochain. Une fois ce
+  jour trouvé, les nuits suivantes ne l'intéressent plus.</p>
+
+  <h3>L'idée</h3>
+
+  <p>La boucle sait déjà s'arrêter&nbsp;: un <code>RENDS</code> au milieu d'un
+  <code>POURCHAQUE</code> interrompt tout, comme <code>CHERCHE</code> dans la partie III.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">DONNE</span> <span class="str">&quot;NUITS</span> [[LUNDI <span class="num">3</span>] [MARDI <span class="num">1</span>] [MERCREDI <span class="num">-2</span>] [JEUDI <span class="num">-4</span>] [VENDREDI <span class="num">2</span>]]
+<span class="invite">?</span> <span class="kw">POUR</span> PREMIERGEL <span class="var">:L</span>
+<span class="invite">&gt;</span> <span class="kw">POURCHAQUE</span> <span class="str">&quot;F</span> <span class="var">:L</span> [ <span class="kw">SI</span> ( <span class="kw">DER</span> <span class="var">:F</span> ) &lt; <span class="num">0</span> [ <span class="kw">RENDS</span> <span class="var">:F</span> ] ]
+<span class="invite">&gt;</span> <span class="kw">RENDS</span> []
+<span class="invite">&gt;</span> <span class="kw">FIN</span>
+<span class="sortie">VOUS VENEZ DE DEFINIR PREMIERGEL</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> PREMIERGEL <span class="var">:NUITS</span>
+<span class="sortie">[MERCREDI -2]</span></code></pre>
+
+  <p><code>TROUVE</code> fait la même chose avec un gabarit&nbsp;: il rend le premier
+  élément pour lequel la condition est vraie, ou la liste vide si aucun ne convient.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">TROUVE</span> <span class="var">:NUITS</span> [ ( <span class="kw">DER</span> <span class="var">:?</span> ) &lt; <span class="num">0</span> ]
+<span class="sortie">[MERCREDI -2]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">TROUVE</span> <span class="var">:NUITS</span> [ ( <span class="kw">DER</span> <span class="var">:?</span> ) &lt; <span class="num">-10</span> ]
+<span class="sortie">[]</span></code></pre>
+
+  <p>Pour chercher parmi des nombres, il faut d'abord une liste de nombres.
+  <code>INTERVALLE 1 5</code> rend <code>[1 2 3 4 5]</code>. Entre parenthèses, un
+  troisième nombre donne le pas&nbsp;: <code>( INTERVALLE 0 10 5 )</code> rend
+  <code>[0 5 10]</code>. Avec <code>TROUVE</code>, on peut alors chercher le premier nombre
+  qui vérifie une propriété.</p>
+
+  <h3>Exemple minimal</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">INTERVALLE</span> <span class="num">1</span> <span class="num">5</span>
+<span class="sortie">[1 2 3 4 5]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> ( <span class="kw">INTERVALLE</span> <span class="num">0</span> <span class="num">10</span> <span class="num">5</span> )
+<span class="sortie">[0 5 10]</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">TROUVE</span> [<span class="num">3</span> <span class="num">8</span> <span class="num">12</span>] [ <span class="var">:?</span> &gt; <span class="num">5</span> ]
+<span class="sortie">8</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">TROUVE</span> <span class="kw">INTERVALLE</span> <span class="num">1</span> <span class="num">100</span> [ ( <span class="var">:?</span> * <span class="var">:?</span> ) &gt; <span class="num">50</span> ]
+<span class="sortie">8</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">SOMME</span> <span class="kw">INTERVALLE</span> <span class="num">1</span> <span class="num">100</span>
+<span class="sortie">5050</span></code></pre>
+
+  <p>La quatrième ligne cherche, parmi les entiers de 1 à 100, le premier dont le carré dépasse 50. La dernière
+  refait le calcul de Gauss de la partie II, sans aucune boucle.</p>
+
+  <p><code>TROUVE</code> s'arrête vraiment au premier élément qui convient. Pour le voir,
+  donnons-lui un prédicat bavard, qui annonce chaque nuit qu'il examine&nbsp;:</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">&quot;NUITS</span> [[LUNDI <span class="num">3</span>] [MARDI <span class="num">1</span>] [MERCREDI <span class="num">-2</span>] [JEUDI <span class="num">-4</span>] [VENDREDI <span class="num">2</span>]]
+
+<span class="cmt">; un predicat bavard, pour voir quels elements sont examines</span>
+<span class="kw">POUR</span> GEL? <span class="var">:F</span>
+  ( <span class="kw">ECRIS</span> [JE REGARDE] <span class="kw">PREM</span> <span class="var">:F</span> )
+  <span class="kw">RENDS</span> ( <span class="kw">DER</span> <span class="var">:F</span> ) &lt; <span class="num">0</span>
+<span class="kw">FIN</span></code></pre>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">TROUVE</span> <span class="var">:NUITS</span> [ GEL? <span class="var">:?</span> ]
+<span class="sortie">JE REGARDE LUNDI</span>
+<span class="sortie">JE REGARDE MARDI</span>
+<span class="sortie">JE REGARDE MERCREDI</span>
+<span class="sortie">[MERCREDI -2]</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">COMPTE</span> <span class="kw">FILTRE</span> <span class="var">:NUITS</span> [ GEL? <span class="var">:?</span> ]
+<span class="sortie">JE REGARDE LUNDI</span>
+<span class="sortie">JE REGARDE MARDI</span>
+<span class="sortie">JE REGARDE MERCREDI</span>
+<span class="sortie">JE REGARDE JEUDI</span>
+<span class="sortie">JE REGARDE VENDREDI</span>
+<span class="sortie">2</span></code></pre>
+
+  <p><code>TROUVE</code> n'a regardé que trois nuits&nbsp;; <code>FILTRE</code>, qui doit
+  toutes les trier, les a toutes regardées. Quand la condition est longue à calculer, la
+  différence compte.</p>
+
+  <p>Attention tout de même&nbsp;: <code>TROUVE</code> arrête l'examen, pas la fabrication
+  de la liste. Dans <code>TROUVE INTERVALLE 1 100 [ ... ]</code>, les cent nombres sont
+  construits avant la première question. Pour chercher dans un très grand domaine, une
+  boucle évite de construire cette liste&nbsp;; et <code>INTERVALLE</code> refuse
+  d'ailleurs de dépasser un million de nombres (<code>INTERVALLE TROP GRAND</code>).</p>
+
+  <h3>Programme complet</h3>
+
+  <p>Une ville organise ses Jeux tous les 4 ans depuis 2024, et une fête des cerfs-volants
+  tous les 7 ans depuis 2027. Quelle est la première année, à partir de 2027, où les deux
+  tombent ensemble&nbsp;?</p>
+
+  <pre><code><span class="cmt">; la premiere annee, a partir de :DEBUT, ou deux fetes tombent ensemble.</span>
+<span class="cmt">; la fete 1 a lieu tous les :P1 ans depuis :A1, la fete 2 tous les :P2 ans depuis :A2</span>
+<span class="kw">POUR</span> COINCIDE? <span class="var">:AN</span> <span class="var">:A1</span> <span class="var">:P1</span> <span class="var">:A2</span> <span class="var">:P2</span>
+  <span class="kw">RENDS</span> <span class="kw">ET</span> ( <span class="kw">RESTE</span> <span class="var">:AN</span> - <span class="var">:A1</span> <span class="var">:P1</span> ) = <span class="num">0</span> ( <span class="kw">RESTE</span> <span class="var">:AN</span> - <span class="var">:A2</span> <span class="var">:P2</span> ) = <span class="num">0</span>
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> PROCHAINE <span class="var">:DEBUT</span> <span class="var">:A1</span> <span class="var">:P1</span> <span class="var">:A2</span> <span class="var">:P2</span>
+  <span class="cmt">; au-dela de P1 x P2 ans, tout recommence : inutile de chercher plus loin</span>
+  <span class="kw">RENDS</span> <span class="kw">TROUVE</span> <span class="kw">INTERVALLE</span> <span class="var">:DEBUT</span> <span class="var">:DEBUT</span> + <span class="var">:P1</span> * <span class="var">:P2</span> [ COINCIDE? <span class="var">:?</span> <span class="var">:A1</span> <span class="var">:P1</span> <span class="var">:A2</span> <span class="var">:P2</span> ]
+<span class="kw">FIN</span></code></pre>
+
+  <p><code>COINCIDE?</code> vérifie qu'une année tombe juste dans les deux calendriers&nbsp;:
+  depuis l'année de départ de chaque fête, il s'est écoulé un nombre entier de périodes.
+  <code>PROCHAINE</code> cherche la première année qui convient. Pourquoi s'arrêter à
+  <code>P1 × P2</code> ans&nbsp;? Parce qu'après ce délai, les deux calendriers se
+  retrouvent exactement dans la même position qu'au départ&nbsp;: si aucune année n'a
+  convenu jusque-là, aucune ne conviendra jamais.</p>
+
+  <pre><code><span class="kw">ECRIS</span> PROCHAINE <span class="num">2027</span> <span class="num">2024</span> <span class="num">4</span> <span class="num">2027</span> <span class="num">7</span>
+<span class="kw">ECRIS</span> PROCHAINE <span class="num">2027</span> <span class="num">2024</span> <span class="num">4</span> <span class="num">2026</span> <span class="num">6</span>
+<span class="kw">MONTRE</span> PROCHAINE <span class="num">2027</span> <span class="num">2024</span> <span class="num">4</span> <span class="num">2025</span> <span class="num">6</span></code></pre>
+
+  <h3>Pas à pas</h3>
+
+  <p>Pour la première ligne, <code>TROUVE</code> parcourt les années à partir de 2027.</p>
+
+  <table class="pas">
+    <tr><th>Année</th><th>RESTE (an - 2024) 4</th><th>RESTE (an - 2027) 7</th><th>Ensemble&nbsp;?</th></tr>
+    <tr><td>2027</td><td>3</td><td>0</td><td>non</td></tr>
+    <tr><td>2028</td><td>0</td><td>1</td><td>non</td></tr>
+    <tr><td>2032</td><td>0</td><td>5</td><td>non</td></tr>
+    <tr><td>2034</td><td>2</td><td>0</td><td>non</td></tr>
+    <tr><td>2036</td><td>0</td><td>2</td><td>non</td></tr>
+    <tr><td>&hellip;</td><td></td><td></td><td></td></tr>
+    <tr><td>2048</td><td>0</td><td>0</td><td>oui</td></tr>
+  </table>
+
+  <h3>Résultat attendu</h3>
+
+  <pre class="repl"><code><span class="sortie">2048</span>
+<span class="sortie">2032</span>
+<span class="sortie">[]</span></code></pre>
+
+  <p>Les Jeux et la fête se retrouveront en 2048. Avec une fête tous les 6 ans depuis
+  2026, il suffit d'attendre 2032. Mais avec une fête tous les 6 ans depuis 2025, jamais&nbsp;:
+  les Jeux tombent toujours une année paire, et cette fête toujours une année impaire.
+  <code>TROUVE</code> rend alors la liste vide, la réponse «&nbsp;rien ne convient&nbsp;».</p>
+
+  <h3>Erreurs fréquentes</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">TROUVE</span> [<span class="num">1</span> <span class="num">2</span>] [ <span class="var">:?</span> &gt; <span class="num">5</span> ] + <span class="num">1</span>
+<span class="sortie">+ N&#x27;AIME PAS [:? &gt; 5]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">INTERVALLE</span> <span class="num">5</span> <span class="num">1</span>
+<span class="sortie">[]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">INTERVALLE</span> <span class="num">2</span> <span class="kw">RC</span> <span class="num">10</span>
+<span class="sortie">INTERVALLE N&#x27;AIME PAS 3.1622776602 ; INTERVALLE ATTEND : DEBUT FIN  OU  ( INTERVALLE DEBUT FIN PAS )</span></code></pre>
+
+  <ul>
+    <li><strong>+ N'AIME PAS [:? > 5]</strong>&nbsp;: la règle des calculs. Le
+        <code>+ 1</code> s'accroche au gabarit avant que <code>TROUVE</code> ne le reçoive.
+        Entourez <code>( TROUVE ... )</code> de parenthèses. Et pensez qu'il peut rendre
+        <code>[]</code>, avec quoi on ne calcule pas&nbsp;: testez <code>VIDE?</code>
+        d'abord.</li>
+    <li><strong>Un intervalle vide.</strong> <code>INTERVALLE 5 1</code> ne compte pas à
+        rebours&nbsp;: sans pas négatif, il rend la liste vide. Écrivez
+        <code>( INTERVALLE 5 1 -1 )</code>.</li>
+    <li><strong>INTERVALLE N'AIME PAS 3.16&hellip;</strong>&nbsp;: les bornes doivent être
+        des nombres entiers. <code>ENT RC 10</code> donne 3.</li>
+    <li><strong>Une recherche sans fin de liste.</strong> <code>TROUVE</code> ne cherche
+        que dans la liste qu'on lui donne. Si la réponse peut être au-delà de
+        <code>INTERVALLE 1 1000</code>, elle ne sera pas trouvée&nbsp;: il faut savoir, comme
+        dans <code>PROCHAINE</code>, jusqu'où il est utile de chercher.</li>
+  </ul>
+
+  <h3>Exercices</h3>
+
+  <p><span class="exo">1. Premiers de la liste.</span> <em>(application)</em> Trouvez le
+  premier animal de <code>[CHAT TORTUE ELEPHANT GIRAFE HIPPOPOTAME]</code> dont le nom a
+  plus de 6 lettres, puis le premier multiple de 7 au-dessus de 100. Affichez aussi les
+  nombres pairs de 10 à 0, en descendant.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">ECRIS</span> <span class="kw">TROUVE</span> [CHAT <span class="kw">TORTUE</span> ELEPHANT GIRAFE HIPPOPOTAME] [ ( <span class="kw">COMPTE</span> <span class="var">:?</span> ) &gt; <span class="num">6</span> ]
+<span class="kw">ECRIS</span> <span class="kw">TROUVE</span> <span class="kw">INTERVALLE</span> <span class="num">101</span> <span class="num">200</span> [ ( <span class="kw">RESTE</span> <span class="var">:?</span> <span class="num">7</span> ) = <span class="num">0</span> ]
+<span class="kw">MONTRE</span> ( <span class="kw">INTERVALLE</span> <span class="num">10</span> <span class="num">0</span> <span class="num">-2</span> )</code></pre>
+<pre class="repl"><code><span class="sortie">ELEPHANT</span>
+<span class="sortie">105</span>
+<span class="sortie">[10 8 6 4 2 0]</span></code></pre>
+  </details>
+
+  <p><span class="exo">2. Le premier nombre premier après 1000.</span>
+  <em>(approfondissement)</em> Réécrivez <code>PREMIER?</code>, le test de la partie II,
+  sans boucle&nbsp;: un entier N supérieur ou égal à 2 est premier s'il n'a aucun diviseur
+  entre 2 et sa racine carrée, bornes comprises. Trouvez ensuite le premier nombre premier après 1000, et les nombres premiers
+  jusqu'à 30.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">POUR</span> PREMIER? <span class="var">:N</span>
+  <span class="kw">SI</span> <span class="var">:N</span> &lt; <span class="num">2</span> [ <span class="kw">RENDS</span> <span class="kw">FAUX</span> ]
+  <span class="kw">RENDS</span> <span class="kw">VIDE?</span> <span class="kw">FILTRE</span> <span class="kw">INTERVALLE</span> <span class="num">2</span> <span class="kw">ENT</span> <span class="kw">RC</span> <span class="var">:N</span> [ ( <span class="kw">RESTE</span> <span class="var">:N</span> <span class="var">:?</span> ) = <span class="num">0</span> ]
+<span class="kw">FIN</span>
+
+<span class="kw">ECRIS</span> <span class="kw">TROUVE</span> <span class="kw">INTERVALLE</span> <span class="num">1000</span> <span class="num">2000</span> [ PREMIER? <span class="var">:?</span> ]
+<span class="kw">ECRIS</span> <span class="kw">FILTRE</span> <span class="kw">INTERVALLE</span> <span class="num">1</span> <span class="num">30</span> [ PREMIER? <span class="var">:?</span> ]</code></pre>
+<pre class="repl"><code><span class="sortie">VOUS VENEZ DE DEFINIR PREMIER?</span>
+<span class="sortie">1009</span>
+<span class="sortie">2 3 5 7 11 13 17 19 23 29</span></code></pre>
+  <p>Si <code>N</code> n'est pas premier, il s'écrit N = a × b avec 2 ≤ a ≤ b&nbsp;; alors
+  a × a ≤ N, donc a ne dépasse pas la racine carrée de N&nbsp;: inutile de chercher
+  au-delà. <code>FILTRE</code> rend les diviseurs
+  trouvés, et <code>VIDE?</code> dit s'il n'y en a aucun. Avec <code>TROUVE</code> à la
+  place de <code>FILTRE</code>, on s'arrêterait au premier diviseur&nbsp;: c'est plus
+  rapide, mais il faudrait tester que le résultat est la liste vide.</p>
+  </details>
+
+  <p><span class="exo">3. Les œufs de la fermière.</span> <em>(défi)</em> Une fermière
+  compte ses œufs. Par 2, par 3, par 4, par 5 ou par 6, il en reste toujours un. Mais par
+  7, il n'en reste aucun. Combien a-t-elle d'œufs, au minimum&nbsp;?</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="cmt">; :N divise par 2, 3, 4, 5 et 6 laisse-t-il toujours 1 ?</span>
+<span class="kw">POUR</span> RESTEUN? <span class="var">:N</span>
+  <span class="kw">RENDS</span> <span class="kw">VIDE?</span> <span class="kw">FILTRE</span> [<span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span> <span class="num">6</span>] [ ( <span class="kw">RESTE</span> <span class="var">:N</span> <span class="var">:?</span> ) &lt;&gt; <span class="num">1</span> ]
+<span class="kw">FIN</span>
+
+<span class="kw">ECRIS</span> <span class="kw">TROUVE</span> <span class="kw">INTERVALLE</span> <span class="num">1</span> <span class="num">1000</span> [ <span class="kw">ET</span> ( <span class="kw">RESTE</span> <span class="var">:?</span> <span class="num">7</span> ) = <span class="num">0</span> RESTEUN? <span class="var">:?</span> ]</code></pre>
+<pre class="repl"><code><span class="sortie">VOUS VENEZ DE DEFINIR RESTEUN?</span>
+<span class="sortie">301</span></code></pre>
+  <p><code>RESTEUN?</code> filtre les diviseurs pour lesquels le reste n'est pas 1. Elle
+  est nécessaire&nbsp;: un gabarit dans un gabarit masquerait le <code>:?</code> du nombre
+  par celui du diviseur, comme dans la table de Pythagore du chapitre 1. Le paramètre
+  <code>:N</code> donne un nom au nombre. La réponse est 301. On pouvait aussi raisonner&nbsp;:
+  le nombre moins 1 est un multiple de 2, 3, 4, 5 et 6, donc de leur PPCM, 60.
+  On essaie alors 61, 121, 181, 241, 301, et le premier multiple de 7 est 301.</p>
+  </details>
+
+  <h3>Et ensuite&nbsp;?</h3>
+
+  <p>Avec <code>TRIE</code>, nous avons rangé des nombres et des mots. Pour classer les
+  équipes d'un tournoi, il faut ranger des fiches selon un champ, puis selon un autre en
+  cas d'égalité. Le chapitre suivant donne à <code>TRIE</code> une clé de tri, et apprend à
+  regrouper.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-IV-5">5. Classer et regrouper</h2>
+
+  <h3>Objectif</h3>
+
+  <p>Trier des fiches selon le champ de votre choix, en ordre croissant ou décroissant, et
+  départager les égalités par un second critère. Rassembler les éléments qui partagent une
+  même clé, d'abord avec une boucle et un carnet, puis avec <code>REGROUPE</code>. Tenir un
+  compteur par clé avec <code>ACTUALISE</code>.</p>
+
+  <h3>Situation</h3>
+
+  <p>Trois clubs disputent un petit tournoi&nbsp;: chacun rencontre les deux autres, à
+  l'aller et au retour. Une victoire rapporte 3 points, un match nul 1 point, une défaite
+  rien. À la fin, il faut un classement. Et si deux clubs ont autant de points, c'est la
+  différence de buts (buts marqués moins buts encaissés) qui les départage.</p>
+
+  <h3>L'idée</h3>
+
+  <p><strong>Trier selon une clé.</strong> Dans la partie III, <code>TRIE</code> rangeait
+  des fiches en comparant leur texte, et la fiche <code>[812 ALICE]</code> passait après
+  <code>[1045 BASILE]</code>. On peut lui dire quoi comparer&nbsp;: un gabarit, appelé la
+  <em>clé</em>, calcule pour chaque fiche la valeur qui sert au tri. L'appel prend alors
+  deux entrées, et il faut l'entourer de parenthèses. Dans le tri par sélection de la
+  partie III, on obtiendrait le même effet en comparant <code>DER</code> des fiches au
+  lieu des fiches entières&nbsp;: la clé est exactement ce changement de
+  comparaison.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> ( <span class="kw">TRIE</span> [[ALICE <span class="num">812</span>] [BASILE <span class="num">1045</span>] [CHLOE <span class="num">930</span>]] [ <span class="kw">DER</span> <span class="var">:?</span> ] )
+<span class="sortie">[[ALICE 812] [CHLOE 930] [BASILE 1045]]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> ( <span class="kw">TRIE</span> [[ALICE <span class="num">812</span>] [BASILE <span class="num">1045</span>] [CHLOE <span class="num">930</span>]] [ <span class="num">0</span> - <span class="kw">DER</span> <span class="var">:?</span> ] )
+<span class="sortie">[[BASILE 1045] [CHLOE 930] [ALICE 812]]</span></code></pre>
+
+  <p>Pour l'ordre décroissant, la clé <code>0 - DER :?</code> retourne les nombres&nbsp;:
+  le plus grand devient le plus petit. Pour départager les égalités, la clé peut être une
+  liste&nbsp;: <code>TRIE</code> compare d'abord les premiers éléments des deux clés, et ne
+  regarde le second qu'en cas d'égalité, comme on range des mots dans un dictionnaire.
+  Enfin, le tri est <em>stable</em>&nbsp;: deux éléments dont les clés sont égales restent
+  dans l'ordre où ils étaient.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> ( <span class="kw">TRIE</span> [[A <span class="num">3</span> <span class="num">1</span>] [B <span class="num">3</span> <span class="num">4</span>] [C <span class="num">5</span> <span class="num">0</span>] [D <span class="num">3</span> <span class="num">4</span>]] [ <span class="kw">LISTE</span> ( <span class="num">0</span> - <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:?</span> ) ( <span class="num">0</span> - <span class="kw">ITEM</span> <span class="num">3</span> <span class="var">:?</span> ) ] )
+<span class="sortie">[[C 5 0] [B 3 4] [D 3 4] [A 3 1]]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> ( <span class="kw">TRIE</span> [PIE CHAT OURS LION] [ <span class="kw">COMPTE</span> <span class="var">:?</span> ] )
+<span class="sortie">[PIE CHAT OURS LION]</span></code></pre>
+
+  <p><strong>Compter par clé.</strong> Le carnet de la partie III range une valeur sous
+  chaque nom. Pour ajouter 2 buts au compteur de LYON, il faut d'abord s'assurer que le
+  compteur existe, puis lire l'ancienne valeur et écrire la nouvelle&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SI</span> <span class="kw">VIDE?</span> <span class="kw">PROP</span> <span class="str">&quot;BUTS</span> <span class="str">&quot;LYON</span> [ <span class="kw">DONNEPROP</span> <span class="str">&quot;BUTS</span> <span class="str">&quot;LYON</span> <span class="num">0</span> ]
+<span class="invite">?</span> <span class="kw">DONNEPROP</span> <span class="str">&quot;BUTS</span> <span class="str">&quot;LYON</span> ( <span class="kw">PROP</span> <span class="str">&quot;BUTS</span> <span class="str">&quot;LYON</span> ) + <span class="num">2</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">PROP</span> <span class="str">&quot;BUTS</span> <span class="str">&quot;LYON</span>
+<span class="sortie">2</span></code></pre>
+
+  <p><code>ACTUALISE</code> fait les deux en une fois. Il recalcule la valeur à partir de
+  l'ancienne, qu'il place dans <code>:?</code>. Si le nom n'a encore rien, <code>:?</code>
+  prend la valeur par défaut donnée en troisième entrée. Un compteur de points tient en une
+  ligne&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">ACTUALISE</span> <span class="str">&quot;PTS</span> <span class="str">&quot;LYON</span> <span class="num">0</span> [ <span class="var">:?</span> + <span class="num">3</span> ]
+<span class="invite">?</span> <span class="kw">ACTUALISE</span> <span class="str">&quot;PTS</span> <span class="str">&quot;LYON</span> <span class="num">0</span> [ <span class="var">:?</span> + <span class="num">1</span> ]
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">PROP</span> <span class="str">&quot;PTS</span> <span class="str">&quot;LYON</span>
+<span class="sortie">4</span></code></pre>
+
+  <p><strong>Regrouper.</strong> Un élève a noté ses résultats, matière par matière, dans
+  l'ordre où il les a reçus. Pour calculer une moyenne par matière, il faut d'abord
+  rassembler les notes de chaque matière. Avec une boucle, on range chaque note dans le
+  carnet <code>PARMATIERE</code>, sous le nom de sa matière. La valeur par défaut est la
+  liste vide, et chaque note s'ajoute au bout. Le carnet doit être vide au départ&nbsp;:
+  relancée une seconde fois, la boucle ajouterait chaque note en double.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">DONNE</span> <span class="str">&quot;NOTES</span> [[MATHS <span class="num">12</span>] [<span class="kw">FRANCAIS</span> <span class="num">15</span>] [MATHS <span class="num">16</span>] [HISTOIRE <span class="num">11</span>] [<span class="kw">FRANCAIS</span> <span class="num">9</span>] [MATHS <span class="num">8</span>]]
+<span class="invite">?</span> <span class="kw">POURCHAQUE</span> <span class="str">&quot;F</span> <span class="var">:NOTES</span> [ <span class="kw">ACTUALISE</span> <span class="str">&quot;PARMATIERE</span> <span class="kw">PREM</span> <span class="var">:F</span> [] [ <span class="kw">MD</span> <span class="kw">DER</span> <span class="var">:F</span> <span class="var">:?</span> ] ]
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">LISTEPROP</span> <span class="str">&quot;PARMATIERE</span>
+<span class="sortie">[MATHS [12 16 8] FRANCAIS [15 9] HISTOIRE [11]]</span></code></pre>
+
+  <p><code>REGROUPE</code> fait ce travail en une fois. La clé dit selon quoi regrouper, et
+  le résultat est une liste de groupes&nbsp;: chaque groupe contient la valeur de la clé,
+  puis la liste des éléments qui la partagent. Les groupes viennent dans l'ordre où leur clé
+  est apparue pour la première fois.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">REGROUPE</span> <span class="var">:NOTES</span> [ <span class="kw">PREM</span> <span class="var">:?</span> ]
+<span class="sortie">[[MATHS [[MATHS 12] [MATHS 16] [MATHS 8]]] [FRANCAIS [[FRANCAIS 15] [FRANCAIS 9]]] [HISTOIRE [[HISTOIRE 11]]]]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> <span class="kw">REGROUPE</span> <span class="var">:NOTES</span> [ <span class="kw">PREM</span> <span class="var">:?</span> ] [ <span class="kw">LISTE</span> <span class="kw">PREM</span> <span class="var">:?</span> ( <span class="kw">SOMME</span> <span class="kw">APPLIQUE</span> <span class="kw">DER</span> <span class="var">:?</span> [ <span class="kw">DER</span> <span class="var">:?</span> ] ) / <span class="kw">COMPTE</span> <span class="kw">DER</span> <span class="var">:?</span> ]
+<span class="sortie">[[MATHS 12] [FRANCAIS 12] [HISTOIRE 11]]</span></code></pre>
+
+  <p>La deuxième ligne se lit groupe par groupe. Pour chaque groupe, <code>PREM :?</code>
+  est la matière, et <code>DER :?</code> la liste de ses fiches. <code>APPLIQUE DER :? [ DER
+  :? ]</code> en extrait les notes, que l'on additionne puis divise par leur nombre. Le
+  premier <code>DER :?</code> est calculé avant que le gabarit intérieur ne commence&nbsp;:
+  les deux <code>:?</code> ne se gênent pas.</p>
+
+  <h3>Exemple minimal</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> ( <span class="kw">TRIE</span> [POIRE KIWI ANANAS FIGUE] [ <span class="kw">COMPTE</span> <span class="var">:?</span> ] )
+<span class="sortie">[KIWI POIRE FIGUE ANANAS]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">REGROUPE</span> [POIRE KIWI ANANAS FIGUE] [ <span class="kw">COMPTE</span> <span class="var">:?</span> ]
+<span class="sortie">[[5 [POIRE FIGUE]] [4 [KIWI]] [6 [ANANAS]]]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">REGROUPE</span> [<span class="num">3</span> <span class="num">8</span> <span class="num">12</span> <span class="num">5</span>] [ <span class="var">:?</span> &gt; <span class="num">4</span> ]
+<span class="sortie">[[FAUX [3]] [VRAI [8 12 5]]]</span></code></pre>
+
+  <p>Comme le carnet et l'ensemble, <code>REGROUPE</code> ne distingue pas les majuscules
+  des minuscules dans les clés&nbsp;: <code>"A</code> et <code>"a</code> tombent dans le
+  même groupe.</p>
+
+  <h3>Programme complet</h3>
+
+  <p>Chaque match est noté <code>[club1 club2 buts1 buts2]</code>. Deux carnets tiennent les
+  comptes&nbsp;: <code>POINTS</code> et <code>DIFF</code>, la différence de buts. Un
+  ensemble garde la liste des clubs rencontrés.</p>
+
+  <pre><code><span class="cmt">; un match : [ equipe1 equipe2 buts1 buts2 ]</span>
+<span class="kw">DONNE</span> <span class="str">&quot;MATCHS</span> [[LYON NANTES <span class="num">2</span> <span class="num">1</span>] [BREST LYON <span class="num">0</span> <span class="num">0</span>] [NANTES BREST <span class="num">4</span> <span class="num">1</span>] [LYON BREST <span class="num">1</span> <span class="num">2</span>] [NANTES LYON <span class="num">2</span> <span class="num">2</span>] [BREST NANTES <span class="num">1</span> <span class="num">1</span>]]
+
+<span class="kw">POUR</span> VIDECARNET <span class="var">:NOM</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;L</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;L</span> <span class="kw">LISTEPROP</span> <span class="var">:NOM</span>
+  <span class="kw">REPETEPOUR</span> [ I <span class="num">1</span> <span class="kw">COMPTE</span> <span class="var">:L</span> <span class="num">2</span> ] [ <span class="kw">EFPROP</span> <span class="var">:NOM</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:L</span> ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; points gagnes avec :POUR buts marques et :CONTRE buts encaisses</span>
+<span class="kw">POUR</span> POINTSDE <span class="var">:POUR</span> <span class="var">:CONTRE</span>
+  <span class="kw">SI</span> <span class="var">:POUR</span> &gt; <span class="var">:CONTRE</span> [ <span class="kw">RENDS</span> <span class="num">3</span> ]
+  <span class="kw">SI</span> <span class="var">:POUR</span> = <span class="var">:CONTRE</span> [ <span class="kw">RENDS</span> <span class="num">1</span> ]
+  <span class="kw">RENDS</span> <span class="num">0</span>
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> COMPTEMATCH <span class="var">:M</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;A</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;B</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;BA</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;BB</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;A</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:M</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;B</span> <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:M</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;BA</span> <span class="kw">ITEM</span> <span class="num">3</span> <span class="var">:M</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;BB</span> <span class="kw">ITEM</span> <span class="num">4</span> <span class="var">:M</span>
+  <span class="kw">AJOUTEENSEMBLE</span> <span class="str">&quot;EQUIPES</span> <span class="var">:A</span>
+  <span class="kw">AJOUTEENSEMBLE</span> <span class="str">&quot;EQUIPES</span> <span class="var">:B</span>
+  <span class="kw">ACTUALISE</span> <span class="str">&quot;POINTS</span> <span class="var">:A</span> <span class="num">0</span> [ <span class="var">:?</span> + POINTSDE <span class="var">:BA</span> <span class="var">:BB</span> ]
+  <span class="kw">ACTUALISE</span> <span class="str">&quot;POINTS</span> <span class="var">:B</span> <span class="num">0</span> [ <span class="var">:?</span> + POINTSDE <span class="var">:BB</span> <span class="var">:BA</span> ]
+  <span class="kw">ACTUALISE</span> <span class="str">&quot;DIFF</span> <span class="var">:A</span> <span class="num">0</span> [ <span class="var">:?</span> + <span class="var">:BA</span> - <span class="var">:BB</span> ]
+  <span class="kw">ACTUALISE</span> <span class="str">&quot;DIFF</span> <span class="var">:B</span> <span class="num">0</span> [ <span class="var">:?</span> + <span class="var">:BB</span> - <span class="var">:BA</span> ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; rend les fiches [ equipe points difference ], de la premiere a la derniere</span>
+<span class="kw">POUR</span> CLASSEMENT <span class="var">:MATCHS</span>
+  <span class="kw">VIDEENSEMBLE</span> <span class="str">&quot;EQUIPES</span>
+  VIDECARNET <span class="str">&quot;POINTS</span>
+  VIDECARNET <span class="str">&quot;DIFF</span>
+  <span class="kw">POURCHAQUE</span> <span class="str">&quot;M</span> <span class="var">:MATCHS</span> [ COMPTEMATCH <span class="var">:M</span> ]
+  <span class="kw">RENDS</span> ( <span class="kw">TRIE</span> <span class="kw">APPLIQUE</span> <span class="kw">ENSEMBLE</span> <span class="str">&quot;EQUIPES</span> [ ( <span class="kw">LISTE</span> <span class="var">:?</span> <span class="kw">PROP</span> <span class="str">&quot;POINTS</span> <span class="var">:?</span> <span class="kw">PROP</span> <span class="str">&quot;DIFF</span> <span class="var">:?</span> ) ] [ <span class="kw">LISTE</span> ( <span class="num">0</span> - <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:?</span> ) ( <span class="num">0</span> - <span class="kw">ITEM</span> <span class="num">3</span> <span class="var">:?</span> ) ] )
+<span class="kw">FIN</span></code></pre>
+
+  <p><code>POINTSDE</code> traduit un score en points, du point de vue d'un club.
+  <code>COMPTEMATCH</code> met à jour les deux clubs d'un match&nbsp;: les mêmes buts
+  comptent pour l'un et contre l'autre. <code>CLASSEMENT</code> vide d'abord les carnets,
+  sinon un second appel ajouterait ses points à ceux du premier. Puis il compte tous les
+  matchs, fabrique une fiche <code>[club points différence]</code> pour chaque club, et les
+  trie&nbsp;: points décroissants, puis différence décroissante.</p>
+
+  <pre><code><span class="kw">POURCHAQUE</span> <span class="str">&quot;F</span> CLASSEMENT <span class="var">:MATCHS</span> [ <span class="kw">ECRIS</span> <span class="var">:F</span> ]</code></pre>
+
+  <h3>Pas à pas</h3>
+
+  <table class="pas">
+    <tr><th>Match</th><th>LYON</th><th>NANTES</th><th>BREST</th></tr>
+    <tr><td>LYON 2, NANTES 1</td><td>3 pts, +1</td><td>0 pt, -1</td><td></td></tr>
+    <tr><td>BREST 0, LYON 0</td><td>4 pts, +1</td><td></td><td>1 pt, 0</td></tr>
+    <tr><td>NANTES 4, BREST 1</td><td></td><td>3 pts, +2</td><td>1 pt, -3</td></tr>
+    <tr><td>LYON 1, BREST 2</td><td>4 pts, 0</td><td></td><td>4 pts, -2</td></tr>
+    <tr><td>NANTES 2, LYON 2</td><td>5 pts, 0</td><td>4 pts, +2</td><td></td></tr>
+    <tr><td>BREST 1, NANTES 1</td><td></td><td>5 pts, +2</td><td>5 pts, -2</td></tr>
+  </table>
+
+  <p>Chaque case donne le total du club après le match. Les trois clubs finissent avec
+  5 points&nbsp;: le premier critère ne départage personne, et c'est le second qui fait
+  tout le classement.</p>
+
+  <h3>Résultat attendu</h3>
+
+  <pre class="repl"><code><span class="sortie">NANTES 5 2</span>
+<span class="sortie">LYON 5 0</span>
+<span class="sortie">BREST 5 -2</span></code></pre>
+
+  <p>NANTES l'emporte grâce à sa large victoire contre BREST. Sans la clé de tri, il aurait
+  fallu écrire un tri par sélection complet, comme dans la partie III, en changeant la
+  comparaison.</p>
+
+  <h3>Erreurs fréquentes</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">TRIE</span> [[A <span class="num">3</span>] [B <span class="num">1</span>]] [ <span class="kw">DER</span> <span class="var">:?</span> ]
+<span class="sortie">[[A 3] [B 1]]</span>
+<span class="sortie">QUE FAIRE DE [DER :?]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">TRIE</span> <span class="str">&quot;CHIEN</span>
+<span class="sortie">TRIE N&#x27;AIME PAS CHIEN ; TRIE ATTEND : LISTE  OU  ( TRIE LISTE [ CLE AVEC :? ] )</span></code></pre>
+
+  <ul>
+    <li><strong>QUE FAIRE DE [DER&nbsp;:?]</strong>&nbsp;: sans parenthèses, <code>TRIE</code> ne
+        prend qu'une entrée. Il trie la liste sans clé, <code>MONTRE</code> affiche le
+        résultat, et le gabarit reste sans emploi. Écrivez <code>( TRIE liste [ clé ]
+        )</code>.</li>
+    <li><strong>TRIE N'AIME PAS CHIEN</strong>&nbsp;: <code>TRIE</code> range une liste, pas
+        les lettres d'un mot. Il faut d'abord découper le mot en liste de lettres
+        (exercice&nbsp;3).</li>
+    <li><strong>Des points qui doublent.</strong> Un carnet survit à la procédure qui l'a
+        rempli. Si vous relancez le comptage sans le vider, chaque match compte deux fois.
+        C'est le rôle de <code>VIDECARNET</code> dans <code>CLASSEMENT</code>.</li>
+    <li><strong>Un ordre décroissant sur des mots.</strong> <code>0 - :?</code> ne marche
+        que sur des nombres. Pour des mots, triez dans l'ordre croissant puis renversez le
+        résultat avec <code>INVERSE</code>, qui retourne une liste comme un mot.</li>
+  </ul>
+
+  <h3>Exercices</h3>
+
+  <p><span class="exo">1. Du plus long au plus court.</span> <em>(application)</em> Rangez
+  <code>[TORTUE CHAT HIPPOPOTAME PIE GIRAFE]</code> du nom le plus long au plus court. Puis
+  rangez les élèves <code>[[ALICE 14] [BASILE 12] [CHLOE 14] [DAVID 13] [AARON 13]]</code>
+  du plus âgé au plus jeune, et par ordre alphabétique quand ils ont le même âge.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">DONNE</span> <span class="str">&quot;ELEVES</span> [[ALICE <span class="num">14</span>] [BASILE <span class="num">12</span>] [CHLOE <span class="num">14</span>] [DAVID <span class="num">13</span>] [AARON <span class="num">13</span>]]
+<span class="kw">MONTRE</span> ( <span class="kw">TRIE</span> [<span class="kw">TORTUE</span> CHAT HIPPOPOTAME PIE GIRAFE] [ <span class="num">0</span> - <span class="kw">COMPTE</span> <span class="var">:?</span> ] )
+<span class="kw">MONTRE</span> ( <span class="kw">TRIE</span> <span class="var">:ELEVES</span> [ <span class="kw">LISTE</span> ( <span class="num">0</span> - <span class="kw">DER</span> <span class="var">:?</span> ) <span class="kw">PREM</span> <span class="var">:?</span> ] )</code></pre>
+<pre class="repl"><code><span class="sortie">[HIPPOPOTAME TORTUE GIRAFE CHAT PIE]</span>
+<span class="sortie">[[ALICE 14] [CHLOE 14] [AARON 13] [DAVID 13] [BASILE 12]]</span></code></pre>
+  <p>La seconde clé mélange un nombre et un mot&nbsp;: <code>TRIE</code> compare l'âge
+  retourné, puis, à âge égal, le prénom. AARON passe ainsi devant DAVID.</p>
+  </details>
+
+  <p><span class="exo">2. L'index d'un livre de recettes.</span>
+  <em>(approfondissement)</em> Regroupez les fruits <code>[POIRE ABRICOT PECHE AIRELLE
+  BANANE PRUNE CERISE AVOCAT]</code> par leur première lettre. Affichez une ligne par
+  lettre, les lettres dans l'ordre alphabétique et les fruits aussi.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">DONNE</span> <span class="str">&quot;FRUITS</span> [POIRE ABRICOT PECHE AIRELLE BANANE PRUNE CERISE AVOCAT]
+<span class="kw">POURCHAQUE</span> <span class="str">&quot;G</span> ( <span class="kw">TRIE</span> <span class="kw">REGROUPE</span> <span class="var">:FRUITS</span> [ <span class="kw">PREM</span> <span class="var">:?</span> ] [ <span class="kw">PREM</span> <span class="var">:?</span> ] ) [ ( <span class="kw">ECRIS</span> <span class="kw">PREM</span> <span class="var">:G</span> <span class="str">&quot;:</span> <span class="kw">TRIE</span> <span class="kw">DER</span> <span class="var">:G</span> ) ]</code></pre>
+<pre class="repl"><code><span class="sortie">A : ABRICOT AIRELLE AVOCAT</span>
+<span class="sortie">B : BANANE</span>
+<span class="sortie">C : CERISE</span>
+<span class="sortie">P : PECHE POIRE PRUNE</span></code></pre>
+  <p><code>REGROUPE</code> rend les groupes dans l'ordre d'apparition&nbsp;: P, A, B, C.
+  On trie donc les groupes eux-mêmes, avec la clé <code>PREM :?</code>, la lettre. Puis,
+  dans chaque groupe, <code>TRIE DER :G</code> range les fruits.</p>
+  </details>
+
+  <p><span class="exo">3. Les anagrammes.</span> <em>(défi)</em> Deux mots sont des
+  anagrammes s'ils s'écrivent avec les mêmes lettres&nbsp;: CHIEN et NICHE. Écrivez
+  <code>ANAGRAMMES</code>, qui rend les familles d'anagrammes d'une liste de mots, en
+  laissant de côté les mots qui n'en ont aucune.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="cmt">; les lettres d&#x27;un mot, dans une liste</span>
+<span class="kw">POUR</span> LETTRES <span class="var">:M</span>
+  <span class="kw">SI</span> <span class="kw">VIDE?</span> <span class="var">:M</span> [ <span class="kw">RENDS</span> [] ]
+  <span class="kw">RENDS</span> <span class="kw">MP</span> <span class="kw">PREM</span> <span class="var">:M</span> LETTRES <span class="kw">SP</span> <span class="var">:M</span>
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> ANAGRAMMES <span class="var">:MOTS</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;GROUPES</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;GROUPES</span> <span class="kw">REGROUPE</span> <span class="var">:MOTS</span> [ <span class="kw">TRIE</span> LETTRES <span class="var">:?</span> ]
+  <span class="kw">RENDS</span> <span class="kw">APPLIQUE</span> <span class="kw">FILTRE</span> <span class="var">:GROUPES</span> [ ( <span class="kw">COMPTE</span> <span class="kw">DER</span> <span class="var">:?</span> ) &gt; <span class="num">1</span> ] [ <span class="kw">DER</span> <span class="var">:?</span> ]
+<span class="kw">FIN</span>
+
+<span class="kw">MONTRE</span> ANAGRAMMES [CHIEN ORANGE AIMER NICHE GERANT ONAGRE MARIE <span class="kw">TORTUE</span> ARGENT CHINE MAIRE]</code></pre>
+<pre class="repl"><code><span class="sortie">VOUS VENEZ DE DEFINIR LETTRES</span>
+<span class="sortie">VOUS VENEZ DE DEFINIR ANAGRAMMES</span>
+<span class="sortie">[[CHIEN NICHE CHINE] [ORANGE ONAGRE] [AIMER MARIE MAIRE] [GERANT ARGENT]]</span></code></pre>
+  <p>Toute l'astuce est dans la clé. Si l'on trie les lettres d'un mot, deux anagrammes
+  donnent la même liste&nbsp;: CHIEN, NICHE et CHINE donnent toutes <code>[C E H I N]</code>.
+  <code>REGROUPE</code> rassemble donc les familles d'un coup. <code>FILTRE</code> écarte
+  les groupes d'un seul mot, comme TORTUE, et <code>APPLIQUE</code> ne garde que les
+  mots.</p>
+  </details>
+
+  <h3>Et ensuite&nbsp;?</h3>
+
+  <p>Jusqu'ici, une liste de deux nombres était une fiche comme une autre. Le chapitre
+  suivant leur donne un sens géométrique&nbsp;: <code>[3 4]</code> devient un déplacement,
+  que l'on additionne et que l'on agrandit, pour suivre un robot ou transformer une
+  figure.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-IV-6">6. Les vecteurs</h2>
+
+  <h3>Objectif</h3>
+
+  <p>Représenter un déplacement par un couple de nombres. Additionner deux déplacements
+  composante par composante, d'abord avec une boucle, puis avec <code>VSOMME</code> et
+  <code>VDIFF</code>. Agrandir un déplacement avec <code>VFOIS</code>. Ne pas confondre une
+  suite de positions et une suite de déplacements.</p>
+
+  <h3>Situation</h3>
+
+  <p>Dans un entrepôt quadrillé, un robot reçoit une liste d'ordres&nbsp;: «&nbsp;4 cases à
+  droite, 3 vers le haut, 2 à gauche&hellip;&nbsp;». Le chef d'équipe veut savoir où le
+  robot s'arrêtera, et par quelles cases il passera, avant de le lancer.</p>
+
+  <h3>L'idée</h3>
+
+  <p>Un déplacement sur un quadrillage se décrit par deux nombres&nbsp;: de combien on va
+  vers la droite, de combien on monte. <code>[4 0]</code> fait 4 cases à droite,
+  <code>[0 -2]</code> descend de 2. Ce couple s'appelle un <em>vecteur</em>, et ses deux
+  nombres sont ses <em>composantes</em>. Faire un déplacement puis un autre revient à
+  ajouter les composantes une à une&nbsp;: <code>[4 0]</code> puis <code>[0 3]</code>,
+  c'est <code>[4 3]</code>.</p>
+
+  <p>Avec une boucle, on ajoute les composantes de même rang. Cette version marche aussi
+  avec trois composantes, pour se déplacer dans l'espace&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">POUR</span> AJOUTEV <span class="var">:A</span> <span class="var">:B</span>
+<span class="invite">&gt;</span> <span class="kw">LOCAL</span> <span class="str">&quot;R</span>
+<span class="invite">&gt;</span> <span class="kw">DONNE</span> <span class="str">&quot;R</span> []
+<span class="invite">&gt;</span> <span class="kw">REPETEPOUR</span> [ I <span class="num">1</span> <span class="kw">COMPTE</span> <span class="var">:A</span> ] [ <span class="kw">DONNE</span> <span class="str">&quot;R</span> <span class="kw">MD</span> ( <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:A</span> ) + <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:B</span> <span class="var">:R</span> ]
+<span class="invite">&gt;</span> <span class="kw">RENDS</span> <span class="var">:R</span>
+<span class="invite">&gt;</span> <span class="kw">FIN</span>
+<span class="sortie">VOUS VENEZ DE DEFINIR AJOUTEV</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> AJOUTEV [<span class="num">4</span> <span class="num">0</span>] [<span class="num">0</span> <span class="num">3</span>]
+<span class="sortie">[4 3]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> AJOUTEV [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span>] [<span class="num">10</span> <span class="num">10</span> <span class="num">10</span>]
+<span class="sortie">[11 12 13]</span></code></pre>
+
+  <p>En remplaçant <code>+</code> par <code>-</code>, on soustrairait composante par
+  composante. Et pour multiplier un déplacement par un nombre, la boucle multiplie chaque
+  composante&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">POUR</span> FOISV <span class="var">:K</span> <span class="var">:A</span>
+<span class="invite">&gt;</span> <span class="kw">LOCAL</span> <span class="str">&quot;R</span>
+<span class="invite">&gt;</span> <span class="kw">DONNE</span> <span class="str">&quot;R</span> []
+<span class="invite">&gt;</span> <span class="kw">POURCHAQUE</span> <span class="str">&quot;X</span> <span class="var">:A</span> [ <span class="kw">DONNE</span> <span class="str">&quot;R</span> <span class="kw">MD</span> <span class="var">:K</span> * <span class="var">:X</span> <span class="var">:R</span> ]
+<span class="invite">&gt;</span> <span class="kw">RENDS</span> <span class="var">:R</span>
+<span class="invite">&gt;</span> <span class="kw">FIN</span>
+<span class="sortie">VOUS VENEZ DE DEFINIR FOISV</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> FOISV <span class="num">3</span> [<span class="num">1</span> <span class="num">2</span>]
+<span class="sortie">[3 6]</span></code></pre>
+
+  <p>GoLogo connaît déjà ces trois opérations&nbsp;: <code>VSOMME</code> additionne,
+  <code>VDIFF</code> soustrait, et <code>VFOIS</code> multiplie chaque composante par un
+  même nombre. Un facteur plus grand que 1 allonge le déplacement&nbsp;; entre 0 et 1, il le
+  raccourcit&nbsp;; un facteur négatif inverse son sens, et 0 donne le déplacement nul,
+  <code>[0 0]</code>.</p>
+
+  <h3>Exemple minimal</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">VSOMME</span> [<span class="num">4</span> <span class="num">0</span>] [<span class="num">0</span> <span class="num">3</span>]
+<span class="sortie">[4 3]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> ( <span class="kw">VSOMME</span> [<span class="num">1</span> <span class="num">2</span>] [<span class="num">3</span> <span class="num">4</span>] [<span class="num">10</span> <span class="num">10</span>] )
+<span class="sortie">[14 16]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">VDIFF</span> [<span class="num">5</span> <span class="num">5</span>] [<span class="num">1</span> <span class="num">2</span>]
+<span class="sortie">[4 3]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">VFOIS</span> <span class="num">3</span> [<span class="num">1</span> <span class="num">2</span>]
+<span class="sortie">[3 6]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">VFOIS</span> <span class="num">0.5</span> [<span class="num">3</span> <span class="num">4</span>]
+<span class="sortie">[1.5 2]</span></code></pre>
+
+  <p>Entre parenthèses, <code>VSOMME</code> accepte plus de deux vecteurs.
+  <code>VDIFF [5 5] [1 2]</code> répond à la question «&nbsp;quel déplacement mène de
+  <code>[1 2]</code> à <code>[5 5]</code>&nbsp;?&nbsp;»&nbsp;: c'est toujours l'arrivée
+  moins le départ.</p>
+
+  <p>Un même couple de nombres peut donc désigner deux choses&nbsp;: une <em>position</em>,
+  une case précise de l'entrepôt, ou un <em>déplacement</em>, une façon d'aller d'une case
+  à une autre. Une position plus un déplacement donne une position. Deux déplacements
+  s'additionnent. Mais additionner deux positions ne donne l'arrivée d'aucun
+  trajet&nbsp;: la case <code>[2 3]</code> plus la case <code>[4 1]</code> ne correspond
+  à aucun déplacement du robot. Ce calcul peut tout de même servir dans une formule de
+  géométrie&nbsp;: la moitié de la somme de deux positions donne leur milieu
+  (exercice&nbsp;1).</p>
+
+  <h3>Programme complet</h3>
+
+  <p>Un ordre est une fiche <code>[direction longueur]</code>, la direction étant H, B, G
+  ou D. Un carnet <code>PAS</code> donne le vecteur d'un pas dans chaque direction.</p>
+
+  <pre><code><span class="cmt">; un ordre : [direction longueur], la direction est H, B, G ou D</span>
+<span class="kw">DONNE</span> <span class="str">&quot;ORDRES</span> [[D <span class="num">4</span>] [H <span class="num">3</span>] [G <span class="num">2</span>] [H <span class="num">2</span>] [D <span class="num">5</span>] [B <span class="num">4</span>]]
+
+<span class="cmt">; le deplacement d&#x27;un pas dans chaque direction</span>
+<span class="kw">DONNEPROP</span> <span class="str">&quot;PAS</span> <span class="str">&quot;H</span> [<span class="num">0</span> <span class="num">1</span>]
+<span class="kw">DONNEPROP</span> <span class="str">&quot;PAS</span> <span class="str">&quot;B</span> [<span class="num">0</span> <span class="num">-1</span>]
+<span class="kw">DONNEPROP</span> <span class="str">&quot;PAS</span> <span class="str">&quot;G</span> [<span class="num">-1</span> <span class="num">0</span>]
+<span class="kw">DONNEPROP</span> <span class="str">&quot;PAS</span> <span class="str">&quot;D</span> [<span class="num">1</span> <span class="num">0</span>]
+
+<span class="cmt">; le deplacement produit par un ordre</span>
+<span class="kw">POUR</span> DEPLACEMENT <span class="var">:O</span>
+  <span class="kw">RENDS</span> <span class="kw">VFOIS</span> <span class="kw">DER</span> <span class="var">:O</span> <span class="kw">PROP</span> <span class="str">&quot;PAS</span> <span class="kw">PREM</span> <span class="var">:O</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; les positions successives du robot, depart compris</span>
+<span class="kw">POUR</span> TRAJET <span class="var">:DEPART</span> <span class="var">:ORDRES</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;P</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;L</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;P</span> <span class="var">:DEPART</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;L</span> ( <span class="kw">LISTE</span> <span class="var">:P</span> )
+  <span class="kw">POURCHAQUE</span> <span class="str">&quot;O</span> <span class="var">:ORDRES</span> [
+    <span class="kw">DONNE</span> <span class="str">&quot;P</span> <span class="kw">VSOMME</span> <span class="var">:P</span> DEPLACEMENT <span class="var">:O</span>
+    <span class="kw">DONNE</span> <span class="str">&quot;L</span> <span class="kw">MD</span> <span class="var">:P</span> <span class="var">:L</span>
+  ]
+  <span class="kw">RENDS</span> <span class="var">:L</span>
+<span class="kw">FIN</span></code></pre>
+
+  <p><code>DEPLACEMENT</code> transforme un ordre en vecteur&nbsp;: 4 pas vers la droite,
+  c'est <code>VFOIS 4 [1 0]</code>. <code>TRAJET</code> part d'une position et lui ajoute
+  les déplacements un à un, en notant chaque position atteinte.</p>
+
+  <pre><code><span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> <span class="var">:ORDRES</span> [ DEPLACEMENT <span class="var">:?</span> ]
+<span class="kw">MONTRE</span> TRAJET [<span class="num">0</span> <span class="num">0</span>] <span class="var">:ORDRES</span>
+<span class="kw">MONTRE</span> <span class="kw">REDUIS</span> <span class="kw">MP</span> [<span class="num">0</span> <span class="num">0</span>] <span class="kw">APPLIQUE</span> <span class="var">:ORDRES</span> [ DEPLACEMENT <span class="var">:?</span> ] [ <span class="kw">VSOMME</span> <span class="var">:?1</span> <span class="var">:?2</span> ]</code></pre>
+
+  <p>La première ligne traduit les ordres en déplacements. La deuxième suit le robot case
+  par case. La troisième ne veut que l'arrivée&nbsp;: c'est la somme de tous les
+  déplacements, ajoutée au départ. On reconnaît le <code>REDUIS</code> du chapitre 3, avec
+  la valeur de départ placée en tête par <code>MP</code>.</p>
+
+  <h3>Pas à pas</h3>
+
+  <table class="pas">
+    <tr><th>Ordre</th><th>Déplacement</th><th>Position avant</th><th>Position après</th></tr>
+    <tr><td>[D 4]</td><td>[4 0]</td><td>[0 0]</td><td>[4 0]</td></tr>
+    <tr><td>[H 3]</td><td>[0 3]</td><td>[4 0]</td><td>[4 3]</td></tr>
+    <tr><td>[G 2]</td><td>[-2 0]</td><td>[4 3]</td><td>[2 3]</td></tr>
+    <tr><td>[H 2]</td><td>[0 2]</td><td>[2 3]</td><td>[2 5]</td></tr>
+    <tr><td>[D 5]</td><td>[5 0]</td><td>[2 5]</td><td>[7 5]</td></tr>
+    <tr><td>[B 4]</td><td>[0 -4]</td><td>[7 5]</td><td>[7 1]</td></tr>
+  </table>
+
+  <h3>Résultat attendu</h3>
+
+  <pre class="repl"><code><span class="sortie">[[4 0] [0 3] [-2 0] [0 2] [5 0] [0 -4]]</span>
+<span class="sortie">[[0 0] [4 0] [4 3] [2 3] [2 5] [7 5] [7 1]]</span>
+<span class="sortie">[7 1]</span></code></pre>
+
+  <p>Pour dessiner le trajet, la tortue n'a qu'à rejoindre chaque position, agrandie par
+  <code>VFOIS 40</code> pour qu'une case mesure 40 pas&nbsp;:</p>
+
+  <pre><code><span class="cmt">; quadrillage de 0 a 7 sur 0 a 5, un pas de robot = 40 pas de tortue</span>
+<span class="kw">POUR</span> QUADRILLAGE
+  <span class="kw">FCC</span> [<span class="num">210</span> <span class="num">210</span> <span class="num">210</span>]
+  <span class="kw">REPETEPOUR</span> [ X <span class="num">0</span> <span class="num">7</span> ] [ <span class="kw">LC</span> <span class="kw">FPOS</span> <span class="kw">LISTE</span> <span class="var">:X</span> * <span class="num">40</span> <span class="num">0</span> <span class="kw">BC</span> <span class="kw">FPOS</span> <span class="kw">LISTE</span> <span class="var">:X</span> * <span class="num">40</span> <span class="num">200</span> ]
+  <span class="kw">REPETEPOUR</span> [ Y <span class="num">0</span> <span class="num">5</span> ] [ <span class="kw">LC</span> <span class="kw">FPOS</span> <span class="kw">LISTE</span> <span class="num">0</span> <span class="var">:Y</span> * <span class="num">40</span> <span class="kw">BC</span> <span class="kw">FPOS</span> <span class="kw">LISTE</span> <span class="num">280</span> <span class="var">:Y</span> * <span class="num">40</span> ]
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> PASTILLE <span class="var">:P</span> <span class="var">:C</span>
+  <span class="kw">LC</span> <span class="kw">FPOS</span> <span class="kw">VFOIS</span> <span class="num">40</span> <span class="var">:P</span> <span class="kw">FCAP</span> <span class="num">270</span> <span class="kw">AV</span> <span class="num">4.6</span> <span class="kw">FCC</span> <span class="var">:C</span> <span class="kw">BC</span>
+  <span class="kw">FIXETAILLECRAYON</span> <span class="num">8</span> <span class="kw">FCAP</span> <span class="num">0</span> <span class="kw">REPETE</span> <span class="num">36</span> [ <span class="kw">AV</span> <span class="num">0.8</span> <span class="kw">TD</span> <span class="num">10</span> ] <span class="kw">FCAP</span> <span class="num">0</span>
+<span class="kw">FIN</span>
+
+<span class="kw">VE</span> <span class="kw">CT</span> <span class="kw">FCFG</span> <span class="num">7</span> <span class="kw">FIXETAILLECRAYON</span> <span class="num">1</span>
+QUADRILLAGE
+<span class="kw">DONNE</span> <span class="str">&quot;T</span> TRAJET [<span class="num">0</span> <span class="num">0</span>] <span class="var">:ORDRES</span>
+<span class="kw">FIXETAILLECRAYON</span> <span class="num">3</span> <span class="kw">FCC</span> <span class="num">4</span> <span class="kw">LC</span> <span class="kw">FPOS</span> <span class="kw">VFOIS</span> <span class="num">40</span> <span class="kw">PREM</span> <span class="var">:T</span> <span class="kw">BC</span>
+<span class="kw">POURCHAQUE</span> <span class="str">&quot;P</span> <span class="var">:T</span> [ <span class="kw">FPOS</span> <span class="kw">VFOIS</span> <span class="num">40</span> <span class="var">:P</span> ]
+PASTILLE <span class="kw">PREM</span> <span class="var">:T</span> <span class="num">2</span>
+PASTILLE <span class="kw">DER</span> <span class="var">:T</span> <span class="num">1</span></code></pre>
+
+  <figure class="tuto-fig"><img src="../images/tuto/t4-46-robot-fig.png" alt="un quadrillage gris, un trajet bleu en zigzag partant d&#x27;un point vert en bas à gauche et finissant sur un point rouge à droite" width="222" height="168"><figcaption>Le trajet du robot, du départ vert à l'arrivée rouge.</figcaption></figure>
+
+  <h3>Déplacer et agrandir une figure</h3>
+
+  <p>Une figure dessinée point par point est une liste de positions. La déplacer, c'est
+  ajouter le même vecteur à chacune&nbsp;: une <em>translation</em>. L'agrandir depuis
+  l'origine, c'est multiplier chacune par le même nombre.</p>
+
+  <pre><code><span class="cmt">; une figure est une liste de positions, reliees dans l&#x27;ordre</span>
+<span class="kw">DONNE</span> <span class="str">&quot;MAISON</span> [[<span class="num">0</span> <span class="num">0</span>] [<span class="num">4</span> <span class="num">0</span>] [<span class="num">4</span> <span class="num">3</span>] [<span class="num">2</span> <span class="num">5</span>] [<span class="num">0</span> <span class="num">3</span>] [<span class="num">0</span> <span class="num">0</span>]]
+
+<span class="cmt">; dessine une figure, un pas de figure = 20 pas de tortue</span>
+<span class="kw">POUR</span> DESSINEFORME <span class="var">:F</span> <span class="var">:C</span>
+  <span class="kw">FCC</span> <span class="var">:C</span>
+  <span class="kw">LC</span> <span class="kw">FPOS</span> <span class="kw">VFOIS</span> <span class="num">20</span> <span class="kw">PREM</span> <span class="var">:F</span> <span class="kw">BC</span>
+  <span class="kw">POURCHAQUE</span> <span class="str">&quot;P</span> <span class="kw">SP</span> <span class="var">:F</span> [ <span class="kw">FPOS</span> <span class="kw">VFOIS</span> <span class="num">20</span> <span class="var">:P</span> ]
+<span class="kw">FIN</span></code></pre>
+
+  <pre><code><span class="kw">VE</span> <span class="kw">CT</span> <span class="kw">FCFG</span> <span class="num">7</span> <span class="kw">FIXETAILLECRAYON</span> <span class="num">3</span>
+DESSINEFORME <span class="var">:MAISON</span> <span class="num">4</span>
+DESSINEFORME <span class="kw">APPLIQUE</span> <span class="var">:MAISON</span> [ <span class="kw">VSOMME</span> <span class="var">:?</span> [<span class="num">10</span> <span class="num">0</span>] ] <span class="num">2</span>
+DESSINEFORME <span class="kw">APPLIQUE</span> <span class="var">:MAISON</span> [ <span class="kw">VFOIS</span> <span class="num">2</span> <span class="var">:?</span> ] <span class="num">1</span>
+<span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> <span class="var">:MAISON</span> [ <span class="kw">VSOMME</span> <span class="var">:?</span> [<span class="num">10</span> <span class="num">0</span>] ]
+<span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> <span class="var">:MAISON</span> [ <span class="kw">VFOIS</span> <span class="num">2</span> <span class="var">:?</span> ]</code></pre>
+  <pre class="repl"><code><span class="sortie">[[10 0] [14 0] [14 3] [12 5] [10 3] [10 0]]</span>
+<span class="sortie">[[0 0] [8 0] [8 6] [4 10] [0 6] [0 0]]</span></code></pre>
+
+  <figure class="tuto-fig"><img src="../images/tuto/t4-46-maison.png" alt="trois maisons&amp;nbsp;: une petite bleue, une verte identique décalée à droite, une rouge deux fois plus grande qui englobe la bleue" width="212" height="163"><figcaption>La maison (bleu), déplacée de [10 0] (vert) et agrandie deux fois (rouge).</figcaption></figure>
+
+  <p>La maison rouge part du même coin que la bleue, car <code>VFOIS 2 [0 0]</code> reste
+  <code>[0 0]</code>&nbsp;: l'agrandissement se fait depuis l'origine. Ses côtés sont deux
+  fois plus longs, et sa forme ne change pas.</p>
+
+  <h3>Erreurs fréquentes</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">VSOMME</span> [<span class="num">1</span> <span class="num">2</span>] [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span>]
+<span class="sortie">VSOMME : LES DEUX LISTES N&#x27;ONT PAS LA MEME TAILLE</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">VSOMME</span> [<span class="num">1</span> A] [<span class="num">1</span> <span class="num">2</span>]
+<span class="sortie">VSOMME N&#x27;AIME PAS A</span></code></pre>
+
+  <ul>
+    <li><strong>LES DEUX LISTES N'ONT PAS LA MEME TAILLE</strong>&nbsp;: un vecteur du plan a
+        deux composantes, un vecteur de l'espace en a trois. On ne les mélange pas.</li>
+    <li><strong>VSOMME N'AIME PAS A</strong>&nbsp;: une composante doit être un nombre. Une
+        fiche comme <code>[D 4]</code> n'est pas un vecteur&nbsp;: il faut d'abord la
+        traduire, comme le fait <code>DEPLACEMENT</code>.</li>
+    <li><strong>Additionner des positions.</strong> Si une liste contient des positions,
+        <code>REDUIS</code> avec <code>VSOMME</code> ne donne pas l'arrivée du trajet. Demandez-vous toujours si vos couples sont des cases ou
+        des déplacements. Pour passer des unes aux autres, voyez l'exercice 2.</li>
+  </ul>
+
+  <h3>Exercices</h3>
+
+  <p><span class="exo">1. Milieu et symétrique.</span> <em>(application)</em> Avec
+  <code>A = [2 8]</code> et <code>B = [6 2]</code>, calculez le milieu du segment [AB],
+  puis le symétrique de A par rapport à B, le point C tel que B soit le milieu de [AC].
+  Rappel&nbsp;: les coordonnées du milieu sont les moyennes des coordonnées des deux
+  points.
+  Vérifiez enfin qu'un déplacement suivi de son opposé ramène au point de départ.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">DONNE</span> <span class="str">&quot;A</span> [<span class="num">2</span> <span class="num">8</span>]
+<span class="kw">DONNE</span> <span class="str">&quot;B</span> [<span class="num">6</span> <span class="num">2</span>]
+<span class="cmt">; le milieu de [AB]</span>
+<span class="kw">MONTRE</span> <span class="kw">VFOIS</span> <span class="num">0.5</span> <span class="kw">VSOMME</span> <span class="var">:A</span> <span class="var">:B</span>
+<span class="cmt">; le symetrique de A par rapport a B : B, plus le deplacement de A vers B</span>
+<span class="kw">MONTRE</span> <span class="kw">VSOMME</span> <span class="var">:B</span> <span class="kw">VDIFF</span> <span class="var">:B</span> <span class="var">:A</span>
+<span class="cmt">; un deplacement suivi de son oppose ramene au depart</span>
+<span class="kw">MONTRE</span> <span class="kw">VSOMME</span> <span class="kw">VSOMME</span> <span class="var">:A</span> [<span class="num">3</span> <span class="num">-5</span>] <span class="kw">VFOIS</span> <span class="num">-1</span> [<span class="num">3</span> <span class="num">-5</span>]</code></pre>
+<pre class="repl"><code><span class="sortie">[4 5]</span>
+<span class="sortie">[10 -4]</span>
+<span class="sortie">[2 8]</span></code></pre>
+  <p>Le milieu est la moyenne des deux positions. Pour le symétrique, on part de B et on
+  refait le déplacement qui menait de A à B. L'opposé d'un déplacement s'obtient avec
+  <code>VFOIS -1</code>.</p>
+  </details>
+
+  <p><span class="exo">2. Le relevé d'un randonneur.</span> <em>(approfondissement)</em>
+  Un GPS a noté les positions d'un randonneur, en kilomètres&nbsp;: <code>[[0 0] [3 4]
+  [3 10] [-5 4]]</code>. Retrouvez les déplacements entre deux relevés, la longueur de
+  chacun, la distance totale parcourue, et la distance à vol d'oiseau entre le départ et
+  l'arrivée. Rappel&nbsp;: d'après le théorème de Pythagore, le déplacement
+  <code>[x y]</code> a pour longueur √(x² + y²).</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">DONNE</span> <span class="str">&quot;RELEVES</span> [[<span class="num">0</span> <span class="num">0</span>] [<span class="num">3</span> <span class="num">4</span>] [<span class="num">3</span> <span class="num">10</span>] [<span class="num">-5</span> <span class="num">4</span>]]
+
+<span class="cmt">; les deplacements entre deux positions successives</span>
+<span class="kw">POUR</span> ETAPES <span class="var">:P</span>
+  <span class="kw">RENDS</span> <span class="kw">APPLIQUE</span> <span class="kw">INTERVALLE</span> <span class="num">2</span> <span class="kw">COMPTE</span> <span class="var">:P</span> [ <span class="kw">VDIFF</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:P</span> <span class="kw">ITEM</span> ( <span class="var">:?</span> - <span class="num">1</span> ) <span class="var">:P</span> ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; la longueur d&#x27;un deplacement (Pythagore)</span>
+<span class="kw">POUR</span> LONGUEUR <span class="var">:V</span>
+  <span class="kw">RENDS</span> <span class="kw">RC</span> <span class="kw">SOMME</span> <span class="kw">APPLIQUE</span> <span class="var">:V</span> [ <span class="var">:?</span> * <span class="var">:?</span> ]
+<span class="kw">FIN</span>
+
+<span class="kw">MONTRE</span> ETAPES <span class="var">:RELEVES</span>
+<span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> ETAPES <span class="var">:RELEVES</span> [ LONGUEUR <span class="var">:?</span> ]
+<span class="kw">ECRIS</span> <span class="kw">SOMME</span> <span class="kw">APPLIQUE</span> ETAPES <span class="var">:RELEVES</span> [ LONGUEUR <span class="var">:?</span> ]
+<span class="kw">ECRIS</span> LONGUEUR <span class="kw">VDIFF</span> <span class="kw">DER</span> <span class="var">:RELEVES</span> <span class="kw">PREM</span> <span class="var">:RELEVES</span></code></pre>
+<pre class="repl"><code><span class="sortie">VOUS VENEZ DE DEFINIR ETAPES</span>
+<span class="sortie">VOUS VENEZ DE DEFINIR LONGUEUR</span>
+<span class="sortie">[[3 4] [0 6] [-8 -6]]</span>
+<span class="sortie">[5 6 10]</span>
+<span class="sortie">21</span>
+<span class="sortie">6.4031242374</span></code></pre>
+  <p>Ici, la liste contient des positions. <code>ETAPES</code> fait le chemin
+  inverse de <code>TRAJET</code>&nbsp;: chaque déplacement est l'arrivée moins le départ,
+  la position de rang <code>:?</code> moins celle de rang <code>:? - 1</code>. La longueur
+  vient du théorème de Pythagore, et elle marche quel que soit le nombre de composantes.
+  Le randonneur a marché 21&nbsp;km pour finir à 6,4&nbsp;km de son point de départ.</p>
+  </details>
+
+  <p><span class="exo">3. La rosace.</span> <em>(défi)</em> Un quart de tour autour de
+  l'origine, dans le sens inverse des aiguilles d'une montre, envoie <code>[x y]</code> sur
+  <code>[-y x]</code>. Écrivez <code>QUARTDETOUR</code>, qui fait tourner une figure, puis
+  dessinez quatre maisons tournées d'un quart de tour l'une par rapport à l'autre, chacune
+  d'une couleur.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="cmt">; un quart de tour autour de l&#x27;origine : [x y] devient [-y x]</span>
+<span class="kw">POUR</span> QUARTDETOUR <span class="var">:F</span>
+  <span class="kw">RENDS</span> <span class="kw">APPLIQUE</span> <span class="var">:F</span> [ <span class="kw">LISTE</span> <span class="num">0</span> - <span class="kw">DER</span> <span class="var">:?</span> <span class="kw">PREM</span> <span class="var">:?</span> ]
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> ROSACE <span class="var">:F</span>
+  <span class="kw">REPETEPOUR</span> [ C <span class="num">1</span> <span class="num">4</span> ] [
+    DESSINEFORME <span class="var">:F</span> <span class="var">:C</span>
+    <span class="kw">DONNE</span> <span class="str">&quot;F</span> QUARTDETOUR <span class="var">:F</span>
+  ]
+<span class="kw">FIN</span>
+
+<span class="kw">MONTRE</span> QUARTDETOUR <span class="var">:MAISON</span>
+<span class="kw">VE</span> <span class="kw">CT</span> <span class="kw">FCFG</span> <span class="num">7</span> <span class="kw">FIXETAILLECRAYON</span> <span class="num">3</span>
+ROSACE <span class="kw">APPLIQUE</span> <span class="var">:MAISON</span> [ <span class="kw">VSOMME</span> <span class="var">:?</span> [<span class="num">1</span> <span class="num">1</span>] ]</code></pre>
+<pre class="repl"><code><span class="sortie">VOUS VENEZ DE DEFINIR QUARTDETOUR</span>
+<span class="sortie">VOUS VENEZ DE DEFINIR ROSACE</span>
+<span class="sortie">[[0 0] [0 4] [-3 4] [-5 2] [-3 0] [0 0]]</span></code></pre>
+  <figure class="tuto-fig"><img src="../images/tuto/t4-46-ex3.png" alt="quatre maisons de couleurs différentes disposées en croix, pointes vers l&#x27;extérieur" width="200" height="186"><figcaption>Quatre quarts de tour. La maison est d'abord décalée de [1 1] pour ne pas toucher le centre.</figcaption></figure>
+  <p>Pour <code>[4 0]</code>, le quart de tour donne <code>[0 4]</code>&nbsp;: le point à
+  droite passe en haut. Deux quarts de tour font un demi-tour, <code>[-x -y]</code>, soit
+  <code>VFOIS -1</code>. Et quatre quarts de tour ramènent la maison à sa place.</p>
+  </details>
+
+  <h3>Et ensuite&nbsp;?</h3>
+
+  <p>Chaque chapitre de cette partie a présenté un outil isolé. Le dernier les enchaîne&nbsp;:
+  transformer, puis filtrer, puis accumuler, en une seule expression. Il dira aussi quand
+  cet enchaînement devient trop long, et qu'une bonne vieille boucle se lit mieux.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="chap-IV-7">7. Combiner les transformations</h2>
+
+  <h3>Objectif</h3>
+
+  <p>Enchaîner <code>APPLIQUE</code>, <code>FILTRE</code> et <code>REDUIS</code> dans une
+  même expression, et savoir la lire. Utiliser un accumulateur qui est lui-même une liste.
+  Arrondir un résultat avec <code>ARRONDI</code>. Reconnaître le moment où une boucle se
+  lit mieux qu'un enchaînement.</p>
+
+  <h3>Situation</h3>
+
+  <p>Au moment de passer en caisse, un client veut vérifier son ticket. Certains articles
+  sont en promotion, avec une remise en pourcentage. Il veut connaître le total à payer, au
+  centime près, la liste des articles en promotion, et ce que les remises lui ont fait
+  économiser.</p>
+
+  <h3>L'idée</h3>
+
+  <p>Chaque outil de cette partie rend une liste, ou une valeur calculée à partir d'une
+  liste. Le résultat de l'un peut donc devenir l'entrée du suivant. Pour additionner les
+  carrés des multiples de 3 jusqu'à 20, on enchaîne quatre étapes&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">INTERVALLE</span> <span class="num">1</span> <span class="num">20</span>
+<span class="sortie">[1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">FILTRE</span> <span class="kw">INTERVALLE</span> <span class="num">1</span> <span class="num">20</span> [ ( <span class="kw">RESTE</span> <span class="var">:?</span> <span class="num">3</span> ) = <span class="num">0</span> ]
+<span class="sortie">[3 6 9 12 15 18]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> <span class="kw">FILTRE</span> <span class="kw">INTERVALLE</span> <span class="num">1</span> <span class="num">20</span> [ ( <span class="kw">RESTE</span> <span class="var">:?</span> <span class="num">3</span> ) = <span class="num">0</span> ] [ <span class="var">:?</span> * <span class="var">:?</span> ]
+<span class="sortie">[9 36 81 144 225 324]</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">SOMME</span> <span class="kw">APPLIQUE</span> <span class="kw">FILTRE</span> <span class="kw">INTERVALLE</span> <span class="num">1</span> <span class="num">20</span> [ ( <span class="kw">RESTE</span> <span class="var">:?</span> <span class="num">3</span> ) = <span class="num">0</span> ] [ <span class="var">:?</span> * <span class="var">:?</span> ]
+<span class="sortie">819</span></code></pre>
+
+  <p>Une telle ligne se lit <em>de l'intérieur vers l'extérieur</em>, c'est-à-dire de
+  droite à gauche pour les primitives&nbsp;: d'abord <code>INTERVALLE</code>, qui fabrique
+  les nombres, puis <code>FILTRE</code>, qui garde les multiples de 3, puis
+  <code>APPLIQUE</code>, qui les élève au carré, et enfin <code>SOMME</code>. Chaque
+  gabarit suit la primitive qu'il accompagne, après la liste qu'elle reçoit. Pour
+  comprendre une ligne écrite par quelqu'un d'autre, faites comme ci-dessus&nbsp;:
+  reconstruisez-la étape par étape, en affichant chaque résultat.</p>
+
+  <p>Un accumulateur n'est pas forcément un nombre. Pour calculer deux totaux en un seul
+  passage, on accumule un couple, que l'on fait avancer avec <code>VSOMME</code>&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">REDUIS</span> [[<span class="num">0</span> <span class="num">0</span>] [<span class="num">3</span> <span class="num">1</span>] [<span class="num">5</span> <span class="num">2</span>]] [ <span class="kw">VSOMME</span> <span class="var">:?1</span> <span class="var">:?2</span> ]
+<span class="sortie">[8 3]</span></code></pre>
+
+  <p>Enfin, les prix avec remise ont souvent plus de deux décimales. <code>ARRONDI</code>
+  rend l'entier le plus proche. Pour arrondir au centime, on compte en centimes, on arrondit,
+  puis on revient en euros&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">ARRONDI</span> <span class="num">4.131</span>
+<span class="sortie">4</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">ARRONDI</span> <span class="num">4.131</span> * <span class="num">100</span>
+<span class="sortie">413</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> ( <span class="kw">ARRONDI</span> <span class="num">4.131</span> * <span class="num">100</span> ) / <span class="num">100</span>
+<span class="sortie">4.13</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="num">12.40</span>
+<span class="sortie">12.4</span></code></pre>
+
+  <p><code>ARRONDI</code>, comme toutes les opérations à une entrée, prend tout le calcul
+  qui le suit&nbsp;: <code>ARRONDI 4.131 * 100</code> arrondit 413,1. La dernière ligne
+  rappelle que GoLogo n'écrit pas les zéros inutiles&nbsp;: 12,40&nbsp;€ s'affiche
+  <code>12.4</code>.</p>
+
+  <h3>Exemple minimal</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> <span class="kw">FILTRE</span> [<span class="num">3</span> <span class="num">8</span> <span class="num">12</span> <span class="num">5</span>] [ <span class="var">:?</span> &gt; <span class="num">4</span> ] [ <span class="var">:?</span> * <span class="num">10</span> ]
+<span class="sortie">[80 120 50]</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">REDUIS</span> <span class="kw">APPLIQUE</span> [[A <span class="num">2</span>] [B <span class="num">5</span>] [C <span class="num">1</span>]] [ <span class="kw">DER</span> <span class="var">:?</span> ] [ <span class="var">:?1</span> + <span class="var">:?2</span> ]
+<span class="sortie">8</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">ARRONDI</span> <span class="num">2.5</span>
+<span class="sortie">3</span></code></pre>
+
+  <h3>Programme complet</h3>
+
+  <pre><code><span class="cmt">; un article : [nom prix-unitaire quantite remise-en-pourcent]</span>
+<span class="kw">DONNE</span> <span class="str">&quot;PANIER</span> [[PAIN <span class="num">1.15</span> <span class="num">2</span> <span class="num">0</span>] [FROMAGE <span class="num">4.59</span> <span class="num">1</span> <span class="num">10</span>] [POMMES <span class="num">2.4</span> <span class="num">3</span> <span class="num">30</span>] [CAFE <span class="num">3.95</span> <span class="num">2</span> <span class="num">20</span>] [LAIT <span class="num">0.98</span> <span class="num">6</span> <span class="num">0</span>]]
+
+<span class="cmt">; arrondi au centime</span>
+<span class="kw">POUR</span> AUCENTIME <span class="var">:X</span>
+  <span class="kw">RENDS</span> ( <span class="kw">ARRONDI</span> <span class="var">:X</span> * <span class="num">100</span> ) / <span class="num">100</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; ce que coute une ligne, remise deduite</span>
+<span class="kw">POUR</span> APAYER <span class="var">:A</span>
+  <span class="kw">RENDS</span> ( <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:A</span> ) * ( <span class="kw">ITEM</span> <span class="num">3</span> <span class="var">:A</span> ) * ( <span class="num">1</span> - ( <span class="kw">ITEM</span> <span class="num">4</span> <span class="var">:A</span> ) / <span class="num">100</span> )
+<span class="kw">FIN</span>
+
+<span class="cmt">; ce que la remise fait gagner sur une ligne</span>
+<span class="kw">POUR</span> ECONOMIE <span class="var">:A</span>
+  <span class="kw">RENDS</span> ( <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:A</span> ) * ( <span class="kw">ITEM</span> <span class="num">3</span> <span class="var">:A</span> ) * ( <span class="kw">ITEM</span> <span class="num">4</span> <span class="var">:A</span> ) / <span class="num">100</span>
+<span class="kw">FIN</span></code></pre>
+
+  <p><code>APAYER</code> et <code>ECONOMIE</code> calculent chacune une ligne du ticket.
+  Le reste tient en enchaînements&nbsp;:</p>
+
+  <pre><code><span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> <span class="var">:PANIER</span> [ APAYER <span class="var">:?</span> ]
+<span class="kw">ECRIS</span> AUCENTIME <span class="kw">SOMME</span> <span class="kw">APPLIQUE</span> <span class="var">:PANIER</span> [ APAYER <span class="var">:?</span> ]
+<span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> <span class="kw">FILTRE</span> <span class="var">:PANIER</span> [ ( <span class="kw">ITEM</span> <span class="num">4</span> <span class="var">:?</span> ) &gt; <span class="num">0</span> ] [ <span class="kw">PREM</span> <span class="var">:?</span> ]
+<span class="kw">ECRIS</span> AUCENTIME <span class="kw">SOMME</span> <span class="kw">APPLIQUE</span> <span class="kw">FILTRE</span> <span class="var">:PANIER</span> [ ( <span class="kw">ITEM</span> <span class="num">4</span> <span class="var">:?</span> ) &gt; <span class="num">0</span> ] [ ECONOMIE <span class="var">:?</span> ]
+<span class="kw">MONTRE</span> <span class="kw">APPLIQUE</span> <span class="kw">REDUIS</span> <span class="kw">MP</span> [<span class="num">0</span> <span class="num">0</span>] <span class="var">:PANIER</span> [ <span class="kw">VSOMME</span> <span class="var">:?1</span> <span class="kw">LISTE</span> APAYER <span class="var">:?2</span> ECONOMIE <span class="var">:?2</span> ] [ AUCENTIME <span class="var">:?</span> ]</code></pre>
+
+  <ul>
+    <li>Ligne 1&nbsp;: le prix de chaque ligne, remise déduite.</li>
+    <li>Ligne 2&nbsp;: leur somme, arrondie au centime à la toute fin. Arrondir chaque
+        ligne puis additionner peut donner un centime d'écart&nbsp;: les magasins
+        choisissent l'une ou l'autre règle, et il faut savoir laquelle.</li>
+    <li>Ligne 3&nbsp;: <code>FILTRE</code> garde les articles en promotion,
+        <code>APPLIQUE</code> n'en garde que le nom.</li>
+    <li>Ligne 4&nbsp;: le même filtre, puis l'économie de chaque article, puis la
+        somme. Comme les articles sans remise font économiser 0, le filtre ne change pas le
+        résultat, mais il dit clairement ce que l'on compte.</li>
+    <li>Ligne 5&nbsp;: les deux totaux en un seul passage. L'accumulateur est le couple
+        <code>[à payer, économie]</code>, qui part de <code>[0 0]</code>. Chaque article
+        lui ajoute son propre couple. On arrondit les deux nombres à la fin.</li>
+  </ul>
+
+  <h3>Pas à pas</h3>
+
+  <p>Pour la ligne 5, voici l'accumulateur <code>:?1</code> après chaque article&nbsp;:</p>
+
+  <table class="pas">
+    <tr><th>Article <code>:?2</code></th><th>Couple ajouté</th><th>Accumulateur</th></tr>
+    <tr><td>(départ)</td><td></td><td>[0 0]</td></tr>
+    <tr><td>PAIN</td><td>[2.3 0]</td><td>[2.3 0]</td></tr>
+    <tr><td>FROMAGE</td><td>[4.131 0.459]</td><td>[6.431 0.459]</td></tr>
+    <tr><td>POMMES</td><td>[5.04 2.16]</td><td>[11.471 2.619]</td></tr>
+    <tr><td>CAFE</td><td>[6.32 1.58]</td><td>[17.791 4.199]</td></tr>
+    <tr><td>LAIT</td><td>[5.88 0]</td><td>[23.671 4.199]</td></tr>
+  </table>
+
+  <h3>Résultat attendu</h3>
+
+  <pre class="repl"><code><span class="sortie">[2.3 4.131 5.04 6.32 5.88]</span>
+<span class="sortie">23.67</span>
+<span class="sortie">[FROMAGE POMMES CAFE]</span>
+<span class="sortie">4.2</span>
+<span class="sortie">[23.67 4.2]</span></code></pre>
+
+  <p>Le client paie 23,67&nbsp;€ et a économisé 4,20&nbsp;€. Le total sans remise serait
+  donc de 27,87&nbsp;€, ce que l'on vérifie en additionnant les deux nombres.</p>
+
+  <p>La ligne 5 est dense. La même chose s'écrit aussi en nommant les étapes&nbsp;: chaque
+  liste intermédiaire reçoit un nom avec <code>DONNE</code>, et chaque ligne ne fait plus
+  qu'une chose.</p>
+
+  <pre><code><span class="cmt">; le meme ticket, etape par etape</span>
+<span class="kw">POUR</span> TICKET <span class="var">:P</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;PRIX</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;PROMOS</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;ECO</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;PRIX</span> <span class="kw">APPLIQUE</span> <span class="var">:P</span> [ APAYER <span class="var">:?</span> ]
+  <span class="kw">DONNE</span> <span class="str">&quot;PROMOS</span> <span class="kw">FILTRE</span> <span class="var">:P</span> [ ( <span class="kw">ITEM</span> <span class="num">4</span> <span class="var">:?</span> ) &gt; <span class="num">0</span> ]
+  <span class="kw">DONNE</span> <span class="str">&quot;ECO</span> <span class="kw">APPLIQUE</span> <span class="var">:PROMOS</span> [ ECONOMIE <span class="var">:?</span> ]
+  ( <span class="kw">ECRIS</span> [A PAYER <span class="var">:</span>] AUCENTIME <span class="kw">SOMME</span> <span class="var">:PRIX</span> )
+  ( <span class="kw">ECRIS</span> [EN PROMOTION <span class="var">:</span>] <span class="kw">APPLIQUE</span> <span class="var">:PROMOS</span> [ <span class="kw">PREM</span> <span class="var">:?</span> ] )
+  ( <span class="kw">ECRIS</span> [ECONOMIE <span class="var">:</span>] AUCENTIME <span class="kw">SOMME</span> <span class="var">:ECO</span> )
+<span class="kw">FIN</span>
+
+TICKET <span class="var">:PANIER</span></code></pre>
+  <pre class="repl"><code><span class="sortie">VOUS VENEZ DE DEFINIR TICKET</span>
+<span class="sortie">A PAYER : 23.67</span>
+<span class="sortie">EN PROMOTION : FROMAGE POMMES CAFE</span>
+<span class="sortie">ECONOMIE : 4.2</span></code></pre>
+
+  <p>Cette version est plus longue, mais elle se relit sans effort, et chaque variable peut
+  être affichée pour vérifier une étape. Elle rend aussi visible ce que les enchaînements
+  cachent&nbsp;: <code>APPLIQUE</code> et <code>FILTRE</code> fabriquent chacun une
+  nouvelle liste. Sur un panier, c'est sans importance&nbsp;; sur des centaines de
+  milliers d'éléments, ces listes intermédiaires prennent de la place et du temps.</p>
+
+  <h3>Quand une boucle reste plus claire</h3>
+
+  <p>Un jardinier cherche la plus longue suite de jours secs (0&nbsp;mm de pluie) dans son
+  relevé. Avec une boucle, on suit deux nombres&nbsp;: la longueur de la série en cours, et
+  la meilleure série vue jusqu'ici. Avec <code>REDUIS</code>, ces deux nombres forment le
+  couple accumulé, et une procédure auxiliaire calcule le couple suivant&nbsp;: un
+  <code>SI</code> ne peut pas se placer dans un gabarit.</p>
+
+  <pre><code><span class="cmt">; hauteur de pluie de chaque jour, en millimetres</span>
+<span class="kw">DONNE</span> <span class="str">&quot;PLUIE</span> [<span class="num">0</span> <span class="num">0</span> <span class="num">3</span> <span class="num">0</span> <span class="num">0</span> <span class="num">0</span> <span class="num">1</span> <span class="num">0</span> <span class="num">0</span> <span class="num">0</span> <span class="num">0</span> <span class="num">5</span> <span class="num">0</span> <span class="num">2</span> <span class="num">0</span> <span class="num">0</span>]
+
+<span class="cmt">; avec une boucle : la serie en cours et la meilleure</span>
+<span class="kw">POUR</span> PLUSLONGUESERIE <span class="var">:L</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;COURANT</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;MEILLEUR</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;COURANT</span> <span class="num">0</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;MEILLEUR</span> <span class="num">0</span>
+  <span class="kw">POURCHAQUE</span> <span class="str">&quot;MM</span> <span class="var">:L</span> [
+    <span class="kw">SISINON</span> <span class="var">:MM</span> = <span class="num">0</span> [ <span class="kw">DONNE</span> <span class="str">&quot;COURANT</span> <span class="var">:COURANT</span> + <span class="num">1</span> ] [ <span class="kw">DONNE</span> <span class="str">&quot;COURANT</span> <span class="num">0</span> ]
+    <span class="kw">SI</span> <span class="var">:COURANT</span> &gt; <span class="var">:MEILLEUR</span> [ <span class="kw">DONNE</span> <span class="str">&quot;MEILLEUR</span> <span class="var">:COURANT</span> ]
+  ]
+  <span class="kw">RENDS</span> <span class="var">:MEILLEUR</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; avec REDUIS : l&#x27;accumule est le couple [serie-en-cours meilleure]</span>
+<span class="kw">POUR</span> UNJOURDEPLUS <span class="var">:ACC</span> <span class="var">:MM</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;C</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;C</span> <span class="num">0</span>
+  <span class="kw">SI</span> <span class="var">:MM</span> = <span class="num">0</span> [ <span class="kw">DONNE</span> <span class="str">&quot;C</span> ( <span class="kw">PREM</span> <span class="var">:ACC</span> ) + <span class="num">1</span> ]
+  <span class="kw">RENDS</span> <span class="kw">LISTE</span> <span class="var">:C</span> <span class="kw">MAXIMUM</span> <span class="kw">LISTE</span> <span class="var">:C</span> <span class="kw">DER</span> <span class="var">:ACC</span>
+<span class="kw">FIN</span></code></pre>
+  <pre><code><span class="kw">ECRIS</span> PLUSLONGUESERIE <span class="var">:PLUIE</span>
+<span class="kw">ECRIS</span> <span class="kw">DER</span> <span class="kw">REDUIS</span> <span class="kw">MP</span> [<span class="num">0</span> <span class="num">0</span>] <span class="var">:PLUIE</span> [ UNJOURDEPLUS <span class="var">:?1</span> <span class="var">:?2</span> ]</code></pre>
+  <pre class="repl"><code><span class="sortie">4</span>
+<span class="sortie">4</span></code></pre>
+
+  <p>Les deux versions donnent 4, et elles font exactement le même travail. Mais la boucle
+  nomme ses deux nombres, <code>COURANT</code> et <code>MEILLEUR</code>, là où la version
+  avec <code>REDUIS</code> parle de <code>PREM :ACC</code> et de <code>DER :ACC</code>, et
+  oblige à chercher le sens du couple dans un commentaire. Quand l'état à transporter
+  d'un élément au suivant compte plusieurs morceaux, ou quand le calcul dépend de
+  conditions, la boucle se lit souvent mieux. Les enchaînements brillent quand chaque étape
+  traite les éléments un par un, sans rien retenir des précédents&nbsp;: transformer,
+  garder, additionner.</p>
+
+  <h3>Erreurs fréquentes</h3>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">ECRIS</span> ( <span class="kw">ARRONDI</span> <span class="num">12.345</span> <span class="num">2</span> )
+<span class="sortie">QUE FAIRE DE 2</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">REDUIS</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span>] [ <span class="var">:?1</span> + <span class="var">:?2</span> ] + <span class="num">1</span>
+<span class="sortie">+ N&#x27;AIME PAS [:?1 + :?2]</span></code></pre>
+
+  <ul>
+    <li><strong>QUE FAIRE DE 2</strong>&nbsp;: <code>ARRONDI</code> ne prend qu'une entrée
+        et rend toujours un entier. Pour garder des décimales, multipliez, arrondissez,
+        puis divisez, comme <code>AUCENTIME</code>.</li>
+    <li><strong>+ N'AIME PAS [:?1 +&nbsp;:?2]</strong>&nbsp;: la règle des calculs, encore.
+        <code>( REDUIS ... ) + 1</code> avec des parenthèses.</li>
+    <li><strong>Un enchaînement illisible.</strong> Au-delà de trois ou quatre primitives,
+        une ligne devient difficile à relire. Donnez un nom aux étapes intermédiaires avec
+        <code>LOCAL</code> et <code>DONNE</code>, ou écrivez une petite procédure&nbsp;:
+        <code>APAYER</code> évite de répéter trois <code>ITEM</code> dans chaque
+        gabarit.</li>
+    <li><strong>Arrondir trop tôt.</strong> Arrondir chaque étape accumule les écarts.
+        N'arrondissez pas au centime pendant le calcul&nbsp;: arrondissez le résultat final,
+        sauf si une règle (celle du magasin, par exemple) impose un arrondi par ligne. Et
+        gardez en tête que les calculs avec des décimaux restent approchés&nbsp;:
+        <code>( 1 / 3 ) * 3</code> donne <code>0.99999999999</code>.</li>
+  </ul>
+
+  <h3>Exercices</h3>
+
+  <p><span class="exo">1. Lire et arrondir.</span> <em>(application)</em> Sans
+  l'exécuter, dites ce que calcule la ligne <code>ECRIS SOMME APPLIQUE FILTRE INTERVALLE 1
+  20 [ ( RESTE :? 3 ) = 0 ] [ :? * :? ]</code>, puis vérifiez. Calculez ensuite la moyenne
+  des notes <code>[12 15 9 17 14 10]</code>, arrondie au dixième.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">ECRIS</span> <span class="kw">SOMME</span> <span class="kw">APPLIQUE</span> <span class="kw">FILTRE</span> <span class="kw">INTERVALLE</span> <span class="num">1</span> <span class="num">20</span> [ ( <span class="kw">RESTE</span> <span class="var">:?</span> <span class="num">3</span> ) = <span class="num">0</span> ] [ <span class="var">:?</span> * <span class="var">:?</span> ]
+<span class="kw">DONNE</span> <span class="str">&quot;NOTES</span> [<span class="num">12</span> <span class="num">15</span> <span class="num">9</span> <span class="num">17</span> <span class="num">14</span> <span class="num">10</span>]
+<span class="kw">ECRIS</span> ( <span class="kw">SOMME</span> <span class="var">:NOTES</span> ) / <span class="kw">COMPTE</span> <span class="var">:NOTES</span>
+<span class="kw">ECRIS</span> ( <span class="kw">ARRONDI</span> <span class="num">10</span> * ( <span class="kw">SOMME</span> <span class="var">:NOTES</span> ) / <span class="kw">COMPTE</span> <span class="var">:NOTES</span> ) / <span class="num">10</span></code></pre>
+<pre class="repl"><code><span class="sortie">819</span>
+<span class="sortie">12.833333333</span>
+<span class="sortie">12.8</span></code></pre>
+  <p>C'est la ligne de «&nbsp;L'idée&nbsp;»&nbsp;: la somme des carrés des multiples de 3
+  jusqu'à 20. Pour arrondir au dixième, on multiplie par 10 au lieu de 100. Attention aux
+  parenthèses&nbsp;: <code>ARRONDI</code> prend toute l'expression
+  <code>10 * ( SOMME :NOTES ) / COMPTE :NOTES</code>, c'est bien ce que l'on veut.</p>
+  </details>
+
+  <p><span class="exo">2. Le relevé de compte.</span> <em>(approfondissement)</em> Un compte
+  part de 0 et reçoit les mouvements <code>[100 -30 -50 20 -60 80 -120]</code>. Avec
+  <code>REDUIS</code> et un accumulateur qui est une liste, calculez la suite des soldes.
+  Trouvez le premier solde négatif, puis le plus bas.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="kw">DONNE</span> <span class="str">&quot;MOUVEMENTS</span> [<span class="num">100</span> <span class="num">-30</span> <span class="num">-50</span> <span class="num">20</span> <span class="num">-60</span> <span class="num">80</span> <span class="num">-120</span>]
+
+<span class="cmt">; la liste des soldes, le dernier calcule a partir du precedent</span>
+<span class="kw">POUR</span> SOLDES <span class="var">:M</span>
+  <span class="kw">RENDS</span> <span class="kw">REDUIS</span> <span class="kw">MP</span> [<span class="num">0</span>] <span class="var">:M</span> [ <span class="kw">MD</span> ( <span class="kw">DER</span> <span class="var">:?1</span> ) + <span class="var">:?2</span> <span class="var">:?1</span> ]
+<span class="kw">FIN</span>
+
+<span class="kw">MONTRE</span> SOLDES <span class="var">:MOUVEMENTS</span>
+<span class="kw">ECRIS</span> <span class="kw">TROUVE</span> SOLDES <span class="var">:MOUVEMENTS</span> [ <span class="var">:?</span> &lt; <span class="num">0</span> ]
+<span class="kw">ECRIS</span> <span class="kw">MINIMUM</span> SOLDES <span class="var">:MOUVEMENTS</span></code></pre>
+<pre class="repl"><code><span class="sortie">VOUS VENEZ DE DEFINIR SOLDES</span>
+<span class="sortie">[0 100 70 20 40 -20 60 -60]</span>
+<span class="sortie">-20</span>
+<span class="sortie">-60</span></code></pre>
+  <p>L'accumulateur est la liste des soldes déjà calculés. Chaque mouvement ajoute au bout
+  un nouveau solde, le dernier plus le mouvement. Le <code>[0]</code> placé en tête par
+  <code>MP</code> est le solde de départ. Le compte passe une première fois sous zéro à
+  -20, et descend jusqu'à -60.</p>
+  </details>
+
+  <p><span class="exo">3. Compresser une suite.</span> <em>(défi)</em> Une suite qui
+  contient de longues répétitions peut prendre moins de place si l'on remplace
+  <code>A A A B</code> par «&nbsp;3 fois A, 1 fois B&nbsp;», c'est-à-dire par des paires
+  <code>[symbole nombre]</code>. Le gain dépend des données&nbsp;: sans répétitions, la
+  suite grossit au lieu de rétrécir. Avec <code>REDUIS</code>, transformez <code>[A A A B C C D D D D A]</code>
+  en <code>[[A 3] [B 1] [C 2] [D 4] [A 1]]</code>.</p>
+
+  <details class="corrige"><summary>Correction</summary>
+<pre><code><span class="cmt">; ajoute la lettre :L a la liste de paires :ACC</span>
+<span class="kw">POUR</span> COMPRIME <span class="var">:ACC</span> <span class="var">:L</span>
+  <span class="kw">SI</span> <span class="kw">VIDE?</span> <span class="var">:ACC</span> [ <span class="kw">RENDS</span> ( <span class="kw">LISTE</span> <span class="kw">LISTE</span> <span class="var">:L</span> <span class="num">1</span> ) ]
+  <span class="kw">SI</span> ( <span class="kw">PREM</span> <span class="kw">DER</span> <span class="var">:ACC</span> ) = <span class="var">:L</span> [ <span class="kw">RENDS</span> <span class="kw">MD</span> <span class="kw">LISTE</span> <span class="var">:L</span> ( <span class="kw">DER</span> <span class="kw">DER</span> <span class="var">:ACC</span> ) + <span class="num">1</span> <span class="kw">SD</span> <span class="var">:ACC</span> ]
+  <span class="kw">RENDS</span> <span class="kw">MD</span> <span class="kw">LISTE</span> <span class="var">:L</span> <span class="num">1</span> <span class="var">:ACC</span>
+<span class="kw">FIN</span>
+
+<span class="kw">MONTRE</span> <span class="kw">REDUIS</span> <span class="kw">MP</span> [] [A A A B C C D D D D A] [ COMPRIME <span class="var">:?1</span> <span class="var">:?2</span> ]</code></pre>
+<pre class="repl"><code><span class="sortie">VOUS VENEZ DE DEFINIR COMPRIME</span>
+<span class="sortie">[[A 3] [B 1] [C 2] [D 4] [A 1]]</span></code></pre>
+  <p>L'accumulateur est la liste des paires déjà formées. Si la lettre est celle de la
+  dernière paire, on augmente son compte&nbsp;; sinon, on ouvre une nouvelle paire. Le
+  départ est la liste vide. Le A final forme sa propre paire&nbsp;: on ne compte que les
+  lettres <em>qui se suivent</em>, contrairement à <code>FREQUENCES</code>. Ce procédé de
+  compression s'appelle le codage par plages.</p>
+  </details>
+
+  <h3>Et ensuite&nbsp;?</h3>
+
+  <p>Vous savez maintenant écrire un même calcul de plusieurs façons&nbsp;: avec une
+  boucle, avec une procédure récursive, avec un enchaînement de transformations. Mais
+  comment savoir qu'un programme est juste, et combien de temps il mettra sur de grandes
+  données&nbsp;? La partie V apprend à raisonner sur les algorithmes&nbsp;: les justifier,
+  et prévoir leur coût.</p>
+  <!-- ============================================================ -->
+  <h2 id="bilan">Bilan de la partie IV</h2>
+
+  <p>Vous savez maintenant&nbsp;:</p>
+
+  <ul>
+    <li>reconnaître, dans une boucle, le motif qu'elle réalise&nbsp;: transformer chaque
+        élément, en garder certains, tout résumer en une valeur, chercher le premier qui
+        convient&nbsp;;</li>
+    <li>écrire ce motif avec <code>APPLIQUE</code>, <code>FILTRE</code>,
+        <code>REDUIS</code> ou <code>TROUVE</code>, et un gabarit&nbsp;;</li>
+    <li>prévoir ce que rend une liste vide, et pourquoi <code>TROUVE</code> s'arrête plus
+        tôt que <code>FILTRE</code>&nbsp;;</li>
+    <li>trier selon une clé, en ordre décroissant ou sur plusieurs critères, et regrouper
+        des éléments qui partagent une clé&nbsp;;</li>
+    <li>calculer avec des vecteurs, sans confondre une position et un déplacement&nbsp;;</li>
+    <li>enchaîner plusieurs transformations, lire l'enchaînement de l'intérieur vers
+        l'extérieur, et arrondir le résultat final&nbsp;;</li>
+    <li>revenir à une boucle quand elle se lit mieux.</li>
+  </ul>
+
+  <p>Les primitives présentées dans cette partie&nbsp;:</p>
+
+  <table class="pas">
+    <tr><th>Chapitre</th><th>Primitives</th></tr>
+    <tr><td>1</td><td><a href="commandes.html#cmd-applique">APPLIQUE</a></td></tr>
+    <tr><td>2</td><td><a href="commandes.html#cmd-filtre">FILTRE</a></td></tr>
+    <tr><td>3</td><td><a href="commandes.html#cmd-reduis">REDUIS</a></td></tr>
+    <tr><td>4</td><td><a href="commandes.html#cmd-trouve">TROUVE</a>, <a href="commandes.html#cmd-intervalle">INTERVALLE</a></td></tr>
+    <tr><td>5</td><td><a href="commandes.html#cmd-regroupe">REGROUPE</a>, <a href="commandes.html#cmd-actualise">ACTUALISE</a></td></tr>
+    <tr><td>6</td><td><a href="commandes.html#cmd-vsomme">VSOMME</a>, <a href="commandes.html#cmd-vdiff">VDIFF</a>, <a href="commandes.html#cmd-vfois">VFOIS</a></td></tr>
+    <tr><td>7</td><td><a href="commandes.html#cmd-arrondi">ARRONDI</a></td></tr>
+  </table>
+
+  <p>Et deux formes d'écriture&nbsp;: le gabarit, une expression entre crochets où
+  <code>:?</code> désigne l'élément en cours (chapitre 1)&nbsp;; et, pour
+  <code>REDUIS</code>, <code>:?1</code> pour la valeur accumulée et <code>:?2</code> pour
+  l'élément suivant (chapitre 3).</p>
+
+  <p>Un piège a traversé toute la partie&nbsp;: un gabarit dans un gabarit masque le
+  <code>:?</code> extérieur. Dès que deux éléments doivent se rencontrer, comme le nombre et
+  son diviseur, ou la ligne et la colonne d'une table, une petite procédure qui donne un
+  nom à l'un des deux règle le problème. La règle des calculs, elle, n'a pas changé&nbsp;:
+  <code>( REDUIS ... ) + 1</code> et <code>( TRIE liste [ clé ] )</code> veulent leurs
+  parenthèses.</p>
+
+  <div class="chap-nav">
+    <a href="tutoriel-3.html">← Partie III. Manipuler les informations</a>
+    <a href="tutoriel.html">Sommaire du manuel</a>
+    <a href="tutoriel-5.html">Partie V. Raisonner sur les algorithmes →</a>
+  </div>
+
+</main>
+</body>
+</html>

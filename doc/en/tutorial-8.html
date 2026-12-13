@@ -1,0 +1,2454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoLogo · From the turtle to algorithms · Part VIII. Classic artificial intelligence and constraints</title>
+  <meta name="description" content="Part eight of the GoLogo manual: state spaces, breadth-first search and A* on configurations, backtracking, domains, constraint propagation and arc consistency.">
+  <link rel="alternate" hreflang="fr" href="https://gologo.be-root.com/fr/tutoriel-8.html">
+  <link rel="alternate" hreflang="en" href="https://gologo.be-root.com/en/tutorial-8.html">
+  <link rel="icon" type="image/png" href="../images/gologo-logo.png">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .invite { color: #8fa8c8; }
+    .sortie { color: #e8e8e8; }
+    .frappe { color: #9fe39f; }
+    .tuto-fig { margin: 8px 0 22px; }
+    .tuto-fig img { display: block; max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--bordure); box-shadow: 0 2px 8px rgba(0,0,0,0.12); image-rendering: pixelated; }
+    .tuto-fig figcaption { font-size: 0.82rem; color: #667; font-style: italic; margin-top: 6px; max-width: 520px; }
+    .tuto-galerie { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+    .tuto-galerie .tuto-fig { flex: 0 1 auto; }
+    details.corrige { margin: 6px 0 20px; border: 1px solid var(--bordure); border-radius: 6px; padding: 8px 14px; background: #fbfcfe; }
+    details.corrige summary { cursor: pointer; font-weight: 600; color: var(--bleu-fond); }
+    details.corrige[open] summary { margin-bottom: 8px; }
+    .exo { font-weight: 600; }
+    table.pas td, table.pas th { font-size: 0.9rem; }
+    table.pas td:first-child { font-family: 'Consolas', 'Courier New', monospace; white-space: nowrap; }
+    .chap-nav { display: flex; justify-content: space-between; gap: 12px; margin: 40px 0 10px; padding-top: 14px; border-top: 1px solid var(--bordure); font-size: 0.95rem; }
+    pre.fichier { background: #fffdf5; color: #223; border: 1px solid var(--bordure); }
+    pre.fichier .fnom { display: block; font-size: 0.75rem; color: #8a5a12; border-bottom: 1px dashed var(--bordure); margin-bottom: 4px; }
+    pre.appels { background: #fbfcfe; color: #223; border: 1px solid var(--bordure); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">
+    <img src="../images/gologo-logo.png" alt="GoLogo turtle">
+    <span>GoLogo</span>
+  </a>
+  <ul>
+    <li class="section-title">Get started</li>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="installation.html">Installation</a></li>
+    <li><a href="getting-started.html">Getting started</a></li>
+    <li class="section-title">Learn</li>
+    <li><a href="journey.html">From the square to the arcade</a></li>
+    <li><a href="tutorial.html" class="active">From the turtle to algorithms</a></li>
+    <li><a href="language.html">The Logo language</a></li>
+    <li><a href="examples.html">Example programs</a></li>
+    <li class="section-title">Reference</li>
+    <li><a href="interface.html">Interface &amp; shortcuts</a></li>
+    <li><a href="commands.html">All commands</a></li>
+    <li><a href="index-commands.html">Command index</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h1>Part VIII. Classic artificial intelligence and constraints</h1>
+    <p><a href="tutorial.html" style="color:inherit">From the turtle to algorithms</a> · seven chapters on finding a solution among a huge number of possibilities.</p>
+  </div>
+
+  <p>In Part VI, the vertices of a graph were places: rooms, villages, squares. This part
+  widens the idea. A vertex can be any <em>situation</em>: what two jugs contain, where
+  the tiles of a sliding puzzle sit, the settings of a control panel. The allowed moves link
+  these situations, and the searches of Part VI find the solution without ever building the
+  whole graph.</p>
+
+  <p>When the number of situations explodes, the search has to get smarter. You try, you
+  fail, you step back: that is backtracking. You also reason before searching, by removing
+  impossible values: that is constraint propagation, which solves some Sudoku puzzles on its
+  own and guides the search for the others.</p>
+
+  <p>You should have read <a href="tutorial-6.html">Part VI</a>, especially breadth-first
+  search and A*, and <a href="tutorial-5.html">Part V</a> for measuring costs.</p>
+  <!-- ============================================================ -->
+  <h2 id="chap-VIII-1">1. State spaces</h2>
+
+  <h3>Goal</h3>
+
+  <p>Describe a problem as a set of <em>states</em> linked by moves, then solve it with the
+  searches of Part VI. Write the procedure that gives the next states, choose the goal
+  test, and count the reachable states. Understand that the graph is never built in full:
+  you discover it as you go.</p>
+
+  <h3>The situation</h3>
+
+  <p>You have a 3-litre jug, a 5-litre jug, a tap and a sink. No markings. You need exactly
+  4 litres of water. You can fill a jug at the tap, empty it into the sink, or pour one into
+  the other until the first is empty or the second is full.</p>
+
+  <h3>The idea</h3>
+
+  <p>A <em>state</em> is a complete description of the situation at one moment: here, what
+  the two jugs contain, <code>[a b]</code>. It is not a place, but everything works as if it
+  were: each move leads from one state to another, the way a door leads from one room to
+  another. Three ingredients are enough:</p>
+
+  <ul>
+    <li>the starting state: <code>[0 0]</code>;</li>
+    <li>a procedure that gives the states reachable in one move, the <em>transition
+        function</em>;</li>
+    <li>a test that recognises a final state: one of the jugs holds 4.</li>
+  </ul>
+
+  <p>With these three ingredients, <code>PATH</code> from
+  <a href="tutorial-6.html#chap-VI-3">Part VI</a> finds the shortest sequence of moves. It
+  does not need the list of states in advance: it calls the transition function on each
+  state it visits. This is an <em>implicit graph</em>.</p>
+
+  <h3>A minimal example</h3>
+
+  <pre><code><span class="cmt">; a state is [a b]: litres in the small jug and in the large jug</span>
+<span class="kw">MAKE</span> <span class="str">&quot;SIZES</span> [<span class="num">3</span> <span class="num">5</span>]
+
+<span class="cmt">; states reachable in one move from state E</span>
+<span class="kw">TO</span> MOVES <span class="var">:E</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;A</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;B</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;CA</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;CB</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;V</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;W</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;A</span> <span class="kw">FIRST</span> <span class="var">:E</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;B</span> <span class="kw">LAST</span> <span class="var">:E</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;CA</span> <span class="kw">FIRST</span> <span class="var">:SIZES</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;CB</span> <span class="kw">LAST</span> <span class="var">:SIZES</span>
+  <span class="cmt">; how much can go from small to large, and the other way</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;V</span> <span class="kw">MINIMUM</span> <span class="kw">LIST</span> <span class="var">:A</span> <span class="var">:CB</span> - <span class="var">:B</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;W</span> <span class="kw">MINIMUM</span> <span class="kw">LIST</span> <span class="var">:B</span> <span class="var">:CA</span> - <span class="var">:A</span>
+  <span class="cmt">; fill, empty, pour; drop the moves that change nothing</span>
+  <span class="kw">OUTPUT</span> <span class="kw">FILTER</span> <span class="kw">REMDUP</span> ( <span class="kw">LIST</span>
+    ( <span class="kw">LIST</span> <span class="var">:CA</span> <span class="var">:B</span> ) ( <span class="kw">LIST</span> <span class="var">:A</span> <span class="var">:CB</span> )
+    ( <span class="kw">LIST</span> <span class="num">0</span> <span class="var">:B</span> ) ( <span class="kw">LIST</span> <span class="var">:A</span> <span class="num">0</span> )
+    ( <span class="kw">LIST</span> <span class="var">:A</span> - <span class="var">:V</span> <span class="var">:B</span> + <span class="var">:V</span> ) ( <span class="kw">LIST</span> <span class="var">:A</span> + <span class="var">:W</span> <span class="var">:B</span> - <span class="var">:W</span> ) ) [ <span class="kw">NOT</span> <span class="var">:?</span> = <span class="var">:E</span> ]
+<span class="kw">END</span></code></pre>
+
+  <p>First work out how much can be poured: from the small jug into the large one, it is
+  the smaller of two numbers, what the small jug holds and the free space in the large one.
+  The six moves give six states, but some change nothing, such as emptying a jug that is
+  already empty, and some repeat. <code>REMDUP</code> and <code>FILTER</code> remove
+  them.</p>
+
+  <p>Each state is a <em>new</em> list, built with <code>LIST</code>. An existing state is
+  never changed: <code>PATH</code> stores the states it has already visited so as not to
+  go back to them, and a state changed afterwards would corrupt that record. Throughout this
+  part, a state is a list of values, never an array that gets modified.</p>
+
+  <h3>The complete program</h3>
+
+  <pre><code><span class="kw">SHOW</span> MOVES [<span class="num">0</span> <span class="num">0</span>]
+<span class="kw">SHOW</span> MOVES [<span class="num">3</span> <span class="num">2</span>]
+<span class="kw">SHOW</span> <span class="kw">PATH</span> [<span class="num">0</span> <span class="num">0</span>] [ MOVES <span class="var">:?</span> ] [ <span class="kw">MEMBER?</span> <span class="num">4</span> <span class="var">:?</span> ]
+<span class="kw">PRINT</span> <span class="kw">EXPLORED</span>
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="kw">REACHABLE</span> [<span class="num">0</span> <span class="num">0</span>] [ MOVES <span class="var">:?</span> ]</code></pre>
+
+  <h3>Step by step</h3>
+
+  <p>Breadth-first search starts from <code>[0 0]</code> and discovers the states in order
+  of distance, like the rooms of the castle in Part VI.</p>
+
+  <table class="pas">
+    <tr><th>Distance</th><th>States discovered</th></tr>
+    <tr><td>0</td><td>[0 0]</td></tr>
+    <tr><td>1</td><td>[3 0], [0 5]</td></tr>
+    <tr><td>2</td><td>[3 5], [0 3], [3 2]</td></tr>
+    <tr><td>3</td><td>[3 3], [0 2]</td></tr>
+    <tr><td>4</td><td>[1 5], [2 0]</td></tr>
+    <tr><td>5</td><td>[1 0], [2 5]</td></tr>
+    <tr><td>6</td><td>[0 1], <strong>[3 4]</strong>: 4 litres in the large jug</td></tr>
+  </table>
+
+  <h3>Expected result</h3>
+
+  <pre class="repl"><code><span class="sortie">[[3 0] [0 5]]</span>
+<span class="sortie">[[3 5] [0 2] [3 0] [0 5]]</span>
+<span class="sortie">[[0 0] [0 5] [3 2] [0 2] [2 0] [2 5] [3 4]]</span>
+<span class="sortie">14</span>
+<span class="sortie">16</span></code></pre>
+
+  <p>It takes six moves: fill the large jug, pour into the small one, empty the small one,
+  pour the remaining 2 litres into the small one, fill the large one, top up the small one.
+  The large jug then holds 4 litres. <code>PATH</code> examined 14 states before reaching
+  the goal, and only 16 states are reachable in all.</p>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t8-81-dessin.png" alt="a grid of small circles, 4 columns by 6 rows; 16 filled blue circles and 8 hollow grey circles in the middle; a red path numbered 0 to 6 links blue circles" width="325" height="367"><figcaption>The 24 conceivable states [a b]. In blue, the 16 you can reach from [0 0]; in grey, those you never reach. In red, the six-move solution.</figcaption></figure>
+
+  <p>The grey states have something in common: neither jug is empty or full. Yet after
+  every move, at least one jug is empty or full. Those states exist on paper, but no
+  sequence of moves leads to them.</p>
+
+  <h3>Why it works</h3>
+
+  <p><code>PATH</code> does a breadth-first search: the proof from Part VI applies
+  unchanged. The first final state it reaches is reached with the fewest moves. That proof
+  asked nothing about what the vertices are, only that you can get their neighbours and
+  recognise the ones already visited. If no final state is reachable, the search stops
+  once it has visited everything, and <code>PATH</code> outputs the empty list.</p>
+
+  <p>The cost is proportional to the number of states visited, times the work of the
+  transition function. Here, 16 states with 6 moves each: it is instant. But the number of
+  conceivable states grows very fast with the size of the problem: ten 10-litre jugs give
+  11<sup>10</sup> conceivable contents, more than 25 billion. That is only a ceiling.
+  Starting from empty jugs, each of these ten jugs always holds 0 or 10 litres, and only
+  2<sup>10</sup>&nbsp;=&nbsp;1024 states are reachable. To know how many states a search may
+  visit, it is this second number that matters, and it is not always that small.</p>
+
+  <h3>Common mistakes</h3>
+
+  <ul>
+    <li><strong>An incomplete state.</strong> If the state only records the large jug, two
+        different situations get mixed up, and the search goes wrong. The state must contain
+        everything that affects what happens next.</li>
+    <li><strong>Changing a state.</strong> Build each next state with <code>LIST</code> or
+        <code>MAP</code>, without touching the state you were given.</li>
+    <li><strong>A goal that is too narrow.</strong> <code>[ :? = [3 4] ]</code> accepts only
+        one of the ways to have 4 litres: <code>[0 4]</code> works too. Here the search still
+        finds the right answer, but on another problem it could output a longer path, or
+        none. Write the test that matches the problem statement exactly.</li>
+    <li><strong>Forgetting a move.</strong> Without "empty", the problem changes, and may
+        become impossible. Go through the statement move by move.</li>
+    <li><strong>Building the whole graph in advance.</strong> It is useless, and often
+        impossible when the states number in the billions.</li>
+  </ul>
+
+  <h3>Exercises</h3>
+
+  <p><span class="exo">1. Other jugs.</span> <em>(practice)</em> With a 4-litre jug and a
+  9-litre jug, how do you get 6 litres? With 4 and 6 litres, can you get 3 litres? Explain
+  the result.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">MAKE</span> <span class="str">&quot;SIZES</span> [<span class="num">4</span> <span class="num">9</span>]
+<span class="kw">SHOW</span> <span class="kw">PATH</span> [<span class="num">0</span> <span class="num">0</span>] [ MOVES <span class="var">:?</span> ] [ <span class="kw">MEMBER?</span> <span class="num">6</span> <span class="var">:?</span> ]
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="kw">REACHABLE</span> [<span class="num">0</span> <span class="num">0</span>] [ MOVES <span class="var">:?</span> ]
+<span class="kw">MAKE</span> <span class="str">&quot;SIZES</span> [<span class="num">4</span> <span class="num">6</span>]
+<span class="kw">SHOW</span> <span class="kw">PATH</span> [<span class="num">0</span> <span class="num">0</span>] [ MOVES <span class="var">:?</span> ] [ <span class="kw">MEMBER?</span> <span class="num">3</span> <span class="var">:?</span> ]
+<span class="kw">SHOW</span> <span class="kw">REACHABLE</span> [<span class="num">0</span> <span class="num">0</span>] [ MOVES <span class="var">:?</span> ]
+<span class="kw">MAKE</span> <span class="str">&quot;SIZES</span> [<span class="num">3</span> <span class="num">5</span>]</code></pre>
+<pre class="repl"><code><span class="sortie">[[0 0] [0 9] [4 5] [0 5] [4 1] [0 1] [1 0] [1 9] [4 6]]</span>
+<span class="sortie">26</span>
+<span class="sortie">[]</span>
+<span class="sortie">[[[0 0] 0] [[4 0] 1] [[0 6] 1] [[4 6] 2] [[0 4] 2] [[4 2] 2] [[4 4] 3] [[0 2] 3] [[2 6] 4] [[2 0] 4]]</span></code></pre>
+  <p>Changing <code>:SIZES</code> is enough: the transition function depends only on it.
+  With 4 and 9 litres, it takes eight moves. With 4 and 6, <code>PATH</code> outputs the
+  empty list, and the 10 reachable states hold only even numbers. Both sizes are even:
+  filling, emptying or pouring can only produce even amounts. In general, you get exactly
+  the multiples of the GCD of the two sizes that fit in a jug.</p>
+  </details>
+
+  <p><span class="exo">2. Crossing the river.</span> <em>(going further)</em> A gardener
+  must take a cat, a mouse and a piece of cheese across to the other bank. The boat carries
+  only the gardener and one passenger. Left without the gardener, the cat eats the mouse,
+  and the mouse eats the cheese. Represent a state, write the transition function, and find
+  the smallest number of crossings.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="cmt">; a state gives each one&#x27;s bank: [gardener cat mouse cheese], L or R</span>
+<span class="kw">TO</span> OTHERBANK <span class="var">:R</span>
+  <span class="kw">IF</span> <span class="var">:R</span> = <span class="str">&quot;L</span> [ <span class="kw">OUTPUT</span> <span class="str">&quot;R</span> ]
+  <span class="kw">OUTPUT</span> <span class="str">&quot;L</span>
+<span class="kw">END</span>
+
+<span class="cmt">; E, with the banks of the positions in IDX switched</span>
+<span class="kw">TO</span> FLIP <span class="var">:E</span> <span class="var">:IDX</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:E</span> [ BANKAFTER <span class="var">:E</span> <span class="var">:IDX</span> <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> BANKAFTER <span class="var">:E</span> <span class="var">:IDX</span> <span class="var">:K</span>
+  <span class="kw">IF</span> <span class="kw">MEMBER?</span> <span class="var">:K</span> <span class="var">:IDX</span> [ <span class="kw">OUTPUT</span> OTHERBANK <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:E</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:E</span>
+<span class="kw">END</span>
+
+<span class="cmt">; nobody gets eaten: cat and mouse, or mouse and cheese, never left alone together</span>
+<span class="kw">TO</span> SAFE? <span class="var">:E</span>
+  <span class="kw">IF</span> <span class="kw">AND</span> ( <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:E</span> ) = <span class="kw">ITEM</span> <span class="num">3</span> <span class="var">:E</span> <span class="kw">NOT</span> ( <span class="kw">FIRST</span> <span class="var">:E</span> ) = <span class="kw">ITEM</span> <span class="num">3</span> <span class="var">:E</span> [ <span class="kw">OUTPUT</span> <span class="kw">FALSE</span> ]
+  <span class="kw">IF</span> <span class="kw">AND</span> ( <span class="kw">ITEM</span> <span class="num">3</span> <span class="var">:E</span> ) = <span class="kw">ITEM</span> <span class="num">4</span> <span class="var">:E</span> <span class="kw">NOT</span> ( <span class="kw">FIRST</span> <span class="var">:E</span> ) = <span class="kw">ITEM</span> <span class="num">3</span> <span class="var">:E</span> [ <span class="kw">OUTPUT</span> <span class="kw">FALSE</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">TRUE</span>
+<span class="kw">END</span>
+
+<span class="cmt">; the gardener crosses alone, or with one passenger from the same bank</span>
+<span class="kw">TO</span> CROSSINGS <span class="var">:E</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;L</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;L</span> ( <span class="kw">LIST</span> FLIP <span class="var">:E</span> [<span class="num">1</span>] )
+  <span class="kw">FOREACH</span> [<span class="num">2</span> <span class="num">3</span> <span class="num">4</span>] [
+    <span class="kw">IF</span> ( <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:E</span> ) = <span class="kw">FIRST</span> <span class="var">:E</span> [ <span class="kw">MAKE</span> <span class="str">&quot;L</span> <span class="kw">LPUT</span> FLIP <span class="var">:E</span> <span class="kw">LIST</span> <span class="num">1</span> <span class="var">:?</span> <span class="var">:L</span> ]
+  ]
+  <span class="kw">OUTPUT</span> <span class="kw">FILTER</span> <span class="var">:L</span> [ SAFE? <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="kw">SHOW</span> CROSSINGS [L L L L]
+<span class="kw">MAKE</span> <span class="str">&quot;C</span> <span class="kw">PATH</span> [L L L L] [ CROSSINGS <span class="var">:?</span> ] [ <span class="var">:?</span> = [R R R R] ]
+<span class="kw">FOREACH</span> <span class="var">:C</span> [ <span class="kw">SHOW</span> <span class="var">:?</span> ]
+<span class="kw">PRINT</span> ( <span class="kw">COUNT</span> <span class="var">:C</span> ) - <span class="num">1</span>
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="kw">REACHABLE</span> [L L L L] [ CROSSINGS <span class="var">:?</span> ]</code></pre>
+<pre class="repl"><code><span class="sortie">OTHERBANK DEFINED</span>
+<span class="sortie">FLIP DEFINED</span>
+<span class="sortie">BANKAFTER DEFINED</span>
+<span class="sortie">SAFE? DEFINED</span>
+<span class="sortie">CROSSINGS DEFINED</span>
+<span class="sortie">[[R L R L]]</span>
+<span class="sortie">[L L L L]</span>
+<span class="sortie">[R L R L]</span>
+<span class="sortie">[L L R L]</span>
+<span class="sortie">[R R R L]</span>
+<span class="sortie">[L R L L]</span>
+<span class="sortie">[R R L R]</span>
+<span class="sortie">[L R L R]</span>
+<span class="sortie">[R R R R]</span>
+<span class="sortie">7</span>
+<span class="sortie">10</span></code></pre>
+  <p>The state gives the bank of each of the four characters, L for left and R for right.
+  The gardener always changes bank, and so does the passenger, if any. <code>SAFE?</code>
+  rules out the states where one of the two dangerous pairs is left unwatched. From the
+  start, only one move is safe: taking the mouse. It takes seven crossings, including one
+  where the mouse goes back to the starting bank: that is the move that is hard to spot by
+  hand. Only 10 states are both safe and reachable.</p>
+  </details>
+
+  <p><span class="exo">3. Splitting in half.</span> <em>(challenge)</em> An 8-litre jug is
+  full, next to two empty jugs of 5 and 3 litres. With no tap and no sink, you want to split
+  the water into two portions of 4 litres. Write a transition function for any number of
+  jugs.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="cmt">; several jugs, no tap and no sink: you can only pour one into another</span>
+<span class="kw">TO</span> POURS <span class="var">:E</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;L</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;L</span> []
+  <span class="kw">FOR</span> [ I <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:E</span> ] [
+    <span class="kw">FOR</span> [ J <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:E</span> ] [
+      <span class="kw">IF</span> <span class="kw">NOT</span> <span class="var">:I</span> = <span class="var">:J</span> [ <span class="kw">MAKE</span> <span class="str">&quot;L</span> <span class="kw">LPUT</span> POURJUG <span class="var">:E</span> <span class="var">:I</span> <span class="var">:J</span> <span class="var">:L</span> ]
+    ]
+  ]
+  <span class="kw">OUTPUT</span> <span class="kw">FILTER</span> <span class="kw">REMDUP</span> <span class="var">:L</span> [ <span class="kw">NOT</span> <span class="var">:?</span> = <span class="var">:E</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; state E after pouring jug I into jug J</span>
+<span class="kw">TO</span> POURJUG <span class="var">:E</span> <span class="var">:I</span> <span class="var">:J</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;V</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;V</span> <span class="kw">MINIMUM</span> <span class="kw">LIST</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:E</span> ( <span class="kw">ITEM</span> <span class="var">:J</span> <span class="var">:SIZES</span> ) - <span class="kw">ITEM</span> <span class="var">:J</span> <span class="var">:E</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:E</span> [ AFTERPOUR <span class="var">:E</span> <span class="var">:I</span> <span class="var">:J</span> <span class="var">:V</span> <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> AFTERPOUR <span class="var">:E</span> <span class="var">:I</span> <span class="var">:J</span> <span class="var">:V</span> <span class="var">:K</span>
+  <span class="kw">IF</span> <span class="var">:K</span> = <span class="var">:I</span> [ <span class="kw">OUTPUT</span> ( <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:E</span> ) - <span class="var">:V</span> ]
+  <span class="kw">IF</span> <span class="var">:K</span> = <span class="var">:J</span> [ <span class="kw">OUTPUT</span> ( <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:E</span> ) + <span class="var">:V</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:E</span>
+<span class="kw">END</span>
+
+<span class="kw">MAKE</span> <span class="str">&quot;SIZES</span> [<span class="num">8</span> <span class="num">5</span> <span class="num">3</span>]
+<span class="kw">SHOW</span> POURS [<span class="num">8</span> <span class="num">0</span> <span class="num">0</span>]
+<span class="kw">MAKE</span> <span class="str">&quot;C</span> <span class="kw">PATH</span> [<span class="num">8</span> <span class="num">0</span> <span class="num">0</span>] [ POURS <span class="var">:?</span> ] [ <span class="var">:?</span> = [<span class="num">4</span> <span class="num">4</span> <span class="num">0</span>] ]
+<span class="kw">SHOW</span> <span class="var">:C</span>
+<span class="kw">PRINT</span> ( <span class="kw">COUNT</span> <span class="var">:C</span> ) - <span class="num">1</span>
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="kw">REACHABLE</span> [<span class="num">8</span> <span class="num">0</span> <span class="num">0</span>] [ POURS <span class="var">:?</span> ]
+<span class="kw">MAKE</span> <span class="str">&quot;SIZES</span> [<span class="num">3</span> <span class="num">5</span>]</code></pre>
+<pre class="repl"><code><span class="sortie">POURS DEFINED</span>
+<span class="sortie">POURJUG DEFINED</span>
+<span class="sortie">AFTERPOUR DEFINED</span>
+<span class="sortie">[[3 5 0] [5 0 3]]</span>
+<span class="sortie">[[8 0 0] [3 5 0] [3 2 3] [6 2 0] [6 0 2] [1 5 2] [1 4 3] [4 4 0]]</span>
+<span class="sortie">7</span>
+<span class="sortie">16</span></code></pre>
+  <p>The state is a list of any length, and the pourings go through every pair of distinct
+  jugs. It takes seven pourings, and only 16 states are reachable. The total amount is
+  always 8 litres: it is an <em>invariant</em>, which cuts down the number of possible
+  states a great deal. <code>POURJUG</code> builds a new state with <code>MAP</code>,
+  without touching the old one.</p>
+  </details>
+
+  <h3>What next?</h3>
+
+  <p>Sixteen states is not many. With a small sliding puzzle, you move on to hundreds of
+  configurations, and an estimate of the distance to the goal starts to pay off.</p>
+  <!-- ============================================================ -->
+  <h2 id="chap-VIII-2">2. Heuristic search: the mini sliding puzzle</h2>
+
+  <h3>Goal</h3>
+
+  <p>Solve a small sliding puzzle with a breadth-first search over its configurations, then
+  with A* and an estimate of the distance to the goal. Check that the estimate never
+  overestimates, measure the work saved, and see what happens when it does
+  overestimate.</p>
+
+  <h3>The situation</h3>
+
+  <p>A pocket sliding puzzle has 2 rows and 3 columns: five numbered tiles and one empty
+  cell. You slide a neighbouring tile into the empty cell. The goal is to put the tiles in
+  order, with the empty cell at the bottom right. What is the smallest number of slides
+  needed, starting from the leftmost configuration in the figure further down?</p>
+
+  <h3>The idea</h3>
+
+  <p>A state is the list of the six cells, row by row, with 0 for the empty cell. The goal
+  is <code>[1 2 3 4 5 0]</code>. The cells are numbered from 1 to 6:</p>
+
+<pre>
+1 2 3
+4 5 6
+</pre>
+
+  <p>Rather than looking for the tiles that can move, look at the empty cell: a slide swaps
+  it with a neighbouring cell. The list <code>:NEIGHBOURS</code> gives each cell's
+  neighbours: cell 5, in the middle of the bottom row, touches cells 2, 4 and 6.</p>
+
+  <p>A* needs an estimate of the remaining number of slides that never overestimates. Each
+  tile must at least travel, cell by cell, the distance to its place, in rows plus columns.
+  This is the <em>Manhattan distance</em>, which you met in
+  <a href="tutorial-6.html#chap-VI-8">Part VI</a>. Add up these distances for all the
+  tiles, leaving out the empty cell.</p>
+
+  <h3>A minimal example</h3>
+
+  <pre><code><span class="cmt">; a state is the list of the 6 cells, row by row; 0 is the empty cell</span>
+<span class="cmt">; cell 1 2 3</span>
+<span class="cmt">; cell 4 5 6</span>
+<span class="kw">MAKE</span> <span class="str">&quot;GOAL</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span> <span class="num">0</span>]
+<span class="cmt">; the cells next to each cell</span>
+<span class="kw">MAKE</span> <span class="str">&quot;NEIGHBOURS</span> [[<span class="num">2</span> <span class="num">4</span>] [<span class="num">1</span> <span class="num">3</span> <span class="num">5</span>] [<span class="num">2</span> <span class="num">6</span>] [<span class="num">1</span> <span class="num">5</span>] [<span class="num">2</span> <span class="num">4</span> <span class="num">6</span>] [<span class="num">3</span> <span class="num">5</span>]]
+
+<span class="cmt">; states reached by sliding a tile into the empty cell</span>
+<span class="kw">TO</span> SLIDES <span class="var">:E</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;V</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;V</span> <span class="kw">POSITION</span> <span class="num">0</span> <span class="var">:E</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="kw">ITEM</span> <span class="var">:V</span> <span class="var">:NEIGHBOURS</span> [ SWAPCELLS <span class="var">:E</span> <span class="var">:V</span> <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; E with cells I and J swapped</span>
+<span class="kw">TO</span> SWAPCELLS <span class="var">:E</span> <span class="var">:I</span> <span class="var">:J</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:E</span> [ <span class="kw">ITEM</span> SWAPINDEX <span class="var">:?</span> <span class="var">:I</span> <span class="var">:J</span> <span class="var">:E</span> ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> SWAPINDEX <span class="var">:K</span> <span class="var">:I</span> <span class="var">:J</span>
+  <span class="kw">IF</span> <span class="var">:K</span> = <span class="var">:I</span> [ <span class="kw">OUTPUT</span> <span class="var">:J</span> ]
+  <span class="kw">IF</span> <span class="var">:K</span> = <span class="var">:J</span> [ <span class="kw">OUTPUT</span> <span class="var">:I</span> ]
+  <span class="kw">OUTPUT</span> <span class="var">:K</span>
+<span class="kw">END</span>
+
+<span class="cmt">; row and column of cell I, counting from 0</span>
+<span class="kw">TO</span> ROWOF <span class="var">:I</span>
+  <span class="kw">OUTPUT</span> <span class="kw">INTQUOTIENT</span> <span class="var">:I</span> - <span class="num">1</span> <span class="num">3</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> COLOF <span class="var">:I</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MODULO</span> <span class="var">:I</span> - <span class="num">1</span> <span class="num">3</span>
+<span class="kw">END</span>
+
+<span class="cmt">; steps between cell I and cell J, never through a tile</span>
+<span class="kw">TO</span> CELLGAP <span class="var">:I</span> <span class="var">:J</span>
+  <span class="kw">OUTPUT</span> ( <span class="kw">ABS</span> ( ROWOF <span class="var">:I</span> ) - ROWOF <span class="var">:J</span> ) + <span class="kw">ABS</span> ( COLOF <span class="var">:I</span> ) - COLOF <span class="var">:J</span>
+<span class="kw">END</span>
+
+<span class="cmt">; estimate: sum of each tile&#x27;s distance to its place, empty cell left out</span>
+<span class="cmt">; in the goal, tile T is in cell T</span>
+<span class="kw">TO</span> MANHATTAN <span class="var">:E</span>
+  <span class="kw">OUTPUT</span> <span class="kw">SUM</span> <span class="kw">MAP</span> <span class="kw">FILTER</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">6</span> [ <span class="kw">NOT</span> ( <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:E</span> ) = <span class="num">0</span> ] [ CELLGAP <span class="var">:?</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:E</span> ]
+<span class="kw">END</span></code></pre>
+
+  <p><code>SWAPCELLS</code> builds a new state by swapping two cells. <code>ROWOF</code>
+  and <code>COLOF</code> find a cell's position from its number, with
+  <code>INTQUOTIENT</code> and <code>MODULO</code>, counting from 0. In the goal, tile
+  <var>t</var> sits in cell <var>t</var>: so <code>MANHATTAN</code> measures the gap
+  between cell <code>:?</code> and the cell whose number is the tile it holds.</p>
+
+  <h3>The complete program</h3>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">&quot;START</span> [<span class="num">5</span> <span class="num">0</span> <span class="num">3</span> <span class="num">2</span> <span class="num">4</span> <span class="num">1</span>]
+<span class="kw">SHOW</span> SLIDES <span class="var">:START</span>
+<span class="kw">PRINT</span> MANHATTAN <span class="var">:START</span>
+<span class="cmt">; breadth-first search</span>
+<span class="kw">MAKE</span> <span class="str">&quot;C</span> <span class="kw">PATH</span> <span class="var">:START</span> [ SLIDES <span class="var">:?</span> ] [ <span class="var">:?</span> = <span class="var">:GOAL</span> ]
+<span class="kw">PRINT</span> ( <span class="kw">LIST</span> ( <span class="kw">COUNT</span> <span class="var">:C</span> ) - <span class="num">1</span> <span class="kw">EXPLORED</span> )
+<span class="cmt">; A*, each slide costs 1</span>
+<span class="kw">MAKE</span> <span class="str">&quot;R</span> <span class="kw">ASTARPATH</span> <span class="var">:START</span> [ <span class="kw">MAP</span> SLIDES <span class="var">:?</span> [ <span class="kw">LIST</span> <span class="var">:?</span> <span class="num">1</span> ] ] [ <span class="var">:?</span> = <span class="var">:GOAL</span> ] [ MANHATTAN <span class="var">:?</span> ]
+<span class="kw">PRINT</span> ( <span class="kw">LIST</span> <span class="kw">FIRST</span> <span class="var">:R</span> <span class="kw">EXPLORED</span> )</code></pre>
+
+  <p><code>ASTARPATH</code>, like <code>CHEAPESTPATH</code>, expects
+  <code>[state cost]</code> pairs: each slide costs 1.</p>
+
+  <h3>Step by step</h3>
+
+  <p>The estimate for <code>[5 0 3 2 4 1]</code>, cell by cell:</p>
+
+  <table class="pas">
+    <tr><th>Cell</th><th>Tile</th><th>Gap to the tile's cell</th></tr>
+    <tr><td>1</td><td>5</td><td>1 row + 1 column = 2</td></tr>
+    <tr><td>2</td><td>empty</td><td>ignored</td></tr>
+    <tr><td>3</td><td>3</td><td>0, already in place</td></tr>
+    <tr><td>4</td><td>2</td><td>1 row + 1 column = 2</td></tr>
+    <tr><td>5</td><td>4</td><td>0 rows + 1 column = 1</td></tr>
+    <tr><td>6</td><td>1</td><td>1 row + 2 columns = 3</td></tr>
+    <tr><td colspan="2">Total</td><td>8</td></tr>
+  </table>
+
+  <h3>Expected result</h3>
+
+  <pre class="repl"><code><span class="sortie">[[0 5 3 2 4 1] [5 3 0 2 4 1] [5 4 3 2 0 1]]</span>
+<span class="sortie">8</span>
+<span class="sortie">14 237</span>
+<span class="sortie">14 42</span></code></pre>
+
+  <p>It takes 14 slides. Breadth-first search examined 237 configurations; A* examined 42
+  and finds the same length.</p>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t8-82-dessin.png" alt="fifteen small boards of 2 rows by 3 columns, in three rows, with a grey cell that moves from one board to the next" width="608" height="284"><figcaption>The 14-slide solution, read row by row. The grey cell is the empty one; from one board to the next, a single tile slides.</figcaption></figure>
+
+  <p>On other starting points, you can measure the gap between the two searches. Each line
+  gives the start, its distance to the goal, its estimate, then the states examined by
+  <code>PATH</code> and by <code>ASTARPATH</code>:</p>
+
+  <pre><code><span class="cmt">; for several distances, a start state, then the states examined by both searches</span>
+<span class="kw">MAKE</span> <span class="str">&quot;A</span> <span class="kw">REACHABLE</span> <span class="var">:GOAL</span> [ SLIDES <span class="var">:?</span> ]
+<span class="kw">FOREACH</span> [<span class="num">6</span> <span class="num">10</span> <span class="num">14</span> <span class="num">18</span> <span class="num">21</span>] [
+  <span class="kw">MAKE</span> <span class="str">&quot;D</span> <span class="var">:?</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;S</span> <span class="kw">FIRST</span> <span class="kw">FIND</span> <span class="var">:A</span> [ ( <span class="kw">LAST</span> <span class="var">:?</span> ) = <span class="var">:D</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;C</span> <span class="kw">PATH</span> <span class="var">:S</span> [ SLIDES <span class="var">:?</span> ] [ <span class="var">:?</span> = <span class="var">:GOAL</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;N</span> <span class="kw">EXPLORED</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;R</span> <span class="kw">ASTARPATH</span> <span class="var">:S</span> [ <span class="kw">MAP</span> SLIDES <span class="var">:?</span> [ <span class="kw">LIST</span> <span class="var">:?</span> <span class="num">1</span> ] ] [ <span class="var">:?</span> = <span class="var">:GOAL</span> ] [ MANHATTAN <span class="var">:?</span> ]
+  <span class="kw">SHOW</span> ( <span class="kw">LIST</span> <span class="var">:S</span> <span class="var">:D</span> MANHATTAN <span class="var">:S</span> <span class="var">:N</span> <span class="kw">EXPLORED</span> )
+]</code></pre>
+
+  <pre class="repl"><code><span class="sortie">[[4 0 2 5 1 3] 6 6 35 9]</span>
+<span class="sortie">[[4 0 3 5 2 1] 10 6 103 21]</span>
+<span class="sortie">[[5 0 3 2 4 1] 14 8 237 42]</span>
+<span class="sortie">[[5 3 1 0 2 4] 18 8 338 99]</span>
+<span class="sortie">[[4 5 0 1 2 3] 21 5 360 171]</span></code></pre>
+
+  <p>A* examines between a sixth and a half as many configurations. The gap narrows for the most
+  distant starts, where the estimate falls far below the true distance. The last start is
+  the hardest of all: 21 slides, while its estimate is only 5. Each tile is just one cell
+  away from its place, but they all get in each other's way: Manhattan ignores these
+  conflicts.</p>
+
+  <h3>Why it works</h3>
+
+  <p><strong>The estimate never overestimates.</strong> A slide moves a single tile, by a
+  single cell: the sum of the Manhattan distances drops by at most 1. To bring it down to 0,
+  you therefore need at least as many slides as its starting value. It is even consistent,
+  since it changes by exactly 1 with each slide: the results of Part VI apply, and A*
+  outputs a shortest path.</p>
+
+  <p><strong>How many configurations?</strong> Six cells and six values give
+  6!&nbsp;=&nbsp;720 arrangements, but <code>REACHABLE</code> only reaches 360 of them from the
+  goal. Exercise 3 shows why exactly half. Breadth-first search cannot examine more than 360
+  configurations; A* often examines far fewer. A puzzle with 3 rows and 3 columns has
+  181,440, and the classic 4 by 4 game more than ten trillion: there, an unguided search
+  quickly becomes hopeless as soon as the start is far from the goal.</p>
+
+  <h3>Common mistakes</h3>
+
+  <ul>
+    <li><strong>Counting the empty cell in the estimate.</strong> It is not a tile. If you
+        count it, the estimate can exceed the true number of slides, and A* loses its
+        guarantee.</li>
+    <li><strong>Forgetting the cost in the successors.</strong> <code>ASTARPATH</code>
+        expects <code>[state cost]</code> pairs, hence the
+        <code>MAP … [ LIST :? 1 ]</code>.</li>
+    <li><strong>Looking for an unreachable configuration.</strong> <code>PATH</code> then
+        outputs the empty list, but only after examining all 360 reachable configurations.
+        Exercise 3 lets you know without searching.</li>
+    <li><strong>Badly numbered cells.</strong> A mistake in <code>:NEIGHBOURS</code> allows
+        impossible slides. Check that the relation is symmetric: if 2 is a neighbour of 5,
+        then 5 is a neighbour of 2.</li>
+  </ul>
+
+  <h3>Exercises</h3>
+
+  <p><span class="exo">1. The distance profile.</span> <em>(practice)</em> How many
+  configurations are 0, 1, 2, … 21 slides away from the goal? Which distance is the most
+  common?</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="cmt">; number of configurations at distance D from the goal</span>
+<span class="kw">TO</span> ATDISTANCE <span class="var">:D</span> <span class="var">:A</span>
+  <span class="kw">OUTPUT</span> <span class="kw">COUNT</span> <span class="kw">FILTER</span> <span class="var">:A</span> [ ( <span class="kw">LAST</span> <span class="var">:?</span> ) = <span class="var">:D</span> ]
+<span class="kw">END</span>
+
+<span class="kw">MAKE</span> <span class="str">&quot;A</span> <span class="kw">REACHABLE</span> <span class="var">:GOAL</span> [ SLIDES <span class="var">:?</span> ]
+<span class="kw">MAKE</span> <span class="str">&quot;T</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">0</span> <span class="num">21</span> [ ATDISTANCE <span class="var">:?</span> <span class="var">:A</span> ]
+<span class="kw">SHOW</span> <span class="var">:T</span>
+<span class="kw">PRINT</span> <span class="kw">SUM</span> <span class="var">:T</span></code></pre>
+<pre class="repl"><code><span class="sortie">ATDISTANCE DEFINED</span>
+<span class="sortie">[1 2 3 5 6 7 10 12 12 16 23 25 28 39 44 40 29 21 18 12 6 1]</span>
+<span class="sortie">360</span></code></pre>
+  <p>The procedure <code>ATDISTANCE</code> avoids putting one template inside another,
+  where the second <code>:?</code> would hide the first. The most common distance is 14,
+  with 44 configurations, and a single configuration is 21 away. The number of
+  configurations grows with the distance up to 14, then shrinks: configurations very far
+  from the goal are rare.</p>
+  </details>
+
+  <p><span class="exo">2. Other estimates.</span> <em>(going further)</em> Compare
+  Manhattan with the number of misplaced tiles, which does not overestimate either, then
+  with three times Manhattan, which does. What happens to the path, and to the number of
+  states examined?</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="cmt">; number of tiles that are not in their place</span>
+<span class="kw">TO</span> MISPLACED <span class="var">:E</span>
+  <span class="kw">OUTPUT</span> <span class="kw">COUNT</span> <span class="kw">FILTER</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">6</span> [ <span class="kw">AND</span> <span class="kw">NOT</span> ( <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:E</span> ) = <span class="num">0</span> <span class="kw">NOT</span> ( <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:E</span> ) = <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="kw">MAKE</span> <span class="str">&quot;START</span> [<span class="num">5</span> <span class="num">0</span> <span class="num">3</span> <span class="num">2</span> <span class="num">4</span> <span class="num">1</span>]
+<span class="kw">MAKE</span> <span class="str">&quot;R</span> <span class="kw">ASTARPATH</span> <span class="var">:START</span> [ <span class="kw">MAP</span> SLIDES <span class="var">:?</span> [ <span class="kw">LIST</span> <span class="var">:?</span> <span class="num">1</span> ] ] [ <span class="var">:?</span> = <span class="var">:GOAL</span> ] [ MISPLACED <span class="var">:?</span> ]
+<span class="kw">PRINT</span> ( <span class="kw">LIST</span> <span class="str">&quot;MISPLACED</span> <span class="kw">FIRST</span> <span class="var">:R</span> <span class="kw">EXPLORED</span> )
+<span class="kw">MAKE</span> <span class="str">&quot;R</span> <span class="kw">ASTARPATH</span> <span class="var">:START</span> [ <span class="kw">MAP</span> SLIDES <span class="var">:?</span> [ <span class="kw">LIST</span> <span class="var">:?</span> <span class="num">1</span> ] ] [ <span class="var">:?</span> = <span class="var">:GOAL</span> ] [ MANHATTAN <span class="var">:?</span> ]
+<span class="kw">PRINT</span> ( <span class="kw">LIST</span> <span class="str">&quot;MANHATTAN</span> <span class="kw">FIRST</span> <span class="var">:R</span> <span class="kw">EXPLORED</span> )
+<span class="kw">MAKE</span> <span class="str">&quot;R</span> <span class="kw">ASTARPATH</span> <span class="var">:START</span> [ <span class="kw">MAP</span> SLIDES <span class="var">:?</span> [ <span class="kw">LIST</span> <span class="var">:?</span> <span class="num">1</span> ] ] [ <span class="var">:?</span> = <span class="var">:GOAL</span> ] [ <span class="num">3</span> * MANHATTAN <span class="var">:?</span> ]
+<span class="kw">PRINT</span> ( <span class="kw">LIST</span> <span class="str">&quot;TRIPLE</span> <span class="kw">FIRST</span> <span class="var">:R</span> <span class="kw">EXPLORED</span> )</code></pre>
+<pre class="repl"><code><span class="sortie">MISPLACED DEFINED</span>
+<span class="sortie">MISPLACED 14 95</span>
+<span class="sortie">MANHATTAN 14 42</span>
+<span class="sortie">TRIPLE 16 34</span></code></pre>
+  <p>A misplaced tile must move at least once: this estimate does not overestimate, but it
+  is weaker than Manhattan, which counts every cell still to travel. So A* examines more
+  states, 95 instead of 42. On this start, three times Manhattan examines fewer, 34, but
+  outputs a 16-slide path instead of 14: by overestimating, you lose the shortest-path
+  guarantee, without even being sure of examining fewer states. <code>EXPLORED</code>
+  counts states, not seconds.</p>
+  </details>
+
+  <p><span class="exo">3. The unreachable half.</span> <em>(challenge)</em> An
+  <em>inversion</em> is a pair of tiles in the wrong order when you read the cells row by
+  row, ignoring the empty cell. Count the inversions with <code>PAIRS</code>. Check that
+  every reachable configuration has an even number of them, and explain why. What about
+  <code>[2 1 3 4 5 0]</code>?</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="cmt">; number of tile pairs in the wrong order, empty cell ignored</span>
+<span class="kw">TO</span> INVERSIONS <span class="var">:E</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;P</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;P</span> <span class="kw">FILTER</span> <span class="var">:E</span> [ <span class="kw">NOT</span> <span class="var">:?</span> = <span class="num">0</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">COUNT</span> <span class="kw">FILTER</span> <span class="kw">PAIRS</span> <span class="var">:P</span> [ ( <span class="kw">FIRST</span> <span class="var">:?</span> ) &gt; <span class="kw">LAST</span> <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="kw">PRINT</span> INVERSIONS <span class="var">:GOAL</span>
+<span class="kw">PRINT</span> INVERSIONS [<span class="num">5</span> <span class="num">0</span> <span class="num">3</span> <span class="num">2</span> <span class="num">4</span> <span class="num">1</span>]
+<span class="kw">PRINT</span> INVERSIONS [<span class="num">2</span> <span class="num">1</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span> <span class="num">0</span>]
+<span class="cmt">; every reachable configuration has an even number of inversions</span>
+<span class="kw">MAKE</span> <span class="str">&quot;A</span> <span class="kw">MAP</span> <span class="kw">REACHABLE</span> <span class="var">:GOAL</span> [ SLIDES <span class="var">:?</span> ] [ <span class="kw">FIRST</span> <span class="var">:?</span> ]
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="kw">FILTER</span> <span class="var">:A</span> [ ( <span class="kw">MODULO</span> INVERSIONS <span class="var">:?</span> <span class="num">2</span> ) = <span class="num">0</span> ]
+<span class="kw">SHOW</span> <span class="kw">PATH</span> [<span class="num">2</span> <span class="num">1</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span> <span class="num">0</span>] [ SLIDES <span class="var">:?</span> ] [ <span class="var">:?</span> = <span class="var">:GOAL</span> ]
+<span class="kw">PRINT</span> <span class="kw">EXPLORED</span></code></pre>
+<pre class="repl"><code><span class="sortie">INVERSIONS DEFINED</span>
+<span class="sortie">0</span>
+<span class="sortie">8</span>
+<span class="sortie">1</span>
+<span class="sortie">360</span>
+<span class="sortie">[]</span>
+<span class="sortie">360</span></code></pre>
+  <p>A horizontal slide does not change the order of the tiles read row by row: the empty
+  cell moves, nothing else. A vertical slide makes a tile jump over the two tiles between it
+  and the empty cell: two pairs change order, and the number of inversions changes by
+  &minus;2, 0 or +2. Its parity therefore never changes. The goal has 0, an even number;
+  <code>[2 1 3 4 5 0]</code> has 1, and cannot be reached. That is enough to explain why
+  half of the 720 arrangements are unreachable; that the other half is entirely reachable is
+  what <code>REACHABLE</code> confirms here. An invariant like this one answers a question in
+  one line, where the search examines 360 states to output an empty list.</p>
+  </details>
+
+  <h3>What next?</h3>
+
+  <p>The sliding puzzle has few states, and you can visit them all. In the next chapter, you
+  have to build a solution piece by piece, and give up on a partial construction as soon as
+  it can no longer succeed: that is backtracking.</p>
+  <!-- ============================================================ -->
+  <h2 id="chap-VIII-3">3. Backtracking</h2>
+
+  <h3>Goal</h3>
+
+  <p>Build a solution step by step, checking each choice as soon as it is made, and go back
+  on the last choice when you are stuck. Program this <em>backtracking</em> with a
+  recursive procedure, count the tries, and compare with the naive idea that builds every
+  possibility before checking it. Learn to conclude that a problem has no solution.</p>
+
+  <h3>The situation</h3>
+
+  <p>An island has eight districts. To print its map, you want to give each district one of
+  three colours, red, green and blue, so that two districts sharing a border never have the
+  same colour.</p>
+
+  <h3>The naive idea</h3>
+
+  <p>Each district can take three colours: there are 3<sup>8</sup>&nbsp;=&nbsp;6,561 possible
+  colourings. <code>CARTESIAN</code>, seen in Part V, builds them all, and you keep those
+  that respect every border.</p>
+
+  <pre><code><span class="cmt">; the districts of an island, and the borders they share</span>
+<span class="kw">MAKE</span> <span class="str">&quot;DISTRICTS</span> [FOREST MARSH PASS SPRING BEACON PORT MILL VINES]
+<span class="kw">MAKE</span> <span class="str">&quot;BORDERS</span> [[PORT BEACON] [PORT MILL] [BEACON MILL] [BEACON FOREST] [MILL FOREST]
+  [FOREST MARSH] [MILL MARSH] [MARSH PASS] [FOREST PASS] [PASS VINES] [MARSH VINES]
+  [VINES SPRING] [PASS SPRING] [PORT SPRING]]
+<span class="kw">MAKE</span> <span class="str">&quot;COLOURS</span> [RED GREEN BLUE]
+
+<span class="cmt">; do A and B share a border?</span>
+<span class="kw">TO</span> NEIGHBOURS? <span class="var">:A</span> <span class="var">:B</span>
+  <span class="kw">OUTPUT</span> <span class="kw">OR</span> <span class="kw">MEMBER?</span> <span class="kw">LIST</span> <span class="var">:A</span> <span class="var">:B</span> <span class="var">:BORDERS</span> <span class="kw">MEMBER?</span> <span class="kw">LIST</span> <span class="var">:B</span> <span class="var">:A</span> <span class="var">:BORDERS</span>
+<span class="kw">END</span></code></pre>
+
+  <pre><code><span class="cmt">; every way to colour the 8 districts, checked once complete</span>
+<span class="kw">TO</span> VALID? <span class="var">:COLS</span>
+  <span class="kw">OUTPUT</span> <span class="kw">EMPTY?</span> <span class="kw">FILTER</span> <span class="var">:BORDERS</span> [ ( COLOUROF <span class="kw">FIRST</span> <span class="var">:?</span> <span class="var">:COLS</span> ) = COLOUROF <span class="kw">LAST</span> <span class="var">:?</span> <span class="var">:COLS</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; colour of district R in a complete colouring</span>
+<span class="kw">TO</span> COLOUROF <span class="var">:R</span> <span class="var">:COLS</span>
+  <span class="kw">OUTPUT</span> <span class="kw">ITEM</span> <span class="kw">POSITION</span> <span class="var">:R</span> <span class="var">:DISTRICTS</span> <span class="var">:COLS</span>
+<span class="kw">END</span>
+
+<span class="kw">MAKE</span> <span class="str">&quot;ALL</span> <span class="kw">CARTESIAN</span> <span class="var">:COLOURS</span> <span class="num">8</span>
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="var">:ALL</span>
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="kw">FILTER</span> <span class="var">:ALL</span> [ VALID? <span class="var">:?</span> ]</code></pre>
+
+  <pre class="repl"><code><span class="sortie">VALID? DEFINED</span>
+<span class="sortie">COLOUROF DEFINED</span>
+<span class="sortie">6561</span>
+<span class="sortie">6</span></code></pre>
+
+  <p>Six colourings work out of 6,561. For twenty districts, you would have to build
+  3<sup>20</sup> of them, more than three billion: that is out of reach. Yet most of them
+  are doomed after the first two districts. If the forest and the marsh, which are
+  neighbours, are both red, there is no point colouring the other six districts: all 729
+  ways of doing it are wrong.</p>
+
+  <h3>The algorithm: try, check, undo</h3>
+
+  <p>Colour the districts one by one, in the order of <code>:DISTRICTS</code>. For the next
+  district, try each colour:</p>
+
+  <ul>
+    <li>if it touches a district already coloured with that colour, move on to the next
+        colour: this is <em>pruning</em>, which cuts off every continuation of that bad
+        start in one go;</li>
+    <li>otherwise, colour the rest of the map in the same way; if that succeeds, you are
+        done;</li>
+    <li>if no colour leads to a solution, report the failure to the previous call, which
+        will try its next colour. That is backtracking.</li>
+  </ul>
+
+  <h3>A minimal example</h3>
+
+  <pre><code><span class="cmt">; CHOSEN is the list of [district colour] pairs decided so far</span>
+<span class="cmt">; can R take colour C without touching a neighbour of the same colour?</span>
+<span class="kw">TO</span> ALLOWED? <span class="var">:R</span> <span class="var">:C</span> <span class="var">:CHOSEN</span>
+  <span class="kw">OUTPUT</span> <span class="kw">EMPTY?</span> <span class="kw">FILTER</span> <span class="var">:CHOSEN</span> [ <span class="kw">AND</span> ( <span class="kw">LAST</span> <span class="var">:?</span> ) = <span class="var">:C</span> NEIGHBOURS? <span class="var">:R</span> <span class="kw">FIRST</span> <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; colour the districts in TODO; outputs the full list of choices, or [] if impossible</span>
+<span class="kw">TO</span> COLOURMAP <span class="var">:TODO</span> <span class="var">:CHOSEN</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;SOL</span>
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:TODO</span> [ <span class="kw">OUTPUT</span> <span class="var">:CHOSEN</span> ]
+  <span class="kw">FOREACH</span> <span class="var">:COLOURS</span> [
+    <span class="kw">MAKE</span> <span class="str">&quot;TRIES</span> <span class="var">:TRIES</span> + <span class="num">1</span>
+    <span class="kw">IF</span> ALLOWED? <span class="kw">FIRST</span> <span class="var">:TODO</span> <span class="var">:?</span> <span class="var">:CHOSEN</span> [
+      <span class="kw">MAKE</span> <span class="str">&quot;SOL</span> COLOURMAP <span class="kw">BUTFIRST</span> <span class="var">:TODO</span> <span class="kw">LPUT</span> <span class="kw">LIST</span> <span class="kw">FIRST</span> <span class="var">:TODO</span> <span class="var">:?</span> <span class="var">:CHOSEN</span>
+      <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EMPTY?</span> <span class="var">:SOL</span> [ <span class="kw">OUTPUT</span> <span class="var">:SOL</span> ]
+    ]
+  ]
+  <span class="cmt">; no colour leads to a solution: backtrack</span>
+  <span class="kw">OUTPUT</span> []
+<span class="kw">END</span></code></pre>
+
+  <p>The choices already made form a list of <code>[district colour]</code> pairs. Each
+  recursive call receives a <em>new</em> list, extended with <code>LPUT</code>. Undoing a
+  choice therefore costs nothing: the call that made it keeps its own list, without the
+  failed choice. <code>:TRIES</code> counts the colours tried.</p>
+
+  <h3>The complete program</h3>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">&quot;TRIES</span> <span class="num">0</span>
+<span class="kw">SHOW</span> COLOURMAP <span class="var">:DISTRICTS</span> []
+<span class="kw">PRINT</span> <span class="var">:TRIES</span></code></pre>
+
+  <h3>Step by step</h3>
+
+  <p>The accepted choices, in the order <code>COLOURMAP</code> makes them:</p>
+
+  <table class="pas">
+    <tr><th>Choice</th><th>What happens</th></tr>
+    <tr><td>FOREST RED</td><td>first colour tried, accepted</td></tr>
+    <tr><td>MARSH GREEN</td><td>red refused, next to the forest</td></tr>
+    <tr><td>PASS BLUE</td><td>red and green refused</td></tr>
+    <tr><td>SPRING RED</td><td>accepted: so far it only touches the pass</td></tr>
+    <tr><td>BEACON GREEN</td><td>red refused, next to the forest</td></tr>
+    <tr><td>PORT BLUE</td><td>red refused (spring), green refused (beacon)</td></tr>
+    <tr><td>MILL?</td><td>next to the blue port, the green beacon, the red forest: stuck. Back to the port, which has no colour left; back to the beacon</td></tr>
+    <tr><td>BEACON BLUE</td><td>then PORT GREEN, and the mill is stuck again. Back all the way to the spring</td></tr>
+    <tr><td>SPRING GREEN</td><td>BEACON GREEN, PORT RED, MILL BLUE, VINES RED: done</td></tr>
+  </table>
+
+  <h3>Expected result</h3>
+
+  <pre class="repl"><code><span class="sortie">[[FOREST RED] [MARSH GREEN] [PASS BLUE] [SPRING GREEN] [BEACON GREEN] [PORT RED] [MILL BLUE] [VINES RED]]</span>
+<span class="sortie">30</span></code></pre>
+
+  <p>Thirty colours tried, instead of 6,561 complete colourings. The mistake came from the
+  spring, coloured red very early: it only shows up at the mill, three districts later, and
+  you have to go all the way back to it.</p>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t8-83-dessin.png" alt="eight circles coloured red, green and blue, arranged in two rings and joined by lines; two joined circles never have the same colour" width="408" height="408"><figcaption>The eight districts and their borders, with the colouring found. Each line joins two neighbouring districts.</figcaption></figure>
+
+  <h3>An impossible map</h3>
+
+  <p>A lagoon is surrounded by five islets arranged in a ring: each one touches the lagoon
+  and its two neighbours.</p>
+
+  <pre><code><span class="cmt">; a lagoon ringed by five islets</span>
+<span class="kw">MAKE</span> <span class="str">&quot;DISTRICTS</span> [LAGOON NORTH EAST SOUTH WEST CAPE]
+<span class="kw">MAKE</span> <span class="str">&quot;BORDERS</span> [[LAGOON NORTH] [LAGOON EAST] [LAGOON SOUTH] [LAGOON WEST] [LAGOON CAPE]
+  [NORTH EAST] [EAST SOUTH] [SOUTH WEST] [WEST CAPE] [CAPE NORTH]]
+<span class="kw">MAKE</span> <span class="str">&quot;TRIES</span> <span class="num">0</span>
+<span class="kw">SHOW</span> COLOURMAP <span class="var">:DISTRICTS</span> []
+<span class="kw">PRINT</span> <span class="var">:TRIES</span>
+<span class="kw">MAKE</span> <span class="str">&quot;COLOURS</span> [RED GREEN BLUE YELLOW]
+<span class="kw">MAKE</span> <span class="str">&quot;TRIES</span> <span class="num">0</span>
+<span class="kw">SHOW</span> COLOURMAP <span class="var">:DISTRICTS</span> []
+<span class="kw">PRINT</span> <span class="var">:TRIES</span></code></pre>
+
+  <pre class="repl"><code><span class="sortie">[]</span>
+<span class="sortie">84</span>
+<span class="sortie">[[LAGOON RED] [NORTH GREEN] [EAST BLUE] [SOUTH GREEN] [WEST BLUE] [CAPE YELLOW]]</span>
+<span class="sortie">15</span></code></pre>
+
+  <p>With three colours, <code>COLOURMAP</code> outputs the empty list after 84 tries: it
+  has tried everything, and nothing works. You can see why without a computer. The lagoon
+  takes one colour; that leaves two for the five islets. But going round the ring, the
+  colours must alternate, and five is odd: the fifth islet touches the first, which has the
+  same colour. With a fourth colour, everything works out.</p>
+
+  <h3>Why it works</h3>
+
+  <p><strong>Nothing is missed.</strong> For each district, <code>COLOURMAP</code> tries
+  every colour. It only sets aside partial colourings that already break a border, and no
+  complete colouring can start that way. So if a solution exists, it finds it; if it outputs
+  <code>[]</code>, there is none.</p>
+
+  <p><strong>It stops.</strong> Each recursive call has one district fewer to colour, and
+  each district has only three colours.</p>
+
+  <p><strong>The cost.</strong> In the worst case, backtracking tries on the order of
+  3<sup>n</sup> possibilities for n districts, like the naive idea, and even a little more,
+  since it also counts partial colourings. In practice, pruning cuts most branches very
+  early. But the number of tries depends a lot on the order of the districts, as exercise 1
+  shows; chapter 6 teaches you how to choose it well.</p>
+
+  <h3>Common mistakes</h3>
+
+  <ul>
+    <li><strong>Checking too late.</strong> If you only check the borders once the map is
+        complete, you are back to the naive idea.</li>
+    <li><strong>Changing the choices in place.</strong> With an array that gets modified,
+        you would have to remember to erase a district's colour when going back. With a new
+        list at each call, there is nothing to undo.</li>
+    <li><strong>Forgetting to pass the failure on.</strong> If <code>COLOURMAP</code>
+        outputs its result without testing whether it is empty, the first dead end stops
+        everything, and the procedure outputs <code>[]</code> when a solution did
+        exist.</li>
+    <li><strong>A border recorded in one direction only.</strong> <code>NEIGHBOURS?</code>
+        looks for both orders. Without that, the border [PORT BEACON] would be ignored when
+        the port is coloured after the beacon.</li>
+  </ul>
+
+  <h3>Exercises</h3>
+
+  <p><span class="exo">1. The order of the districts.</span> <em>(practice)</em> Colour the
+  same map taking the districts in alphabetical order, in the chapter's order, then in the
+  order <code>[MILL VINES SPRING BEACON MARSH PORT FOREST PASS]</code>. Compare the numbers
+  of tries.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="cmt">; same problem, three different orders</span>
+<span class="kw">FOREACH</span> [[BEACON FOREST MARSH MILL PASS PORT SPRING VINES]
+            [FOREST MARSH PASS SPRING BEACON PORT MILL VINES]
+            [MILL VINES SPRING BEACON MARSH PORT FOREST PASS]] [
+  <span class="kw">MAKE</span> <span class="str">&quot;TRIES</span> <span class="num">0</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;S</span> COLOURMAP <span class="var">:?</span> []
+  <span class="kw">PRINT</span> ( <span class="kw">SENTENCE</span> <span class="var">:TRIES</span> <span class="str">&quot;TRIES,</span> <span class="kw">COUNT</span> <span class="var">:S</span> <span class="str">&quot;DISTRICTS</span> )
+]</code></pre>
+<pre class="repl"><code><span class="sortie">15 TRIES, 8 DISTRICTS</span>
+<span class="sortie">30 TRIES, 8 DISTRICTS</span>
+<span class="sortie">110 TRIES, 8 DISTRICTS</span></code></pre>
+  <p>All three orders find a solution, but the last one needs 110 tries, more than seven
+  times as many as alphabetical order. It starts with the mill and the vines, which do not
+  touch, then the spring: these first choices hardly constrain each other, and a mistake
+  made at the start only shows up much later. Orders that chain neighbouring districts
+  together catch mistakes sooner.</p>
+  </details>
+
+  <p><span class="exo">2. All the solutions.</span> <em>(going further)</em> Write
+  <code>COUNTSOL</code>, which counts every valid colouring instead of stopping at the first.
+  Find the 6 of the naive idea again, and compare the numbers of tries.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="cmt">; number of complete colourings, without stopping at the first</span>
+<span class="kw">TO</span> COUNTSOL <span class="var">:TODO</span> <span class="var">:CHOSEN</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;N</span>
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:TODO</span> [ <span class="kw">OUTPUT</span> <span class="num">1</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;N</span> <span class="num">0</span>
+  <span class="kw">FOREACH</span> <span class="var">:COLOURS</span> [
+    <span class="kw">MAKE</span> <span class="str">&quot;TRIES</span> <span class="var">:TRIES</span> + <span class="num">1</span>
+    <span class="kw">IF</span> ALLOWED? <span class="kw">FIRST</span> <span class="var">:TODO</span> <span class="var">:?</span> <span class="var">:CHOSEN</span> [
+      <span class="kw">MAKE</span> <span class="str">&quot;N</span> <span class="var">:N</span> + COUNTSOL <span class="kw">BUTFIRST</span> <span class="var">:TODO</span> <span class="kw">LPUT</span> <span class="kw">LIST</span> <span class="kw">FIRST</span> <span class="var">:TODO</span> <span class="var">:?</span> <span class="var">:CHOSEN</span>
+    ]
+  ]
+  <span class="kw">OUTPUT</span> <span class="var">:N</span>
+<span class="kw">END</span>
+
+<span class="kw">MAKE</span> <span class="str">&quot;TRIES</span> <span class="num">0</span>
+<span class="kw">PRINT</span> COUNTSOL <span class="var">:DISTRICTS</span> []
+<span class="kw">PRINT</span> <span class="var">:TRIES</span></code></pre>
+<pre class="repl"><code><span class="sortie">COUNTSOL DEFINED</span>
+<span class="sortie">6</span>
+<span class="sortie">264</span></code></pre>
+  <p>Instead of outputting the first solution, you add up the solutions of every branch. You
+  then have to go through everything, which costs 264 tries, but that is still far fewer than
+  6,561 complete colourings. The 6 solutions are a single colouring whose three colours are
+  swapped around in every possible way: 3&nbsp;×&nbsp;2&nbsp;×&nbsp;1&nbsp;=&nbsp;6.</p>
+  </details>
+
+  <p><span class="exo">3. Pruning even earlier.</span> <em>(challenge)</em> After each
+  choice, check that every district not yet coloured still has at least one allowed colour;
+  if not, give up at once. Measure the gain on the island and on the lagoon. Then, for the
+  lagoon, fix its colour to red from the start: why are you allowed to do that?</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="cmt">; after a choice, does every remaining district still have an allowed colour?</span>
+<span class="kw">TO</span> STILLOK? <span class="var">:TODO</span> <span class="var">:CHOSEN</span>
+  <span class="kw">OUTPUT</span> <span class="kw">EMPTY?</span> <span class="kw">FILTER</span> <span class="var">:TODO</span> [ NOCOLOUR? <span class="var">:?</span> <span class="var">:CHOSEN</span> ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> NOCOLOUR? <span class="var">:R</span> <span class="var">:CHOSEN</span>
+  <span class="kw">OUTPUT</span> <span class="kw">EMPTY?</span> <span class="kw">FILTER</span> <span class="var">:COLOURS</span> [ ALLOWED? <span class="var">:R</span> <span class="var">:?</span> <span class="var">:CHOSEN</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; like COLOURMAP, but give up as soon as a remaining district has no colour left</span>
+<span class="kw">TO</span> COLOURMAP2 <span class="var">:TODO</span> <span class="var">:CHOSEN</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;SOL</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;C</span>
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:TODO</span> [ <span class="kw">OUTPUT</span> <span class="var">:CHOSEN</span> ]
+  <span class="kw">FOREACH</span> <span class="var">:COLOURS</span> [
+    <span class="kw">MAKE</span> <span class="str">&quot;TRIES</span> <span class="var">:TRIES</span> + <span class="num">1</span>
+    <span class="kw">MAKE</span> <span class="str">&quot;C</span> <span class="kw">LPUT</span> <span class="kw">LIST</span> <span class="kw">FIRST</span> <span class="var">:TODO</span> <span class="var">:?</span> <span class="var">:CHOSEN</span>
+    <span class="kw">IF</span> <span class="kw">AND</span> ALLOWED? <span class="kw">FIRST</span> <span class="var">:TODO</span> <span class="var">:?</span> <span class="var">:CHOSEN</span> STILLOK? <span class="kw">BUTFIRST</span> <span class="var">:TODO</span> <span class="var">:C</span> [
+      <span class="kw">MAKE</span> <span class="str">&quot;SOL</span> COLOURMAP2 <span class="kw">BUTFIRST</span> <span class="var">:TODO</span> <span class="var">:C</span>
+      <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EMPTY?</span> <span class="var">:SOL</span> [ <span class="kw">OUTPUT</span> <span class="var">:SOL</span> ]
+    ]
+  ]
+  <span class="kw">OUTPUT</span> []
+<span class="kw">END</span>
+
+<span class="kw">MAKE</span> <span class="str">&quot;TRIES</span> <span class="num">0</span>
+<span class="kw">MAKE</span> <span class="str">&quot;S</span> COLOURMAP2 <span class="var">:DISTRICTS</span> []
+<span class="kw">PRINT</span> <span class="var">:TRIES</span>
+<span class="kw">MAKE</span> <span class="str">&quot;DISTRICTS</span> [LAGOON NORTH EAST SOUTH WEST CAPE]
+<span class="kw">MAKE</span> <span class="str">&quot;BORDERS</span> [[LAGOON NORTH] [LAGOON EAST] [LAGOON SOUTH] [LAGOON WEST] [LAGOON CAPE]
+  [NORTH EAST] [EAST SOUTH] [SOUTH WEST] [WEST CAPE] [CAPE NORTH]]
+<span class="kw">MAKE</span> <span class="str">&quot;TRIES</span> <span class="num">0</span>
+<span class="kw">SHOW</span> COLOURMAP2 <span class="var">:DISTRICTS</span> []
+<span class="kw">PRINT</span> <span class="var">:TRIES</span>
+<span class="cmt">; the lagoon gets RED outright: colours are interchangeable</span>
+<span class="kw">MAKE</span> <span class="str">&quot;TRIES</span> <span class="num">0</span>
+<span class="kw">SHOW</span> COLOURMAP2 <span class="kw">BUTFIRST</span> <span class="var">:DISTRICTS</span> [[LAGOON RED]]
+<span class="kw">PRINT</span> <span class="var">:TRIES</span></code></pre>
+<pre class="repl"><code><span class="sortie">STILLOK? DEFINED</span>
+<span class="sortie">NOCOLOUR? DEFINED</span>
+<span class="sortie">COLOURMAP2 DEFINED</span>
+<span class="sortie">15</span>
+<span class="sortie">[]</span>
+<span class="sortie">66</span>
+<span class="sortie">[]</span>
+<span class="sortie">21</span></code></pre>
+  <p>On the island, the new pruning sees straight away that a choice leaves a district with
+  no colour, before colouring the districts in between: 15 tries instead of 30. On the
+  lagoon, it takes 66 instead of 84 to prove that it is impossible. Since the colours are
+  interchangeable, a colouring where the lagoon is green would give, by swapping green and
+  red everywhere, a colouring where it is red: so trying red is enough, and you drop to 21
+  tries. Looking ahead at what is still possible is the idea behind propagation, at the
+  heart of the next chapter.</p>
+  </details>
+
+  <h3>What next?</h3>
+
+  <p>Exercise 3 showed that it pays to reason about the colours each district can still
+  take. The next chapter takes this idea all the way: variables, their possible values, and
+  constraints that rule some out until nothing moves any more.</p>
+  <!-- ============================================================ -->
+  <h2 id="chap-VIII-4">4. Domains and propagation</h2>
+
+  <h3>Goal</h3>
+
+  <p>Describe a problem with <em>variables</em>, the set of values each one can still take,
+  its <em>domain</em>, and <em>constraints</em> between variables. Remove the impossible
+  values from the domains, start again until nothing changes, and so solve a grid without
+  ever making a choice.</p>
+
+  <h3>The situation</h3>
+
+  <p>A mini Sudoku is a 4 by 4 grid, split into four 2 by 2 boxes. You must write 1, 2, 3
+  or 4 in each cell, without repeating a digit in a row, a column or a box. Five digits are
+  given:</p>
+
+<pre>
+. . 3 .
+3 . . 2
+. 1 . .
+. . 2 .
+</pre>
+
+  <h3>The idea</h3>
+
+  <p>Each cell is a variable. Its domain is the list of digits it can still hold:
+  <code>[3]</code> for a given cell, <code>[1 2 3 4]</code> for an empty one. Two cells are
+  <em>linked</em> if they are in the same row, the same column or the same box: they must
+  hold different digits.</p>
+
+  <p>The elimination rule is simple: if a cell's domain is down to a single digit, that digit
+  is removed from the domain of every linked cell. One pass applies the rule everywhere.
+  Removing a digit may bring another domain down to a single element, which allows more
+  removals on the next pass. Start again until the fixed point, as with the rewriting rules
+  of Part VII.</p>
+
+  <h3>A minimal example</h3>
+
+  <pre><code><span class="cmt">; a 4 x 4 grid is the list of its 16 cells, row by row; 0 for an empty cell</span>
+<span class="cmt">; a state is the list of the 16 domains: the digits still possible in each cell</span>
+
+<span class="kw">TO</span> ROWNUM <span class="var">:I</span>
+  <span class="kw">OUTPUT</span> <span class="kw">INTQUOTIENT</span> <span class="var">:I</span> - <span class="num">1</span> <span class="num">4</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> COLNUM <span class="var">:I</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MODULO</span> <span class="var">:I</span> - <span class="num">1</span> <span class="num">4</span>
+<span class="kw">END</span>
+
+<span class="cmt">; the four 2 x 2 boxes, numbered 0 to 3</span>
+<span class="kw">TO</span> BOXNUM <span class="var">:I</span>
+  <span class="kw">OUTPUT</span> <span class="num">2</span> * ( <span class="kw">INTQUOTIENT</span> ROWNUM <span class="var">:I</span> <span class="num">2</span> ) + <span class="kw">INTQUOTIENT</span> COLNUM <span class="var">:I</span> <span class="num">2</span>
+<span class="kw">END</span>
+
+<span class="cmt">; two different cells that must hold different digits</span>
+<span class="kw">TO</span> LINKED? <span class="var">:I</span> <span class="var">:J</span>
+  <span class="kw">IF</span> <span class="var">:I</span> = <span class="var">:J</span> [ <span class="kw">OUTPUT</span> <span class="kw">FALSE</span> ]
+  <span class="kw">OUTPUT</span> ( <span class="kw">OR</span> ( ROWNUM <span class="var">:I</span> ) = ROWNUM <span class="var">:J</span> ( COLNUM <span class="var">:I</span> ) = COLNUM <span class="var">:J</span> ( BOXNUM <span class="var">:I</span> ) = BOXNUM <span class="var">:J</span> )
+<span class="kw">END</span>
+
+<span class="cmt">; starting domain of a cell</span>
+<span class="kw">TO</span> DOMAIN <span class="var">:N</span>
+  <span class="kw">IF</span> <span class="var">:N</span> = <span class="num">0</span> [ <span class="kw">OUTPUT</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span>] ]
+  <span class="kw">OUTPUT</span> ( <span class="kw">LIST</span> <span class="var">:N</span> )
+<span class="kw">END</span>
+
+<span class="cmt">; one pass: each cell loses the digits already fixed in a linked cell</span>
+<span class="kw">TO</span> NARROW <span class="var">:D</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:D</span> [ NARROWCELL <span class="var">:D</span> <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> NARROWCELL <span class="var">:D</span> <span class="var">:I</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;FIXED</span>
+  <span class="cmt">; digits of linked cells whose domain has a single element left</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;FIXED</span> <span class="kw">MAP</span> <span class="kw">FILTER</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:D</span> [ <span class="kw">AND</span> LINKED? <span class="var">:I</span> <span class="var">:?</span> ( <span class="kw">COUNT</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:D</span> ) = <span class="num">1</span> ] [ <span class="kw">FIRST</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:D</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">FILTER</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:D</span> [ <span class="kw">NOT</span> <span class="kw">MEMBER?</span> <span class="var">:?</span> <span class="var">:FIXED</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; passes until the fixed point</span>
+<span class="kw">TO</span> PROPAGATE <span class="var">:D</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;N</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;N</span> NARROW <span class="var">:D</span>
+  <span class="kw">IF</span> <span class="var">:N</span> = <span class="var">:D</span> [ <span class="kw">OUTPUT</span> <span class="var">:D</span> ]
+  <span class="kw">OUTPUT</span> PROPAGATE <span class="var">:N</span>
+<span class="kw">END</span>
+
+<span class="cmt">; print the domains, one grid row per line</span>
+<span class="kw">TO</span> SHOWGRID <span class="var">:D</span>
+  <span class="kw">FOR</span> [ L <span class="num">0</span> <span class="num">3</span> ] [ <span class="kw">SHOW</span> <span class="kw">SLICE</span> <span class="var">:D</span> <span class="num">4</span> * <span class="var">:L</span> + <span class="num">1</span> <span class="num">4</span> * <span class="var">:L</span> + <span class="num">4</span> ]
+<span class="kw">END</span></code></pre>
+
+  <p>The state is the list of the 16 domains, and each pass builds a new one.
+  <code>NARROWCELL</code> first gathers the <em>fixed</em> digits of the linked cells, those
+  whose domain has only one element, then removes them from the cell's domain. The cells are
+  numbered from 1 to 16, row by row, and <code>LINKED?</code> works out their row, column
+  and box with <code>INTQUOTIENT</code> and <code>MODULO</code>.</p>
+
+  <h3>The complete program</h3>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">&quot;G</span> [<span class="num">0</span> <span class="num">0</span> <span class="num">3</span> <span class="num">0</span>  <span class="num">3</span> <span class="num">0</span> <span class="num">0</span> <span class="num">2</span>  <span class="num">0</span> <span class="num">1</span> <span class="num">0</span> <span class="num">0</span>  <span class="num">0</span> <span class="num">0</span> <span class="num">2</span> <span class="num">0</span>]
+<span class="kw">MAKE</span> <span class="str">&quot;D</span> <span class="kw">MAP</span> <span class="var">:G</span> [ DOMAIN <span class="var">:?</span> ]
+SHOWGRID <span class="var">:D</span>
+<span class="kw">PRINT</span> <span class="str">&quot;--</span>
+<span class="kw">MAKE</span> <span class="str">&quot;D1</span> NARROW <span class="var">:D</span>
+SHOWGRID <span class="var">:D1</span>
+<span class="kw">PRINT</span> <span class="str">&quot;--</span>
+SHOWGRID PROPAGATE <span class="var">:D</span></code></pre>
+
+  <h3>Step by step</h3>
+
+  <table class="pas">
+    <tr><th>Pass</th><th>Cells fixed during the pass</th><th>Reason</th></tr>
+    <tr><td>1</td><td>row 2 column 2: 4</td><td>its row holds 3 and 2, its column 1</td></tr>
+    <tr><td>&nbsp;</td><td>row 3 column 3: 4</td><td>3 and 2 in its column, 1 in its row</td></tr>
+    <tr><td>&nbsp;</td><td>row 4 column 1: 4</td><td>3 in its column, 2 in its row, 1 in its box</td></tr>
+    <tr><td>2</td><td>five cells</td><td>the 4s from pass 1 remove more digits</td></tr>
+    <tr><td>3</td><td>the last three</td><td>&nbsp;</td></tr>
+    <tr><td>4</td><td>none</td><td>fixed point: <code>PROPAGATE</code> stops</td></tr>
+  </table>
+
+  <h3>Expected result</h3>
+
+  <pre class="repl"><code><span class="sortie">[[1 2 3 4] [1 2 3 4] [3] [1 2 3 4]]</span>
+<span class="sortie">[[3] [1 2 3 4] [1 2 3 4] [2]]</span>
+<span class="sortie">[[1 2 3 4] [1] [1 2 3 4] [1 2 3 4]]</span>
+<span class="sortie">[[1 2 3 4] [1 2 3 4] [2] [1 2 3 4]]</span>
+<span class="sortie">--</span>
+<span class="sortie">[[1 2 4] [2 4] [3] [1 4]]</span>
+<span class="sortie">[[3] [4] [1 4] [2]]</span>
+<span class="sortie">[[2 4] [1] [4] [3 4]]</span>
+<span class="sortie">[[4] [3 4] [2] [1 3 4]]</span>
+<span class="sortie">--</span>
+<span class="sortie">[[1] [2] [3] [4]]</span>
+<span class="sortie">[[3] [4] [1] [2]]</span>
+<span class="sortie">[[2] [1] [4] [3]]</span>
+<span class="sortie">[[4] [3] [2] [1]]</span></code></pre>
+
+  <p>After the first pass, three cells have only one possibility left. At the fixed point,
+  every cell is fixed: the grid is solved without a single try, from just five digits.</p>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t8-84-dessin.png" alt="a filled 4 by 4 Sudoku grid; five digits in black, the others in blue, green or orange" width="208" height="208"><figcaption>The given digits are in black. The others are coloured by the pass that fixed them: blue for the first, green for the second, orange for the third.</figcaption></figure>
+
+  <h3>Why it works</h3>
+
+  <p><strong>No solution is lost.</strong> A digit is only removed from a cell if it is
+  already the only possibility of a linked cell. In any solution, the linked cell holds that
+  digit, so the cell does not. The domains always contain every value the solutions can
+  take.</p>
+
+  <p><strong>What you can conclude.</strong> If every domain ends up with a single digit, and
+  no constraint is broken, that is the only solution. If a domain becomes empty, there is no
+  solution. In between, when some domains keep several digits, propagation says nothing
+  more: that is the subject of the next chapter.</p>
+
+  <p><strong>The fixed point always comes.</strong> A pass that changes something removes at
+  least one digit, and the domains of the 16 cells hold at most 16&nbsp;×&nbsp;4&nbsp;=&nbsp;64 digits at the start. So there are
+  at most 64 useful passes. Each pass looks at the 16 cells and, for each one, at the 15
+  others: a few hundred operations. In practice, three or four passes are enough.</p>
+
+  <h3>Common mistakes</h3>
+
+  <ul>
+    <li><strong>Linking a cell with itself.</strong> Without the test <code>:I = :J</code>,
+        a fixed cell would remove its own digit and become empty.</li>
+    <li><strong>Changing the domains during the pass.</strong> Here, each cell is narrowed
+        from the domains at the start of the pass. Changing them along the way works too,
+        but then the result of a pass depends on the order of the cells, and the step by
+        step becomes hard to follow.</li>
+    <li><strong>Stopping after one pass.</strong> The first pass only fixes three cells. It
+        is repeating until the fixed point that solves the grid.</li>
+    <li><strong>Taking an empty domain for a bug.</strong> It is information: the given
+        digits contradict each other. Exercise 1 shows an example.</li>
+  </ul>
+
+  <h3>Exercises</h3>
+
+  <p><span class="exo">1. Two grids.</span> <em>(practice)</em> Write
+  <code>SOLVED?</code>, which tells whether every domain has a single digit. Solve the grid
+  <code>[0 4 0 0  0 0 0 3  2 0 0 0  0 0 1 0]</code>, then try
+  <code>[0 3 0 0  1 0 0 2  0 0 0 0  0 4 0 0]</code>.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">TO</span> SOLVED? <span class="var">:D</span>
+  <span class="kw">OUTPUT</span> <span class="kw">EMPTY?</span> <span class="kw">FILTER</span> <span class="var">:D</span> [ <span class="kw">NOT</span> ( <span class="kw">COUNT</span> <span class="var">:?</span> ) = <span class="num">1</span> ]
+<span class="kw">END</span>
+
+<span class="kw">MAKE</span> <span class="str">&quot;G</span> [<span class="num">0</span> <span class="num">4</span> <span class="num">0</span> <span class="num">0</span>  <span class="num">0</span> <span class="num">0</span> <span class="num">0</span> <span class="num">3</span>  <span class="num">2</span> <span class="num">0</span> <span class="num">0</span> <span class="num">0</span>  <span class="num">0</span> <span class="num">0</span> <span class="num">1</span> <span class="num">0</span>]
+<span class="kw">MAKE</span> <span class="str">&quot;D</span> PROPAGATE <span class="kw">MAP</span> <span class="var">:G</span> [ DOMAIN <span class="var">:?</span> ]
+SHOWGRID <span class="var">:D</span>
+<span class="kw">PRINT</span> SOLVED? <span class="var">:D</span>
+<span class="cmt">; no two given cells clash directly</span>
+<span class="kw">MAKE</span> <span class="str">&quot;G</span> [<span class="num">0</span> <span class="num">3</span> <span class="num">0</span> <span class="num">0</span>  <span class="num">1</span> <span class="num">0</span> <span class="num">0</span> <span class="num">2</span>  <span class="num">0</span> <span class="num">0</span> <span class="num">0</span> <span class="num">0</span>  <span class="num">0</span> <span class="num">4</span> <span class="num">0</span> <span class="num">0</span>]
+<span class="kw">MAKE</span> <span class="str">&quot;D</span> PROPAGATE <span class="kw">MAP</span> <span class="var">:G</span> [ DOMAIN <span class="var">:?</span> ]
+SHOWGRID <span class="var">:D</span>
+<span class="kw">PRINT</span> <span class="kw">MEMBER?</span> [] <span class="var">:D</span></code></pre>
+<pre class="repl"><code><span class="sortie">SOLVED? DEFINED</span>
+<span class="sortie">[[3] [4] [2] [1]]</span>
+<span class="sortie">[[1] [2] [4] [3]]</span>
+<span class="sortie">[[2] [1] [3] [4]]</span>
+<span class="sortie">[[4] [3] [1] [2]]</span>
+<span class="sortie">TRUE</span>
+<span class="sortie">[[2 4] [3] [1 4] [1 4]]</span>
+<span class="sortie">[[1] [] [3 4] [2]]</span>
+<span class="sortie">[[2 3] [1 2] [1 2 3 4] [1 3 4]]</span>
+<span class="sortie">[[2 3] [4] [1 2 3] [1 3]]</span>
+<span class="sortie">TRUE</span></code></pre>
+  <p>The first grid is solved. In the second, no given digit directly contradicts another,
+  and yet the cell in row 2, column 2, sees 1 and 2 in its row, 3 and 4 in its column: its
+  domain is empty after the very first pass. The grid has no solution, and propagation
+  proves it without a single try.</p>
+  </details>
+
+  <p><span class="exo">2. Colouring by propagation.</span> <em>(going further)</em> Go back
+  to the island of chapter 3. The variables are the districts, the domains are lists of
+  colours, and two districts are linked if they are neighbours. Redefine
+  <code>LINKED?</code> and propagate from a red forest, then from a red forest and a green
+  beacon.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="cmt">; same procedures, colouring the island: variable I is district number I</span>
+<span class="kw">TO</span> LINKED? <span class="var">:I</span> <span class="var">:J</span>
+  <span class="kw">OUTPUT</span> NEIGHBOURS? <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:DISTRICTS</span> <span class="kw">ITEM</span> <span class="var">:J</span> <span class="var">:DISTRICTS</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> STARTDOMAINS <span class="var">:FIXED</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="var">:DISTRICTS</span> [ DOMAINOF <span class="var">:?</span> <span class="var">:FIXED</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; colour forced on district R, or every colour</span>
+<span class="kw">TO</span> DOMAINOF <span class="var">:R</span> <span class="var">:FIXED</span>
+  <span class="kw">IF</span> <span class="kw">MEMBER?</span> <span class="var">:R</span> <span class="var">:FIXED</span> [ <span class="kw">OUTPUT</span> ( <span class="kw">LIST</span> <span class="kw">ITEM</span> <span class="num">1</span> + <span class="kw">POSITION</span> <span class="var">:R</span> <span class="var">:FIXED</span> <span class="var">:FIXED</span> ) ]
+  <span class="kw">OUTPUT</span> <span class="var">:COLOURS</span>
+<span class="kw">END</span>
+
+<span class="kw">SHOW</span> <span class="var">:DISTRICTS</span>
+<span class="kw">SHOW</span> PROPAGATE STARTDOMAINS [FOREST RED]
+<span class="kw">SHOW</span> PROPAGATE STARTDOMAINS [FOREST RED BEACON GREEN]</code></pre>
+<pre class="repl"><code><span class="sortie">LINKED? DEFINED</span>
+<span class="sortie">STARTDOMAINS DEFINED</span>
+<span class="sortie">DOMAINOF DEFINED</span>
+<span class="sortie">[FOREST MARSH PASS SPRING BEACON PORT MILL VINES]</span>
+<span class="sortie">[[RED] [GREEN BLUE] [GREEN BLUE] [RED GREEN BLUE] [GREEN BLUE] [RED GREEN BLUE] [GREEN BLUE] [RED GREEN BLUE]]</span>
+<span class="sortie">[[RED] [GREEN] [BLUE] [GREEN] [GREEN] [RED] [BLUE] [RED]]</span></code></pre>
+  <p><code>NARROW</code> and <code>PROPAGATE</code> work unchanged: they know nothing about
+  digits or colours, only about domains and the relation <code>LINKED?</code>, which you
+  redefine. With the forest alone, its neighbours lose red, but none of them gets fixed:
+  propagation stops. With a second choice, the green beacon, everything follows and you get
+  back the colouring of chapter 3. Two decisions, and propagation does the rest.</p>
+  </details>
+
+  <p><span class="exo">3. Making a grid.</span> <em>(challenge)</em> Start from a complete
+  grid. For each cell in turn, erase it if propagation still solves the grid, and put it
+  back otherwise. How many digits are left? Try the other order.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">TO</span> SOLVED? <span class="var">:D</span>
+  <span class="kw">OUTPUT</span> <span class="kw">EMPTY?</span> <span class="kw">FILTER</span> <span class="var">:D</span> [ <span class="kw">NOT</span> ( <span class="kw">COUNT</span> <span class="var">:?</span> ) = <span class="num">1</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; G without cell I, if propagation still solves it; otherwise G unchanged</span>
+<span class="kw">TO</span> BLANKCELL <span class="var">:G</span> <span class="var">:I</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;H</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;H</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">16</span> [ WITHOUTCELL <span class="var">:G</span> <span class="var">:I</span> <span class="var">:?</span> ]
+  <span class="kw">IF</span> SOLVED? PROPAGATE <span class="kw">MAP</span> <span class="var">:H</span> [ DOMAIN <span class="var">:?</span> ] [ <span class="kw">OUTPUT</span> <span class="var">:H</span> ]
+  <span class="kw">OUTPUT</span> <span class="var">:G</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> WITHOUTCELL <span class="var">:G</span> <span class="var">:I</span> <span class="var">:K</span>
+  <span class="kw">IF</span> <span class="var">:K</span> = <span class="var">:I</span> [ <span class="kw">OUTPUT</span> <span class="num">0</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:G</span>
+<span class="kw">END</span>
+
+<span class="kw">MAKE</span> <span class="str">&quot;G</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span>  <span class="num">3</span> <span class="num">4</span> <span class="num">1</span> <span class="num">2</span>  <span class="num">2</span> <span class="num">1</span> <span class="num">4</span> <span class="num">3</span>  <span class="num">4</span> <span class="num">3</span> <span class="num">2</span> <span class="num">1</span>]
+<span class="kw">FOR</span> [ I <span class="num">1</span> <span class="num">16</span> ] [ <span class="kw">MAKE</span> <span class="str">&quot;G</span> BLANKCELL <span class="var">:G</span> <span class="var">:I</span> ]
+SHOWGRID <span class="var">:G</span>
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="kw">FILTER</span> <span class="var">:G</span> [ <span class="var">:?</span> &gt; <span class="num">0</span> ]
+<span class="kw">MAKE</span> <span class="str">&quot;G</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span>  <span class="num">3</span> <span class="num">4</span> <span class="num">1</span> <span class="num">2</span>  <span class="num">2</span> <span class="num">1</span> <span class="num">4</span> <span class="num">3</span>  <span class="num">4</span> <span class="num">3</span> <span class="num">2</span> <span class="num">1</span>]
+<span class="kw">FOR</span> [ I <span class="num">1</span> <span class="num">16</span> ] [ <span class="kw">MAKE</span> <span class="str">&quot;G</span> BLANKCELL <span class="var">:G</span> <span class="num">17</span> - <span class="var">:I</span> ]
+SHOWGRID <span class="var">:G</span>
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="kw">FILTER</span> <span class="var">:G</span> [ <span class="var">:?</span> &gt; <span class="num">0</span> ]
+<span class="cmt">; a grid with only 4 digits</span>
+<span class="kw">MAKE</span> <span class="str">&quot;G</span> [<span class="num">1</span> <span class="num">0</span> <span class="num">0</span> <span class="num">4</span>  <span class="num">0</span> <span class="num">0</span> <span class="num">0</span> <span class="num">0</span>  <span class="num">0</span> <span class="num">0</span> <span class="num">0</span> <span class="num">0</span>  <span class="num">0</span> <span class="num">3</span> <span class="num">2</span> <span class="num">0</span>]
+<span class="kw">PRINT</span> SOLVED? PROPAGATE <span class="kw">MAP</span> <span class="var">:G</span> [ DOMAIN <span class="var">:?</span> ]</code></pre>
+<pre class="repl"><code><span class="sortie">SOLVED? DEFINED</span>
+<span class="sortie">BLANKCELL DEFINED</span>
+<span class="sortie">WITHOUTCELL DEFINED</span>
+<span class="sortie">[0 0 0 0]</span>
+<span class="sortie">[0 0 1 2]</span>
+<span class="sortie">[0 1 0 3]</span>
+<span class="sortie">[0 3 2 0]</span>
+<span class="sortie">6</span>
+<span class="sortie">[0 2 3 0]</span>
+<span class="sortie">[3 0 1 0]</span>
+<span class="sortie">[2 1 0 0]</span>
+<span class="sortie">[0 0 0 0]</span>
+<span class="sortie">6</span>
+<span class="sortie">TRUE</span></code></pre>
+  <p>In both orders, 6 digits are left, and none of them can be erased on its own any more.
+  Yet grids with 4 digits exist, like the last one: erasing one cell at a time, without ever
+  going back on a decision, does not necessarily find the smallest grid. It is a greedy
+  algorithm, like those of Part V. To find the minimum, you would have to try sets of cells,
+  with backtracking.</p>
+  </details>
+
+  <h3>What next?</h3>
+
+  <p>On the island with a single fixed district, propagation stopped before the end. It
+  remains to see what propagation guarantees at the fixed point, and how to combine it with
+  backtracking when it is not enough.</p>
+  <!-- ============================================================ -->
+  <h2 id="chap-VIII-5">5. Arc consistency and its limits</h2>
+
+  <h3>Goal</h3>
+
+  <p>Extend propagation to any constraint between two variables: "before", "different", "at
+  least three apart". Program <em>arc consistency</em>, learn what it guarantees, and see a
+  problem where it notices nothing even though the problem is impossible. Then combine
+  propagation and backtracking to solve every case.</p>
+
+  <h3>The situation</h3>
+
+  <p>Three talks, by Anna, Ben and Clara, must fill slots numbered from 1 to 4. Anna speaks
+  before Ben, Ben before Clara, and Clara's slot number is at least three more than Anna's.
+  No domain is down to a single value: the propagation of chapter 4 can do nothing. And yet
+  you can tell that Anna has to speak first.</p>
+
+  <h3>The mechanism: support</h3>
+
+  <p>Take the constraint "Anna before Ben" and the value 4 for Anna. No value for Ben comes
+  after 4: the value 4 has no <em>support</em>. It cannot be part of any solution, so you
+  remove it. The other way round, 1 for Ben has no support on Anna's side.</p>
+
+  <p>A constraint between X and Y thus gives two <em>arcs</em>: from X to Y, where you remove
+  the values of X with no support in Y, and from Y to X. <em>Revising</em> a constraint means
+  handling both its arcs. When no revision removes anything any more, the problem is
+  <em>arc consistent</em>.</p>
+
+  <p>The propagation of chapter 4 was a special case: as long as the domains are not empty,
+  for the constraint "different", a value has no support only if the other domain is down to
+  that very value. An empty domain, for its part, is already enough to conclude: there is no
+  solution.</p>
+
+  <h3>A minimal example</h3>
+
+  <p>A constraint is written <code>[X Y template]</code>. The template receives a pair
+  <code>[value of X  value of Y]</code>, and says whether it is allowed: "X before Y" is
+  written <code>[ ( FIRST :? ) &lt; LAST :? ]</code>. A template is a list like any other:
+  you can store it in a variable, then hand it to <code>FILTER</code>.</p>
+
+  <pre><code><span class="cmt">; a problem: the list :VARS of variables, a list of domains in the same order,</span>
+<span class="cmt">; and :CONSTRAINTS, a list of [X Y template]; the template tests a pair [value of X  value of Y]</span>
+
+<span class="kw">TO</span> DOMOF <span class="var">:V</span> <span class="var">:D</span>
+  <span class="kw">OUTPUT</span> <span class="kw">ITEM</span> <span class="kw">POSITION</span> <span class="var">:V</span> <span class="var">:VARS</span> <span class="var">:D</span>
+<span class="kw">END</span>
+
+<span class="cmt">; D, with the domain of V replaced by N</span>
+<span class="kw">TO</span> SETDOM <span class="var">:D</span> <span class="var">:V</span> <span class="var">:N</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:D</span> [ DOMAFTER <span class="var">:D</span> <span class="var">:V</span> <span class="var">:N</span> <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> DOMAFTER <span class="var">:D</span> <span class="var">:V</span> <span class="var">:N</span> <span class="var">:K</span>
+  <span class="kw">IF</span> <span class="var">:K</span> = <span class="kw">POSITION</span> <span class="var">:V</span> <span class="var">:VARS</span> [ <span class="kw">OUTPUT</span> <span class="var">:N</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:D</span>
+<span class="kw">END</span>
+
+<span class="cmt">; does A have support: a value B in DY such that [A B] satisfies G?</span>
+<span class="kw">TO</span> SUPPORTED? <span class="var">:A</span> <span class="var">:DY</span> <span class="var">:G</span>
+  <span class="kw">OUTPUT</span> <span class="kw">NOT</span> <span class="kw">EMPTY?</span> <span class="kw">FILTER</span> <span class="kw">MAP</span> <span class="var">:DY</span> [ <span class="kw">LIST</span> <span class="var">:A</span> <span class="var">:?</span> ] <span class="var">:G</span>
+<span class="kw">END</span>
+
+<span class="cmt">; same question the other way: B, a value of Y, and the values DX of X</span>
+<span class="kw">TO</span> SUPPORTEDBY? <span class="var">:B</span> <span class="var">:DX</span> <span class="var">:G</span>
+  <span class="kw">OUTPUT</span> <span class="kw">NOT</span> <span class="kw">EMPTY?</span> <span class="kw">FILTER</span> <span class="kw">MAP</span> <span class="var">:DX</span> [ <span class="kw">LIST</span> <span class="var">:?</span> <span class="var">:B</span> ] <span class="var">:G</span>
+<span class="kw">END</span>
+
+<span class="cmt">; revise both arcs of a constraint C = [X Y G]</span>
+<span class="kw">TO</span> REVISE <span class="var">:D</span> <span class="var">:C</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;X</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;Y</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;G</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;X</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:C</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;Y</span> <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:C</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;G</span> <span class="kw">ITEM</span> <span class="num">3</span> <span class="var">:C</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;D</span> SETDOM <span class="var">:D</span> <span class="var">:X</span> <span class="kw">FILTER</span> DOMOF <span class="var">:X</span> <span class="var">:D</span> [ SUPPORTED? <span class="var">:?</span> DOMOF <span class="var">:Y</span> <span class="var">:D</span> <span class="var">:G</span> ]
+  <span class="kw">OUTPUT</span> SETDOM <span class="var">:D</span> <span class="var">:Y</span> <span class="kw">FILTER</span> DOMOF <span class="var">:Y</span> <span class="var">:D</span> [ SUPPORTEDBY? <span class="var">:?</span> DOMOF <span class="var">:X</span> <span class="var">:D</span> <span class="var">:G</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; one pass over all constraints, then again until the fixed point</span>
+<span class="kw">TO</span> ARCS <span class="var">:D</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;N</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;N</span> <span class="var">:D</span>
+  <span class="kw">FOREACH</span> <span class="var">:CONSTRAINTS</span> [ <span class="kw">MAKE</span> <span class="str">&quot;N</span> REVISE <span class="var">:N</span> <span class="var">:?</span> ]
+  <span class="kw">IF</span> <span class="var">:N</span> = <span class="var">:D</span> [ <span class="kw">OUTPUT</span> <span class="var">:D</span> ]
+  <span class="kw">OUTPUT</span> ARCS <span class="var">:N</span>
+<span class="kw">END</span></code></pre>
+
+  <p><code>SUPPORTED?</code> forms every pair between the value A and the domain of Y, and
+  checks whether the template accepts at least one. <code>REVISE</code> filters the domain
+  of X, then that of Y using the already narrowed domain of X. <code>ARCS</code> revises
+  every constraint, and starts again until the fixed point.</p>
+
+  <h3>The complete program</h3>
+
+  <pre><code><span class="cmt">; three talks in slots 1 to 4: ANNA before BEN, BEN before CLARA,</span>
+<span class="cmt">; and CLARA&#x27;s slot is at least 3 more than ANNA&#x27;s</span>
+<span class="kw">MAKE</span> <span class="str">&quot;VARS</span> [ANNA BEN CLARA]
+<span class="kw">MAKE</span> <span class="str">&quot;CONSTRAINTS</span> [[ANNA BEN [ ( <span class="kw">FIRST</span> <span class="var">:?</span> ) &lt; <span class="kw">LAST</span> <span class="var">:?</span> ]]
+                    [BEN CLARA [ ( <span class="kw">FIRST</span> <span class="var">:?</span> ) &lt; <span class="kw">LAST</span> <span class="var">:?</span> ]]
+                    [ANNA CLARA [ ( <span class="kw">LAST</span> <span class="var">:?</span> ) - ( <span class="kw">FIRST</span> <span class="var">:?</span> ) &gt;= <span class="num">3</span> ]]]
+<span class="kw">MAKE</span> <span class="str">&quot;D</span> [[<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span>] [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span>] [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span>]]
+<span class="kw">SHOW</span> REVISE <span class="var">:D</span> <span class="kw">FIRST</span> <span class="var">:CONSTRAINTS</span>
+<span class="kw">SHOW</span> ARCS <span class="var">:D</span></code></pre>
+
+  <h3>Step by step</h3>
+
+  <table class="pas">
+    <tr><th>Revision</th><th>Anna</th><th>Ben</th><th>Clara</th></tr>
+    <tr><td>start</td><td>1 2 3 4</td><td>1 2 3 4</td><td>1 2 3 4</td></tr>
+    <tr><td>Anna before Ben</td><td>1 2 3</td><td>2 3 4</td><td>1 2 3 4</td></tr>
+    <tr><td>Ben before Clara</td><td>1 2 3</td><td>2 3</td><td>3 4</td></tr>
+    <tr><td>three apart</td><td>1</td><td>2 3</td><td>4</td></tr>
+    <tr><td>next pass</td><td>1</td><td>2 3</td><td>4</td></tr>
+  </table>
+
+  <p>The last revision removes 2 and 3 for Anna, because Clara cannot speak in slot 5 or 6,
+  and 3 for Clara, because Anna cannot speak in slot 0. The next pass removes nothing
+  more.</p>
+
+  <h3>Expected result</h3>
+
+  <pre class="repl"><code><span class="sortie">[[1 2 3] [2 3 4] [1 2 3 4]]</span>
+<span class="sortie">[[1] [2 3] [4]]</span></code></pre>
+
+  <p>Anna speaks in slot 1, Clara in slot 4, and Ben keeps two slots. That is not a failure:
+  the problem really has two solutions, and arc consistency kept them all.</p>
+
+  <h3>Why it works</h3>
+
+  <p><strong>No solution is lost.</strong> A removed value has no support for some
+  constraint: no solution can contain it, since the constraint would be broken.
+  <strong>The fixed point comes.</strong> Each useful pass removes at least one value, and
+  there are finitely many.</p>
+
+  <p><strong>The cost.</strong> Revising a constraint between two domains of size d takes up
+  to d² tests, in each direction. A pass over e constraints therefore costs on the order of
+  e&nbsp;d², and there can be as many passes as values to remove. A finer version only
+  revises the constraints affected by the last removal; it avoids useless passes, but
+  guarantees the same thing.</p>
+
+  <h3>The limits</h3>
+
+  <p>Arc consistency looks at the constraints one at a time. Here are three variables that
+  must all be different, with two possible values:</p>
+
+  <pre><code><span class="cmt">; three variables that must all differ, with two possible values</span>
+<span class="kw">MAKE</span> <span class="str">&quot;VARS</span> [X Y Z]
+<span class="kw">MAKE</span> <span class="str">&quot;CONSTRAINTS</span> [[X Y [ <span class="kw">NOT</span> ( <span class="kw">FIRST</span> <span class="var">:?</span> ) = <span class="kw">LAST</span> <span class="var">:?</span> ]]
+                    [Y Z [ <span class="kw">NOT</span> ( <span class="kw">FIRST</span> <span class="var">:?</span> ) = <span class="kw">LAST</span> <span class="var">:?</span> ]]
+                    [X Z [ <span class="kw">NOT</span> ( <span class="kw">FIRST</span> <span class="var">:?</span> ) = <span class="kw">LAST</span> <span class="var">:?</span> ]]]
+<span class="kw">MAKE</span> <span class="str">&quot;D</span> [[<span class="num">1</span> <span class="num">2</span>] [<span class="num">1</span> <span class="num">2</span>] [<span class="num">1</span> <span class="num">2</span>]]
+<span class="kw">SHOW</span> ARCS <span class="var">:D</span></code></pre>
+
+  <pre class="repl"><code><span class="sortie">[[1 2] [1 2] [1 2]]</span></code></pre>
+
+  <p>Each constraint, taken alone, can be satisfied: if X is 1, Y can be 2. So arc
+  consistency removes nothing. But three variables that are all different do not fit into
+  two values. Non-empty domains at the fixed point do not prove that a solution
+  exists.</p>
+
+  <h3>Propagation and backtracking together</h3>
+
+  <p>When propagation stops before the end, make a choice, as in chapter 3, and propagate
+  again. If a domain becomes empty, the choice was wrong: backtrack. <code>FINDSOL</code>
+  does exactly that, and <code>:CHOICES</code> counts the values tried.</p>
+
+  <pre><code><span class="cmt">; propagate, then pick a value for a variable not yet fixed, and repeat</span>
+<span class="cmt">; outputs a list of domains all down to one element, or [] if there is no solution</span>
+<span class="kw">TO</span> FINDSOL <span class="var">:D</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;V</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;SOL</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;D</span> ARCS <span class="var">:D</span>
+  <span class="kw">IF</span> <span class="kw">MEMBER?</span> [] <span class="var">:D</span> [ <span class="kw">OUTPUT</span> [] ]
+  <span class="cmt">; first variable whose domain still has several values</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;V</span> <span class="kw">FIND</span> <span class="var">:VARS</span> [ ( <span class="kw">COUNT</span> DOMOF <span class="var">:?</span> <span class="var">:D</span> ) &gt; <span class="num">1</span> ]
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:V</span> [ <span class="kw">OUTPUT</span> <span class="var">:D</span> ]
+  <span class="kw">FOREACH</span> DOMOF <span class="var">:V</span> <span class="var">:D</span> [
+    <span class="kw">MAKE</span> <span class="str">&quot;CHOICES</span> <span class="var">:CHOICES</span> + <span class="num">1</span>
+    <span class="kw">MAKE</span> <span class="str">&quot;SOL</span> FINDSOL SETDOM <span class="var">:D</span> <span class="var">:V</span> ( <span class="kw">LIST</span> <span class="var">:?</span> )
+    <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EMPTY?</span> <span class="var">:SOL</span> [ <span class="kw">OUTPUT</span> <span class="var">:SOL</span> ]
+  ]
+  <span class="kw">OUTPUT</span> []
+<span class="kw">END</span></code></pre>
+
+  <p><strong>Why it is correct.</strong> Propagation keeps every solution, and trying each
+  value of a variable rules none out: if a solution exists, <code>FINDSOL</code> finds it.
+  Each choice fixes a variable that was not fixed, so the search stops. In the worst case,
+  it is still exponential, and each choice adds the cost of arc consistency; in practice,
+  propagation cuts off a lot of branches.</p>
+
+  <p>Back to the three variables X, Y and Z:</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">&quot;CHOICES</span> <span class="num">0</span>
+<span class="kw">SHOW</span> FINDSOL <span class="var">:D</span>
+<span class="kw">PRINT</span> <span class="var">:CHOICES</span></code></pre>
+
+  <pre class="repl"><code><span class="sortie">[]</span>
+<span class="sortie">2</span></code></pre>
+
+  <p><code>FINDSOL</code> tried X&nbsp;=&nbsp;1 then X&nbsp;=&nbsp;2: each time, propagation emptied a
+  domain. Two choices are enough to prove it impossible.</p>
+
+  <p>Now here is a mini Sudoku that needs a choice. The 16 cells are the variables, and each
+  pair of linked cells gives a "different" constraint: 56 in all.</p>
+
+  <pre><code><span class="cmt">; the 16 cells are the variables; two linked cells must differ</span>
+<span class="kw">MAKE</span> <span class="str">&quot;VARS</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">16</span>
+<span class="kw">MAKE</span> <span class="str">&quot;CONSTRAINTS</span> <span class="kw">MAP</span> <span class="kw">FILTER</span> <span class="kw">PAIRS</span> <span class="var">:VARS</span> [ LINKED? <span class="kw">FIRST</span> <span class="var">:?</span> <span class="kw">LAST</span> <span class="var">:?</span> ] [ <span class="kw">LPUT</span> [ <span class="kw">NOT</span> ( <span class="kw">FIRST</span> <span class="var">:?</span> ) = <span class="kw">LAST</span> <span class="var">:?</span> ] <span class="var">:?</span> ]
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="var">:CONSTRAINTS</span>
+<span class="kw">MAKE</span> <span class="str">&quot;G</span> [<span class="num">0</span> <span class="num">0</span> <span class="num">0</span> <span class="num">3</span>  <span class="num">0</span> <span class="num">4</span> <span class="num">0</span> <span class="num">0</span>  <span class="num">0</span> <span class="num">0</span> <span class="num">0</span> <span class="num">4</span>  <span class="num">0</span> <span class="num">0</span> <span class="num">1</span> <span class="num">2</span>]
+<span class="kw">MAKE</span> <span class="str">&quot;D</span> <span class="kw">MAP</span> <span class="var">:G</span> [ DOMAIN <span class="var">:?</span> ]
+SHOWGRID ARCS <span class="var">:D</span>
+<span class="kw">PRINT</span> <span class="str">&quot;--</span>
+<span class="kw">MAKE</span> <span class="str">&quot;CHOICES</span> <span class="num">0</span>
+SHOWGRID FINDSOL <span class="var">:D</span>
+<span class="kw">PRINT</span> <span class="var">:CHOICES</span></code></pre>
+
+  <pre class="repl"><code><span class="sortie">56</span>
+<span class="sortie">[[1 2] [1 2] [4] [3]]</span>
+<span class="sortie">[[3] [4] [2] [1]]</span>
+<span class="sortie">[[1 2] [1 2] [3] [4]]</span>
+<span class="sortie">[[4] [3] [1] [2]]</span>
+<span class="sortie">--</span>
+<span class="sortie">[[1] [2] [4] [3]]</span>
+<span class="sortie">[[3] [4] [2] [1]]</span>
+<span class="sortie">[[2] [1] [3] [4]]</span>
+<span class="sortie">[[4] [3] [1] [2]]</span>
+<span class="sortie">1</span></code></pre>
+
+  <p>At the fixed point, four cells still allow either 1 or 2, at the corners of a rectangle.
+  Nothing in the constraints can tell them apart: both ways of filling them are solutions.
+  A single choice is enough, and propagation finishes the grid.</p>
+
+  <h3>Common mistakes</h3>
+
+  <ul>
+    <li><strong>Revising only one arc.</strong> "Anna before Ben" removes values on both
+        sides. <code>REVISE</code> handles both directions.</li>
+    <li><strong>Reversing the pair.</strong> The template always receives
+        <code>[value of X  value of Y]</code>, in the order of the constraint. In the
+        direction from Y to X, you must build <code>[a b]</code>, not <code>[b a]</code>:
+        that is what <code>SUPPORTEDBY?</code> is for.</li>
+    <li><strong>Thinking the problem is solved at the fixed point.</strong> Non-empty domains
+        do not guarantee a solution. You need every domain down to one value, or a
+        search.</li>
+    <li><strong>Forgetting to propagate after a choice.</strong> Without it, you are back to
+        the backtracking of chapter 3, which only catches mistakes later.</li>
+  </ul>
+
+  <h3>Exercises</h3>
+
+  <p><span class="exo">1. Other slots.</span> <em>(practice)</em> Ben cannot speak in slot
+  2: what does arc consistency find? Then, with five slots instead of four, what is left at
+  the fixed point, and how many choices does <code>FINDSOL</code> need?</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">MAKE</span> <span class="str">&quot;VARS</span> [ANNA BEN CLARA]
+<span class="kw">MAKE</span> <span class="str">&quot;CONSTRAINTS</span> [[ANNA BEN [ ( <span class="kw">FIRST</span> <span class="var">:?</span> ) &lt; <span class="kw">LAST</span> <span class="var">:?</span> ]]
+                    [BEN CLARA [ ( <span class="kw">FIRST</span> <span class="var">:?</span> ) &lt; <span class="kw">LAST</span> <span class="var">:?</span> ]]
+                    [ANNA CLARA [ ( <span class="kw">LAST</span> <span class="var">:?</span> ) - ( <span class="kw">FIRST</span> <span class="var">:?</span> ) &gt;= <span class="num">3</span> ]]]
+<span class="cmt">; BEN cannot speak in slot 2</span>
+<span class="kw">SHOW</span> ARCS [[<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span>] [<span class="num">1</span> <span class="num">3</span> <span class="num">4</span>] [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span>]]
+<span class="cmt">; five slots instead of four</span>
+<span class="kw">SHOW</span> ARCS [[<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span>] [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span>] [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span>]]
+<span class="kw">MAKE</span> <span class="str">&quot;CHOICES</span> <span class="num">0</span>
+<span class="kw">SHOW</span> FINDSOL [[<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span>] [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span>] [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span>]]
+<span class="kw">PRINT</span> <span class="var">:CHOICES</span></code></pre>
+<pre class="repl"><code><span class="sortie">[[1] [3] [4]]</span>
+<span class="sortie">[[1 2] [2 3 4] [4 5]]</span>
+<span class="sortie">[[1] [2] [4]]</span>
+<span class="sortie">3</span></code></pre>
+  <p>A constraint on a single variable is handled directly in its domain: remove 2 from
+  Ben's, and propagation fixes everything. With five slots, there is still some choice.
+  <code>FINDSOL</code> puts Anna in 1, then Ben in 2, then Clara in 4: three choices, with no
+  backtracking, because after each one propagation leaves a possible solution.</p>
+  </details>
+
+  <p><span class="exo">2. How many grids?</span> <em>(going further)</em> Write
+  <code>COUNTSOLUTIONS</code>, which counts every solution instead of stopping at the first.
+  Check that the mini Sudoku has two solutions. How many complete mini Sudoku grids are
+  there?</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="cmt">; number of solutions, by propagation and backtracking</span>
+<span class="kw">TO</span> COUNTSOLUTIONS <span class="var">:D</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;V</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;N</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;D</span> ARCS <span class="var">:D</span>
+  <span class="kw">IF</span> <span class="kw">MEMBER?</span> [] <span class="var">:D</span> [ <span class="kw">OUTPUT</span> <span class="num">0</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;V</span> <span class="kw">FIND</span> <span class="var">:VARS</span> [ ( <span class="kw">COUNT</span> DOMOF <span class="var">:?</span> <span class="var">:D</span> ) &gt; <span class="num">1</span> ]
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:V</span> [ <span class="kw">OUTPUT</span> <span class="num">1</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;N</span> <span class="num">0</span>
+  <span class="kw">FOREACH</span> DOMOF <span class="var">:V</span> <span class="var">:D</span> [
+    <span class="kw">MAKE</span> <span class="str">&quot;CHOICES</span> <span class="var">:CHOICES</span> + <span class="num">1</span>
+    <span class="kw">MAKE</span> <span class="str">&quot;N</span> <span class="var">:N</span> + COUNTSOLUTIONS SETDOM <span class="var">:D</span> <span class="var">:V</span> ( <span class="kw">LIST</span> <span class="var">:?</span> )
+  ]
+  <span class="kw">OUTPUT</span> <span class="var">:N</span>
+<span class="kw">END</span>
+
+<span class="kw">MAKE</span> <span class="str">&quot;VARS</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">16</span>
+<span class="kw">MAKE</span> <span class="str">&quot;CONSTRAINTS</span> <span class="kw">MAP</span> <span class="kw">FILTER</span> <span class="kw">PAIRS</span> <span class="var">:VARS</span> [ LINKED? <span class="kw">FIRST</span> <span class="var">:?</span> <span class="kw">LAST</span> <span class="var">:?</span> ] [ <span class="kw">LPUT</span> [ <span class="kw">NOT</span> ( <span class="kw">FIRST</span> <span class="var">:?</span> ) = <span class="kw">LAST</span> <span class="var">:?</span> ] <span class="var">:?</span> ]
+<span class="kw">MAKE</span> <span class="str">&quot;CHOICES</span> <span class="num">0</span>
+<span class="kw">PRINT</span> COUNTSOLUTIONS <span class="kw">MAP</span> [<span class="num">0</span> <span class="num">0</span> <span class="num">0</span> <span class="num">3</span>  <span class="num">0</span> <span class="num">4</span> <span class="num">0</span> <span class="num">0</span>  <span class="num">0</span> <span class="num">0</span> <span class="num">0</span> <span class="num">4</span>  <span class="num">0</span> <span class="num">0</span> <span class="num">1</span> <span class="num">2</span>] [ DOMAIN <span class="var">:?</span> ]
+<span class="kw">PRINT</span> <span class="var">:CHOICES</span>
+<span class="kw">MAKE</span> <span class="str">&quot;CHOICES</span> <span class="num">0</span>
+<span class="kw">PRINT</span> COUNTSOLUTIONS <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">16</span> [ [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span>] ]
+<span class="kw">PRINT</span> <span class="var">:CHOICES</span></code></pre>
+<pre class="repl"><code><span class="sortie">COUNTSOLUTIONS DEFINED</span>
+<span class="sortie">2</span>
+<span class="sortie">2</span>
+<span class="sortie">288</span>
+<span class="sortie">568</span></code></pre>
+  <p>The mini Sudoku does have two solutions. Starting from an empty grid, you count the 288
+  complete grids, with only 568 choices: propagation almost never lets a useless choice
+  through. This computation takes a few seconds, because each choice sets off another
+  revision of the 56 constraints.</p>
+  </details>
+
+  <p><span class="exo">3. Pigeonholes.</span> <em>(challenge)</em> N variables must all be
+  different, with only N&nbsp;&minus;&nbsp;1 values. Measure the number of choices made by
+  <code>FINDSOL</code> for N from 3 to 6. Then write <code>TOOFEW?</code>, a test that looks
+  at all the variables at once and concludes without any choice.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="cmt">; N variables all different, with only N - 1 values</span>
+<span class="kw">TO</span> PIGEONHOLE <span class="var">:N</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;VARS</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="var">:N</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;CONSTRAINTS</span> <span class="kw">MAP</span> <span class="kw">PAIRS</span> <span class="var">:VARS</span> [ <span class="kw">LPUT</span> [ <span class="kw">NOT</span> ( <span class="kw">FIRST</span> <span class="var">:?</span> ) = <span class="kw">LAST</span> <span class="var">:?</span> ] <span class="var">:?</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;CHOICES</span> <span class="num">0</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;S</span> FINDSOL <span class="kw">MAP</span> <span class="var">:VARS</span> [ <span class="kw">RANGE</span> <span class="num">1</span> <span class="var">:N</span> - <span class="num">1</span> ]
+  <span class="kw">OUTPUT</span> <span class="var">:CHOICES</span>
+<span class="kw">END</span>
+
+<span class="cmt">; global reasoning: all-different variables need as many values as there are variables</span>
+<span class="kw">TO</span> TOOFEW? <span class="var">:D</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;U</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;U</span> []
+  <span class="kw">FOREACH</span> <span class="var">:D</span> [ <span class="kw">MAKE</span> <span class="str">&quot;U</span> <span class="kw">SENTENCE</span> <span class="var">:U</span> <span class="var">:?</span> ]
+  <span class="kw">OUTPUT</span> ( <span class="kw">COUNT</span> <span class="kw">REMDUP</span> <span class="var">:U</span> ) &lt; <span class="kw">COUNT</span> <span class="var">:D</span>
+<span class="kw">END</span>
+
+<span class="kw">FOREACH</span> [<span class="num">3</span> <span class="num">4</span> <span class="num">5</span> <span class="num">6</span>] [ <span class="kw">PRINT</span> ( <span class="kw">LIST</span> <span class="var">:?</span> PIGEONHOLE <span class="var">:?</span> ) ]
+<span class="kw">PRINT</span> TOOFEW? <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">6</span> [ [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span>] ]</code></pre>
+<pre class="repl"><code><span class="sortie">PIGEONHOLE DEFINED</span>
+<span class="sortie">TOOFEW? DEFINED</span>
+<span class="sortie">3 2</span>
+<span class="sortie">4 9</span>
+<span class="sortie">5 40</span>
+<span class="sortie">6 205</span>
+<span class="sortie">TRUE</span></code></pre>
+  <p>Arc consistency notices nothing, and the search must try more and more starts: 2, 9, 40,
+  then 205 choices, about five times as many for each extra variable. The pigeonhole
+  principle, on the other hand, is immediate: N pigeons in N&nbsp;&minus;&nbsp;1 holes, two of them
+  must share a hole. <code>TOOFEW?</code> counts the values available to the whole group and
+  answers in one go. It is a <em>global</em> constraint: constraint solvers know many of
+  them, each with its own specialised propagation.</p>
+  </details>
+
+  <h3>What next?</h3>
+
+  <p>Propagation and backtracking make up a complete method. What remains is using it well:
+  in what order to pick the variables, and how to describe real placement and scheduling
+  problems.</p>
+  <!-- ============================================================ -->
+  <h2 id="chap-VIII-6">6. Placing and planning</h2>
+
+  <h3>Goal</h3>
+
+  <p>Describe two concrete problems with variables, domains and constraints: furnishing a
+  room, then organising a day of preparations. Solve them with the propagation and
+  backtracking of chapter 5. See that the order of the choices matters, and pick the most
+  constrained variable first.</p>
+
+  <h3>The situation</h3>
+
+  <p>A bedroom measures 4 cells by 5. You need to fit in a 2 by 3 bed, a 2 by 1 sofa, a 1
+  by 2 desk and a 1 by 3 shelf, with no overlap. The door, at the bottom left, must stay
+  clear; the desk goes under the window, on the first row; the sofa against a side wall;
+  the shelf against the bottom wall.</p>
+
+  <h3>The idea</h3>
+
+  <p>Each piece of furniture is a variable. Its value is the cell of its top left corner,
+  <code>[row column]</code>, and its domain is the list of cells where it fits in the room.
+  Requirements on a single piece, such as "the desk on row 1", are settled at once, by
+  filtering its domain. Requirements between two pieces, "no overlap", become constraints:
+  six of them, one per pair of pieces.</p>
+
+  <p>Two rectangles do not overlap when one is entirely above, below, left or right of the
+  other. The bed placed on row 1, 2 rows high, takes up rows 1 and 2: a piece that starts on
+  row 3 or lower is entirely below it.</p>
+
+  <h3>A minimal example</h3>
+
+  <pre><code><span class="cmt">; a room of 4 rows by 5 columns; a piece is placed by its top left cell [row column]</span>
+<span class="cmt">; positions where a piece of H rows by L columns fits in the room</span>
+<span class="kw">TO</span> SPOTS <span class="var">:H</span> <span class="var">:L</span>
+  <span class="kw">OUTPUT</span> ( <span class="kw">CARTESIAN</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">5</span> - <span class="var">:H</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">6</span> - <span class="var">:L</span> )
+<span class="kw">END</span>
+
+<span class="cmt">; two rectangles: P gives their positions [[r1 c1] [r2 c2]], sizes H1 x L1 and H2 x L2</span>
+<span class="kw">TO</span> DISJOINT? <span class="var">:P</span> <span class="var">:H1</span> <span class="var">:L1</span> <span class="var">:H2</span> <span class="var">:L2</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;A</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;B</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;A</span> <span class="kw">FIRST</span> <span class="var">:P</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;B</span> <span class="kw">LAST</span> <span class="var">:P</span>
+  <span class="cmt">; one is wholly above, below, left or right of the other</span>
+  <span class="kw">OUTPUT</span> ( <span class="kw">OR</span> ( <span class="kw">FIRST</span> <span class="var">:A</span> ) + <span class="var">:H1</span> &lt;= <span class="kw">FIRST</span> <span class="var">:B</span>
+             ( <span class="kw">FIRST</span> <span class="var">:B</span> ) + <span class="var">:H2</span> &lt;= <span class="kw">FIRST</span> <span class="var">:A</span>
+             ( <span class="kw">LAST</span> <span class="var">:A</span> ) + <span class="var">:L1</span> &lt;= <span class="kw">LAST</span> <span class="var">:B</span>
+             ( <span class="kw">LAST</span> <span class="var">:B</span> ) + <span class="var">:L2</span> &lt;= <span class="kw">LAST</span> <span class="var">:A</span> )
+<span class="kw">END</span>
+
+<span class="cmt">; is cell C covered by a piece of size H x L placed at P?</span>
+<span class="kw">TO</span> COVERS? <span class="var">:P</span> <span class="var">:H</span> <span class="var">:L</span> <span class="var">:C</span>
+  <span class="kw">OUTPUT</span> ( <span class="kw">AND</span> ( <span class="kw">FIRST</span> <span class="var">:C</span> ) &gt;= <span class="kw">FIRST</span> <span class="var">:P</span>  ( <span class="kw">FIRST</span> <span class="var">:C</span> ) &lt; ( <span class="kw">FIRST</span> <span class="var">:P</span> ) + <span class="var">:H</span>
+             ( <span class="kw">LAST</span> <span class="var">:C</span> ) &gt;= <span class="kw">LAST</span> <span class="var">:P</span>   ( <span class="kw">LAST</span> <span class="var">:C</span> ) &lt; ( <span class="kw">LAST</span> <span class="var">:P</span> ) + <span class="var">:L</span> )
+<span class="kw">END</span></code></pre>
+
+  <p><code>SPOTS</code> uses <code>CARTESIAN</code> to form every possible
+  [row column] pair. The bed is entirely above the sofa when its first row plus its height
+  does not go past the sofa's first row: <code>( FIRST :A ) + :H1 &lt;= FIRST :B</code>. In
+  the constraints, the sizes of both pieces are written into the template itself:
+  <code>[ DISJOINT? :? 2 3 2 1 ]</code> compares a 2&nbsp;×&nbsp;3 bed with a 2&nbsp;×&nbsp;1
+  sofa.</p>
+
+  <h3>The complete program</h3>
+
+  <pre><code><span class="cmt">; sizes: BED 2 x 3, SOFA 2 x 1, DESK 1 x 2, SHELF 1 x 3</span>
+<span class="kw">MAKE</span> <span class="str">&quot;VARS</span> [BED SOFA DESK SHELF]
+<span class="cmt">; the door is at [4 1]: no piece covers it</span>
+<span class="cmt">; desk under the window (row 1), sofa against a side wall, shelf at the bottom</span>
+<span class="kw">MAKE</span> <span class="str">&quot;D</span> ( <span class="kw">LIST</span>
+  <span class="kw">FILTER</span> SPOTS <span class="num">2</span> <span class="num">3</span> [ <span class="kw">NOT</span> COVERS? <span class="var">:?</span> <span class="num">2</span> <span class="num">3</span> [<span class="num">4</span> <span class="num">1</span>] ]
+  <span class="kw">FILTER</span> SPOTS <span class="num">2</span> <span class="num">1</span> [ <span class="kw">AND</span> <span class="kw">NOT</span> COVERS? <span class="var">:?</span> <span class="num">2</span> <span class="num">1</span> [<span class="num">4</span> <span class="num">1</span>] <span class="kw">MEMBER?</span> <span class="kw">LAST</span> <span class="var">:?</span> [<span class="num">1</span> <span class="num">5</span>] ]
+  <span class="kw">FILTER</span> SPOTS <span class="num">1</span> <span class="num">2</span> [ ( <span class="kw">FIRST</span> <span class="var">:?</span> ) = <span class="num">1</span> ]
+  <span class="kw">FILTER</span> SPOTS <span class="num">1</span> <span class="num">3</span> [ <span class="kw">AND</span> <span class="kw">NOT</span> COVERS? <span class="var">:?</span> <span class="num">1</span> <span class="num">3</span> [<span class="num">4</span> <span class="num">1</span>] ( <span class="kw">FIRST</span> <span class="var">:?</span> ) = <span class="num">4</span> ] )
+<span class="kw">MAKE</span> <span class="str">&quot;CONSTRAINTS</span> [[BED SOFA [ DISJOINT? <span class="var">:?</span> <span class="num">2</span> <span class="num">3</span> <span class="num">2</span> <span class="num">1</span> ]]
+                    [BED DESK [ DISJOINT? <span class="var">:?</span> <span class="num">2</span> <span class="num">3</span> <span class="num">1</span> <span class="num">2</span> ]]
+                    [BED SHELF [ DISJOINT? <span class="var">:?</span> <span class="num">2</span> <span class="num">3</span> <span class="num">1</span> <span class="num">3</span> ]]
+                    [SOFA DESK [ DISJOINT? <span class="var">:?</span> <span class="num">2</span> <span class="num">1</span> <span class="num">1</span> <span class="num">2</span> ]]
+                    [SOFA SHELF [ DISJOINT? <span class="var">:?</span> <span class="num">2</span> <span class="num">1</span> <span class="num">1</span> <span class="num">3</span> ]]
+                    [DESK SHELF [ DISJOINT? <span class="var">:?</span> <span class="num">1</span> <span class="num">2</span> <span class="num">1</span> <span class="num">3</span> ]]]
+<span class="kw">SHOW</span> <span class="var">:D</span>
+<span class="kw">SHOW</span> ARCS <span class="var">:D</span>
+<span class="kw">MAKE</span> <span class="str">&quot;CHOICES</span> <span class="num">0</span>
+<span class="kw">SHOW</span> FINDSOL <span class="var">:D</span>
+<span class="kw">PRINT</span> <span class="var">:CHOICES</span></code></pre>
+
+  <h3>Expected result</h3>
+
+  <pre class="repl"><code><span class="sortie">[[[1 1] [1 2] [1 3] [2 1] [2 2] [2 3] [3 2] [3 3]] [[1 1] [1 5] [2 1] [2 5] [3 5]] [[1 1] [1 2] [1 3] [1 4]] [[4 2] [4 3]]]</span>
+<span class="sortie">[[[1 1] [1 3] [2 1] [2 2] [2 3]] [[1 1] [1 5] [2 1] [2 5] [3 5]] [[1 1] [1 2] [1 3] [1 4]] [[4 2] [4 3]]]</span>
+<span class="sortie">[[[1 1]] [[2 5]] [[1 4]] [[4 2]]]</span>
+<span class="sortie">3</span></code></pre>
+
+  <p>Propagation removes three positions for the bed: on row 3, it would take up the bottom
+  of the room, where the shelf has only two places, both of them covered; at [1 2], it would
+  cut through the first row and the desk would no longer fit. Three choices are then
+  enough.</p>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t8-86-piece.png" alt="a room drawn as a grid of 4 rows by 5 columns; a large yellow rectangle at the top left for the bed, a green rectangle at the top right for the desk, a vertical purple rectangle on the right for the sofa, an orange rectangle at the bottom for the shelf; a blue window at the top and a door at the bottom left" width="305" height="258"><figcaption>The furnished bedroom. The window is the blue line at the top, the door opens at the bottom left, into the cell left free.</figcaption></figure>
+
+  <h3>Planning: time and resources</h3>
+
+  <p>Noah and Lina have 8 hours to get a party ready. Noah does the shopping (2&nbsp;h), paints
+  the banner (2&nbsp;h) and sets up the big table (1&nbsp;h). Lina bakes the cakes (3&nbsp;h), lays
+  the tablecloths (2&nbsp;h) and hangs the garlands (2&nbsp;h). The cakes and the garlands wait
+  for the shopping, and the tablecloths wait for the table. Each of them does one thing at a
+  time.</p>
+
+  <p>A variable is the start hour of a task: 1 at the earliest, and at the latest early
+  enough to finish within the 8 hours. There are two kinds of constraints:</p>
+
+  <ul>
+    <li><em>time</em> constraints: a task of length d starting at hour x ends before
+        another starting at y if x&nbsp;+&nbsp;d&nbsp;≤&nbsp;y;</li>
+    <li><em>resource</em> constraints: two tasks of the same person do not overlap, one
+        ends before the other, one way or the other.</li>
+  </ul>
+
+  <pre><code><span class="cmt">; two volunteers get a party ready in 8 hours; a variable is the start hour of a task</span>
+<span class="cmt">; NOAH: SHOPPING 2 h, BANNER 2 h, TABLE 1 h; LINA: CAKES 3 h, CLOTHS 2 h, GARLANDS 2 h</span>
+<span class="kw">MAKE</span> <span class="str">&quot;VARS</span> [SHOPPING BANNER TABLE CAKES CLOTHS GARLANDS]
+<span class="kw">MAKE</span> <span class="str">&quot;DURATIONS</span> [<span class="num">2</span> <span class="num">2</span> <span class="num">1</span> <span class="num">3</span> <span class="num">2</span> <span class="num">2</span>]
+
+<span class="kw">MAKE</span> <span class="str">&quot;HOURS</span> <span class="num">8</span>
+<span class="cmt">; a task of length D starts early enough to end within HOURS hours</span>
+<span class="kw">TO</span> STARTS <span class="var">:D</span>
+  <span class="kw">OUTPUT</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="var">:HOURS</span> + <span class="num">1</span> - <span class="var">:D</span>
+<span class="kw">END</span>
+
+<span class="cmt">; P = [start of X  start of Y]: X, of length DX, ends before Y starts</span>
+<span class="kw">TO</span> ENDSBEFORE? <span class="var">:P</span> <span class="var">:DX</span>
+  <span class="kw">OUTPUT</span> ( <span class="kw">FIRST</span> <span class="var">:P</span> ) + <span class="var">:DX</span> &lt;= <span class="kw">LAST</span> <span class="var">:P</span>
+<span class="kw">END</span>
+
+<span class="cmt">; two tasks of the same person do not overlap</span>
+<span class="kw">TO</span> APART? <span class="var">:P</span> <span class="var">:DX</span> <span class="var">:DY</span>
+  <span class="kw">OUTPUT</span> <span class="kw">OR</span> ENDSBEFORE? <span class="var">:P</span> <span class="var">:DX</span> ENDSBEFORE? <span class="kw">LIST</span> <span class="kw">LAST</span> <span class="var">:P</span> <span class="kw">FIRST</span> <span class="var">:P</span> <span class="var">:DY</span>
+<span class="kw">END</span>
+
+<span class="kw">MAKE</span> <span class="str">&quot;CONSTRAINTS</span> [[SHOPPING CAKES [ ENDSBEFORE? <span class="var">:?</span> <span class="num">2</span> ]]
+                    [SHOPPING GARLANDS [ ENDSBEFORE? <span class="var">:?</span> <span class="num">2</span> ]]
+                    [TABLE CLOTHS [ ENDSBEFORE? <span class="var">:?</span> <span class="num">1</span> ]]
+                    [SHOPPING BANNER [ APART? <span class="var">:?</span> <span class="num">2</span> <span class="num">2</span> ]]
+                    [SHOPPING TABLE [ APART? <span class="var">:?</span> <span class="num">2</span> <span class="num">1</span> ]]
+                    [BANNER TABLE [ APART? <span class="var">:?</span> <span class="num">2</span> <span class="num">1</span> ]]
+                    [CAKES CLOTHS [ APART? <span class="var">:?</span> <span class="num">3</span> <span class="num">2</span> ]]
+                    [CAKES GARLANDS [ APART? <span class="var">:?</span> <span class="num">3</span> <span class="num">2</span> ]]
+                    [CLOTHS GARLANDS [ APART? <span class="var">:?</span> <span class="num">2</span> <span class="num">2</span> ]]]</code></pre>
+
+  <h3>Choosing the most constrained variable</h3>
+
+  <p><code>FINDSOL</code> takes the variables in the order of <code>:VARS</code>. Another
+  strategy picks, each time, the variable with the fewest possible values. The idea: if a
+  choice is going to fail, this is often where you will find out early, and the variable has
+  few branches to try. It is not a guarantee, only a bet that often pays off.
+  <code>FINDSOL2</code> makes this choice with <code>SORT</code>, sorting the free variables
+  by the size of their domain.</p>
+
+  <pre><code><span class="cmt">; the unfixed variable with the fewest possible values, or [] if all are fixed</span>
+<span class="kw">TO</span> MOSTCONSTRAINED <span class="var">:D</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;FREE</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;FREE</span> <span class="kw">FILTER</span> <span class="var">:VARS</span> [ ( <span class="kw">COUNT</span> DOMOF <span class="var">:?</span> <span class="var">:D</span> ) &gt; <span class="num">1</span> ]
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:FREE</span> [ <span class="kw">OUTPUT</span> [] ]
+  <span class="kw">OUTPUT</span> <span class="kw">FIRST</span> ( <span class="kw">SORT</span> <span class="var">:FREE</span> [ <span class="kw">COUNT</span> DOMOF <span class="var">:?</span> <span class="var">:D</span> ] )
+<span class="kw">END</span>
+
+<span class="cmt">; like FINDSOL, but most constrained variable first</span>
+<span class="kw">TO</span> FINDSOL2 <span class="var">:D</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;V</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;SOL</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;D</span> ARCS <span class="var">:D</span>
+  <span class="kw">IF</span> <span class="kw">MEMBER?</span> [] <span class="var">:D</span> [ <span class="kw">OUTPUT</span> [] ]
+  <span class="kw">MAKE</span> <span class="str">&quot;V</span> MOSTCONSTRAINED <span class="var">:D</span>
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:V</span> [ <span class="kw">OUTPUT</span> <span class="var">:D</span> ]
+  <span class="kw">FOREACH</span> DOMOF <span class="var">:V</span> <span class="var">:D</span> [
+    <span class="kw">MAKE</span> <span class="str">&quot;CHOICES</span> <span class="var">:CHOICES</span> + <span class="num">1</span>
+    <span class="kw">MAKE</span> <span class="str">&quot;SOL</span> FINDSOL2 SETDOM <span class="var">:D</span> <span class="var">:V</span> ( <span class="kw">LIST</span> <span class="var">:?</span> )
+    <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EMPTY?</span> <span class="var">:SOL</span> [ <span class="kw">OUTPUT</span> <span class="var">:SOL</span> ]
+  ]
+  <span class="kw">OUTPUT</span> []
+<span class="kw">END</span></code></pre>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">&quot;D</span> <span class="kw">MAP</span> <span class="var">:DURATIONS</span> [ STARTS <span class="var">:?</span> ]
+<span class="kw">SHOW</span> ARCS <span class="var">:D</span>
+<span class="kw">MAKE</span> <span class="str">&quot;CHOICES</span> <span class="num">0</span>
+<span class="kw">SHOW</span> FINDSOL <span class="var">:D</span>
+<span class="kw">PRINT</span> <span class="var">:CHOICES</span>
+<span class="kw">MAKE</span> <span class="str">&quot;CHOICES</span> <span class="num">0</span>
+<span class="kw">SHOW</span> FINDSOL2 <span class="var">:D</span>
+<span class="kw">PRINT</span> <span class="var">:CHOICES</span></code></pre>
+
+  <pre class="repl"><code><span class="sortie">[[1 2 3 4] [1 2 3 4 5 6 7] [1 2 3 4 5 6] [3 4 5 6] [2 3 4 6 7] [3 4 6 7]]</span>
+<span class="sortie">[[2] [4] [1] [4] [2] [7]]</span>
+<span class="sortie">33</span>
+<span class="sortie">[[2] [4] [1] [4] [2] [7]]</span>
+<span class="sortie">7</span></code></pre>
+
+  <p>Both searches find the same schedule, but one tries 33 values, the other 7. Both start
+  by putting the shopping at hour 1, which is a mistake: the cakes and the garlands could
+  then only start at hour 3, and Lina, who has 7 hours of work, would have to lay the
+  tablecloths from hour 1, before the table is set up. <code>FINDSOL2</code> moves straight
+  on to the cakes, Lina's most constrained task, and sees the dead end in three tries.
+  <code>FINDSOL</code> carries on with the banner and the table, which have nothing to do
+  with the failure, and rediscovers the same dead end for each of their values: this is
+  called thrashing on the wrong variables.</p>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t8-86-planning.png" alt="a horizontal bar chart over 8 hours: Noah&#x27;s row with TABLE, SHOPPING, BANNER; Lina&#x27;s row with CLOTHS, CAKES, GARLANDS, with no gap" width="794" height="165"><figcaption>The schedule found. The tablecloths wait for the table, the cakes and the garlands wait for the shopping; Lina works without a break from hour 2 to hour 8.</figcaption></figure>
+
+  <h3>Why it works</h3>
+
+  <p>The order of the variables does not change whether a solution exists, nor the
+  completeness of the search: no solution is ruled out just by changing the order. It can
+  change the first solution found, and above all the number of tries. Picking the variable
+  with the smallest domain is a heuristic: it does not guarantee the best order, but it is
+  rarely far off, and it costs little, one sort of the free variables at each choice.</p>
+
+  <p>On the bedroom, the order hardly matters: propagation is so effective there that
+  almost nothing is left to choose. On the schedule, the "one or the other first" resource
+  constraints propagate poorly, because each value of a task nearly always finds support in
+  the other. The search does the work, and the order becomes decisive.</p>
+
+  <h3>Common mistakes</h3>
+
+  <ul>
+    <li><strong>Writing a requirement on a single piece as a constraint.</strong> It is
+        settled once and for all by filtering its domain: simpler and faster.</li>
+    <li><strong>Being off by one.</strong> A 2-hour task that starts at 3 takes up hours 3
+        and 4: the next one can start at 5, that is 3&nbsp;+&nbsp;2. Check the edge cases by
+        hand.</li>
+    <li><strong>Forgetting one direction.</strong> Two tasks of the same person do not
+        overlap if the first ends before the second, <em>or</em> the second before the
+        first.</li>
+    <li><strong>A name already taken.</strong> <code>BEFORE?</code> and
+        <code>POSITIONS</code> are primitives: hence <code>ENDSBEFORE?</code> and
+        <code>SPOTS</code>.</li>
+  </ul>
+
+  <h3>Exercises</h3>
+
+  <p><span class="exo">1. The unexpected.</span> <em>(practice)</em> Lina only arrives at
+  hour 3: what does propagation say, then the search? And if the party starts an hour
+  earlier, with only 7 hours?</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="cmt">; LINA only arrives at hour 3: her three tasks start at 3 or later</span>
+<span class="kw">MAKE</span> <span class="str">&quot;D</span> <span class="kw">MAP</span> <span class="var">:DURATIONS</span> [ STARTS <span class="var">:?</span> ]
+<span class="kw">FOREACH</span> [CAKES CLOTHS GARLANDS] [ <span class="kw">MAKE</span> <span class="str">&quot;D</span> SETDOM <span class="var">:D</span> <span class="var">:?</span> <span class="kw">FILTER</span> DOMOF <span class="var">:?</span> <span class="var">:D</span> [ <span class="var">:?</span> &gt; <span class="num">2</span> ] ]
+<span class="kw">SHOW</span> ARCS <span class="var">:D</span>
+<span class="kw">MAKE</span> <span class="str">&quot;CHOICES</span> <span class="num">0</span>
+<span class="kw">SHOW</span> FINDSOL2 <span class="var">:D</span>
+<span class="kw">PRINT</span> <span class="var">:CHOICES</span>
+<span class="cmt">; the party starts an hour earlier: 7 hours only</span>
+<span class="kw">MAKE</span> <span class="str">&quot;HOURS</span> <span class="num">7</span>
+<span class="kw">MAKE</span> <span class="str">&quot;CHOICES</span> <span class="num">0</span>
+<span class="kw">SHOW</span> FINDSOL2 <span class="kw">MAP</span> <span class="var">:DURATIONS</span> [ STARTS <span class="var">:?</span> ]
+<span class="kw">PRINT</span> <span class="var">:CHOICES</span>
+<span class="kw">MAKE</span> <span class="str">&quot;HOURS</span> <span class="num">8</span></code></pre>
+<pre class="repl"><code><span class="sortie">[[1 2 3 4] [1 2 3 4 5 6 7] [1 2 3 4 5 6] [3 4 5 6] [3 4 6 7] [3 4 6 7]]</span>
+<span class="sortie">[]</span>
+<span class="sortie">9</span>
+<span class="sortie">[]</span>
+<span class="sortie">2</span></code></pre>
+  <p>If Lina arrives at hour 3, propagation leaves values everywhere, but the search finds
+  nothing: from hour 3 to hour 8, there are only 6 hours for her 7 hours of work. As with the
+  pigeonholes of chapter 5, this is reasoning about the whole group that no constraint
+  between two tasks can see. With 7 hours, two tries are enough to conclude.</p>
+  </details>
+
+  <p><span class="exo">2. How many ways to furnish?</span> <em>(going further)</em> Count
+  every way of placing the four pieces. Then add a 2 by 2 chest that does not cover the
+  door: how many are left?</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="cmt">; all solutions, most constrained variable first</span>
+<span class="kw">TO</span> COUNTALL <span class="var">:D</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;V</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;N</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;D</span> ARCS <span class="var">:D</span>
+  <span class="kw">IF</span> <span class="kw">MEMBER?</span> [] <span class="var">:D</span> [ <span class="kw">OUTPUT</span> <span class="num">0</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;V</span> MOSTCONSTRAINED <span class="var">:D</span>
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:V</span> [ <span class="kw">OUTPUT</span> <span class="num">1</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;N</span> <span class="num">0</span>
+  <span class="kw">FOREACH</span> DOMOF <span class="var">:V</span> <span class="var">:D</span> [ <span class="kw">MAKE</span> <span class="str">&quot;N</span> <span class="var">:N</span> + COUNTALL SETDOM <span class="var">:D</span> <span class="var">:V</span> ( <span class="kw">LIST</span> <span class="var">:?</span> ) ]
+  <span class="kw">OUTPUT</span> <span class="var">:N</span>
+<span class="kw">END</span>
+
+<span class="kw">PRINT</span> COUNTALL <span class="var">:D</span>
+<span class="cmt">; an extra 2 x 2 chest, not covering the door</span>
+<span class="kw">MAKE</span> <span class="str">&quot;VARS</span> ( <span class="kw">SENTENCE</span> [BED SOFA DESK SHELF] <span class="str">&quot;CHEST</span> )
+<span class="kw">MAKE</span> <span class="str">&quot;D</span> <span class="kw">LPUT</span> <span class="kw">FILTER</span> SPOTS <span class="num">2</span> <span class="num">2</span> [ <span class="kw">NOT</span> COVERS? <span class="var">:?</span> <span class="num">2</span> <span class="num">2</span> [<span class="num">4</span> <span class="num">1</span>] ] <span class="var">:D</span>
+<span class="kw">MAKE</span> <span class="str">&quot;CONSTRAINTS</span> <span class="kw">SENTENCE</span> <span class="var">:CONSTRAINTS</span> [[BED CHEST [ DISJOINT? <span class="var">:?</span> <span class="num">2</span> <span class="num">3</span> <span class="num">2</span> <span class="num">2</span> ]]
+                                       [SOFA CHEST [ DISJOINT? <span class="var">:?</span> <span class="num">2</span> <span class="num">1</span> <span class="num">2</span> <span class="num">2</span> ]]
+                                       [DESK CHEST [ DISJOINT? <span class="var">:?</span> <span class="num">1</span> <span class="num">2</span> <span class="num">2</span> <span class="num">2</span> ]]
+                                       [SHELF CHEST [ DISJOINT? <span class="var">:?</span> <span class="num">1</span> <span class="num">3</span> <span class="num">2</span> <span class="num">2</span> ]]]
+<span class="kw">PRINT</span> COUNTALL <span class="var">:D</span>
+<span class="kw">MAKE</span> <span class="str">&quot;CHOICES</span> <span class="num">0</span>
+<span class="kw">SHOW</span> FINDSOL2 <span class="var">:D</span>
+<span class="kw">PRINT</span> <span class="var">:CHOICES</span></code></pre>
+<pre class="repl"><code><span class="sortie">COUNTALL DEFINED</span>
+<span class="sortie">70</span>
+<span class="sortie">3</span>
+<span class="sortie">[[[1 3]] [[3 5]] [[1 1]] [[4 2]] [[2 1]]]</span>
+<span class="sortie">3</span></code></pre>
+  <p>There are 70 ways of placing the four pieces, but only 3 with the chest: the room is
+  nearly full. Adding a variable means adding its domain at the end of <code>:D</code>, in
+  the same order as <code>:VARS</code>, and one constraint for each piece already
+  there.</p>
+  </details>
+
+  <p><span class="exo">3. Finishing as early as possible.</span> <em>(challenge)</em> Write
+  <code>EARLIEST</code>, which looks for the smallest number of hours that allows everything
+  to be done. Then Lina decides to lay her tablecloths on trestles, without waiting for the
+  big table, which Noah still sets up: remove the constraint "the table before the
+  tablecloths" and start again.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="cmt">; smallest number of hours that works, starting from 8</span>
+<span class="kw">TO</span> EARLIEST
+  <span class="kw">MAKE</span> <span class="str">&quot;HOURS</span> <span class="num">8</span>
+  <span class="kw">WHILE</span> [ <span class="kw">NOT</span> <span class="kw">EMPTY?</span> FINDSOL2 <span class="kw">MAP</span> <span class="var">:DURATIONS</span> [ STARTS <span class="var">:?</span> ] ] [ <span class="kw">MAKE</span> <span class="str">&quot;HOURS</span> <span class="var">:HOURS</span> - <span class="num">1</span> ]
+  <span class="kw">OUTPUT</span> <span class="var">:HOURS</span> + <span class="num">1</span>
+<span class="kw">END</span>
+
+<span class="kw">MAKE</span> <span class="str">&quot;CHOICES</span> <span class="num">0</span>
+<span class="kw">PRINT</span> EARLIEST
+<span class="cmt">; cloths on trestles: drop the constraint TABLE before CLOTHS</span>
+<span class="kw">MAKE</span> <span class="str">&quot;CONSTRAINTS</span> <span class="kw">FILTER</span> <span class="var">:CONSTRAINTS</span> [ <span class="kw">NOT</span> ( <span class="kw">FIRST</span> <span class="var">:?</span> ) = <span class="str">&quot;TABLE</span> ]
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="var">:CONSTRAINTS</span>
+<span class="kw">PRINT</span> EARLIEST
+<span class="kw">MAKE</span> <span class="str">&quot;HOURS</span> <span class="num">7</span>
+<span class="kw">SHOW</span> FINDSOL2 <span class="kw">MAP</span> <span class="var">:DURATIONS</span> [ STARTS <span class="var">:?</span> ]
+<span class="kw">MAKE</span> <span class="str">&quot;HOURS</span> <span class="num">8</span></code></pre>
+<pre class="repl"><code><span class="sortie">EARLIEST DEFINED</span>
+<span class="sortie">8</span>
+<span class="sortie">8</span>
+<span class="sortie">7</span>
+<span class="sortie">[[1] [3] [5] [3] [1] [6]]</span></code></pre>
+  <p>Keep shortening the time as long as a schedule exists. With all the constraints, it
+  takes 8 hours: that is the chapter's schedule. With the trestles, Lina can lay the
+  tablecloths from hour 1, and 7 hours are enough, exactly her workload: you cannot do
+  better. Noah still sets up the table, here at hour 5. Looking for the best value by
+  solving a series of tighter and tighter problems is a general method. Here, starting at 8
+  and going down only costs two or three solves; over a much wider range, a binary search,
+  as in Part V, would need fewer.</p>
+  </details>
+
+  <h3>What next?</h3>
+
+  <p>Until now, a state described a single thing: two jugs, a sliding puzzle, a grid. The
+  last chapter drives several mechanisms at once from the same control panel, and watches
+  the number of states multiply.</p>
+  <!-- ============================================================ -->
+  <h2 id="chap-VIII-7">7. Driving several mechanisms at once</h2>
+
+  <h3>Goal</h3>
+
+  <p>Describe a state made of several mechanisms, measure how the number of states
+  multiplies, precompute once and for all what each control does, and build an estimate for
+  A* that never overestimates: the largest of the lags, not their sum.</p>
+
+  <h3>The situation</h3>
+
+  <p>A fairground display turns three wheels: a windmill with 4 notches, a carousel with 5
+  notches and a big wheel with 6 notches. Each wheel has a rest position, notch 0. In the
+  evening, everything has to go back to rest, but the control panel has only four buttons,
+  and each one turns several wheels at once. Button A moves each wheel on by one notch; B
+  moves the carousel and the big wheel on by one notch; C moves the windmill on by two
+  notches and the carousel by one; D moves the windmill on by one notch and the big wheel by
+  two. The wheels only turn one way, and after the last notch comes 0 again. What is the
+  smallest number of presses that puts the display back at rest?</p>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-t8-87-tableau.png" alt="three dials with notches, WINDMILL from 0 to 3, CAROUSEL from 0 to 4, BIG WHEEL from 0 to 5, with 0 in red at the top; the hands point to 1, 1 and 0; below, four buttons A, B, C, D with the numbers 1 1 1, 0 1 1, 2 1 0 and 1 0 2" width="583" height="362"><figcaption>The display in state [1 1 0]. Under each button, how many notches it moves the windmill, the carousel and the big wheel on by.</figcaption></figure>
+
+  <h3>The idea</h3>
+
+  <p>A state gathers the position of each wheel: <code>[1 1 0]</code> means the windmill on
+  1, the carousel on 1, the big wheel on 0. The goal is <code>[0 0 0]</code>. Pressing a
+  button leads from one state to another: this is a state space again, explored as in
+  chapter 1.</p>
+
+  <p>How many states are there? Each position of the windmill combines with each position of
+  the carousel and of the big wheel: 4&nbsp;×&nbsp;5&nbsp;×&nbsp;6&nbsp;=&nbsp;120. Each added mechanism
+  <em>multiplies</em> the number of states by its own number of positions. That is what
+  makes these problems hard, and it also suggests how to tackle them: a mechanism on its own
+  is small, and you can study it thoroughly in advance.</p>
+
+  <p>So study each wheel in advance, in two ways:</p>
+
+  <ul>
+    <li><strong>its transitions</strong>: for each button, the position the wheel reaches
+        from each of its positions. During the search, a press is then just a lookup in a
+        table;</li>
+    <li><strong>its lag</strong>: the smallest number of presses that brings <em>this wheel
+        alone</em> back to rest, as if the others did not exist.</li>
+  </ul>
+
+  <h3>A minimal example</h3>
+
+  <pre><code><span class="cmt">; a fairground display: each wheel has a number of notches, 0 is the rest position</span>
+<span class="cmt">; a state is the list of wheel positions</span>
+<span class="cmt">; WINDMILL 4 notches, CAROUSEL 5, BIGWHEEL 6</span>
+<span class="kw">MAKE</span> <span class="str">&quot;NOTCHES</span> [<span class="num">4</span> <span class="num">5</span> <span class="num">6</span>]
+<span class="cmt">; how many notches each button A, B, C, D turns each wheel</span>
+<span class="kw">MAKE</span> <span class="str">&quot;BUTTONS</span> [[<span class="num">1</span> <span class="num">1</span> <span class="num">1</span>] [<span class="num">0</span> <span class="num">1</span> <span class="num">1</span>] [<span class="num">2</span> <span class="num">1</span> <span class="num">0</span>] [<span class="num">1</span> <span class="num">0</span> <span class="num">2</span>]]
+
+<span class="cmt">; wheel of N notches turned by K notches: where it lands from 0, 1, ..., N-1</span>
+<span class="kw">TO</span> WHEELTABLE <span class="var">:N</span> <span class="var">:K</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">0</span> <span class="var">:N</span> - <span class="num">1</span> [ <span class="kw">MODULO</span> <span class="var">:?</span> + <span class="var">:K</span> <span class="var">:N</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; tables of a button B, one per wheel</span>
+<span class="kw">TO</span> BUTTONTABLES <span class="var">:B</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:NOTCHES</span> [ WHEELTABLE <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:NOTCHES</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:B</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; state E after pressing the button whose tables are T</span>
+<span class="kw">TO</span> PRESS <span class="var">:E</span> <span class="var">:T</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:E</span> [ <span class="kw">ITEM</span> ( <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:E</span> ) + <span class="num">1</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:T</span> ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> NEXTSTATES <span class="var">:E</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="var">:TABLES</span> [ PRESS <span class="var">:E</span> <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; wheel W on its own: where does it go from P in one press? read the tables</span>
+<span class="kw">TO</span> STEPS <span class="var">:W</span> <span class="var">:P</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="var">:TABLES</span> [ <span class="kw">ITEM</span> <span class="var">:P</span> + <span class="num">1</span> <span class="kw">ITEM</span> <span class="var">:W</span> <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; fewest presses to bring wheel W from P back to rest</span>
+<span class="kw">TO</span> WHEELDIST <span class="var">:W</span> <span class="var">:P</span>
+  <span class="kw">OUTPUT</span> ( <span class="kw">COUNT</span> <span class="kw">PATH</span> <span class="var">:P</span> [ STEPS <span class="var">:W</span> <span class="var">:?</span> ] [ <span class="var">:?</span> = <span class="num">0</span> ] ) - <span class="num">1</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> DISTTABLE <span class="var">:W</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">0</span> ( <span class="kw">ITEM</span> <span class="var">:W</span> <span class="var">:NOTCHES</span> ) - <span class="num">1</span> [ WHEELDIST <span class="var">:W</span> <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; everything computed once and for all</span>
+<span class="kw">TO</span> PRECOMPUTE
+  <span class="kw">MAKE</span> <span class="str">&quot;TABLES</span> <span class="kw">MAP</span> <span class="var">:BUTTONS</span> [ BUTTONTABLES <span class="var">:?</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;DISTANCES</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:NOTCHES</span> [ DISTTABLE <span class="var">:?</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;REST</span> <span class="kw">MAP</span> <span class="var">:NOTCHES</span> [ <span class="num">0</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; estimate: the wheel furthest behind</span>
+<span class="kw">TO</span> ESTIMATE <span class="var">:E</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAXIMUM</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:E</span> [ <span class="kw">ITEM</span> ( <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:E</span> ) + <span class="num">1</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:DISTANCES</span> ]
+<span class="kw">END</span></code></pre>
+
+  <p><code>TABLES</code> holds one list per button, and in each, one table per wheel.
+  <code>PRESS</code> reads, for each wheel, the position it lands on: <code>ITEM P + 1</code>,
+  because positions start at 0 and list items at 1. <code>WHEELDIST</code> does a tiny
+  breadth-first search, on a single wheel: at most 6 states. <code>PRECOMPUTE</code> works
+  all this out once, before the search.</p>
+
+  <h3>The complete program</h3>
+
+  <pre><code>PRECOMPUTE
+<span class="kw">SHOW</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:TABLES</span>
+<span class="kw">SHOW</span> NEXTSTATES [<span class="num">1</span> <span class="num">1</span> <span class="num">0</span>]
+<span class="kw">SHOW</span> <span class="var">:DISTANCES</span>
+<span class="kw">PRINT</span> ESTIMATE [<span class="num">1</span> <span class="num">1</span> <span class="num">0</span>]
+<span class="kw">MAKE</span> <span class="str">&quot;START</span> [<span class="num">1</span> <span class="num">1</span> <span class="num">0</span>]
+<span class="cmt">; breadth-first search</span>
+<span class="kw">MAKE</span> <span class="str">&quot;C</span> <span class="kw">PATH</span> <span class="var">:START</span> [ NEXTSTATES <span class="var">:?</span> ] [ <span class="var">:?</span> = <span class="var">:REST</span> ]
+<span class="kw">SHOW</span> <span class="var">:C</span>
+<span class="kw">PRINT</span> ( <span class="kw">LIST</span> ( <span class="kw">COUNT</span> <span class="var">:C</span> ) - <span class="num">1</span> <span class="kw">EXPLORED</span> )
+<span class="cmt">; A*, each press costs 1</span>
+<span class="kw">MAKE</span> <span class="str">&quot;R</span> <span class="kw">ASTARPATH</span> <span class="var">:START</span> [ <span class="kw">MAP</span> NEXTSTATES <span class="var">:?</span> [ <span class="kw">LIST</span> <span class="var">:?</span> <span class="num">1</span> ] ] [ <span class="var">:?</span> = <span class="var">:REST</span> ] [ ESTIMATE <span class="var">:?</span> ]
+<span class="kw">PRINT</span> ( <span class="kw">LIST</span> <span class="kw">FIRST</span> <span class="var">:R</span> <span class="kw">EXPLORED</span> )
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="kw">REACHABLE</span> <span class="var">:REST</span> [ NEXTSTATES <span class="var">:?</span> ]</code></pre>
+
+  <h3>Expected result</h3>
+
+  <pre class="repl"><code><span class="sortie">[[1 2 3 0] [1 2 3 4 0] [1 2 3 4 5 0]]</span>
+<span class="sortie">[[2 2 1] [1 2 1] [3 2 0] [2 1 2]]</span>
+<span class="sortie">[[0 2 1 1] [0 4 3 2 1] [0 3 2 2 1 1]]</span>
+<span class="sortie">4</span>
+<span class="sortie">[[1 1 0] [2 2 1] [3 3 2] [3 4 3] [3 0 4] [0 0 0]]</span>
+<span class="sortie">5 72</span>
+<span class="sortie">5 14</span>
+<span class="sortie">120</span></code></pre>
+
+  <p>The first line shows the tables of button A: from 0, 1, 2, 3, the windmill moves to 1,
+  2, 3, 0. The third gives the lags. The carousel, for instance, never moves on by more than
+  one notch per press: from 1, it needs 4 presses. Both searches find 5 presses, but
+  breadth-first search examines 72 states, A* only 14. All 120 states are reachable from
+  rest.</p>
+
+  <h3>Step by step</h3>
+
+  <p>The path found, with each wheel's lag and the estimate, that is, the largest of the
+  three lags:</p>
+
+  <table class="pas">
+    <tr><th>State</th><th>Next button</th><th>Lags</th><th>Estimate</th><th>Presses left</th></tr>
+    <tr><td>[1 1 0]</td><td>A</td><td>2, 4, 0</td><td>4</td><td>5</td></tr>
+    <tr><td>[2 2 1]</td><td>A</td><td>1, 3, 3</td><td>3</td><td>4</td></tr>
+    <tr><td>[3 3 2]</td><td>B</td><td>1, 2, 2</td><td>2</td><td>3</td></tr>
+    <tr><td>[3 4 3]</td><td>B</td><td>1, 1, 2</td><td>2</td><td>2</td></tr>
+    <tr><td>[3 0 4]</td><td>D</td><td>1, 0, 1</td><td>1</td><td>1</td></tr>
+    <tr><td>[0 0 0]</td><td></td><td>0, 0, 0</td><td>0</td><td>0</td></tr>
+  </table>
+
+  <p>On every line, the estimate does not exceed the number of presses really left.</p>
+
+  <h3>Why the maximum never overestimates</h3>
+
+  <p>Take any sequence of presses that brings the whole display back to rest. Look only at
+  the windmill: this sequence brings it back to rest too. So it has at least as many presses
+  as the windmill's lag, which is the minimum for the windmill alone. The same reasoning
+  holds for the carousel and for the big wheel. The sequence is at least as long as each of
+  the three lags, and therefore as the largest. The estimate is <em>admissible</em>, and A*
+  outputs a shortest path, as in Part VI.</p>
+
+  <p>It has a second quality: a press lowers a wheel's lag by at most one, so the same goes
+  for the estimate. A* never needs to go back to a state it has already examined.</p>
+
+  <h3>What about the sum?</h3>
+
+  <p>Adding up the lags seems more precise, since every wheel has to come back to rest.
+  Let us try.</p>
+
+  <pre><code><span class="cmt">; sum of the lags of all wheels</span>
+<span class="kw">TO</span> ESTIMATESUM <span class="var">:E</span>
+  <span class="kw">OUTPUT</span> <span class="kw">SUM</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:E</span> [ <span class="kw">ITEM</span> ( <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:E</span> ) + <span class="num">1</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:DISTANCES</span> ]
+<span class="kw">END</span>
+
+<span class="kw">PRINT</span> ESTIMATESUM [<span class="num">1</span> <span class="num">1</span> <span class="num">0</span>]
+<span class="kw">MAKE</span> <span class="str">&quot;R</span> <span class="kw">ASTARPATH</span> [<span class="num">1</span> <span class="num">1</span> <span class="num">0</span>] [ <span class="kw">MAP</span> NEXTSTATES <span class="var">:?</span> [ <span class="kw">LIST</span> <span class="var">:?</span> <span class="num">1</span> ] ] [ <span class="var">:?</span> = <span class="var">:REST</span> ] [ ESTIMATESUM <span class="var">:?</span> ]
+<span class="kw">SHOW</span> <span class="kw">LAST</span> <span class="var">:R</span>
+<span class="kw">PRINT</span> ( <span class="kw">LIST</span> <span class="kw">FIRST</span> <span class="var">:R</span> <span class="kw">EXPLORED</span> )</code></pre>
+
+  <pre class="repl"><code><span class="sortie">ESTIMATESUM DEFINED</span>
+<span class="sortie">6</span>
+<span class="sortie">[[1 1 0] [3 2 0] [0 3 1] [0 4 2] [2 0 2] [3 0 4] [0 0 0]]</span>
+<span class="sortie">6 14</span></code></pre>
+
+  <p>The sum is 6 at <code>[1 1 0]</code>, whereas 5 presses are enough: it overestimates.
+  Button A moves all three wheels on in one go, and the sum counts that single press three
+  times. Misled by the estimate, A* reaches a goal by a 6-press path and stops before
+  finding the 5-press one. It did not even examine fewer states: 14, as with the maximum.
+  The maximum counts each press only once, for the wheel furthest behind.</p>
+
+  <h3>The cost: two more wheels</h3>
+
+  <p>Add a caterpillar ride with 7 notches, an octopus ride with 8 notches, and a button E
+  that moves the caterpillar on by one notch and the octopus by two. Button A now moves all
+  five wheels on.</p>
+
+  <pre><code><span class="cmt">; two more wheels: CATERPILLAR 7 notches, OCTOPUS 8; one more button E</span>
+<span class="kw">MAKE</span> <span class="str">&quot;NOTCHES</span> [<span class="num">4</span> <span class="num">5</span> <span class="num">6</span> <span class="num">7</span> <span class="num">8</span>]
+<span class="kw">MAKE</span> <span class="str">&quot;BUTTONS</span> [[<span class="num">1</span> <span class="num">1</span> <span class="num">1</span> <span class="num">1</span> <span class="num">1</span>] [<span class="num">0</span> <span class="num">1</span> <span class="num">1</span> <span class="num">0</span> <span class="num">0</span>] [<span class="num">2</span> <span class="num">1</span> <span class="num">0</span> <span class="num">0</span> <span class="num">0</span>] [<span class="num">1</span> <span class="num">0</span> <span class="num">2</span> <span class="num">0</span> <span class="num">0</span>] [<span class="num">0</span> <span class="num">0</span> <span class="num">0</span> <span class="num">1</span> <span class="num">2</span>]]
+PRECOMPUTE
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="kw">REACHABLE</span> <span class="var">:REST</span> [ NEXTSTATES <span class="var">:?</span> ]
+<span class="kw">MAKE</span> <span class="str">&quot;START</span> [<span class="num">2</span> <span class="num">2</span> <span class="num">5</span> <span class="num">6</span> <span class="num">0</span>]
+<span class="kw">PRINT</span> ESTIMATE <span class="var">:START</span>
+<span class="kw">MAKE</span> <span class="str">&quot;C</span> <span class="kw">PATH</span> <span class="var">:START</span> [ NEXTSTATES <span class="var">:?</span> ] [ <span class="var">:?</span> = <span class="var">:REST</span> ]
+<span class="kw">PRINT</span> ( <span class="kw">LIST</span> ( <span class="kw">COUNT</span> <span class="var">:C</span> ) - <span class="num">1</span> <span class="kw">EXPLORED</span> )
+<span class="kw">MAKE</span> <span class="str">&quot;R</span> <span class="kw">ASTARPATH</span> <span class="var">:START</span> [ <span class="kw">MAP</span> NEXTSTATES <span class="var">:?</span> [ <span class="kw">LIST</span> <span class="var">:?</span> <span class="num">1</span> ] ] [ <span class="var">:?</span> = <span class="var">:REST</span> ] [ ESTIMATE <span class="var">:?</span> ]
+<span class="kw">PRINT</span> ( <span class="kw">LIST</span> <span class="kw">FIRST</span> <span class="var">:R</span> <span class="kw">EXPLORED</span> )</code></pre>
+
+  <pre class="repl"><code><span class="sortie">6720</span>
+<span class="sortie">3</span>
+<span class="sortie">13 4356</span>
+<span class="sortie">13 1200</span></code></pre>
+
+  <p>The number of states goes from 120 to 120&nbsp;×&nbsp;7&nbsp;×&nbsp;8&nbsp;=&nbsp;6,720. With ten
+  8-notch wheels, there would be over a billion. The precomputation, on the other hand,
+  costs almost nothing, because it handles the wheels one at a time. The transition tables
+  hold 4&nbsp;+&nbsp;5&nbsp;+&nbsp;6&nbsp;+&nbsp;7&nbsp;+&nbsp;8&nbsp;=&nbsp;30 positions per button. The lags need a small
+  breadth-first search for each of these 30 positions, on a single wheel, so at most 8
+  states each. The cost adds up from one wheel to the next for the precomputation, and
+  multiplies for the search.</p>
+
+  <p>The estimate, however, gets weaker: it announces 3 presses when 13 are needed, and A*
+  now examines only a third to a quarter as many states as breadth-first search, against a
+  fifth with three wheels. Each wheel on its own is easy; the difficulty comes from one press
+  having to serve several wheels at once, and the maximum cannot see that. Exercise 3 takes
+  it into account by studying the wheels in pairs.</p>
+
+  <h3>Common mistakes</h3>
+
+  <ul>
+    <li><strong>Adding up the lags.</strong> As soon as a control acts on several
+        mechanisms, the sum can overestimate, and A* then outputs a solution that is too long,
+        without warning.</li>
+    <li><strong>Forgetting to rerun <code>PRECOMPUTE</code>.</strong> After changing
+        <code>:NOTCHES</code> or <code>:BUTTONS</code>, the tables and the lags are those of
+        the old display.</li>
+    <li><strong>Assuming every state is reachable.</strong> The product of the numbers of
+        notches is only a maximum: if every button moved the windmill on by two notches, its
+        positions 1 and 3 would be out of reach from rest. <code>COUNT REACHABLE</code>
+        checks it.</li>
+    <li><strong>Mixing up position and item number.</strong> Position 0 is item 1 of its
+        table: hence the <code>+ 1</code> in <code>PRESS</code> and
+        <code>ESTIMATE</code>.</li>
+  </ul>
+
+  <h3>Exercises</h3>
+
+  <p><span class="exo">1. The instructions.</span> <em>(practice)</em> Write
+  <code>BUTTONSOF</code>, which gives the letters of the buttons to press along a path, and
+  <code>REPLAY</code>, which presses a sequence of buttons from a state. Check the solution
+  found from <code>[1 1 0]</code>, then press the same buttons in another order. What do
+  you notice, and why?</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="kw">MAKE</span> <span class="str">&quot;LETTERS</span> [A B C D]
+<span class="cmt">; letter of the button leading from state E to state F</span>
+<span class="kw">TO</span> BUTTONOF <span class="var">:E</span> <span class="var">:F</span>
+  <span class="kw">OUTPUT</span> <span class="kw">ITEM</span> <span class="kw">FIRST</span> <span class="kw">FILTER</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:TABLES</span> [ ( PRESS <span class="var">:E</span> <span class="kw">ITEM</span> <span class="var">:?</span> <span class="var">:TABLES</span> ) = <span class="var">:F</span> ] <span class="var">:LETTERS</span>
+<span class="kw">END</span>
+
+<span class="cmt">; buttons to press along path C</span>
+<span class="kw">TO</span> BUTTONSOF <span class="var">:C</span>
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="kw">BUTFIRST</span> <span class="var">:C</span> [ <span class="kw">OUTPUT</span> [] ]
+  <span class="kw">OUTPUT</span> <span class="kw">SENTENCE</span> BUTTONOF <span class="kw">FIRST</span> <span class="var">:C</span> <span class="kw">FIRST</span> <span class="kw">BUTFIRST</span> <span class="var">:C</span> BUTTONSOF <span class="kw">BUTFIRST</span> <span class="var">:C</span>
+<span class="kw">END</span>
+
+<span class="cmt">; state reached by pressing the buttons of list L from E</span>
+<span class="kw">TO</span> REPLAY <span class="var">:E</span> <span class="var">:L</span>
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:L</span> [ <span class="kw">OUTPUT</span> <span class="var">:E</span> ]
+  <span class="kw">OUTPUT</span> REPLAY PRESS <span class="var">:E</span> <span class="kw">ITEM</span> <span class="kw">POSITION</span> <span class="kw">FIRST</span> <span class="var">:L</span> <span class="var">:LETTERS</span> <span class="var">:TABLES</span> <span class="kw">BUTFIRST</span> <span class="var">:L</span>
+<span class="kw">END</span>
+
+PRECOMPUTE
+<span class="kw">MAKE</span> <span class="str">&quot;C</span> <span class="kw">PATH</span> [<span class="num">1</span> <span class="num">1</span> <span class="num">0</span>] [ NEXTSTATES <span class="var">:?</span> ] [ <span class="var">:?</span> = <span class="var">:REST</span> ]
+<span class="kw">SHOW</span> BUTTONSOF <span class="var">:C</span>
+<span class="kw">SHOW</span> REPLAY [<span class="num">1</span> <span class="num">1</span> <span class="num">0</span>] BUTTONSOF <span class="var">:C</span>
+<span class="kw">SHOW</span> REPLAY [<span class="num">1</span> <span class="num">1</span> <span class="num">0</span>] [D B A B A]</code></pre>
+<pre class="repl"><code><span class="sortie">BUTTONOF DEFINED</span>
+<span class="sortie">BUTTONSOF DEFINED</span>
+<span class="sortie">REPLAY DEFINED</span>
+<span class="sortie">[A A B B D]</span>
+<span class="sortie">[0 0 0]</span>
+<span class="sortie">[0 0 0]</span></code></pre>
+  <p>The instructions are A, A, B, B, D. In another order, you also get back to rest: each
+  button always adds the same number of notches to each wheel, and the order of the
+  additions does not change the total. Only the number of presses on each button counts.
+  That is not true of every mechanism, as the next exercise shows.</p>
+  </details>
+
+  <p><span class="exo">2. The jammed windmill.</span> <em>(going further)</em> The windmill
+  jams at position 2: pushed by a single notch, it does not move; pushed by two, by button
+  C, it carries on normally. Change the tables, recompute the lags, and look for the new
+  instructions from <code>[1 1 0]</code>. Does the order of the presses still not
+  matter?</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="cmt">; the windmill jams at 2: pushed by a single notch, it does not move</span>
+<span class="kw">TO</span> JAM <span class="var">:T</span>
+  <span class="kw">IF</span> ( <span class="kw">FIRST</span> <span class="var">:T</span> ) = [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">0</span>] [ <span class="kw">OUTPUT</span> <span class="kw">FPUT</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">2</span> <span class="num">0</span>] <span class="kw">BUTFIRST</span> <span class="var">:T</span> ]
+  <span class="kw">OUTPUT</span> <span class="var">:T</span>
+<span class="kw">END</span>
+
+PRECOMPUTE
+<span class="kw">MAKE</span> <span class="str">&quot;TABLES</span> <span class="kw">MAP</span> <span class="var">:TABLES</span> [ JAM <span class="var">:?</span> ]
+<span class="kw">MAKE</span> <span class="str">&quot;DISTANCES</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:NOTCHES</span> [ DISTTABLE <span class="var">:?</span> ]
+<span class="kw">SHOW</span> <span class="kw">FIRST</span> <span class="var">:DISTANCES</span>
+<span class="kw">MAKE</span> <span class="str">&quot;C</span> <span class="kw">PATH</span> [<span class="num">1</span> <span class="num">1</span> <span class="num">0</span>] [ NEXTSTATES <span class="var">:?</span> ] [ <span class="var">:?</span> = <span class="var">:REST</span> ]
+<span class="kw">SHOW</span> <span class="var">:C</span>
+<span class="kw">PRINT</span> ( <span class="kw">COUNT</span> <span class="var">:C</span> ) - <span class="num">1</span>
+<span class="kw">MAKE</span> <span class="str">&quot;R</span> <span class="kw">ASTARPATH</span> [<span class="num">1</span> <span class="num">1</span> <span class="num">0</span>] [ <span class="kw">MAP</span> NEXTSTATES <span class="var">:?</span> [ <span class="kw">LIST</span> <span class="var">:?</span> <span class="num">1</span> ] ] [ <span class="var">:?</span> = <span class="var">:REST</span> ] [ ESTIMATE <span class="var">:?</span> ]
+<span class="kw">PRINT</span> <span class="kw">FIRST</span> <span class="var">:R</span>
+<span class="cmt">; from [2 1 0]: A then C, and C then A</span>
+<span class="kw">SHOW</span> PRESS PRESS [<span class="num">2</span> <span class="num">1</span> <span class="num">0</span>] <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:TABLES</span> <span class="kw">ITEM</span> <span class="num">3</span> <span class="var">:TABLES</span>
+<span class="kw">SHOW</span> PRESS PRESS [<span class="num">2</span> <span class="num">1</span> <span class="num">0</span>] <span class="kw">ITEM</span> <span class="num">3</span> <span class="var">:TABLES</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:TABLES</span></code></pre>
+<pre class="repl"><code><span class="sortie">JAM DEFINED</span>
+<span class="sortie">[0 2 1 1]</span>
+<span class="sortie">[[1 1 0] [2 2 1] [2 3 2] [0 4 2] [1 4 4] [3 0 4] [0 0 0]]</span>
+<span class="sortie">6</span>
+<span class="sortie">6</span>
+<span class="sortie">[0 3 1]</span>
+<span class="sortie">[1 3 1]</span></code></pre>
+  <p><code>JAM</code> replaces the windmill table <code>[1 2 3 0]</code>, the one for the
+  buttons that push it by one notch, with <code>[1 2 2 0]</code>. The rest of the program
+  only knows the mechanism through its tables: there is nothing else to change. It now
+  takes 6 presses, and A* still finds the shortest path, because the reasoning about the
+  maximum does not depend on what the tables look like. From <code>[2 1 0]</code>, A then C
+  gives <code>[0 3 1]</code>, but C then A gives <code>[1 3 1]</code>: the order matters,
+  and you really have to search the state space.</p>
+  </details>
+
+  <p><span class="exo">3. Two wheels at a time.</span> <em>(challenge)</em> With the five
+  wheels, precompute for each pair of wheels the smallest number of presses that brings
+  <em>these two wheels</em> back to rest together. The estimate becomes the largest of these
+  pair lags. Is it admissible? How many states does A* examine from
+  <code>[2 2 5 6 0]</code>? Hint: to store a pair's lags in a single list, give position
+  [p q] the item number p&nbsp;×&nbsp;N&nbsp;+&nbsp;q&nbsp;+&nbsp;1, where N is the number of notches of the
+  second wheel.</p>
+
+  <details class="corrige"><summary>Solution</summary>
+<pre><code><span class="cmt">; pairs of wheels [I J], with I before J</span>
+<span class="kw">MAKE</span> <span class="str">&quot;DUOS</span> <span class="kw">PAIRS</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">5</span>
+
+<span class="cmt">; wheels I and J on their own: where does [p q] go in one press?</span>
+<span class="kw">TO</span> DUOSTEPS <span class="var">:I</span> <span class="var">:J</span> <span class="var">:E</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="var">:TABLES</span> [ <span class="kw">LIST</span> <span class="kw">ITEM</span> ( <span class="kw">FIRST</span> <span class="var">:E</span> ) + <span class="num">1</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:?</span> <span class="kw">ITEM</span> ( <span class="kw">LAST</span> <span class="var">:E</span> ) + <span class="num">1</span> <span class="kw">ITEM</span> <span class="var">:J</span> <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> DISTDUO <span class="var">:I</span> <span class="var">:J</span> <span class="var">:E</span>
+  <span class="kw">OUTPUT</span> ( <span class="kw">COUNT</span> <span class="kw">PATH</span> <span class="var">:E</span> [ DUOSTEPS <span class="var">:I</span> <span class="var">:J</span> <span class="var">:?</span> ] [ <span class="var">:?</span> = [<span class="num">0</span> <span class="num">0</span>] ] ) - <span class="num">1</span>
+<span class="kw">END</span>
+
+<span class="cmt">; distances of every position [p q] of duo D, q varying fastest</span>
+<span class="kw">TO</span> TABLEDUO <span class="var">:D</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;I</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;J</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;I</span> <span class="kw">FIRST</span> <span class="var">:D</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;J</span> <span class="kw">LAST</span> <span class="var">:D</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> ( <span class="kw">CARTESIAN</span> <span class="kw">RANGE</span> <span class="num">0</span> ( <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:NOTCHES</span> ) - <span class="num">1</span>
+                                    <span class="kw">RANGE</span> <span class="num">0</span> ( <span class="kw">ITEM</span> <span class="var">:J</span> <span class="var">:NOTCHES</span> ) - <span class="num">1</span> ) [ DISTDUO <span class="var">:I</span> <span class="var">:J</span> <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; lag of duo number K in state E</span>
+<span class="kw">TO</span> DUOLAG <span class="var">:E</span> <span class="var">:K</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;I</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;J</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;I</span> <span class="kw">FIRST</span> <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:DUOS</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;J</span> <span class="kw">LAST</span> <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:DUOS</span>
+  <span class="kw">OUTPUT</span> <span class="kw">ITEM</span> ( <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:E</span> ) * ( <span class="kw">ITEM</span> <span class="var">:J</span> <span class="var">:NOTCHES</span> ) + ( <span class="kw">ITEM</span> <span class="var">:J</span> <span class="var">:E</span> ) + <span class="num">1</span> <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:TABLESDUOS</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> ESTIMATEDUOS <span class="var">:E</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAXIMUM</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:DUOS</span> [ DUOLAG <span class="var">:E</span> <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="kw">MAKE</span> <span class="str">&quot;TABLESDUOS</span> <span class="kw">MAP</span> <span class="var">:DUOS</span> [ TABLEDUO <span class="var">:?</span> ]
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="var">:DUOS</span>
+<span class="kw">PRINT</span> ( <span class="kw">LIST</span> ESTIMATE <span class="var">:START</span> ESTIMATEDUOS <span class="var">:START</span> )
+<span class="kw">MAKE</span> <span class="str">&quot;R</span> <span class="kw">ASTARPATH</span> <span class="var">:START</span> [ <span class="kw">MAP</span> NEXTSTATES <span class="var">:?</span> [ <span class="kw">LIST</span> <span class="var">:?</span> <span class="num">1</span> ] ] [ <span class="var">:?</span> = <span class="var">:REST</span> ] [ ESTIMATEDUOS <span class="var">:?</span> ]
+<span class="kw">PRINT</span> ( <span class="kw">LIST</span> <span class="kw">FIRST</span> <span class="var">:R</span> <span class="kw">EXPLORED</span> )</code></pre>
+<pre class="repl"><code><span class="sortie">DUOSTEPS DEFINED</span>
+<span class="sortie">DISTDUO DEFINED</span>
+<span class="sortie">TABLEDUO DEFINED</span>
+<span class="sortie">DUOLAG DEFINED</span>
+<span class="sortie">ESTIMATEDUOS DEFINED</span>
+<span class="sortie">10</span>
+<span class="sortie">3 8</span>
+<span class="sortie">13 376</span></code></pre>
+  <p>It is admissible for the same reason as before: a sequence that brings the whole
+  display back to rest brings each pair back in particular, so it is at least as long as
+  each pair's lag. The 10 pairs need at most 56 positions each; the precomputation stays
+  small. The estimate goes from 3 to 8, and A* examines only 376 states instead of 1,200. A
+  pair can see that the same press cannot suit both wheels at once, which no single wheel
+  can see. You could go on with triples: the estimate would be at least as precise,
+  sometimes more, but the precomputation would cost more. This trade-off between what you
+  compute in advance and what you search for afterwards will come up often in the next
+  part.</p>
+  </details>
+
+  <h3>What next?</h3>
+
+  <p>With five wheels, the search still examines thousands of states. Part IX tackles
+  problems too large to be explored state by state: changing the representation, computing
+  without building, and spotting the cycles of a system that always ends up repeating
+  itself.</p>
+  <!-- ============================================================ -->
+  <h2 id="bilan">Part VIII in review</h2>
+
+  <p>You can now:</p>
+
+  <ul>
+    <li>describe a problem as a state space: a complete state, the allowed moves, a goal,
+        and let the searches of Part VI explore that graph without building it;</li>
+    <li>guide the search with an estimate that never overestimates, and measure the gain in
+        states examined;</li>
+    <li>write a backtracking search, which prunes as soon as a constraint is broken, and
+        count its tries;</li>
+    <li>represent a problem with variables, domains and constraints, and remove impossible
+        values until the fixed point;</li>
+    <li>recognise what arc consistency cannot see, and combine it with backtracking, picking
+        the most constrained variable first;</li>
+    <li>bring several mechanisms together in one state, precompute what each control does,
+        and estimate the distance with the largest of the lags.</li>
+  </ul>
+
+  <p>This part introduces no new primitive: it relies on <code>PATH</code>,
+  <code>REACHABLE</code>, <code>ASTARPATH</code> and <code>EXPLORED</code>, seen in Parts V
+  and VI, and on lists: <code>FILTER</code>, <code>MAP</code>, <code>SORT</code>,
+  <code>PAIRS</code> and <code>CARTESIAN</code>. Everything else, from backtracking to arc
+  consistency, fits in procedures a few lines long that you can reread, change and reuse.
+  The project "A constraint solver" puts them together to solve a 9&nbsp;×&nbsp;9 Sudoku.</p>
+
+  <div class="chap-nav">
+    <a href="tutorial-7.html">← Part VII. Mathematics and symbolic computation</a>
+    <a href="tutorial.html">Contents of the manual</a>
+    <a href="tutorial-9.html">Part IX. Solving very large problems →</a>
+  </div>
+
+</main>
+</body>
+</html>

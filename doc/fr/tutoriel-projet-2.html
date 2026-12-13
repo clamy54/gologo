@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoLogo · De la tortue aux algorithmes · Projet 2. Un outil graphique de recherche de chemins</title>
+  <meta name="description" content="Projet de synthèse du manuel GoLogo : programmer le parcours en largeur, Dijkstra et A* en gardant la trace de leurs visites, puis les rejouer en couleur sur une carte dessinée à la souris.">
+  <link rel="alternate" hreflang="fr" href="https://gologo.be-root.com/fr/tutoriel-projet-2.html">
+  <link rel="alternate" hreflang="en" href="https://gologo.be-root.com/en/tutorial-project-2.html">
+  <link rel="icon" type="image/png" href="../images/gologo-logo.png">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .invite { color: #8fa8c8; }
+    .sortie { color: #e8e8e8; }
+    .frappe { color: #9fe39f; }
+    .tuto-fig { margin: 8px 0 22px; }
+    .tuto-fig img { display: block; max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--bordure); box-shadow: 0 2px 8px rgba(0,0,0,0.12); image-rendering: pixelated; }
+    .tuto-fig figcaption { font-size: 0.82rem; color: #667; font-style: italic; margin-top: 6px; max-width: 520px; }
+    .tuto-galerie { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+    .tuto-galerie .tuto-fig { flex: 0 1 auto; }
+    details.corrige { margin: 6px 0 20px; border: 1px solid var(--bordure); border-radius: 6px; padding: 8px 14px; background: #fbfcfe; }
+    details.corrige summary { cursor: pointer; font-weight: 600; color: var(--bleu-fond); }
+    details.corrige[open] summary { margin-bottom: 8px; }
+    .exo { font-weight: 600; }
+    table.pas td, table.pas th { font-size: 0.9rem; }
+    table.pas td:first-child { font-family: 'Consolas', 'Courier New', monospace; white-space: nowrap; }
+    .chap-nav { display: flex; justify-content: space-between; gap: 12px; margin: 40px 0 10px; padding-top: 14px; border-top: 1px solid var(--bordure); font-size: 0.95rem; }
+    pre.fichier { background: #fffdf5; color: #223; border: 1px solid var(--bordure); }
+    pre.fichier .fnom { display: block; font-size: 0.75rem; color: #8a5a12; border-bottom: 1px dashed var(--bordure); margin-bottom: 4px; }
+    pre.appels { background: #fbfcfe; color: #223; border: 1px solid var(--bordure); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">
+    <img src="../images/gologo-logo.png" alt="tortue GoLogo">
+    <span>GoLogo</span>
+  </a>
+  <ul>
+    <li class="section-title">Démarrer</li>
+    <li><a href="index.html">Présentation</a></li>
+    <li><a href="installation.html">Installation</a></li>
+    <li><a href="prise-en-main.html">Prise en main</a></li>
+    <li class="section-title">Apprendre</li>
+    <li><a href="parcours.html">Du carré au jeu vidéo</a></li>
+    <li><a href="tutoriel.html" class="active">De la tortue aux algorithmes</a></li>
+    <li><a href="langage.html">Le langage Logo</a></li>
+    <li><a href="exemples.html">Programmes exemples</a></li>
+    <li class="section-title">Référence</li>
+    <li><a href="interface.html">Interface &amp; raccourcis</a></li>
+    <li><a href="commandes.html">Toutes les commandes</a></li>
+    <li><a href="index-commandes.html">Index des commandes</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h1>Projet 2. Un outil graphique de recherche de chemins</h1>
+    <p><a href="tutoriel.html" style="color:inherit">De la tortue aux algorithmes</a> · voir travailler trois algorithmes de recherche de chemin.</p>
+  </div>
+
+  <p>Dans la partie VI, les recherches de chemin rendaient un résultat&nbsp;: un coût, un
+  trajet, un nombre de cases examinées. Ce projet ouvre la boîte. Vous allez programmer le
+  parcours en largeur, Dijkstra et A* de façon à garder, dans l'ordre, chaque case qu'ils
+  examinent, puis rejouer cette exploration en couleur sur la carte. Les trois méthodes
+  deviennent visibles&nbsp;: la vague régulière de la largeur, Dijkstra qui examine tard les
+  marécages, A* qui s'étire vers le but. La carte elle-même se dessine
+  à la souris.</p>
+
+  <p>Il faut avoir lu l'<a href="tutoriel-2.html#chap-II-13">atelier II.13</a> (le clavier,
+  la souris, <code>ATTENDS</code>) et la partie VI jusqu'au
+  <a href="tutoriel-6.html#chap-VI-8">chapitre VI.8</a>&nbsp;: la file du parcours en largeur,
+  le tas du chapitre 7, Dijkstra et A*.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="but">Ce que l'on construit</h2>
+
+  <p>Une carte de 10 lignes sur 16, faite de trois sortes de cases&nbsp;: la
+  <strong>plaine</strong>, où entrer coûte 1, le <strong>marais</strong>, où entrer
+  coûte 3, et le <strong>rocher</strong>, infranchissable. On part de la case
+  <code>D</code> et l'on veut atteindre la case <code>B</code>, en allant d'une case à
+  l'une de ses quatre voisines.</p>
+
+  <p>L'outil fait trois choses&nbsp;:</p>
+
+  <ul>
+    <li>il cherche un chemin de trois façons, le parcours en largeur, Dijkstra et A*, chacune
+        programmée à la main et notant dans l'ordre les cases qu'elle examine&nbsp;;</li>
+    <li>il rejoue cette exploration en couleur sur la carte, puis trace le chemin
+        trouvé&nbsp;;</li>
+    <li>il laisse modifier la carte à la souris, pour relancer aussitôt les recherches.</li>
+  </ul>
+
+  <p>Le projet est réussi si&nbsp;:</p>
+
+  <ul>
+    <li>chaque chemin trouvé va bien de <code>D</code> à <code>B</code>, pas à pas, sans
+        traverser de rocher&nbsp;;</li>
+    <li>le parcours en largeur trouve autant de pas que <code>CHEMIN</code>, Dijkstra et A*
+        le même coût que <code>CHEMINCOUT</code>&nbsp;;</li>
+    <li>pour chaque méthode, on connaît le coût du chemin, son nombre de pas et le nombre
+        de cases examinées&nbsp;;</li>
+    <li>une carte dessinée à la souris se garde, pour être rechargée plus tard.</li>
+  </ul>
+
+  <!-- ============================================================ -->
+  <h2 id="mini">Une petite carte, à la main</h2>
+
+  <p>Commençons par une carte de 3 lignes sur 4, avec deux cases de marais au milieu. Comme
+  au <a href="tutoriel-3.html#chap-III-5">chapitre III.5</a>, c'est un tableau à deux
+  dimensions&nbsp;: <code>.</code> pour la plaine, <code>~</code> pour le marais,
+  <code>R</code> pour un rocher.</p>
+
+  <pre><code><span class="cmt">; une carte de 3 lignes sur 4, avec deux cases de marais</span>
+<span class="kw">DONNE</span> <span class="str">&quot;CARTE</span> {{. . . .} {. ~ ~ .} {. . . .}}
+<span class="kw">DONNE</span> <span class="str">&quot;DEPART</span> [<span class="num">2</span> <span class="num">1</span>]
+<span class="kw">DONNE</span> <span class="str">&quot;BUT</span> [<span class="num">2</span> <span class="num">4</span>]</code></pre>
+
+  <p>Cherchez vous-même, avant toute ligne de programme. Le chemin le plus court en nombre
+  de pas file tout droit&nbsp;: <code>[2 2]</code>, <code>[2 3]</code>, puis
+  <code>[2 4]</code>. Trois pas, mais on entre dans deux marais&nbsp;: il coûte
+  3&nbsp;+&nbsp;3&nbsp;+&nbsp;1&nbsp;=&nbsp;7. En passant par la ligne du haut, ou par celle
+  du bas, on fait cinq pas dans la plaine&nbsp;: coût 5. Le chemin <em>le plus court</em> et
+  le chemin <em>le moins cher</em> ne sont pas les mêmes. Tout le projet est là&nbsp;: le
+  parcours en largeur trouve le premier, Dijkstra et A* le second. Les programmes qui
+  suivent devront retrouver ces nombres.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="conception">La conception</h2>
+
+  <p><strong>Les données.</strong> La carte est rangée dans la variable
+  <code>CARTE</code>, le départ et le but dans <code>DEPART</code> et <code>BUT</code>.
+  Chaque recherche note, pour chaque case atteinte, d'où elle vient, dans un carnet
+  <code>VIENT</code>&nbsp;: en remontant ce carnet depuis le but, on retrouve le chemin.
+  Dijkstra et A* notent aussi, dans un carnet <code>G</code>, le coût du meilleur chemin
+  connu jusqu'à chaque case.</p>
+
+  <p><strong>La trace.</strong> C'est l'idée centrale du projet. Chaque recherche ajoute à
+  la liste <code>VISITES</code> chaque case qu'elle examine, au moment où elle
+  l'examine. Elle ne dessine rien. Le dessin vient après&nbsp;: une procédure relit
+  <code>VISITES</code> et colorie les cases dans le même ordre, à la vitesse que l'on veut.
+  Séparer la recherche du dessin a trois avantages&nbsp;: on peut rejouer une recherche
+  lentement sans la ralentir, compter les cases examinées avec un simple
+  <code>COMPTE</code>, et tester les recherches sans écran.</p>
+
+  <p><strong>Trois morceaux.</strong> Le programme se découpe donc en trois parties qui ne
+  se connaissent presque pas&nbsp;: les recherches, qui lisent <code>CARTE</code> et
+  remplissent <code>VISITES</code>&nbsp;; le dessin, qui lit <code>CARTE</code> et
+  <code>VISITES</code>&nbsp;; l'éditeur, qui modifie <code>CARTE</code> et appelle les deux
+  autres.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="terrain">Le terrain</h2>
+
+  <pre><code><span class="cmt">; nombre de lignes et de colonnes de la carte</span>
+<span class="kw">POUR</span> NL
+  <span class="kw">RENDS</span> <span class="kw">COMPTE</span> <span class="kw">TABLEAUVERSLISTE</span> <span class="var">:CARTE</span>
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> NC
+  <span class="kw">RENDS</span> <span class="kw">COMPTE</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:CARTE</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; entrer dans une case de plaine coute 1, dans un marais 3</span>
+<span class="kw">POUR</span> COUTCASE <span class="var">:P</span>
+  <span class="kw">SI</span> ( <span class="kw">ITEMMD</span> <span class="var">:P</span> <span class="var">:CARTE</span> ) = <span class="str">&quot;~</span> [ <span class="kw">RENDS</span> <span class="num">3</span> ]
+  <span class="kw">RENDS</span> <span class="num">1</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; les cases ou l&#x27;on peut aller depuis :P</span>
+<span class="kw">POUR</span> PAS <span class="var">:P</span>
+  <span class="kw">RENDS</span> <span class="kw">FILTRE</span> <span class="kw">VOISINS</span> <span class="var">:P</span> <span class="var">:CARTE</span> [ ( <span class="kw">ITEMMD</span> <span class="var">:?</span> <span class="var">:CARTE</span> ) &lt;&gt; <span class="str">&quot;R</span> ]
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> MANHATTAN <span class="var">:P</span> <span class="var">:Q</span>
+  <span class="kw">RENDS</span> ( <span class="kw">VALABS</span> ( <span class="kw">PREM</span> <span class="var">:P</span> ) - <span class="kw">PREM</span> <span class="var">:Q</span> ) + <span class="kw">VALABS</span> ( <span class="kw">DER</span> <span class="var">:P</span> ) - <span class="kw">DER</span> <span class="var">:Q</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; efface toutes les proprietes d&#x27;un carnet (partie VI)</span>
+<span class="kw">POUR</span> VIDECARNET <span class="var">:C</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;P</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;P</span> <span class="kw">LISTEPROP</span> <span class="var">:C</span>
+  <span class="kw">TANTQUE</span> [ <span class="kw">NON</span> <span class="kw">VIDE?</span> <span class="var">:P</span> ] [
+    <span class="kw">EFPROP</span> <span class="var">:C</span> <span class="kw">PREM</span> <span class="var">:P</span>
+    <span class="kw">DONNE</span> <span class="str">&quot;P</span> <span class="kw">SP</span> <span class="kw">SP</span> <span class="var">:P</span>
+  ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; remonte de :B au depart en suivant VIENT</span>
+<span class="kw">POUR</span> TRAJET <span class="var">:B</span>
+  <span class="kw">SI</span> <span class="kw">VIDE?</span> <span class="kw">PROP</span> <span class="str">&quot;VIENT</span> <span class="var">:B</span> [ <span class="kw">RENDS</span> ( <span class="kw">LISTE</span> <span class="var">:B</span> ) ]
+  <span class="kw">RENDS</span> <span class="kw">MD</span> <span class="var">:B</span> TRAJET <span class="kw">PROP</span> <span class="str">&quot;VIENT</span> <span class="var">:B</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; cout d&#x27;un trajet : on paie chaque case ou l&#x27;on entre</span>
+<span class="kw">POUR</span> COUTDE <span class="var">:T</span>
+  <span class="kw">RENDS</span> <span class="kw">SOMME</span> <span class="kw">APPLIQUE</span> <span class="kw">SP</span> <span class="var">:T</span> [ COUTCASE <span class="var">:?</span> ]
+<span class="kw">FIN</span></code></pre>
+
+  <p><code>VOISINS</code> rend les voisines d'une case qui sont dans la carte, dans l'ordre
+  haut, droite, bas, gauche&nbsp;; <code>PAS</code> en retire les rochers.
+  <code>COUTDE</code> fait la somme des coûts des cases où l'on entre&nbsp;: la case de
+  départ ne compte pas, puisqu'on y est déjà. <code>NL</code> et <code>NC</code> donnent
+  la taille de la carte&nbsp;: <code>TABLEAUVERSLISTE</code> rend la liste des lignes, et
+  chaque ligne est un tableau de <code>NC</code> cases.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="largeur">Le parcours en largeur</h2>
+
+  <p>C'est celui du <a href="tutoriel-6.html#chap-VI-3">chapitre VI.3</a>, avec une file
+  (<a href="tutoriel-3.html#chap-III-11">chapitre III.11</a>) et un ensemble des cases déjà
+  vues. Une ligne s'ajoute&nbsp;: chaque case qui sort de la file est notée dans
+  <code>VISITES</code>.</p>
+
+  <pre><code><span class="cmt">; parcours en largeur : VISITES garde les cases dans l&#x27;ordre ou elles sortent de la file</span>
+<span class="kw">POUR</span> LARGEUR <span class="var">:D</span> <span class="var">:B</span>
+  <span class="kw">LOCAL</span> [ F X ]
+  VIDECARNET <span class="str">&quot;VIENT</span>
+  <span class="kw">VIDEENSEMBLE</span> <span class="str">&quot;VUES</span>
+  <span class="kw">AJOUTEENSEMBLE</span> <span class="str">&quot;VUES</span> <span class="var">:D</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;VISITES</span> []
+  <span class="kw">DONNE</span> <span class="str">&quot;F</span> []
+  <span class="kw">ENFILE</span> <span class="str">&quot;F</span> <span class="var">:D</span>
+  <span class="kw">TANTQUE</span> [ <span class="kw">NON</span> <span class="kw">VIDE?</span> <span class="var">:F</span> ] [
+    <span class="kw">DONNE</span> <span class="str">&quot;X</span> <span class="kw">DEFILE</span> <span class="str">&quot;F</span>
+    <span class="kw">DONNE</span> <span class="str">&quot;VISITES</span> <span class="kw">MD</span> <span class="var">:X</span> <span class="var">:VISITES</span>
+    <span class="kw">SI</span> <span class="var">:X</span> = <span class="var">:B</span> [ <span class="kw">RENDS</span> TRAJET <span class="var">:B</span> ]
+    <span class="kw">POURCHAQUE</span> <span class="str">&quot;V</span> PAS <span class="var">:X</span> [
+      <span class="kw">SI</span> <span class="kw">NON</span> <span class="kw">DANSENSEMBLE?</span> <span class="str">&quot;VUES</span> <span class="var">:V</span> [
+        <span class="kw">AJOUTEENSEMBLE</span> <span class="str">&quot;VUES</span> <span class="var">:V</span>
+        <span class="kw">DONNEPROP</span> <span class="str">&quot;VIENT</span> <span class="var">:V</span> <span class="var">:X</span>
+        <span class="kw">ENFILE</span> <span class="str">&quot;F</span> <span class="var">:V</span>
+      ]
+    ]
+  ]
+  <span class="kw">RENDS</span> []
+<span class="kw">FIN</span></code></pre>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> LARGEUR <span class="var">:DEPART</span> <span class="var">:BUT</span>
+<span class="sortie">[[2 1] [2 2] [2 3] [2 4]]</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> COUTDE LARGEUR <span class="var">:DEPART</span> <span class="var">:BUT</span>
+<span class="sortie">7</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="var">:VISITES</span>
+<span class="sortie">[[2 1] [1 1] [2 2] [3 1] [1 2] [2 3] [3 2] [1 3] [2 4]]</span></code></pre>
+
+  <p>Trois pas, coût 7&nbsp;: c'est le chemin tout droit. Suivez l'ordre des visites sur la
+  figure de gauche, plus bas. Le départ <code>[2 1]</code> est examiné en premier, et met
+  dans la file ses voisines dans l'ordre de <code>VOISINS</code>&nbsp;: <code>[1 1]</code>
+  en haut, <code>[2 2]</code> à droite, <code>[3 1]</code> en bas. Elles sont examinées dans
+  cet ordre, et chacune ajoute à la file ses voisines encore jamais vues. Le but sort de la
+  file en neuvième position&nbsp;: la largeur ne regarde pas les coûts, le marais ne la
+  gêne pas.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="dijkstra">Dijkstra et A*</h2>
+
+  <p>Dijkstra examine toujours la case dont le coût connu est le plus petit. Pour la trouver
+  vite, on reprend le tas de l'<a href="tutoriel-6.html#chap-VI-7">atelier VI.7</a>&nbsp;:
+  ses éléments sont des paires <code>[clé case]</code>, et <code>RETIREMIN</code> rend celle
+  dont la clé est la plus petite.</p>
+
+  <pre><code><span class="cmt">; le tas du chapitre VI.7 : tableau :T dont les :NT premieres cases servent</span>
+<span class="cmt">; chaque element est une paire [cle case] ; les enfants de la case I sont 2I et 2I+1</span>
+<span class="kw">POUR</span> TASNEUF <span class="var">:MAX</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;T</span> <span class="kw">TABLEAU</span> <span class="var">:MAX</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;NT</span> <span class="num">0</span>
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> CLE <span class="var">:I</span>
+  <span class="kw">RENDS</span> <span class="kw">PREM</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:T</span>
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> ECHANGE <span class="var">:I</span> <span class="var">:J</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;X</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;X</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:T</span>
+  <span class="kw">FIXEITEM</span> <span class="var">:I</span> <span class="var">:T</span> <span class="kw">ITEM</span> <span class="var">:J</span> <span class="var">:T</span>
+  <span class="kw">FIXEITEM</span> <span class="var">:J</span> <span class="var">:T</span> <span class="var">:X</span>
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> ENTASSE <span class="var">:E</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;I</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;NT</span> <span class="var">:NT</span> + <span class="num">1</span>
+  <span class="kw">FIXEITEM</span> <span class="var">:NT</span> <span class="var">:T</span> <span class="var">:E</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;I</span> <span class="var">:NT</span>
+  <span class="kw">TANTQUE</span> [ <span class="var">:I</span> &gt; <span class="num">1</span> ] [
+    <span class="kw">SI</span> ( CLE <span class="kw">QUOT</span> <span class="var">:I</span> <span class="num">2</span> ) &lt;= CLE <span class="var">:I</span> [ <span class="kw">SORS</span> ]
+    ECHANGE <span class="var">:I</span> <span class="kw">QUOT</span> <span class="var">:I</span> <span class="num">2</span>
+    <span class="kw">DONNE</span> <span class="str">&quot;I</span> <span class="kw">QUOT</span> <span class="var">:I</span> <span class="num">2</span>
+  ]
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> RETIREMIN
+  <span class="kw">LOCAL</span> [ M I J ]
+  <span class="kw">DONNE</span> <span class="str">&quot;M</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:T</span>
+  <span class="kw">FIXEITEM</span> <span class="num">1</span> <span class="var">:T</span> <span class="kw">ITEM</span> <span class="var">:NT</span> <span class="var">:T</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;NT</span> <span class="var">:NT</span> - <span class="num">1</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;I</span> <span class="num">1</span>
+  <span class="kw">TANTQUE</span> [ <span class="num">2</span> * <span class="var">:I</span> &lt;= <span class="var">:NT</span> ] [
+    <span class="kw">DONNE</span> <span class="str">&quot;J</span> <span class="num">2</span> * <span class="var">:I</span>
+    <span class="kw">SI</span> <span class="var">:J</span> &lt; <span class="var">:NT</span> [ <span class="kw">SI</span> ( CLE <span class="var">:J</span> + <span class="num">1</span> ) &lt; CLE <span class="var">:J</span> [ <span class="kw">DONNE</span> <span class="str">&quot;J</span> <span class="var">:J</span> + <span class="num">1</span> ] ]
+    <span class="kw">SI</span> ( CLE <span class="var">:I</span> ) &lt;= CLE <span class="var">:J</span> [ <span class="kw">SORS</span> ]
+    ECHANGE <span class="var">:I</span> <span class="var">:J</span>
+    <span class="kw">DONNE</span> <span class="str">&quot;I</span> <span class="var">:J</span>
+  ]
+  <span class="kw">RENDS</span> <span class="var">:M</span>
+<span class="kw">FIN</span></code></pre>
+
+  <p>A* ne diffère de Dijkstra que par la clé&nbsp;: au coût connu, il ajoute une estimation
+  de ce qui reste à payer, ici la distance de Manhattan jusqu'au but
+  (<a href="tutoriel-6.html#chap-VI-8">chapitre VI.8</a>). Une seule procédure suffit donc
+  pour les deux, avec un paramètre <code>:POIDS</code>&nbsp;: 0 pour Dijkstra, 1 pour A*. La
+  clé est calculée à part, dans <code>CLEDE</code>, pour pouvoir la changer
+  facilement.</p>
+
+  <pre><code><span class="cmt">; Dijkstra (:POIDS = 0) ou A* (:POIDS = 1) avec un tas</span>
+<span class="cmt">; VISITES garde les cases dans l&#x27;ordre ou leur cout devient definitif</span>
+<span class="kw">POUR</span> MEILLEUR <span class="var">:D</span> <span class="var">:B</span> <span class="var">:POIDS</span>
+  <span class="kw">LOCAL</span> [ E X C ]
+  VIDECARNET <span class="str">&quot;G</span>
+  VIDECARNET <span class="str">&quot;VIENT</span>
+  <span class="kw">VIDEENSEMBLE</span> <span class="str">&quot;FIXES</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;VISITES</span> []
+  TASNEUF <span class="num">2000</span>
+  <span class="kw">DONNEPROP</span> <span class="str">&quot;G</span> <span class="var">:D</span> <span class="num">0</span>
+  ENTASSE <span class="kw">LISTE</span> CLEDE <span class="num">0</span> <span class="var">:D</span> <span class="var">:B</span> <span class="var">:POIDS</span> <span class="var">:D</span>
+  <span class="kw">TANTQUE</span> [ <span class="var">:NT</span> &gt; <span class="num">0</span> ] [
+    <span class="kw">DONNE</span> <span class="str">&quot;E</span> RETIREMIN
+    <span class="kw">DONNE</span> <span class="str">&quot;X</span> <span class="kw">DER</span> <span class="var">:E</span>
+    <span class="kw">SI</span> <span class="kw">NON</span> <span class="kw">DANSENSEMBLE?</span> <span class="str">&quot;FIXES</span> <span class="var">:X</span> [
+      <span class="kw">AJOUTEENSEMBLE</span> <span class="str">&quot;FIXES</span> <span class="var">:X</span>
+      <span class="kw">DONNE</span> <span class="str">&quot;VISITES</span> <span class="kw">MD</span> <span class="var">:X</span> <span class="var">:VISITES</span>
+      <span class="kw">SI</span> <span class="var">:X</span> = <span class="var">:B</span> [ <span class="kw">RENDS</span> TRAJET <span class="var">:B</span> ]
+      <span class="kw">POURCHAQUE</span> <span class="str">&quot;V</span> PAS <span class="var">:X</span> [
+        <span class="kw">DONNE</span> <span class="str">&quot;C</span> ( <span class="kw">PROP</span> <span class="str">&quot;G</span> <span class="var">:X</span> ) + COUTCASE <span class="var">:V</span>
+        <span class="kw">SI</span> MIEUX? <span class="var">:V</span> <span class="var">:C</span> [
+          <span class="kw">DONNEPROP</span> <span class="str">&quot;G</span> <span class="var">:V</span> <span class="var">:C</span>
+          <span class="kw">DONNEPROP</span> <span class="str">&quot;VIENT</span> <span class="var">:V</span> <span class="var">:X</span>
+          ENTASSE <span class="kw">LISTE</span> CLEDE <span class="var">:C</span> <span class="var">:V</span> <span class="var">:B</span> <span class="var">:POIDS</span> <span class="var">:V</span>
+        ]
+      ]
+    ]
+  ]
+  <span class="kw">RENDS</span> []
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> MIEUX? <span class="var">:V</span> <span class="var">:C</span>
+  <span class="kw">SI</span> <span class="kw">VIDE?</span> <span class="kw">PROP</span> <span class="str">&quot;G</span> <span class="var">:V</span> [ <span class="kw">RENDS</span> <span class="kw">VRAI</span> ]
+  <span class="kw">RENDS</span> <span class="var">:C</span> &lt; <span class="kw">PROP</span> <span class="str">&quot;G</span> <span class="var">:V</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; la cle d&#x27;une case : son cout connu, plus :POIDS fois sa distance de Manhattan au but</span>
+<span class="kw">POUR</span> CLEDE <span class="var">:C</span> <span class="var">:V</span> <span class="var">:B</span> <span class="var">:POIDS</span>
+  <span class="kw">RENDS</span> <span class="var">:C</span> + <span class="var">:POIDS</span> * MANHATTAN <span class="var">:V</span> <span class="var">:B</span>
+<span class="kw">FIN</span></code></pre>
+
+  <p>Une même case peut entrer plusieurs fois dans le tas, chaque fois qu'on lui trouve un
+  chemin moins cher. Seule compte la première sortie, qui porte le plus petit coût&nbsp;: la
+  case entre alors dans l'ensemble <code>FIXES</code>, et ses autres copies seront ignorées
+  en sortant. C'est à ce moment, et à ce moment seulement, qu'elle est notée dans
+  <code>VISITES</code>. Pour Dijkstra, la première sortie porte toujours le meilleur coût.
+  Pour A*, il faut une estimation <em>cohérente</em>, comme au chapitre VI.8&nbsp;: nous y
+  revenons plus bas.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> MEILLEUR <span class="var">:DEPART</span> <span class="var">:BUT</span> <span class="num">0</span>
+<span class="sortie">[[2 1] [3 1] [3 2] [3 3] [3 4] [2 4]]</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">PROP</span> <span class="str">&quot;G</span> <span class="var">:BUT</span>
+<span class="sortie">5</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="var">:VISITES</span>
+<span class="sortie">[[2 1] [1 1] [3 1] [1 2] [3 2] [1 3] [3 3] [2 2] [3 4] [1 4] [2 4]]</span></code></pre>
+
+  <p>Cinq pas, coût 5, par la ligne du bas. Les cases sortent par coûts croissants&nbsp;: le
+  départ (0), <code>[1 1]</code> et <code>[3 1]</code> (1), <code>[1 2]</code> et
+  <code>[3 2]</code> (2), puis <code>[1 3]</code>, <code>[3 3]</code> et le marais
+  <code>[2 2]</code> (3, puisqu'on y entre depuis le départ). Viennent ensuite
+  <code>[3 4]</code> et <code>[1 4]</code> (4), et le but (5). Le second marais,
+  <code>[2 3]</code>, n'est jamais examiné&nbsp;: on ne peut pas l'atteindre pour moins de
+  6, et le but sort du tas avant. Entre deux cases de même coût, c'est le tas qui
+  décide&nbsp;: un autre tas aurait pu passer par le haut, au même prix.</p>
+
+  <div class="tuto-galerie"><figure class="tuto-fig"><img src="../images/tuto/tprojet-2-p2-mini-l.png" alt="la petite carte après le parcours en largeur : les cases numérotées de 2 à 8, les deux marais du milieu encadrés de rouge entre D et B" width="400" height="292"><figcaption>Largeur&nbsp;: l'ordre des visites, et le chemin encadré de rouge, à travers le marais.</figcaption></figure><figure class="tuto-fig"><img src="../images/tuto/tprojet-2-p2-mini-d.png" alt="la petite carte après Dijkstra : les cases numérotées de 2 à 10, la ligne du bas encadrée de rouge, la case de marais de droite sans numéro" width="400" height="292"><figcaption>Dijkstra&nbsp;: le chemin passe par le bas, et le marais de droite n'est jamais examiné.</figcaption></figure></div>
+
+  <p>Sur une carte si petite, A* ne gagne rien&nbsp;: il examine les mêmes 11 cases
+  que Dijkstra.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">ECRIS</span> COUTDE MEILLEUR <span class="var">:DEPART</span> <span class="var">:BUT</span> <span class="num">1</span>
+<span class="sortie">5</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">COMPTE</span> <span class="var">:VISITES</span>
+<span class="sortie">11</span></code></pre>
+
+  <!-- ============================================================ -->
+  <h2 id="carte">La grande carte</h2>
+
+  <p>Voici la carte du projet. Une large bande de marais sépare le départ du but, et deux
+  murs de rochers forcent à faire des détours. Elle est gardée dans <code>GRANDE</code>.
+  <code>GRANDECARTE</code> en met une copie de travail dans <code>CARTE</code>, avec le
+  départ et le but&nbsp;: l'éditeur pourra modifier la copie, et un nouvel appel à
+  <code>GRANDECARTE</code> remettra tout en place.</p>
+
+  <pre><code><span class="cmt">; la carte : . plaine, ~ marais, R rocher infranchissable</span>
+<span class="kw">DONNE</span> <span class="str">&quot;GRANDE</span> {{. . . . . . . . . . . . . . . .} {. . . . . . ~ ~ ~ ~ . . . . . .} {. . R R . . ~ ~ ~ ~ . . R . . .} {. . . R . . ~ ~ ~ ~ . . R . . .} {. . . R . . ~ ~ ~ ~ . . R . . .} {. . . R . . ~ ~ ~ ~ . . R R . .} {. . . R . . ~ ~ ~ ~ . . . . . .} {. . . . . . ~ ~ ~ ~ . . . . . .} {. . . . . . . . ~ ~ . . . . . .} {. . . . . . . . . . . . . . . .}}
+
+<span class="cmt">; la carte de travail est une copie : l&#x27;editeur pourra la modifier</span>
+<span class="kw">POUR</span> GRANDECARTE
+  <span class="kw">DONNE</span> <span class="str">&quot;CARTE</span> <span class="kw">COPIETABLEAU</span> <span class="var">:GRANDE</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;DEPART</span> [<span class="num">5</span> <span class="num">2</span>]
+  <span class="kw">DONNE</span> <span class="str">&quot;BUT</span> [<span class="num">5</span> <span class="num">15</span>]
+<span class="kw">FIN</span>
+
+GRANDECARTE</code></pre>
+
+  <p>Pour chaque méthode, <code>BILAN</code> écrit le coût du chemin, son nombre de pas et
+  le nombre de cases examinées. <code>ARCS</code> servira aux primitives, qui veulent pour
+  chaque case la liste de ses voisines avec leur coût.</p>
+
+  <pre><code><span class="cmt">; pour une methode : cout, nombre de pas, cases examinees</span>
+<span class="kw">POUR</span> BILAN <span class="var">:NOM</span> <span class="var">:T</span>
+  ( <span class="kw">ECRIS</span> <span class="var">:NOM</span> [COUT] COUTDE <span class="var">:T</span> [PAS] ( <span class="kw">COMPTE</span> <span class="var">:T</span> ) - <span class="num">1</span> [EXAMINEES] <span class="kw">COMPTE</span> <span class="var">:VISITES</span> )
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> TROIS
+  BILAN <span class="str">&quot;LARGEUR</span> LARGEUR <span class="var">:DEPART</span> <span class="var">:BUT</span>
+  BILAN <span class="str">&quot;DIJKSTRA</span> MEILLEUR <span class="var">:DEPART</span> <span class="var">:BUT</span> <span class="num">0</span>
+  BILAN <span class="str">&quot;A*</span> MEILLEUR <span class="var">:DEPART</span> <span class="var">:BUT</span> <span class="num">1</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; les voisines de :P avec leur cout, pour CHEMINCOUT</span>
+<span class="kw">POUR</span> ARCS <span class="var">:P</span>
+  <span class="kw">RENDS</span> <span class="kw">APPLIQUE</span> PAS <span class="var">:P</span> [ <span class="kw">LISTE</span> <span class="var">:?</span> COUTCASE <span class="var">:?</span> ]
+<span class="kw">FIN</span></code></pre>
+
+<pre class="repl"><code><span class="invite">?</span> TROIS
+<span class="sortie">LARGEUR COUT 27 PAS 19 EXAMINEES 146</span>
+<span class="sortie">DIJKSTRA COUT 21 PAS 21 EXAMINEES 143</span>
+<span class="sortie">A* COUT 21 PAS 21 EXAMINEES 81</span></code></pre>
+
+  <p>La largeur trouve le chemin le plus court, 19 pas, qui traverse le marais&nbsp;: coût
+  27. Dijkstra fait deux pas de plus pour le contourner par le haut, et paie 21. A* trouve
+  le même coût en examinant 81 cases au lieu de 143. Comparons avec les primitives de la
+  partie VI&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">ECRIS</span> ( <span class="kw">COMPTE</span> <span class="kw">CHEMIN</span> <span class="var">:DEPART</span> [ PAS <span class="var">:?</span> ] [ <span class="var">:?</span> = <span class="var">:BUT</span> ] ) - <span class="num">1</span>
+<span class="sortie">19</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">EXPLORES</span>
+<span class="sortie">146</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">PREM</span> <span class="kw">CHEMINCOUT</span> <span class="var">:DEPART</span> [ ARCS <span class="var">:?</span> ] [ <span class="var">:?</span> = <span class="var">:BUT</span> ]
+<span class="sortie">21</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">EXPLORES</span>
+<span class="sortie">143</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">PREM</span> <span class="kw">CHEMINESTIME</span> <span class="var">:DEPART</span> [ ARCS <span class="var">:?</span> ] [ <span class="var">:?</span> = <span class="var">:BUT</span> ] [ MANHATTAN <span class="var">:?</span> <span class="var">:BUT</span> ]
+<span class="sortie">21</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">EXPLORES</span>
+<span class="sortie">58</span></code></pre>
+
+  <p>Mêmes longueurs, mêmes coûts, et le même nombre de cases examinées pour la largeur et
+  Dijkstra. Seul A* diffère&nbsp;: 81 cases pour le nôtre, 58 pour
+  <code>CHEMINESTIME</code>. Nous verrons pourquoi plus bas.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="rejouer">Rejouer en couleur</h2>
+
+  <pre><code><span class="cmt">; cases de 36 pas, la carte centree sur l&#x27;origine</span>
+<span class="kw">DONNE</span> <span class="str">&quot;TC</span> <span class="num">36</span>
+<span class="kw">DONNE</span> <span class="str">&quot;PAUSE</span> <span class="num">0</span>
+
+<span class="kw">POUR</span> CENTRE <span class="var">:P</span>
+  <span class="kw">RENDS</span> <span class="kw">LISTE</span> ( ( <span class="kw">DER</span> <span class="var">:P</span> ) - ( NC + <span class="num">1</span> ) / <span class="num">2</span> ) * <span class="var">:TC</span> ( ( NL + <span class="num">1</span> ) / <span class="num">2</span> - <span class="kw">PREM</span> <span class="var">:P</span> ) * <span class="var">:TC</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; remplit une case trait par trait, en laissant un liseré</span>
+<span class="kw">POUR</span> CARREAU <span class="var">:P</span> <span class="var">:COUL</span>
+  <span class="kw">LOCAL</span> [ C D ]
+  <span class="kw">DONNE</span> <span class="str">&quot;C</span> CENTRE <span class="var">:P</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;D</span> <span class="var">:TC</span> / <span class="num">2</span> - <span class="num">3</span>
+  <span class="kw">FCC</span> <span class="var">:COUL</span> <span class="kw">FIXETAILLECRAYON</span> <span class="num">2</span>
+  <span class="kw">REPETEPOUR</span> [ Y <span class="num">0</span> - <span class="var">:D</span> <span class="var">:D</span> <span class="num">1</span> ] [
+    <span class="kw">LC</span> <span class="kw">FXY</span> ( <span class="kw">PREM</span> <span class="var">:C</span> ) - <span class="var">:D</span> ( <span class="kw">DER</span> <span class="var">:C</span> ) + <span class="var">:Y</span> <span class="kw">BC</span> <span class="kw">FXY</span> ( <span class="kw">PREM</span> <span class="var">:C</span> ) + <span class="var">:D</span> ( <span class="kw">DER</span> <span class="var">:C</span> ) + <span class="var">:Y</span>
+  ]
+  <span class="kw">LC</span>
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> TEINTE <span class="var">:P</span>
+  <span class="kw">SI</span> ( <span class="kw">ITEMMD</span> <span class="var">:P</span> <span class="var">:CARTE</span> ) = <span class="str">&quot;~</span> [ <span class="kw">RENDS</span> [<span class="num">120</span> <span class="num">170</span> <span class="num">140</span>] ]
+  <span class="kw">SI</span> ( <span class="kw">ITEMMD</span> <span class="var">:P</span> <span class="var">:CARTE</span> ) = <span class="str">&quot;R</span> [ <span class="kw">RENDS</span> [<span class="num">70</span> <span class="num">70</span> <span class="num">80</span>] ]
+  <span class="kw">RENDS</span> [<span class="num">235</span> <span class="num">235</span> <span class="num">220</span>]
+<span class="kw">FIN</span>
+
+<span class="cmt">; une lettre blanche au milieu d&#x27;une case rouge</span>
+<span class="kw">POUR</span> MARQUE <span class="var">:P</span> <span class="var">:L</span>
+  CARREAU <span class="var">:P</span> [<span class="num">200</span> <span class="num">40</span> <span class="num">40</span>]
+  <span class="kw">FCC</span> <span class="num">7</span> <span class="kw">LC</span> <span class="kw">FPOS</span> <span class="kw">VSOMME</span> CENTRE <span class="var">:P</span> [<span class="num">-11.3</span> <span class="num">15</span>]
+  <span class="kw">ETIQUETTE</span> <span class="var">:L</span>
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> DESSINECARTE
+  <span class="kw">VE</span> <span class="kw">CT</span> <span class="kw">FCFG</span> [<span class="num">40</span> <span class="num">40</span> <span class="num">40</span>]
+  <span class="kw">POURCHAQUE</span> <span class="str">&quot;P</span> <span class="kw">PRODUITCARTESIEN</span> <span class="kw">INTERVALLE</span> <span class="num">1</span> NL <span class="kw">INTERVALLE</span> <span class="num">1</span> NC [ CARREAU <span class="var">:P</span> TEINTE <span class="var">:P</span> ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; la couleur de la K-ieme visite sur N : du jaune au bleu, plus sombre dans le marais</span>
+<span class="kw">POUR</span> DEGRADE <span class="var">:K</span> <span class="var">:N</span> <span class="var">:P</span>
+  <span class="kw">LOCAL</span> [ T C ]
+  <span class="kw">DONNE</span> <span class="str">&quot;T</span> ( <span class="var">:K</span> - <span class="num">1</span> ) / <span class="kw">MAXIMUM</span> <span class="kw">LISTE</span> <span class="num">1</span> <span class="var">:N</span> - <span class="num">1</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;C</span> <span class="kw">VSOMME</span> <span class="kw">VFOIS</span> <span class="num">1</span> - <span class="var">:T</span> [<span class="num">250</span> <span class="num">225</span> <span class="num">120</span>] <span class="kw">VFOIS</span> <span class="var">:T</span> [<span class="num">90</span> <span class="num">130</span> <span class="num">230</span>]
+  <span class="kw">SI</span> ( <span class="kw">ITEMMD</span> <span class="var">:P</span> <span class="var">:CARTE</span> ) = <span class="str">&quot;~</span> [ <span class="kw">DONNE</span> <span class="str">&quot;C</span> <span class="kw">VFOIS</span> <span class="num">0.7</span> <span class="var">:C</span> ]
+  <span class="kw">RENDS</span> <span class="var">:C</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; rejoue les visites dans l&#x27;ordre, puis trace le chemin :T</span>
+<span class="kw">POUR</span> REJOUE <span class="var">:T</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;K</span>
+  DESSINECARTE
+  <span class="kw">DONNE</span> <span class="str">&quot;K</span> <span class="num">0</span>
+  <span class="kw">POURCHAQUE</span> <span class="str">&quot;P</span> <span class="var">:VISITES</span> [
+    <span class="kw">DONNE</span> <span class="str">&quot;K</span> <span class="var">:K</span> + <span class="num">1</span>
+    CARREAU <span class="var">:P</span> DEGRADE <span class="var">:K</span> <span class="kw">COMPTE</span> <span class="var">:VISITES</span> <span class="var">:P</span>
+    <span class="kw">ATTENDS</span> <span class="var">:PAUSE</span>
+  ]
+  <span class="kw">SI</span> <span class="kw">NON</span> <span class="kw">VIDE?</span> <span class="var">:T</span> [
+    <span class="kw">FCC</span> [<span class="num">200</span> <span class="num">40</span> <span class="num">40</span>] <span class="kw">FIXETAILLECRAYON</span> <span class="num">5</span>
+    <span class="kw">LC</span> <span class="kw">FPOS</span> CENTRE <span class="kw">PREM</span> <span class="var">:T</span> <span class="kw">BC</span>
+    <span class="kw">POURCHAQUE</span> <span class="str">&quot;P</span> <span class="kw">SP</span> <span class="var">:T</span> [ <span class="kw">FPOS</span> CENTRE <span class="var">:P</span> ]
+    <span class="kw">LC</span>
+  ]
+  MARQUE <span class="var">:DEPART</span> <span class="str">&quot;D</span>
+  MARQUE <span class="var">:BUT</span> <span class="str">&quot;B</span>
+<span class="kw">FIN</span></code></pre>
+
+  <ul>
+    <li><code>CENTRE</code> rend le centre d'une case, la carte étant centrée sur l'origine.
+        Les cases font <code>TC</code> pas de côté, ici 36.</li>
+    <li><code>CARREAU</code> remplit une case trait par trait, en laissant un liseré du fond
+        tout autour&nbsp;: on distingue les cases, même de la même couleur.</li>
+    <li><code>MARQUE</code> écrit une lettre blanche au milieu d'une case rouge. Une lettre
+        mesure environ 22 pas de large et 30 de haut, et <code>ETIQUETTE</code> l'écrit à
+        partir de son coin haut gauche&nbsp;: on part donc du centre, décalé de 11 pas vers
+        la gauche et 15 vers le haut.</li>
+    <li><code>DEGRADE</code> va du jaune pour la première case examinée au bleu pour la
+        dernière. Une case de marais est assombrie, pour rester reconnaissable.</li>
+    <li><code>REJOUE</code> repart d'une carte propre, colorie les cases de
+        <code>VISITES</code> dans l'ordre, puis trace le chemin en rouge et pose les
+        marques. Quand le but est inaccessible, le chemin est vide&nbsp;: on voit les cases
+        examinées, et aucun trait.</li>
+  </ul>
+
+  <p>Avec <code>PAUSE</code> à 0, le rejeu avance aussi vite que le dessin le permet&nbsp;:
+  c'est ce qui a servi pour les figures. Pour voir la recherche avancer, donnez-lui une valeur en soixantièmes de
+  seconde&nbsp;:</p>
+
+<pre><code>DONNE "PAUSE 2
+REJOUE MEILLEUR :DEPART :BUT 1</code></pre>
+
+  <figure class="tuto-fig"><img src="../images/tuto/tprojet-2-p2-largeur.png" alt="la grande carte presque entièrement coloriée, du jaune à gauche au bleu à droite, avec un chemin rouge qui monte, traverse le marais en ligne 2 et redescend vers B" width="768" height="508"><figcaption>Largeur&nbsp;: la vague avance d'un pas à la fois dans toutes les directions, marais compris. Le but est atteint quand presque toute la carte a été examinée.</figcaption></figure>
+
+  <figure class="tuto-fig"><img src="../images/tuto/tprojet-2-p2-dijkstra.png" alt="la grande carte presque entièrement coloriée ; le chemin rouge monte jusqu&#x27;à la ligne 1 pour passer au-dessus du marais" width="768" height="508"><figcaption>Dijkstra&nbsp;: le marais est examiné tard, on le voit à ses cases plus bleues que la plaine qui l'entoure. Le chemin passe au-dessus.</figcaption></figure>
+
+  <figure class="tuto-fig"><img src="../images/tuto/tprojet-2-p2-astar.png" alt="la grande carte coloriée seulement autour du départ, sur la ligne du haut et autour du but ; le bas à droite et la plus grande partie du marais restent non visités" width="768" height="508"><figcaption>A*&nbsp;: les cases du bas à droite, qui éloignent du but, ne sont jamais examinées, ni la plus grande partie du marais. Le chemin coûte 21, comme pour Dijkstra.</figcaption></figure>
+
+  <p>Les trois images disent la même chose que les nombres, mais on y voit
+  <em>pourquoi</em>. La largeur se moque des coûts. Dijkstra examine tout ce qui coûte moins
+  de 21, dans toutes les directions. A* n'examine presque que les cases qui pourraient se
+  trouver sur un chemin à 21&nbsp;: autour du départ, il hésite entre la ligne du haut et
+  le marais, puis il file.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="jeux">Les jeux de données</h2>
+
+  <p>Une seule carte ne suffit pas à juger une méthode. En voici deux autres, de la même
+  taille&nbsp;: une plaine semée de quelques rochers, et une rivière de marais
+  avec un seul pont, en ligne 9.</p>
+
+  <pre><code><span class="cmt">; deux autres cartes de 10 lignes sur 16</span>
+<span class="cmt">; une plaine avec quelques rochers</span>
+<span class="kw">DONNE</span> <span class="str">&quot;PLAINE</span> {{. . . . . . . . . . . . . . . .} {. . . . . . . . . . . R . . . .} {. . . . R . . . . . . . . . . .} {. . . . R . . . . . . . . . . .} {. . . . . . . . . . . . . . . .} {. . . . . . R . . . . . . . . .} {. . . . . . . . . . R . . . . .} {. . . . . . . . . . R . . . . .} {. . . . . . . . . . . . . . . .} {. . . . . . . . . . . . . . . .}}
+<span class="cmt">; une riviere de marais, avec un pont en ligne 9</span>
+<span class="kw">DONNE</span> <span class="str">&quot;RIVIERE</span> {{. . . . . . . ~ ~ . . . . . . .} {. . . . . . . ~ ~ . . . . . . .} {. . . . . . . ~ ~ . . . . . . .} {. . . . . . . ~ ~ . . . . . . .} {. . . . . . . ~ ~ . . . . . . .} {. . . . . . . ~ ~ . . . . . . .} {. . . . . . . ~ ~ . . . . . . .} {. . . . . . . ~ ~ . . . . . . .} {. . . . . . . . . . . . . . . .} {. . . . . . . ~ ~ . . . . . . .}}</code></pre>
+
+  <pre><code><span class="kw">POUR</span> ESSAIE <span class="var">:NOM</span> <span class="var">:C</span> <span class="var">:D</span> <span class="var">:B</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;CARTE</span> <span class="var">:C</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;DEPART</span> <span class="var">:D</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;BUT</span> <span class="var">:B</span>
+  <span class="kw">ECRIS</span> <span class="var">:NOM</span>
+  TROIS
+<span class="kw">FIN</span>
+
+ESSAIE <span class="str">&quot;PLAINE</span> <span class="var">:PLAINE</span> [<span class="num">5</span> <span class="num">2</span>] [<span class="num">5</span> <span class="num">15</span>]
+ESSAIE <span class="str">&quot;RIVIERE</span> <span class="var">:RIVIERE</span> [<span class="num">2</span> <span class="num">2</span>] [<span class="num">2</span> <span class="num">15</span>]</code></pre>
+
+  <pre class="repl"><code><span class="sortie">VOUS VENEZ DE DEFINIR ESSAIE</span>
+<span class="sortie">PLAINE</span>
+<span class="sortie">LARGEUR COUT 13 PAS 13 EXAMINEES 114</span>
+<span class="sortie">DIJKSTRA COUT 13 PAS 13 EXAMINEES 115</span>
+<span class="sortie">A* COUT 13 PAS 13 EXAMINEES 14</span>
+<span class="sortie">RIVIERE</span>
+<span class="sortie">LARGEUR COUT 17 PAS 13 EXAMINEES 105</span>
+<span class="sortie">DIJKSTRA COUT 17 PAS 13 EXAMINEES 123</span>
+<span class="sortie">A* COUT 17 PAS 13 EXAMINEES 37</span></code></pre>
+
+  <p>Dans la plaine, les trois méthodes trouvent le même chemin de 13 pas, mais A* n'examine
+  que 14 cases, contre plus de cent pour les deux autres&nbsp;: l'estimation est exacte, il
+  va droit au but. Sur la rivière, le marais est le bon choix et les trois méthodes le
+  traversent. Dijkstra y examine même plus de cases que la largeur, parce qu'il va voir
+  plus loin, dans la plaine, avant de se résoudre à payer le marais. Avec la grande carte,
+  ces jeux couvrent les trois cas&nbsp;: l'estimation qui guide bien, celle qui hésite, et
+  le terrain cher qui vaut pourtant la peine.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="editeur">L'éditeur à la souris</h2>
+
+  <p>L'éditeur reprend le modèle de l'<a href="tutoriel-2.html#chap-II-13">atelier
+  II.13</a>&nbsp;: une boucle qui lit une touche seulement si <code>TOUCHE?</code> dit qu'il
+  y en a une, et regarde la souris à chaque tour. Les touches <code>P</code>,
+  <code>M</code> et <code>R</code> choisissent ce que l'on peint&nbsp;: plaine, marais,
+  rocher. <code>D</code> et <code>B</code> déplacent le départ ou le but.
+  <code>1</code>, <code>2</code> et <code>3</code> lancent la largeur, Dijkstra ou A*.
+  <code>X</code> termine.</p>
+
+  <pre><code><span class="cmt">; la case sous le point [x y], ou [] hors de la carte</span>
+<span class="kw">POUR</span> CASEDE <span class="var">:XY</span>
+  <span class="kw">LOCAL</span> [ L C ]
+  <span class="kw">SI</span> <span class="kw">VIDE?</span> <span class="var">:XY</span> [ <span class="kw">RENDS</span> [] ]
+  <span class="kw">DONNE</span> <span class="str">&quot;C</span> <span class="num">1</span> + <span class="kw">ENT</span> ( <span class="kw">PREM</span> <span class="var">:XY</span> ) / <span class="var">:TC</span> + NC / <span class="num">2</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;L</span> <span class="num">1</span> + <span class="kw">ENT</span> NL / <span class="num">2</span> - ( <span class="kw">DER</span> <span class="var">:XY</span> ) / <span class="var">:TC</span>
+  <span class="kw">SI</span> <span class="kw">OU</span> ( <span class="kw">OU</span> <span class="var">:L</span> &lt; <span class="num">1</span> <span class="var">:L</span> &gt; NL ) ( <span class="kw">OU</span> <span class="var">:C</span> &lt; <span class="num">1</span> <span class="var">:C</span> &gt; NC ) [ <span class="kw">RENDS</span> [] ]
+  <span class="kw">RENDS</span> <span class="kw">LISTE</span> <span class="var">:L</span> <span class="var">:C</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; une carte de plaine, :L lignes sur :C colonnes, a dessiner ensuite</span>
+<span class="kw">POUR</span> CARTEVIDE <span class="var">:L</span> <span class="var">:C</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;CARTE</span> <span class="kw">TABLEAUMD</span> <span class="kw">LISTE</span> <span class="var">:L</span> <span class="var">:C</span>
+  <span class="kw">POURCHAQUE</span> <span class="str">&quot;P</span> <span class="kw">PRODUITCARTESIEN</span> <span class="kw">INTERVALLE</span> <span class="num">1</span> <span class="var">:L</span> <span class="kw">INTERVALLE</span> <span class="num">1</span> <span class="var">:C</span> [ <span class="kw">FIXEITEMMD</span> <span class="var">:P</span> <span class="var">:CARTE</span> <span class="str">&quot;.</span> ]
+  <span class="kw">DONNE</span> <span class="str">&quot;DEPART</span> [<span class="num">1</span> <span class="num">1</span>]
+  <span class="kw">DONNE</span> <span class="str">&quot;BUT</span> <span class="kw">LISTE</span> <span class="var">:L</span> <span class="var">:C</span>
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> SYMBOLE <span class="var">:K</span>
+  <span class="kw">SI</span> <span class="var">:K</span> = <span class="str">&quot;M</span> [ <span class="kw">RENDS</span> <span class="str">&quot;~</span> ]
+  <span class="kw">SI</span> <span class="var">:K</span> = <span class="str">&quot;R</span> [ <span class="kw">RENDS</span> <span class="str">&quot;R</span> ]
+  <span class="kw">RENDS</span> <span class="str">&quot;.</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; applique l&#x27;outil :K a la case :P, sur la carte et a l&#x27;ecran</span>
+<span class="kw">POUR</span> PEINS <span class="var">:P</span> <span class="var">:K</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;A</span>
+  <span class="kw">SI</span> <span class="kw">MEMBRE?</span> <span class="var">:K</span> [D B] [
+    <span class="kw">SI</span> ( <span class="kw">ITEMMD</span> <span class="var">:P</span> <span class="var">:CARTE</span> ) = <span class="str">&quot;R</span> [ <span class="kw">STOP</span> ]
+    <span class="kw">SISINON</span> <span class="var">:K</span> = <span class="str">&quot;D</span> [ <span class="kw">DONNE</span> <span class="str">&quot;A</span> <span class="var">:DEPART</span> <span class="kw">DONNE</span> <span class="str">&quot;DEPART</span> <span class="var">:P</span> ] [ <span class="kw">DONNE</span> <span class="str">&quot;A</span> <span class="var">:BUT</span> <span class="kw">DONNE</span> <span class="str">&quot;BUT</span> <span class="var">:P</span> ]
+    CARREAU <span class="var">:A</span> TEINTE <span class="var">:A</span>
+    MARQUE <span class="var">:DEPART</span> <span class="str">&quot;D</span>
+    MARQUE <span class="var">:BUT</span> <span class="str">&quot;B</span>
+    <span class="kw">STOP</span>
+  ]
+  <span class="kw">SI</span> <span class="kw">OU</span> <span class="var">:P</span> = <span class="var">:DEPART</span> <span class="var">:P</span> = <span class="var">:BUT</span> [ <span class="kw">STOP</span> ]
+  <span class="kw">FIXEITEMMD</span> <span class="var">:P</span> <span class="var">:CARTE</span> SYMBOLE <span class="var">:K</span>
+  CARREAU <span class="var">:P</span> TEINTE <span class="var">:P</span>
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> PROPRE
+  DESSINECARTE
+  MARQUE <span class="var">:DEPART</span> <span class="str">&quot;D</span>
+  MARQUE <span class="var">:BUT</span> <span class="str">&quot;B</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;TRACE</span> <span class="kw">FAUX</span>
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> CHERCHE <span class="var">:NOM</span> <span class="var">:T</span>
+  REJOUE <span class="var">:T</span>
+  <span class="kw">SISINON</span> <span class="kw">VIDE?</span> <span class="var">:T</span> [ ( <span class="kw">ECRIS</span> <span class="var">:NOM</span> [PAS DE <span class="kw">CHEMIN</span>, EXAMINEES] <span class="kw">COMPTE</span> <span class="var">:VISITES</span> ) ] [ BILAN <span class="var">:NOM</span> <span class="var">:T</span> ]
+  <span class="kw">DONNE</span> <span class="str">&quot;TRACE</span> <span class="kw">VRAI</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; P M R D B : choisir l&#x27;outil ; 1 2 3 : largeur, Dijkstra, A* ; X : fin</span>
+<span class="kw">POUR</span> EDITEUR
+  <span class="kw">LOCAL</span> [ OUTIL K C ]
+  PROPRE
+  <span class="kw">DONNE</span> <span class="str">&quot;OUTIL</span> <span class="str">&quot;M</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;K</span> <span class="str">&quot;M</span>
+  <span class="kw">TANTQUE</span> [ <span class="var">:K</span> &lt;&gt; <span class="str">&quot;X</span> ] [
+    <span class="kw">SI</span> <span class="kw">TOUCHE?</span> [
+      <span class="kw">DONNE</span> <span class="str">&quot;K</span> <span class="kw">MAJUSCULE</span> <span class="kw">LISCAR</span>
+      <span class="kw">SI</span> <span class="kw">MEMBRE?</span> <span class="var">:K</span> [P M R D B] [ <span class="kw">DONNE</span> <span class="str">&quot;OUTIL</span> <span class="var">:K</span> ]
+      <span class="kw">SI</span> <span class="var">:K</span> = <span class="num">1</span> [ CHERCHE <span class="str">&quot;LARGEUR</span> LARGEUR <span class="var">:DEPART</span> <span class="var">:BUT</span> ]
+      <span class="kw">SI</span> <span class="var">:K</span> = <span class="num">2</span> [ CHERCHE <span class="str">&quot;DIJKSTRA</span> MEILLEUR <span class="var">:DEPART</span> <span class="var">:BUT</span> <span class="num">0</span> ]
+      <span class="kw">SI</span> <span class="var">:K</span> = <span class="num">3</span> [ CHERCHE <span class="str">&quot;A*</span> MEILLEUR <span class="var">:DEPART</span> <span class="var">:BUT</span> <span class="num">1</span> ]
+    ]
+    <span class="kw">SI</span> <span class="kw">SOURISPRESSEE</span> [
+      <span class="kw">DONNE</span> <span class="str">&quot;C</span> CASEDE <span class="kw">SOURISPOS</span>
+      <span class="kw">SI</span> <span class="kw">NON</span> <span class="kw">VIDE?</span> <span class="var">:C</span> [
+        <span class="kw">SI</span> <span class="var">:TRACE</span> [ PROPRE ]
+        PEINS <span class="var">:C</span> <span class="var">:OUTIL</span>
+      ]
+    ]
+    <span class="kw">ATTENDS</span> <span class="num">1</span>
+  ]
+<span class="kw">FIN</span></code></pre>
+
+  <p>Le cœur de l'éditeur tient en deux procédures, que l'on vérifie sans souris.
+  <code>CASEDE</code> fait le calcul inverse de <code>CENTRE</code>&nbsp;: d'un point de
+  l'écran, elle tire la case qui le contient.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> CASEDE CENTRE [<span class="num">3</span> <span class="num">4</span>]
+<span class="sortie">[3 4]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> CASEDE [<span class="num">0</span> <span class="num">0</span>]
+<span class="sortie">[6 9]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> CASEDE [<span class="num">-288</span> <span class="num">0</span>]
+<span class="sortie">[6 1]</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> CASEDE [<span class="num">-289</span> <span class="num">0</span>]
+<span class="sortie">[]</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">ENT</span> <span class="num">-0.03</span>
+<span class="sortie">-1</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> CASEDE []
+<span class="sortie">[]</span></code></pre>
+
+  <p>La carte va de -288 à 288 en largeur&nbsp;: le point <code>[-288 0]</code> est sur son
+  bord gauche, <code>[-289 0]</code> juste dehors. <code>ENT</code> arrondit vers le bas,
+  donc -0.03 donne -1, d'où la colonne 0, rejetée par le test. Le point <code>[0 0]</code>
+  est un coin entre quatre cases&nbsp;: il tombe dans celle de droite et du bas. Enfin
+  <code>SOURISPOS</code> rend <code>[]</code> quand le pointeur est hors du champ, et
+  <code>CASEDE</code> le laisse passer.</p>
+
+  <p><code>PEINS</code> change une case de la carte et la redessine. Elle refuse de peindre
+  sur le départ ou le but, et de poser l'un d'eux sur un rocher. Essayons-la sur la rivière des jeux
+  de données, qui n'a qu'un pont, en ligne 9. <code>COPIETABLEAU</code> en fait une copie,
+  pour ne pas abîmer l'original&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">DONNE</span> <span class="str">&quot;CARTE</span> <span class="kw">COPIETABLEAU</span> <span class="var">:RIVIERE</span>
+<span class="invite">?</span> <span class="kw">DONNE</span> <span class="str">&quot;DEPART</span> [<span class="num">2</span> <span class="num">2</span>]
+<span class="invite">?</span> <span class="kw">DONNE</span> <span class="str">&quot;BUT</span> [<span class="num">2</span> <span class="num">15</span>]
+<span class="invite">?</span> TROIS
+<span class="sortie">LARGEUR COUT 17 PAS 13 EXAMINEES 105</span>
+<span class="sortie">DIJKSTRA COUT 17 PAS 13 EXAMINEES 123</span>
+<span class="sortie">A* COUT 17 PAS 13 EXAMINEES 37</span>
+<span class="invite">?</span> PEINS [<span class="num">3</span> <span class="num">8</span>] <span class="str">&quot;P</span>
+<span class="invite">?</span> PEINS [<span class="num">3</span> <span class="num">9</span>] <span class="str">&quot;P</span>
+<span class="invite">?</span> TROIS
+<span class="sortie">LARGEUR COUT 17 PAS 13 EXAMINEES 105</span>
+<span class="sortie">DIJKSTRA COUT 15 PAS 15 EXAMINEES 123</span>
+<span class="sortie">A* COUT 15 PAS 15 EXAMINEES 34</span></code></pre>
+
+  <p>Sans le nouveau pont, les trois méthodes traversent le marais&nbsp;: aller chercher le
+  pont de la ligne 9 coûterait 14 pas de plus, alors que les deux cases de marais ne
+  coûtent que 4 de plus. Avec deux cases de plaine en ligne 3, le détour ne coûte plus que
+  2&nbsp;: Dijkstra et A* le prennent, la largeur continue tout droit.</p>
+
+  <figure class="tuto-fig"><img src="../images/tuto/tprojet-2-p2-editeur.png" alt="la rivière de marais verticale, coupée par un pont de plaine en ligne 3 ; le chemin rouge part de D, descend d&#x27;une ligne pour passer le pont et remonte vers B" width="768" height="508"><figcaption>La rivière, avec le pont peint en ligne 3, après A*&nbsp;: 34 cases examinées, presque toutes sur les trois lignes du haut.</figcaption></figure>
+
+  <p>Pour l'utiliser pour de bon, chargez dans l'ordre les définitions de cette
+  page&nbsp;: la grande carte, le terrain, la largeur, le tas, <code>MEILLEUR</code>,
+  <code>BILAN</code>, le dessin, les jeux de données et l'éditeur. Puis&nbsp;:</p>
+
+<pre><code>GRANDECARTE
+DONNE "PAUSE 1
+EDITEUR</code></pre>
+
+  <p>Appuyez sur <code>R</code>, puis peignez des rochers en gardant le bouton enfoncé, appuyez sur <code>3</code> pour voir
+  A* chercher, recommencez. Le premier coup de pinceau après une recherche efface les
+  couleurs de l'exploration. On peut aussi partir d'une carte vierge, avec
+  <code>CARTEVIDE 10 16</code>, avant <code>EDITEUR</code>. Quand la carte vous plaît,
+  <code>MONTRE</code> l'écrit sous une forme que l'on recopie telle quelle après
+  <code>DONNE "CARTE</code>. Notez aussi <code>:DEPART</code> et <code>:BUT</code>, que
+  <code>MONTRE :CARTE</code> ne donne pas&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> CARTEVIDE <span class="num">3</span> <span class="num">4</span>
+<span class="invite">?</span> <span class="kw">MONTRE</span> <span class="var">:CARTE</span>
+<span class="sortie">{{. . . .} {. . . .} {. . . .}}</span></code></pre>
+
+  <p>Sans souris, on vérifie quand même la boucle et ses touches&nbsp;: sur la grande carte,
+  <code>3</code> lance A* et <code>X</code> termine.</p>
+
+<pre class="repl"><code><span class="invite">?</span> GRANDECARTE
+<span class="invite">?</span> EDITEUR
+<span class="frappe">3</span>
+<span class="sortie">A* COUT 21 PAS 21 EXAMINEES 81</span>
+<span class="frappe">X</span></code></pre>
+
+  <!-- ============================================================ -->
+  <h2 id="choix">Choisir les algorithmes</h2>
+
+  <p><strong>La largeur</strong> suffit quand tous les pas coûtent pareil, comme dans le
+  projet 1&nbsp;: elle est la plus simple, et une file coûte moins cher qu'un tas. Dès que
+  les coûts diffèrent, elle donne un chemin court mais pas forcément bon marché&nbsp;: 27 au
+  lieu de 21 sur la grande carte.</p>
+
+  <p><strong>Dijkstra</strong> trouve toujours le chemin le moins cher, à condition qu'aucun
+  coût ne soit négatif. Il examine tout ce qui coûte moins que le chemin cherché.</p>
+
+  <p><strong>A*</strong> trouve le même coût, à une condition. Notre version fixe une case
+  pour de bon à sa première sortie du tas&nbsp;: il ne suffit donc pas que l'estimation ne
+  dépasse jamais le vrai coût restant, il faut qu'elle soit <em>cohérente</em>. Pour chaque
+  pas d'une case P à une voisine Q, l'estimation en P ne dépasse pas le coût du pas plus
+  l'estimation en Q. La distance de Manhattan convient&nbsp;: d'une case à sa voisine, elle
+  varie d'au plus 1, et chaque pas coûte au moins 1. A* examine alors moins de cases, et
+  d'autant moins que l'estimation est proche de la réalité.</p>
+
+  <p><strong>Les ex aequo.</strong> Pourquoi notre A* examine-t-il 81 cases et
+  <code>CHEMINESTIME</code> 58&nbsp;? Sur la grande carte, beaucoup de cases ont la même
+  clé&nbsp;: sur une portion de plaine dirigée vers le but, chaque pas augmente le coût
+  connu de 1 et diminue la distance de Manhattan de 1, et la clé ne bouge pas. Notre tas départage les ex aequo au hasard de sa forme.
+  <code>CHEMINESTIME</code>, lui, fait passer d'abord la case la plus avancée, celle dont le
+  coût connu est le plus grand&nbsp;: elle est plus près du but, et la recherche va en
+  profondeur au lieu de s'étaler. Faisons de même en changeant la clé&nbsp;: on multiplie
+  l'ancienne par 1000 et on retire le coût connu. Nos clés sont des entiers&nbsp;; tant que les
+  coûts connus restent entre 0 et 999, une clé plus petite reste plus petite, et à égalité c'est le plus grand coût connu qui
+  gagne.</p>
+
+  <pre><code><span class="cmt">; a cle egale, la case au cout connu le plus grand passe devant</span>
+<span class="kw">POUR</span> CLEDE <span class="var">:C</span> <span class="var">:V</span> <span class="var">:B</span> <span class="var">:POIDS</span>
+  <span class="kw">RENDS</span> <span class="num">1000</span> * ( <span class="var">:C</span> + <span class="var">:POIDS</span> * MANHATTAN <span class="var">:V</span> <span class="var">:B</span> ) - <span class="var">:C</span>
+<span class="kw">FIN</span></code></pre>
+
+<pre class="repl"><code><span class="invite">?</span> GRANDECARTE
+<span class="invite">?</span> TROIS
+<span class="sortie">LARGEUR COUT 27 PAS 19 EXAMINEES 146</span>
+<span class="sortie">DIJKSTRA COUT 21 PAS 21 EXAMINEES 143</span>
+<span class="sortie">A* COUT 21 PAS 21 EXAMINEES 55</span></code></pre>
+
+  <p>55 cases&nbsp;: un peu mieux encore que la primitive, qui départage ensuite les ex
+  aequo restants par ordre d'arrivée. Le coût n'a pas changé, ni le résultat de Dijkstra.
+  La règle de départage ne change jamais le coût trouvé, seulement le travail fait pour le
+  trouver.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="tests">Les tests</h2>
+
+  <p>Le test automatique lance les trois méthodes sur les trois cartes, depuis deux départs,
+  vers chaque case de la dernière colonne, et les compare aux primitives. S'y ajoute une
+  carte où la dernière colonne est enfermée derrière des rochers&nbsp;: aucune des trois
+  méthodes ne doit alors trouver de chemin. Chaque couple départ, but est un cas. Pour chaque recherche, il vérifie que&nbsp;:</p>
+
+  <ul>
+    <li>la largeur fait autant de pas que <code>CHEMIN</code>&nbsp;;</li>
+    <li>Dijkstra et A* trouvent le coût de <code>CHEMINCOUT</code>, et que ce coût est à la
+        fois celui que donne <code>COUTDE</code> et celui noté dans
+        <code>G</code>&nbsp;;</li>
+    <li>chaque chemin va du départ au but, et chacun de ses pas mène à une voisine
+        permise.</li>
+  </ul>
+
+  <pre><code><span class="cmt">; :T va de :D a :B, et chaque pas mene a une voisine permise</span>
+<span class="kw">POUR</span> VALIDE? <span class="var">:T</span> <span class="var">:D</span> <span class="var">:B</span>
+  <span class="kw">SI</span> <span class="kw">VIDE?</span> <span class="var">:T</span> [ <span class="kw">RENDS</span> <span class="kw">FAUX</span> ]
+  <span class="kw">SI</span> <span class="kw">NON</span> <span class="kw">ET</span> ( <span class="kw">PREM</span> <span class="var">:T</span> ) = <span class="var">:D</span> ( <span class="kw">DER</span> <span class="var">:T</span> ) = <span class="var">:B</span> [ <span class="kw">RENDS</span> <span class="kw">FAUX</span> ]
+  <span class="kw">REPETEPOUR</span> [ I <span class="num">1</span> ( <span class="kw">COMPTE</span> <span class="var">:T</span> ) - <span class="num">1</span> ] [
+    <span class="kw">SI</span> <span class="kw">NON</span> <span class="kw">MEMBRE?</span> <span class="kw">ITEM</span> <span class="var">:I</span> + <span class="num">1</span> <span class="var">:T</span> PAS <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:T</span> [ <span class="kw">RENDS</span> <span class="kw">FAUX</span> ]
+  ]
+  <span class="kw">RENDS</span> <span class="kw">VRAI</span>
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> ECHEC <span class="var">:QUOI</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;ECHECS</span> <span class="kw">MD</span> <span class="var">:QUOI</span> <span class="var">:ECHECS</span>
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> VERIFIE <span class="var">:D</span> <span class="var">:B</span>
+  <span class="kw">LOCAL</span> [ R T ]
+  <span class="kw">DONNE</span> <span class="str">&quot;NV</span> <span class="var">:NV</span> + <span class="num">1</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;R</span> <span class="kw">CHEMIN</span> <span class="var">:D</span> [ PAS <span class="var">:?</span> ] [ <span class="var">:?</span> = <span class="var">:B</span> ]
+  <span class="kw">DONNE</span> <span class="str">&quot;T</span> LARGEUR <span class="var">:D</span> <span class="var">:B</span>
+  <span class="kw">SI</span> <span class="kw">VIDE?</span> <span class="var">:R</span> [
+    <span class="kw">SI</span> <span class="kw">NON</span> <span class="kw">VIDE?</span> <span class="var">:T</span> [ ECHEC <span class="str">&quot;LARGEUR</span> ]
+    <span class="kw">SI</span> <span class="kw">NON</span> <span class="kw">VIDE?</span> MEILLEUR <span class="var">:D</span> <span class="var">:B</span> <span class="num">0</span> [ ECHEC <span class="str">&quot;DIJKSTRA</span> ]
+    <span class="kw">SI</span> <span class="kw">NON</span> <span class="kw">VIDE?</span> MEILLEUR <span class="var">:D</span> <span class="var">:B</span> <span class="num">1</span> [ ECHEC <span class="str">&quot;A*</span> ]
+    <span class="kw">STOP</span>
+  ]
+  <span class="kw">SI</span> ( <span class="kw">COMPTE</span> <span class="var">:T</span> ) &lt;&gt; <span class="kw">COMPTE</span> <span class="var">:R</span> [ ECHEC <span class="str">&quot;LARGEUR</span> ]
+  <span class="kw">SI</span> <span class="kw">NON</span> VALIDE? <span class="var">:T</span> <span class="var">:D</span> <span class="var">:B</span> [ ECHEC <span class="str">&quot;TRAJET</span> ]
+  <span class="kw">DONNE</span> <span class="str">&quot;R</span> <span class="kw">PREM</span> <span class="kw">CHEMINCOUT</span> <span class="var">:D</span> [ ARCS <span class="var">:?</span> ] [ <span class="var">:?</span> = <span class="var">:B</span> ]
+  <span class="kw">POURCHAQUE</span> <span class="str">&quot;P</span> [<span class="num">0</span> <span class="num">1</span>] [
+    <span class="kw">DONNE</span> <span class="str">&quot;T</span> MEILLEUR <span class="var">:D</span> <span class="var">:B</span> <span class="var">:P</span>
+    <span class="kw">SI</span> ( COUTDE <span class="var">:T</span> ) &lt;&gt; <span class="var">:R</span> [ ECHEC <span class="str">&quot;COUT</span> ]
+    <span class="kw">SI</span> ( <span class="kw">PROP</span> <span class="str">&quot;G</span> <span class="var">:B</span> ) &lt;&gt; <span class="var">:R</span> [ ECHEC <span class="str">&quot;G</span> ]
+    <span class="kw">SI</span> <span class="kw">NON</span> VALIDE? <span class="var">:T</span> <span class="var">:D</span> <span class="var">:B</span> [ ECHEC <span class="str">&quot;TRAJET</span> ]
+  ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; depuis deux departs, vers chaque case de la derniere colonne</span>
+<span class="kw">POUR</span> SERIE <span class="var">:C</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;CARTE</span> <span class="var">:C</span>
+  <span class="kw">POURCHAQUE</span> <span class="str">&quot;D</span> [[<span class="num">1</span> <span class="num">1</span>] [<span class="num">5</span> <span class="num">2</span>]] [
+    <span class="kw">REPETEPOUR</span> [ L <span class="num">1</span> NL ] [ VERIFIE <span class="var">:D</span> <span class="kw">LISTE</span> <span class="var">:L</span> NC ]
+  ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; toutes les series, puis le bilan</span>
+<span class="kw">POUR</span> VERIFIETOUT
+  <span class="kw">LOCAL</span> <span class="str">&quot;GARDE</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;GARDE</span> <span class="var">:CARTE</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;NV</span> <span class="num">0</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;ECHECS</span> []
+  SERIE <span class="var">:GRANDE</span>
+  SERIE <span class="var">:PLAINE</span>
+  SERIE <span class="var">:RIVIERE</span>
+  <span class="cmt">; un but enferme par les rochers</span>
+  SERIE {{. . R .} {. . R .} {. . R .} {. . R .} {. . R .}}
+  ( <span class="kw">ECRIS</span> <span class="var">:NV</span> [CAS VERIFIES, ECHECS <span class="var">:</span>] <span class="kw">COMPTE</span> <span class="var">:ECHECS</span> )
+  <span class="kw">DONNE</span> <span class="str">&quot;CARTE</span> <span class="var">:GARDE</span>
+<span class="kw">FIN</span></code></pre>
+
+<pre class="repl"><code><span class="invite">?</span> VERIFIETOUT
+<span class="sortie">70 CAS VERIFIES, ECHECS : 0</span></code></pre>
+
+  <p>Il faut avoir vu un test échouer pour lui faire confiance. Rendons l'estimation
+  d'A* trop forte, en la multipliant par 3&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">POUR</span> CLEDE <span class="var">:C</span> <span class="var">:V</span> <span class="var">:B</span> <span class="var">:POIDS</span>
+<span class="invite">&gt;</span>   <span class="kw">RENDS</span> <span class="var">:C</span> + <span class="num">3</span> * <span class="var">:POIDS</span> * MANHATTAN <span class="var">:V</span> <span class="var">:B</span>
+<span class="invite">&gt;</span> <span class="kw">FIN</span>
+<span class="sortie">VOUS VENEZ DE DEFINIR CLEDE</span>
+<span class="invite">?</span> VERIFIETOUT
+<span class="sortie">70 CAS VERIFIES, ECHECS : 24</span></code></pre>
+
+  <p>A* va plus vite au but, mais 12 de ses chemins coûtent trop cher&nbsp;: chacun ajoute
+  un échec <code>COUT</code> et un échec <code>G</code>. Dijkstra, avec un poids nul, n'est
+  pas touché. Avant de continuer, remettez la vraie clé, en rechargeant
+  <code>MEILLEUR</code> et sa <code>CLEDE</code>.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="pistes">Pistes d'amélioration</h2>
+
+  <ul>
+    <li><strong>Montrer la frontière.</strong> Pendant le rejeu, coloriez d'une autre teinte
+        les cases qui attendent dans la file ou dans le tas. Il faut pour cela noter, en plus
+        de <code>VISITES</code>, le moment où chaque case y entre.</li>
+    <li><strong>Les diagonales.</strong> Permettez les huit voisines. Les primitives
+        veulent des coûts entiers&nbsp;: comptez 10 pour un pas droit et 14 pour un pas en
+        diagonale (30 et 42 dans le marais). Le coût dépend alors du départ et de
+        l'arrivée du pas, plus seulement de la case où l'on entre. La distance de
+        Manhattan, même multipliée par 10, peut surestimer le reste du chemin&nbsp;: cherchez
+        un cas où les tests le révèlent, puis une estimation cohérente.</li>
+    <li><strong>A* pressé.</strong> Avec un poids de 2, A* peut examiner moins de cases,
+        mais aussi rendre un chemin plus cher. Mesurez, sur les trois cartes, ce que l'on gagne et ce
+        que l'on perd.</li>
+    <li><strong>Garder les cartes dans des fichiers.</strong> Écrivez une ligne de texte par
+        ligne de la carte avec <code>OUVREECRITURE</code>, et relisez-la avec
+        <code>LISLIGNE</code> (<a href="tutoriel-3.html#chap-III-7">chapitre III.7</a>).</li>
+    <li><strong>Plus grand.</strong> Sur une carte de 50 sur 80, chronométrez chaque méthode
+        avec <code>MILLISECONDES</code>, et comparez au temps du rejeu&nbsp;: comme dans le
+        projet 1, le dessin risque de coûter plus que la recherche.</li>
+  </ul>
+
+  <div class="chap-nav">
+    <a href="tutoriel-projet-1.html">← Projet 1. Un jeu avec des personnages autonomes</a>
+    <a href="tutoriel.html#projets">Sommaire du manuel</a>
+    <a href="tutoriel-projet-3.html">Projet 3. Un solveur de contraintes →</a>
+  </div>
+
+</main>
+</body>
+</html>

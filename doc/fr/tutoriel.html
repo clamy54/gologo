@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoLogo · De la tortue aux algorithmes</title>
+  <meta name="description" content="Un manuel progressif pour apprendre la programmation et l'algorithmique avec GoLogo, du premier trait de la tortue aux graphes, au calcul exact et aux problèmes de très grande taille.">
+  <link rel="alternate" hreflang="fr" href="https://gologo.be-root.com/fr/tutoriel.html">
+  <link rel="alternate" hreflang="en" href="https://gologo.be-root.com/en/tutorial.html">
+  <link rel="icon" type="image/png" href="../images/gologo-logo.png">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    table.tuto td { vertical-align: top; font-size: 0.9rem; }
+    table.tuto td:first-child { white-space: nowrap; font-weight: 600; }
+    table.tuto tr:target td { background: #fff7d6; }
+    .tuto-rien { color: #8a94a6; font-style: italic; }
+    .tuto-carte { max-width: 100%; height: auto; margin: 8px 0 4px; }
+    .tuto-etat { font-size: 0.85rem; color: #8a94a6; font-weight: normal; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">
+    <img src="../images/gologo-logo.png" alt="tortue GoLogo">
+    <span>GoLogo</span>
+  </a>
+  <ul>
+    <li class="section-title">Démarrer</li>
+    <li><a href="index.html">Présentation</a></li>
+    <li><a href="installation.html">Installation</a></li>
+    <li><a href="prise-en-main.html">Prise en main</a></li>
+    <li class="section-title">Apprendre</li>
+    <li><a href="parcours.html">Du carré au jeu vidéo</a></li>
+    <li><a href="tutoriel.html" class="active">De la tortue aux algorithmes</a></li>
+    <li><a href="langage.html">Le langage Logo</a></li>
+    <li><a href="exemples.html">Programmes exemples</a></li>
+    <li class="section-title">Référence</li>
+    <li><a href="interface.html">Interface &amp; raccourcis</a></li>
+    <li><a href="commandes.html">Toutes les commandes</a></li>
+    <li><a href="index-commandes.html">Index des commandes</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h1>De la tortue aux algorithmes</h1>
+    <p>Un manuel progressif, du premier trait à l'algorithmique avancée, sans changer de langage.</p>
+  </div>
+
+  <p class="devise">Commencer simplement, avancer patiemment, aller aussi loin que possible.</p>
+
+  <p>Ce manuel s'adresse à quelqu'un qui n'a jamais programmé. Il commence par une seule
+  instruction, <code>AVANCE 100</code>, et va jusqu'aux problèmes que l'on rencontre
+  dans les concours de programmation et les cours d'algorithmique&nbsp;:
+  plus courts chemins, contraintes, calcul exact, problèmes trop grands pour être
+  énumérés. Les notions arrivent par étapes. Chaque chapitre s'appuie sur les
+  précédents, et le manuel s'efforce de ne rien utiliser d'important avant de l'avoir
+  expliqué.</p>
+
+  <p>Quatre idées guident l'ensemble.</p>
+
+  <ul>
+    <li><strong>Un seuil très bas.</strong> La première heure se passe à faire marcher une
+        tortue. On voit tout de suite ce que fait chaque instruction, et une erreur se
+        corrige en retapant une ligne.</li>
+    <li><strong>Un plafond très haut.</strong> Le même langage sert ensuite à écrire Dijkstra,
+        A*, Gauss-Jordan ou un balayage d'intervalles. On les programme d'abord soi-même,
+        on découvre ensuite la primitive qui fait le même travail.</li>
+    <li><strong>Des murs larges.</strong> Dessin, jeux, textes, données, mathématiques,
+        logistique&nbsp;: les exemples changent souvent de domaine, parce qu'une même idée
+        sert à bien des endroits.</li>
+    <li><strong>Pas de rupture.</strong> La tortue ne disparaît pas après la première partie.
+        Elle dessine les graphes, les chemins trouvés, les courbes de temps de calcul.</li>
+  </ul>
+
+  <p>Ce manuel ne vise aucun âge ni aucune classe. Il suffit d'avoir envie de faire&nbsp;:
+  on tape un programme, on regarde ce que fait la tortue, on se trompe, on cherche
+  pourquoi, on recommence. C'est l'esprit dans lequel Seymour Papert a conçu Logo&nbsp;: on
+  apprend en construisant, et une erreur est une information, pas une faute. Les parties
+  se suivent dans l'ordre parce que chacune s'appuie sur les précédentes, pas parce
+  qu'elles s'adressent à des publics différents. On peut le suivre seul, à son rythme, ou
+  à plusieurs.</p>
+
+  <div class="conseil">
+    Les pages <a href="prise-en-main.html">Prise en main</a> et
+    <a href="parcours.html">Du carré au jeu vidéo</a> donnent un premier contact rapide avec
+    GoLogo. La page <a href="langage.html">Le langage Logo</a> et
+    <a href="commandes.html">Toutes les commandes</a> servent de référence. Ce manuel, lui,
+    prend son temps et détaille chaque programme pas à pas.
+  </div>
+
+  <h2 id="chapitre-type">Comment se lit un chapitre</h2>
+
+  <p>Tous les chapitres suivent le même plan, pour que l'on sache toujours où l'on en est.</p>
+
+  <ol>
+    <li><strong>Objectif</strong>&nbsp;: ce que l'on saura faire à la fin.</li>
+    <li><strong>Situation</strong>&nbsp;: un problème concret, compréhensible sans rien
+        connaître à l'informatique.</li>
+    <li><strong>L'idée</strong>&nbsp;: une explication intuitive, avant toute formalisation.</li>
+    <li><strong>Exemple minimal</strong>&nbsp;: quelques lignes à taper tout de suite.</li>
+    <li><strong>Programme complet</strong>&nbsp;: autonome, à recopier tel quel.</li>
+    <li><strong>Pas à pas</strong>&nbsp;: l'évolution des variables et des structures,
+        souvent sous forme de tableau ou de dessin.</li>
+    <li><strong>Résultat attendu</strong>&nbsp;: ce que GoLogo doit afficher ou dessiner.</li>
+    <li><strong>Erreurs fréquentes</strong>&nbsp;: d'où elles viennent, comment les corriger.</li>
+    <li><strong>Trois exercices</strong>&nbsp;: une application, un approfondissement, un défi,
+        avec leurs corrections expliquées.</li>
+    <li><strong>Et ensuite&nbsp;?</strong>&nbsp;: le lien avec ce qui précède et ce qui suit,
+        et le coût de l'algorithme, s'il y a lieu.</li>
+  </ol>
+
+  <p>Pour les grands algorithmes (largeur, Dijkstra, A*, Union-Find, Gauss-Jordan,
+  dichotomie, balayage d'intervalles), le chapitre suit toujours le même chemin&nbsp;:
+  résoudre un petit cas à la main, imaginer une solution naïve, voir où elle cale,
+  trouver une meilleure représentation, programmer l'algorithme, comprendre pourquoi il
+  est juste, estimer son coût, puis seulement découvrir la primitive de GoLogo qui fait
+  la même chose et s'en servir sur un problème plus ambitieux.</p>
+
+  <p>Les programmes sont indentés pour être lisibles. GoLogo n'en a pas besoin, et
+  plusieurs instructions peuvent tenir sur une même ligne. Seule exception&nbsp;: un
+  commentaire, qui commence par <code>;</code>, court jusqu'au bout de la ligne. Les
+  noms de variables et de procédures sont en français et disent ce qu'ils contiennent.</p>
+
+  <h2 id="carte">Carte des prérequis</h2>
+
+  <p>Une flèche va d'une partie à celle qu'elle prépare. Les cinq premières se suivent
+  dans l'ordre. Après la partie V, le chemin se divise&nbsp;: d'un côté les graphes,
+  puis les contraintes et les très grands problèmes&nbsp;; de l'autre, les
+  mathématiques. Les projets ont leurs propres prérequis, donnés plus bas.</p>
+
+  <svg class="tuto-carte" viewBox="0 0 730 280" width="730" role="img" aria-labelledby="carte-titre carte-desc">
+  <title id="carte-titre">Carte des prérequis</title><desc id="carte-desc">Les parties I à V se suivent ; après V, une branche mène aux graphes (VI), puis aux contraintes (VIII) et aux très grands problèmes (IX) ; une autre mène aux mathématiques (VII).</desc>
+  <defs><marker id="pointe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5a6478"/></marker></defs>
+  <line x1="170" y1="42" x2="200" y2="42" stroke="#5a6478" stroke-width="1.6" marker-end="url(#pointe)"/>
+  <line x1="350" y1="42" x2="380" y2="42" stroke="#5a6478" stroke-width="1.6" marker-end="url(#pointe)"/>
+  <line x1="530" y1="42" x2="560" y2="42" stroke="#5a6478" stroke-width="1.6" marker-end="url(#pointe)"/>
+  <line x1="635" y1="64" x2="635" y2="120" stroke="#5a6478" stroke-width="1.6" marker-end="url(#pointe)"/>
+  <line x1="560" y1="142" x2="530" y2="142" stroke="#5a6478" stroke-width="1.6" marker-end="url(#pointe)"/>
+  <line x1="635" y1="164" x2="635" y2="220" stroke="#5a6478" stroke-width="1.6" marker-end="url(#pointe)"/>
+  <line x1="380" y1="142" x2="350" y2="142" stroke="#5a6478" stroke-width="1.6" marker-end="url(#pointe)"/>
+  <line x1="200" y1="142" x2="170" y2="142" stroke="#5a6478" stroke-width="1.6" marker-end="url(#pointe)"/>
+  <a href="#partie-I"><rect x="20" y="20" width="150" height="44" rx="8" fill="#eef2f8" stroke="#5a6478"/>
+  <text x="95" y="47" text-anchor="middle" font-size="14" font-family="sans-serif" fill="#1d2433">I. La tortue</text></a>
+  <a href="#partie-II"><rect x="200" y="20" width="150" height="44" rx="8" fill="#eef2f8" stroke="#5a6478"/>
+  <text x="275" y="47" text-anchor="middle" font-size="14" font-family="sans-serif" fill="#1d2433">II. Programmer</text></a>
+  <a href="#partie-III"><rect x="380" y="20" width="150" height="44" rx="8" fill="#eef2f8" stroke="#5a6478"/>
+  <text x="455" y="47" text-anchor="middle" font-size="14" font-family="sans-serif" fill="#1d2433">III. Informations</text></a>
+  <a href="#partie-IV"><rect x="560" y="20" width="150" height="44" rx="8" fill="#eef2f8" stroke="#5a6478"/>
+  <text x="635" y="47" text-anchor="middle" font-size="14" font-family="sans-serif" fill="#1d2433">IV. Fonctionnel</text></a>
+  <a href="#partie-V"><rect x="560" y="120" width="150" height="44" rx="8" fill="#eef2f8" stroke="#5a6478"/>
+  <text x="635" y="147" text-anchor="middle" font-size="14" font-family="sans-serif" fill="#1d2433">V. Raisonner</text></a>
+  <a href="#partie-VI"><rect x="380" y="120" width="150" height="44" rx="8" fill="#eef2f8" stroke="#5a6478"/>
+  <text x="455" y="147" text-anchor="middle" font-size="14" font-family="sans-serif" fill="#1d2433">VI. Graphes</text></a>
+  <a href="#partie-VIII"><rect x="200" y="120" width="150" height="44" rx="8" fill="#eef2f8" stroke="#5a6478"/>
+  <text x="275" y="147" text-anchor="middle" font-size="14" font-family="sans-serif" fill="#1d2433">VIII. IA, contraintes</text></a>
+  <a href="#partie-IX"><rect x="20" y="120" width="150" height="44" rx="8" fill="#eef2f8" stroke="#5a6478"/>
+  <text x="95" y="147" text-anchor="middle" font-size="14" font-family="sans-serif" fill="#1d2433">IX. Très grande taille</text></a>
+  <a href="#partie-VII"><rect x="560" y="220" width="150" height="44" rx="8" fill="#eef2f8" stroke="#5a6478"/>
+  <text x="635" y="247" text-anchor="middle" font-size="14" font-family="sans-serif" fill="#1d2433">VII. Mathématiques</text></a>
+  </svg>
+
+  <h2 id="objectifs">Objectifs d'apprentissage</h2>
+
+  <p>À la fin de chaque partie, le lecteur devrait pouvoir faire ce qui suit sans aide.</p>
+
+  <table class="tuto">
+    <tr><th>Partie</th><th>On sait alors</th></tr>
+    <tr><td>I</td><td>piloter la tortue, construire des figures avec REPETE, raisonner sur les angles et les coordonnées, lire un message d&#x27;erreur et corriger</td></tr>
+    <tr><td>II</td><td>écrire des procédures avec paramètres, calculer avec des variables, décider, boucler, rendre un résultat, maîtriser la portée des variables, découper un problème, écrire une récursion correcte, animer plusieurs tortues</td></tr>
+    <tr><td>III</td><td>représenter une information par un mot, une liste, un tableau, une grille, un carnet ou un ensemble, lire des données dans un fichier, trier, chercher, compter, et justifier le choix d&#x27;une structure</td></tr>
+    <tr><td>IV</td><td>écrire une même transformation avec une boucle puis avec APPLIQUE, FILTRE, REDUIS ou TROUVE, trier selon une clé, regrouper, et choisir l&#x27;écriture la plus claire</td></tr>
+    <tr><td>V</td><td>distinguer problème, représentation, algorithme et programme, justifier un programme par un invariant, estimer et mesurer son coût, utiliser dichotomie, mémoïsation, sommes cumulées et arithmétique modulaire</td></tr>
+    <tr><td>VI</td><td>modéliser une situation par un graphe, programmer profondeur, largeur, Union-Find, Dijkstra et A*, choisir une heuristique admissible, et utiliser les primitives de graphes en sachant ce qu&#x27;elles font</td></tr>
+    <tr><td>VII</td><td>calculer exactement, représenter et simplifier des expressions, manipuler des polynômes, résoudre un système à la main puis par Gauss-Jordan programmé</td></tr>
+    <tr><td>VIII</td><td>décrire un problème comme un espace d&#x27;états, écrire une recherche avec retour arrière, propager des contraintes jusqu&#x27;au point fixe et savoir quand il faut encore chercher</td></tr>
+    <tr><td>IX</td><td>reconnaître une explosion combinatoire, changer de représentation (longueurs, plages, interfaces), balayer des événements, écrire une programmation dynamique et exploiter un cycle</td></tr>
+  </table>
+
+  <p>Au bout du parcours, l'objectif n'est pas de connaître toutes les primitives de
+  GoLogo. C'est de savoir, face à un problème nouveau, se demander comment le représenter,
+  essayer un petit cas à la main, estimer si l'idée naïve suffira, et sinon chercher
+  l'idée qui manque.</p>
+
+  <h2 id="sommaire">Sommaire détaillé</h2>
+
+  <p>9 parties, 81 chapitres et six projets. Le
+  titre de chaque partie mène à sa page, celui de chaque chapitre à sa section. La colonne «&nbsp;Primitives&nbsp;» donne les primitives
+  présentées pour la première fois dans le chapitre&nbsp;; elles servent ensuite
+  librement. Les noms courts (<code>AV</code>, <code>TD</code>…) sont présentés avec leur
+  forme longue.</p>
+
+  <h3 id="partie-I">Partie I. <a href="tutoriel-1.html">Apprivoiser la tortue</a></h3>
+
+  <p>Donner ses premiers ordres, voir tout de suite leur effet, et découvrir qu&#x27;une erreur est un indice plutôt qu&#x27;un échec.</p>
+
+  <table class="tuto">
+    <tr><th>Chapitre</th><th>On y apprend</th><th>Primitives</th><th>Exemples</th></tr>
+    <tr id="chap-I-1"><td>I.1</td><td><strong><a href="tutoriel-1.html#chap-I-1">Premier pas : AVANCE 100</a></strong><br>l&#x27;environnement interactif ; une instruction, un effet ; avancer, reculer, tourner ; effacer et recommencer ; lire un message d&#x27;erreur ; demander l&#x27;aide d&#x27;une commande</td><td><code>AVANCE</code>, <code>RECULE</code>, <code>TOURNEDROITE</code>, <code>TOURNEGAUCHE</code>, <code>VE</code>, <code>AIDE</code></td><td>un trait, un escalier de trois marches, la lettre L, une croix</td></tr>
+    <tr id="chap-I-2"><td>I.2</td><td><strong><a href="tutoriel-1.html#chap-I-2">Tourner juste : carrés et triangles</a></strong><br>l&#x27;angle comme quantité de rotation ; le tour complet vaut 360 degrés ; pourquoi le triangle demande 120 et non 60 ; cacher la tortue</td><td><code>CT</code>, <code>MT</code></td><td>un carré, le panneau « danger », un rectangle, un losange, une maison</td></tr>
+    <tr id="chap-I-3"><td>I.3</td><td><strong><a href="tutoriel-1.html#chap-I-3">La paresse intelligente : REPETE</a></strong><br>répéter un bloc ; les crochets qui entourent ce qu&#x27;on répète ; une division écrite directement dans l&#x27;ordre (TD 360 / 5) ; la règle du polygone régulier ; le cercle vu comme un polygone à beaucoup de côtés</td><td><code>REPETE</code></td><td>le panneau « stop », des polygones de 3 à 12 côtés, un cercle de 36 côtés, des étoiles à 5, 7 et 8 branches</td></tr>
+    <tr id="chap-I-4"><td>I.4</td><td><strong><a href="tutoriel-1.html#chap-I-4">Le crayon, les couleurs et le remplissage</a></strong><br>lever et baisser le crayon ; couleurs du crayon et du fond ; épaisseur ; revenir au centre sans tracer ; remplir une forme fermée en plaçant la tortue à l&#x27;intérieur</td><td><code>LC</code>, <code>BC</code>, <code>FCC</code>, <code>FCFG</code>, <code>FIXETAILLECRAYON</code>, <code>ORIGINE</code>, <code>REMPLIS</code>, <code>FCR</code></td><td>une maison coloriée, des pointillés, trois carreaux, un drapeau sans coutures</td></tr>
+    <tr id="chap-I-5"><td>I.5</td><td><strong><a href="tutoriel-1.html#chap-I-5">Se repérer : coordonnées et cap</a></strong><br>le repère du champ graphique ; abscisse et ordonnée, positives et négatives ; aller directement à un point ; afficher sa position et son cap ; une paire [ x y ] écrite telle quelle</td><td><code>ECRIS</code>, <code>FXY</code>, <code>FPOS</code>, <code>POS</code>, <code>XCOR</code>, <code>YCOR</code>, <code>CAP</code>, <code>FCAP</code></td><td>un quadrillage et un cerf-volant tracé point par point, un carré sans virage</td></tr>
+    <tr id="chap-I-6"><td>I.6</td><td><strong><a href="tutoriel-1.html#chap-I-6">Des répétitions dans des répétitions</a></strong><br>une répétition imbriquée ; le numéro du tour en cours ; une longueur qui grandit à chaque tour (AV 8 * COMPTEUR) ; construire un motif à partir d&#x27;un bloc de base</td><td><code>COMPTEUR</code></td><td>une spirale carrée, une fleur d&#x27;hexagones, un damier fait de paires de rangées, un mur de briques</td></tr>
+    <tr id="chap-I-7"><td>I.7</td><td><strong><a href="tutoriel-1.html#chap-I-7">Atelier graphique : cercles, arcs et texte</a></strong><br>le cercle et l&#x27;arc dessinés autour de la tortue sans la déplacer ; les caps de début et de fin d&#x27;un arc ; écrire un texte fixe dans le dessin ; donner un nom à son image avec un guillemet et la garder dans le dossier de travail</td><td><code>CERCLE</code>, <code>ARC</code>, <code>ETIQUETTE</code>, <code>SAUVEPNG</code></td><td>une cible et sa légende, un bonhomme de neige, une rosace de cercles, un visage souriant</td></tr>
+  </table>
+
+  <h3 id="partie-II">Partie II. <a href="tutoriel-2.html">Apprendre à programmer</a></h3>
+
+  <p>Inventer ses propres mots, calculer, leur donner des paramètres, décider, répéter jusqu&#x27;à ce qu&#x27;une condition change, rendre un résultat, et découvrir la récursivité.</p>
+
+  <table class="tuto">
+    <tr><th>Chapitre</th><th>On y apprend</th><th>Primitives</th><th>Exemples</th></tr>
+    <tr id="chap-II-1"><td>II.1</td><td><strong><a href="tutoriel-2.html#chap-II-1">Inventer ses mots : POUR et FIN</a></strong><br>une procédure est un nouveau mot ; la définir, l&#x27;appeler, la corriger dans l&#x27;éditeur ; enregistrer ses procédures dans un fichier et les recharger plus tard ; ce que l&#x27;on tape dans l&#x27;éditeur et ce qui existe déjà en mémoire ; une procédure en appelle une autre</td><td><code>POUR</code>, <code>FIN</code>, <code>ED</code>, <code>SAUVE</code>, <code>CONTENU</code>, <code>RAMENE</code></td><td>CARRE, MAISON, puis une rue de trois maisons ; le damier découpé en procédures</td></tr>
+    <tr id="chap-II-2"><td>II.2</td><td><strong><a href="tutoriel-2.html#chap-II-2">Calculer</a></strong><br>les quatre opérations ; l&#x27;ordre des calculs et les parenthèses ; division décimale et division euclidienne (quotient entier et reste) ; racine carrée</td><td><code>DIV</code>, <code>RESTE</code>, <code>ENT</code>, <code>RC</code></td><td>rendre 87 euros en billets de 10, la maison dessinée d&#x27;un seul trait grâce à la diagonale du carré</td></tr>
+    <tr id="chap-II-3"><td>II.3</td><td><strong><a href="tutoriel-2.html#chap-II-3">Les paramètres</a></strong><br>un paramètre est une valeur donnée à la procédure ; lire sa valeur avec :COTE ; plusieurs paramètres ; le polygone universel</td><td><span class="tuto-rien">aucune</span></td><td>CARRE :COTE, POLYGONE :NB :COTE, un village de tailles différentes</td></tr>
+    <tr id="chap-II-4"><td>II.4</td><td><strong><a href="tutoriel-2.html#chap-II-4">Les variables et le hasard</a></strong><br>une variable est un nom posé sur une valeur ; DONNE et :NOM ; une variable qui change ; la règle pratique : déclarer locale toute variable de travail d&#x27;une procédure ; le hasard</td><td><code>DONNE</code>, <code>LOCAL</code>, <code>HASARD</code></td><td>un compteur de points, la moyenne de mille lancers de dé, un ciel étoilé au hasard</td></tr>
+    <tr id="chap-II-5"><td>II.5</td><td><strong><a href="tutoriel-2.html#chap-II-5">Décider : SI et SISINON</a></strong><br>une condition vaut VRAI ou FAUX ; comparer deux valeurs ; combiner des conditions ; demander une réponse au clavier</td><td><code>SI</code>, <code>SISINON</code>, <code>ET</code>, <code>OU</code>, <code>NON</code>, <code>LISMOT</code></td><td>une seule tentative de devinette, un feu tricolore, pierre-feuille-ciseaux</td></tr>
+    <tr id="chap-II-6"><td>II.6</td><td><strong><a href="tutoriel-2.html#chap-II-6">Répéter tant que : TANTQUE</a></strong><br>une boucle dont on ne connaît pas le nombre de tours ; la condition vérifiée à chaque tour ; sortir d&#x27;une boucle ou passer au tour suivant</td><td><code>TANTQUE</code>, <code>SORS</code>, <code>SUIVANT</code></td><td>le jeu de devinettes complet, plus grand ou plus petit</td></tr>
+    <tr id="chap-II-7"><td>II.7</td><td><strong><a href="tutoriel-2.html#chap-II-7">Boucles comptées et algorithme d’Euclide</a></strong><br>une boucle qui compte avec un pas ; le plus grand diviseur commun par soustractions, puis par restes (algorithme d&#x27;Euclide) ; ce qui ne change pas d&#x27;un tour à l&#x27;autre (première idée d&#x27;invariant) ; comparer le nombre de tours</td><td><code>REPETEPOUR</code>, <code>PGCD</code></td><td>le plus grand diviseur commun de 84 et 30, puis de 10000 et 9999, par la méthode naïve et les deux méthodes d&#x27;Euclide ; le sol découpé en carreaux</td></tr>
+    <tr id="chap-II-8"><td>II.8</td><td><strong><a href="tutoriel-2.html#chap-II-8">Des procédures qui répondent : RENDS</a></strong><br>commande et opération ; rendre un résultat au lieu de l&#x27;afficher ; arrêter une procédure ; composer des opérations</td><td><code>RENDS</code>, <code>STOP</code>, <code>PPCM</code></td><td>le carré d&#x27;un nombre, le plus grand de deux nombres, Euclide devenu une opération (MONPGCD, car PGCD est déjà une primitive)</td></tr>
+    <tr id="chap-II-9"><td>II.9</td><td><strong><a href="tutoriel-2.html#chap-II-9">Où vivent les variables</a></strong><br>variables globales et locales ; les paramètres sont locaux ; ce qui se passe quand une procédure modifie une variable qu&#x27;elle n&#x27;a pas déclarée ; Logo cherche une variable dans les procédures appelantes ; lire une variable dont le nom est calculé</td><td><code>CHOSE</code></td><td>deux compteurs qui se marchent dessus, puis la version correcte</td></tr>
+    <tr id="chap-II-10"><td>II.10</td><td><strong><a href="tutoriel-2.html#chap-II-10">Décomposer un problème</a></strong><br>partir du résultat voulu et le découper ; une procédure par idée ; ce que chaque procédure suppose et garantit (position et cap de la tortue) ; tester chaque brique</td><td><span class="tuto-rien">aucune</span></td><td>un village complet : maisons, arbres, route et soleil</td></tr>
+    <tr id="chap-II-11"><td>II.11</td><td><strong><a href="tutoriel-2.html#chap-II-11">La récursivité en dessin</a></strong><br>une procédure qui s&#x27;appelle elle-même ; la condition d&#x27;arrêt ; ce qui se passe au retour ; voir la pile des appels grâce à la tortue</td><td><span class="tuto-rien">aucune</span></td><td>une spirale récursive, un arbre binaire, le flocon de Koch</td></tr>
+    <tr id="chap-II-12"><td>II.12</td><td><strong><a href="tutoriel-2.html#chap-II-12">La récursivité en calcul</a></strong><br>le même raisonnement sur des nombres ; factorielle, Euclide récursif ; les tours de Hanoï : décrire les déplacements, compter les coups, vérifier la formule</td><td><code>PUISSANCE</code></td><td>factorielle de 10 puis de 50, les déplacements des tours de Hanoï à 3 disques, puis le nombre de coups pour 10 et 64 disques</td></tr>
+    <tr id="chap-II-13"><td>II.13</td><td><strong><a href="tutoriel-2.html#chap-II-13">Atelier : animer et interagir</a></strong><br>plusieurs tortues numérotées et la tortue active ; donner un ordre à une autre tortue ; lire une touche sans bloquer le programme ; afficher la position de la souris et savoir si un bouton est enfoncé ; effacer le dessin sans réinitialiser les tortues ; dessiner une image entière d&#x27;un coup ; attendre (en soixantièmes de seconde)</td><td><code>FIXETORTUE</code>, <code>DEMANDE</code>, <code>TORTUE</code>, <code>TOUCHE?</code>, <code>LISCAR</code>, <code>SOURISPOS</code>, <code>SOURISPRESSEE</code>, <code>NETTOIE</code>, <code>SCENE</code>, <code>ATTENDS</code></td><td>deux tortues qui font la course, un curseur piloté au clavier</td></tr>
+  </table>
+
+  <h3 id="partie-III">Partie III. <a href="tutoriel-3.html">Manipuler les informations</a></h3>
+
+  <p>Représenter des textes, des listes, des grilles et des fiches, les lire depuis un fichier, et choisir la structure qui rend le problème simple.</p>
+
+  <table class="tuto">
+    <tr><th>Chapitre</th><th>On y apprend</th><th>Primitives</th><th>Exemples</th></tr>
+    <tr id="chap-III-1"><td>III.1</td><td><strong><a href="tutoriel-3.html#chap-III-1">Les mots</a></strong><br>un mot est une suite de caractères ; premier, dernier, sauf le premier ; longueur ; i-ème caractère ; assembler ; chercher une lettre ; majuscules et minuscules ; inverser à la main puis avec INVERSE</td><td><code>MOT</code>, <code>PREM</code>, <code>DER</code>, <code>SP</code>, <code>SD</code>, <code>COMPTE</code>, <code>ITEM</code>, <code>VIDE?</code>, <code>MEMBRE?</code>, <code>POSITION</code>, <code>INVERSE</code>, <code>MAJUSCULE</code>, <code>MINUSCULE</code></td><td>un code secret par décalage de lettres, reconnaître un mot qui se lit dans les deux sens</td></tr>
+    <tr id="chap-III-2"><td>III.2</td><td><strong><a href="tutoriel-3.html#chap-III-2">Les listes et les listes imbriquées</a></strong><br>une liste range des éléments dans un ordre ; ajouter devant et derrière ; LISTE imbrique, PHRASE met bout à bout ; une liste de fiches ; afficher avec ou sans crochets</td><td><code>LISTE</code>, <code>PHRASE</code>, <code>MP</code>, <code>MD</code>, <code>MONTRE</code>, <code>LISTE?</code>, <code>MOT?</code>, <code>NOMBRE?</code></td><td>un carnet de correspondants fait de fiches [ prénom ville âge ]</td></tr>
+    <tr id="chap-III-3"><td>III.3</td><td><strong><a href="tutoriel-3.html#chap-III-3">Parcourir une collection</a></strong><br>visiter chaque élément avec une variable nommée ; accumuler une somme, garder un maximum ; parcours récursif avec PREM et SP ; chercher un élément et dire quand il est absent ; extraire un morceau</td><td><code>POURCHAQUE</code>, <code>SOMME</code>, <code>MAXIMUM</code>, <code>MINIMUM</code>, <code>TRANCHE</code></td><td>le total d&#x27;un inventaire d&#x27;atelier, l&#x27;outil le plus lourd, chercher un nom</td></tr>
+    <tr id="chap-III-4"><td>III.4</td><td><strong><a href="tutoriel-3.html#chap-III-4">Les tableaux</a></strong><br>un tableau a des cases numérotées que l&#x27;on modifie ; les cases commencent vides ; deux noms pour un même tableau ; copier ; passer d&#x27;une liste à un tableau et retour</td><td><code>TABLEAU</code>, <code>FIXEITEM</code>, <code>LISTEVERSTABLEAU</code>, <code>TABLEAUVERSLISTE</code>, <code>COPIETABLEAU</code></td><td>un dé est-il équilibré ? un compteur par face, le crible d&#x27;Ératosthène</td></tr>
+    <tr id="chap-III-5"><td>III.5</td><td><strong><a href="tutoriel-3.html#chap-III-5">Les grilles</a></strong><br>une grille en liste de lignes (ITEM puis ITEM) ou en tableau à deux dimensions (ITEMMD) ; repérer une case par [ ligne colonne ] ; rester dans les bornes ; passer de [ ligne colonne ] à [ x y ] pour dessiner ; les voisines d&#x27;une case, et pourquoi VOISINS ne connaît pas les murs</td><td><code>TABLEAUMD</code>, <code>ITEMMD</code>, <code>FIXEITEMMD</code>, <code>POSITIONS</code>, <code>VOISINS</code></td><td>les indices du démineur dessinés par la tortue, une grille de mots cachés</td></tr>
+    <tr id="chap-III-6"><td>III.6</td><td><strong><a href="tutoriel-3.html#chap-III-6">Lire un fichier de données</a></strong><br>le dossier de travail ; lire tout un fichier d&#x27;un coup sous la forme voulue (lignes, mots, nombres, grille) ; extraire les nombres d&#x27;un texte ; couper un mot</td><td><code>LISFICHIER</code>, <code>ENTIERS</code>, <code>DECOUPE</code></td><td>charger un inventaire, compter les mots d&#x27;un texte</td></tr>
+    <tr id="chap-III-7"><td>III.7</td><td><strong><a href="tutoriel-3.html#chap-III-7">Atelier : lire et écrire ligne par ligne</a></strong><br>ouvrir, lire une ligne, savoir quand le fichier est fini, écrire un résultat, fermer ; revenir ensuite à l&#x27;écran</td><td><code>OUVRELECTURE</code>, <code>FIXELECTURE</code>, <code>LISLIGNE</code>, <code>FINFICHIER?</code>, <code>OUVREECRITURE</code>, <code>FIXEECRITURE</code>, <code>FERME</code></td><td>écrire le bilan d&#x27;un inventaire dans un fichier</td></tr>
+    <tr id="chap-III-8"><td>III.8</td><td><strong><a href="tutoriel-3.html#chap-III-8">Les carnets de propriétés</a></strong><br>retrouver une information par son nom plutôt que par sa place ; poser, lire, effacer une propriété ; une propriété absente vaut [ ] ; un carnet survit d&#x27;un essai à l&#x27;autre</td><td><code>DONNEPROP</code>, <code>PROP</code>, <code>EFPROP</code>, <code>LISTEPROP</code></td><td>le stock d&#x27;une boutique, le carnet d&#x27;adresses indexé par nom</td></tr>
+    <tr id="chap-III-9"><td>III.9</td><td><strong><a href="tutoriel-3.html#chap-III-9">Les ensembles</a></strong><br>« est-ce que je l&#x27;ai déjà vu ? » ; un ensemble ne garde pas de doublon ; majuscules et minuscules confondues ; retirer les doublons d&#x27;une liste</td><td><code>AJOUTEENSEMBLE</code>, <code>DANSENSEMBLE?</code>, <code>ENSEMBLE</code>, <code>TAILLEENSEMBLE</code>, <code>VIDEENSEMBLE</code>, <code>SANSDOUBLONS</code>, <code>FEN</code></td><td>les cases visitées par une tortue qui se promène au hasard, le paradoxe des anniversaires</td></tr>
+    <tr id="chap-III-10"><td>III.10</td><td><strong><a href="tutoriel-3.html#chap-III-10">Trier et compter</a></strong><br>trier à la main (tri par sélection) ; trier des nombres et des mots avec TRIE ; trier un tableau sur place ; compter les apparitions</td><td><code>TRIE</code>, <code>ORDONNE</code>, <code>FREQUENCES</code></td><td>le classement d&#x27;un concours de lancer, casser le code de César par les fréquences</td></tr>
+    <tr id="chap-III-11"><td>III.11</td><td><strong><a href="tutoriel-3.html#chap-III-11">Piles, files et choix d’une structure</a></strong><br>la pile (dernier arrivé, premier sorti) et la file (premier arrivé, premier sorti) ; comparer liste, tableau, carnet, ensemble, pile et file selon l&#x27;opération la plus fréquente</td><td><code>EMPILE</code>, <code>DEPILE</code>, <code>ENFILE</code>, <code>DEFILE</code></td><td>une file d&#x27;attente à un guichet, le bouton retour, des parenthèses équilibrées</td></tr>
+  </table>
+
+  <h3 id="partie-IV">Partie IV. <a href="tutoriel-4.html">Penser autrement : la programmation fonctionnelle</a></h3>
+
+  <p>Décrire ce que l&#x27;on veut obtenir d&#x27;une collection plutôt que la manière de la parcourir, et savoir quand cette écriture aide vraiment. Chaque notion est d&#x27;abord écrite avec une boucle.</p>
+
+  <table class="tuto">
+    <tr><th>Chapitre</th><th>On y apprend</th><th>Primitives</th><th>Exemples</th></tr>
+    <tr id="chap-IV-1"><td>IV.1</td><td><strong><a href="tutoriel-4.html#chap-IV-1">Transformer : APPLIQUE et les gabarits</a></strong><br>une boucle qui construit une nouvelle liste ; la même chose avec APPLIQUE ; le gabarit, une expression où :? désigne l&#x27;élément ; ce que chaque écriture apporte</td><td><code>APPLIQUE</code></td><td>convertir des notes sur 20 en notes sur 100 et leur donner une mention</td></tr>
+    <tr id="chap-IV-2"><td>IV.2</td><td><strong><a href="tutoriel-4.html#chap-IV-2">Sélectionner : FILTRE</a></strong><br>une boucle qui garde certains éléments ; la même chose avec FILTRE ; filtrer des fiches sur un de leurs champs</td><td><code>FILTRE</code></td><td>les jours de pluie d&#x27;un relevé météo fictif</td></tr>
+    <tr id="chap-IV-3"><td>IV.3</td><td><strong><a href="tutoriel-4.html#chap-IV-3">Accumuler : REDUIS</a></strong><br>une boucle avec un accumulateur ; REDUIS replie la liste : le premier élément sert de départ, :?1 est l&#x27;accumulé, :?2 l&#x27;élément suivant ; la liste vide donne un mot vide ; ajouter soi-même une valeur de départ en tête</td><td><code>REDUIS</code></td><td>la somme et le plus grand d&#x27;une série de températures</td></tr>
+    <tr id="chap-IV-4"><td>IV.4</td><td><strong><a href="tutoriel-4.html#chap-IV-4">Chercher : TROUVE et INTERVALLE</a></strong><br>une boucle qui s&#x27;arrête au premier élément qui convient ; la même chose avec TROUVE ; ce qu&#x27;il rend quand rien ne convient ; générer une suite de nombres</td><td><code>TROUVE</code>, <code>INTERVALLE</code></td><td>le premier jour de gel, le premier nombre qui tombe juste dans deux calendriers</td></tr>
+    <tr id="chap-IV-5"><td>IV.5</td><td><strong><a href="tutoriel-4.html#chap-IV-5">Classer et regrouper</a></strong><br>trier selon une clé donnée par un gabarit, avec des parenthèses autour de l&#x27;appel ; ordre décroissant et critères multiples ; regrouper par clé avec une boucle et un carnet, puis avec REGROUPE ; mettre à jour un compteur par clé</td><td><code>REGROUPE</code>, <code>ACTUALISE</code></td><td>le classement d&#x27;un tournoi (points puis différence de buts), la moyenne par matière</td></tr>
+    <tr id="chap-IV-6"><td>IV.6</td><td><strong><a href="tutoriel-4.html#chap-IV-6">Les vecteurs</a></strong><br>un déplacement est un couple de nombres ; additionner composante par composante avec une boucle, puis avec les primitives ; multiplier par un nombre ; une suite de positions n&#x27;est pas une suite de déplacements</td><td><code>VSOMME</code>, <code>VDIFF</code>, <code>VFOIS</code></td><td>suivre un robot à partir d&#x27;une suite d&#x27;ordres, déplacer et agrandir une figure</td></tr>
+    <tr id="chap-IV-7"><td>IV.7</td><td><strong><a href="tutoriel-4.html#chap-IV-7">Combiner les transformations</a></strong><br>enchaîner APPLIQUE, FILTRE et REDUIS ; lire un enchaînement de l&#x27;intérieur vers l&#x27;extérieur ; un accumulateur qui est lui-même une liste ; arrondir un résultat ; quand une boucle reste plus claire</td><td><code>ARRONDI</code></td><td>un panier de courses avec remises, la plus longue série de jours secs</td></tr>
+  </table>
+
+  <h3 id="partie-V">Partie V. <a href="tutoriel-5.html">Apprendre à raisonner sur les algorithmes</a></h3>
+
+  <p>Distinguer le problème, sa représentation, l&#x27;algorithme et le programme ; justifier qu&#x27;un programme est juste ; prévoir et mesurer son coût.</p>
+
+  <table class="tuto">
+    <tr><th>Chapitre</th><th>On y apprend</th><th>Primitives</th><th>Exemples</th></tr>
+    <tr id="chap-V-1"><td>V.1</td><td><strong><a href="tutoriel-5.html#chap-V-1">Qu&#x27;est-ce qu&#x27;un algorithme ?</a></strong><br>problème, représentation, algorithme, implémentation ; un algorithme glouton ; un contre-exemple suffit à le mettre en défaut</td><td><span class="tuto-rien">aucune</span></td><td>payer 6 avec des pièces de 1, 3 et 4</td></tr>
+    <tr id="chap-V-2"><td>V.2</td><td><strong><a href="tutoriel-5.html#chap-V-2">Correction et invariants</a></strong><br>ce qui reste vrai à chaque tour ; une preuve complète sur le maximum d&#x27;une liste ; terminaison ; cas limites ; tester ce qu&#x27;on a prouvé</td><td><span class="tuto-rien">aucune</span></td><td>le maximum d&#x27;une liste, le PGCD revu, le tri par insertion en exercice guidé</td></tr>
+    <tr id="chap-V-3"><td>V.3</td><td><strong><a href="tutoriel-5.html#chap-V-3">Mesurer : opérations et chronomètre</a></strong><br>choisir l&#x27;opération que l&#x27;on compte ; un compteur dans le programme ; chronométrer sans dessiner ; répéter une mesure</td><td><code>CHRONOMETRE</code>, <code>MILLISECONDES</code></td><td>chercher dans une liste de 20, 50, 100, 200 éléments</td></tr>
+    <tr id="chap-V-4"><td>V.4</td><td><strong><a href="tutoriel-5.html#chap-V-4">La croissance du coût</a></strong><br>comment le temps grandit avec la taille : constant, linéaire, quadratique, logarithmique, exponentiel ; la mémoire utilisée ; tracer ces croissances avec la tortue</td><td><code>LN</code></td><td>comparer tri par sélection et TRIE, une double boucle</td></tr>
+    <tr id="chap-V-5"><td>V.5</td><td><strong><a href="tutoriel-5.html#chap-V-5">La recherche exhaustive et ses limites</a></strong><br>essayer toutes les possibilités ; paires et n-uplets ; dénombrer avant d&#x27;énumérer ; trier puis avancer deux curseurs</td><td><code>PAIRES</code>, <code>PRODUITCARTESIEN</code></td><td>deux objets qui font juste le budget, les codes d&#x27;un cadenas à 3 puis 4 chiffres</td></tr>
+    <tr id="chap-V-6"><td>V.6</td><td><strong><a href="tutoriel-5.html#chap-V-6">La recherche dichotomique</a></strong><br>couper l&#x27;intervalle en deux ; chercher la première position où une condition devient vraie, à condition qu&#x27;elle le reste ensuite ; combien de fois peut-on couper en deux (le logarithme) ; compter les essais</td><td><code>PREMIERVRAI</code>, <code>EXPLORES</code>, <code>AVANT?</code></td><td>un mot dans un dictionnaire trié, la plus petite charge qui permet de tout livrer en 3 trajets</td></tr>
+    <tr id="chap-V-7"><td>V.7</td><td><strong><a href="tutoriel-5.html#chap-V-7">La mémoïsation</a></strong><br>réutiliser un calcul déjà fait plutôt que le refaire ; compter les appels avant et après ; une clé qui contient tous les paramètres ; vider le cache entre deux problèmes</td><td><code>MEMORISE</code>, <code>VIDEMEMO</code></td><td>une suite récurrente, le nombre de chemins dans un quadrillage</td></tr>
+    <tr id="chap-V-8"><td>V.8</td><td><strong><a href="tutoriel-5.html#chap-V-8">Sommes cumulées et fenêtres glissantes</a></strong><br>précalculer pour répondre vite ; les cumuls commencés à zéro (CUMULS avec un zéro explicite) ; la somme d&#x27;une tranche en une soustraction ; la fenêtre qui glisse, à la main puis avec FENETRES</td><td><code>CUMULS</code>, <code>FENETRES</code></td><td>la meilleure semaine de ventes, la moyenne mobile d&#x27;une série</td></tr>
+    <tr id="chap-V-9"><td>V.9</td><td><strong><a href="tutoriel-5.html#chap-V-9">Grands entiers et arithmétique modulaire</a></strong><br>des entiers de taille variable, bien plus grands que ceux d&#x27;une calculatrice ; reste et modulo ; garder seulement le reste à chaque étape ; l&#x27;exponentiation rapide ; PGCD et PPCM revus</td><td><code>MODULO</code>, <code>QUOT</code></td><td>factorielle de 100, les trois derniers chiffres de 7 à la puissance un milliard</td></tr>
+    <tr id="chap-V-10"><td>V.10</td><td><strong><a href="tutoriel-5.html#chap-V-10">Atelier : résoudre un problème de bout en bout</a></strong><br>lire un énoncé, repérer les tailles ; résoudre un petit cas à la main ; estimer si l&#x27;idée naïve suffira ; prouver, programmer, tester sur des cas limites ; mesurer à partir de quelle taille un meilleur algorithme l&#x27;emporte</td><td><span class="tuto-rien">aucune</span></td><td>un problème de réservations complet, avec plusieurs jeux de données</td></tr>
+  </table>
+
+  <h3 id="partie-VI">Partie VI. <a href="tutoriel-6.html">Graphes, labyrinthes et recherche de chemins</a></h3>
+
+  <p>Modéliser des lieux et des liens, les parcourir, trouver le plus court ou le moins cher des chemins, et comprendre pourquoi chaque méthode marche.</p>
+
+  <table class="tuto">
+    <tr><th>Chapitre</th><th>On y apprend</th><th>Primitives</th><th>Exemples</th></tr>
+    <tr id="chap-VI-1"><td>VI.1</td><td><strong><a href="tutoriel-6.html#chap-VI-1">Sommets et arêtes</a></strong><br>un graphe : des sommets reliés par des arêtes ; orienté ou non ; représentations par listes de voisins ou par carnet ; écrire les voisins sous forme de gabarit ; dessiner un graphe avec la tortue</td><td><span class="tuto-rien">aucune</span></td><td>les pièces et les portes d&#x27;un château</td></tr>
+    <tr id="chap-VI-2"><td>VI.2</td><td><strong><a href="tutoriel-6.html#chap-VI-2">Le parcours en profondeur</a></strong><br>explorer en allant le plus loin possible ; pile ou récursivité ; marquer ce qui est déjà visité, sinon on tourne en rond ; l&#x27;ordre de visite dessiné</td><td><span class="tuto-rien">aucune</span></td><td>toutes les pièces accessibles du château</td></tr>
+    <tr id="chap-VI-3"><td>VI.3</td><td><strong><a href="tutoriel-6.html#chap-VI-3">Le parcours en largeur</a></strong><br>explorer par vagues ; la file ; pourquoi la première arrivée est la plus courte ; le labyrinthe sur une grille ; puis les primitives, et le carnet neuf à chaque problème</td><td><code>CHEMIN</code>, <code>ACCESSIBLES</code>, <code>NOTEDISTANCES</code></td><td>sortir d&#x27;un petit labyrinthe, la carte des distances</td></tr>
+    <tr id="chap-VI-4"><td>VI.4</td><td><strong><a href="tutoriel-6.html#chap-VI-4">Les composantes connexes</a></strong><br>les morceaux d&#x27;un graphe non orienté ; les trouver par parcours répétés ; puis avec la primitive</td><td><code>COMPOSANTES</code></td><td>les îles d&#x27;un archipel</td></tr>
+    <tr id="chap-VI-5"><td>VI.5</td><td><strong><a href="tutoriel-6.html#chap-VI-5">Union-Find</a></strong><br>réunir des groupes au fil des liens ; un parent par élément ; la compression des chemins et l&#x27;union par taille ; ce que coûte chaque opération</td><td><code>REUNIS</code>, <code>MEMEGROUPE?</code>, <code>GROUPE</code>, <code>TAILLEGROUPE</code>, <code>NBGROUPES</code>, <code>GROUPES</code>, <code>VIDEGROUPES</code></td><td>des ponts construits un à un, des cercles d&#x27;amis</td></tr>
+    <tr id="chap-VI-6"><td>VI.6</td><td><strong><a href="tutoriel-6.html#chap-VI-6">Graphes pondérés et algorithme de Dijkstra</a></strong><br>une arête a un coût entier positif ou nul ; le parcours en largeur ne suffit plus ; Dijkstra à la main dans un tableau ; le prochain sommet est celui de plus petite distance provisoire ; preuve ; tous les coûts d&#x27;un coup</td><td><code>CHEMINCOUT</code>, <code>NOTECOUTS</code></td><td>le trajet le moins coûteux entre des villages (en minutes)</td></tr>
+    <tr id="chap-VI-7"><td>VI.7</td><td><strong><a href="tutoriel-6.html#chap-VI-7">Atelier : la file de priorité</a></strong><br>chercher le minimum à chaque fois coûte cher ; le tas binaire ; insérer et retirer le minimum ; le nouveau coût de Dijkstra</td><td><code>VERSCAP</code>, <code>DISTANCE</code></td><td>Dijkstra sur 200 villages, avec et sans tas</td></tr>
+    <tr id="chap-VI-8"><td>VI.8</td><td><strong><a href="tutoriel-6.html#chap-VI-8">A* et les heuristiques admissibles</a></strong><br>chercher du côté du but ; une estimation qui ne surestime jamais : la distance de Manhattan, valable pour des pas horizontaux et verticaux qui coûtent au moins 1 ; ce qui arrive quand elle surestime ; comparer largeur, Dijkstra et A* en nombre d&#x27;états examinés</td><td><code>CHEMINESTIME</code>, <code>VALABS</code></td><td>guider un personnage sur une carte avec obstacles et marécages</td></tr>
+    <tr id="chap-VI-9"><td>VI.9</td><td><strong><a href="tutoriel-6.html#chap-VI-9">L&#x27;arbre couvrant de poids minimal (Kruskal)</a></strong><br>relier tous les sommets au moindre coût ; trier les arêtes, refuser celles qui ferment un cycle ; Union-Find à nouveau ; vérifier que tous les sites sont reliés</td><td><code>ARBRECOUVRANT</code></td><td>un réseau de câbles de longueur minimale</td></tr>
+    <tr id="chap-VI-10"><td>VI.10</td><td><strong><a href="tutoriel-6.html#chap-VI-10">Toutes les distances (Floyd-Warshall)</a></strong><br>la distance entre chaque paire ; passer ou non par un sommet intermédiaire ; trois boucles imbriquées ; quand c&#x27;est préférable à plusieurs Dijkstra</td><td><code>TOUTESDISTANCES</code></td><td>le tableau des distances entre villages</td></tr>
+    <tr id="chap-VI-11"><td>VI.11</td><td><strong><a href="tutoriel-6.html#chap-VI-11">Le tri topologique</a></strong><br>des tâches qui dépendent d&#x27;autres ; retirer une à une les tâches sans prérequis ; détecter une dépendance circulaire et rattraper l&#x27;erreur</td><td><code>TRITOPOLOGIQUE</code>, <code>PIEGE</code>, <code>LANCE</code></td><td>organiser les travaux d&#x27;une maison</td></tr>
+  </table>
+
+  <h3 id="partie-VII">Partie VII. <a href="tutoriel-7.html">Mathématiques et calcul symbolique</a></h3>
+
+  <p>Calculer exactement, représenter des expressions et des systèmes, et programmer soi-même les méthodes que GoLogo sait aussi appliquer.</p>
+
+  <table class="tuto">
+    <tr><th>Chapitre</th><th>On y apprend</th><th>Primitives</th><th>Exemples</th></tr>
+    <tr id="chap-VII-1"><td>VII.1</td><td><strong><a href="tutoriel-7.html#chap-VII-1">Entiers, décimaux et fractions exactes</a></strong><br>un décimal est souvent approché, un entier ou une fraction est exact ; un calcul approché qui perd une unité ; numérateur et dénominateur ; activer et désactiver le calcul exact, et son effet sur la division</td><td><code>FRACTION</code>, <code>NUMERATEUR</code>, <code>DENOMINATEUR</code>, <code>CALCULEXACT</code>, <code>CALCULEXACT?</code>, <code>DECIMAL</code>, <code>VERSFRACTION</code></td><td>adapter une recette de 4 à 6 personnes</td></tr>
+    <tr id="chap-VII-2"><td>VII.2</td><td><strong><a href="tutoriel-7.html#chap-VII-2">Vecteurs et matrices</a></strong><br>une matrice comme liste de lignes ; produit matrice-vecteur programmé à la main ; la rotation d&#x27;un quart de tour ; une rotation quelconque avec sinus et cosinus, angles en degrés</td><td><code>SIN</code>, <code>COS</code></td><td>faire tourner et étirer une maison dessinée par la tortue</td></tr>
+    <tr id="chap-VII-3"><td>VII.3</td><td><strong><a href="tutoriel-7.html#chap-VII-3">Représenter des expressions</a></strong><br>une expression est un arbre ; l&#x27;écrire comme liste imbriquée ; l&#x27;évaluer récursivement ; la dessiner ; la traduire en écriture habituelle</td><td><span class="tuto-rien">aucune</span></td><td>évaluer et dessiner 3 × (x + 2)</td></tr>
+    <tr id="chap-VII-4"><td>VII.4</td><td><strong><a href="tutoriel-7.html#chap-VII-4">Manipuler et simplifier</a></strong><br>des règles de réécriture qui réduisent l&#x27;expression (x + 0, 1 × x, calcul des constantes) ; appliquer jusqu&#x27;à ce que plus rien ne change ; développer et évaluer avec GoLogo, qui attend l&#x27;écriture habituelle</td><td><code>DEVELOPPE</code>, <code>EVALUE</code></td><td>simplifier des expressions, vérifier un développement</td></tr>
+    <tr id="chap-VII-5"><td>VII.5</td><td><strong><a href="tutoriel-7.html#chap-VII-5">Les polynômes</a></strong><br>un polynôme comme liste de coefficients ; addition et multiplication ; chercher les racines rationnelles ; passer des coefficients à l&#x27;écriture habituelle ; factoriser, et résoudre avec GoLogo les équations du premier et du second degré</td><td><code>FACTORISE</code>, <code>RESOUS</code></td><td>l&#x27;instant où une balle lancée touche le sol</td></tr>
+    <tr id="chap-VII-6"><td>VII.6</td><td><strong><a href="tutoriel-7.html#chap-VII-6">Deux équations, deux inconnues</a></strong><br>résoudre à la main par substitution puis par combinaison ; l&#x27;interprétation graphique : deux droites qui se coupent, parallèles ou confondues</td><td><span class="tuto-rien">aucune</span></td><td>retrouver le prix d&#x27;un café et d&#x27;un croissant, le croisement de deux trajectoires</td></tr>
+    <tr id="chap-VII-7"><td>VII.7</td><td><strong><a href="tutoriel-7.html#chap-VII-7">Gauss-Jordan</a></strong><br>la matrice augmentée ; les opérations sur les lignes ; une version pédagogique en fractions exactes ; pivot nul et échange de lignes ; systèmes sans solution ou à infinité de solutions ; la primitive et ce qu&#x27;elle rend</td><td><code>RESOUSSYSTEME</code></td><td>répartir un budget entre trois ateliers, retrouver des prix inconnus</td></tr>
+  </table>
+
+  <h3 id="partie-VIII">Partie VIII. <a href="tutoriel-8.html">Intelligence artificielle classique et contraintes</a></h3>
+
+  <p>Voir un problème comme un espace d&#x27;états à explorer, guider la recherche, revenir en arrière, et réduire les possibilités par propagation.</p>
+
+  <table class="tuto">
+    <tr><th>Chapitre</th><th>On y apprend</th><th>Primitives</th><th>Exemples</th></tr>
+    <tr id="chap-VIII-1"><td>VIII.1</td><td><strong><a href="tutoriel-8.html#chap-VIII-1">Les espaces d&#x27;états</a></strong><br>un état n&#x27;est pas forcément un lieu : c&#x27;est une configuration complète ; fonction de transition ; objectif ; un graphe implicite que l&#x27;on ne construit jamais en entier ; dans ces exemples, un état est une liste de valeurs, jamais un tableau que l&#x27;on modifie</td><td><span class="tuto-rien">aucune</span></td><td>transvaser de l&#x27;eau entre une carafe de 3 et une de 5 litres, faire traverser une rivière</td></tr>
+    <tr id="chap-VIII-2"><td>VIII.2</td><td><strong><a href="tutoriel-8.html#chap-VIII-2">Recherche heuristique : le taquin miniature</a></strong><br>un état est la liste des cases ; parcours en largeur sur les configurations ; une estimation de la distance au but (Manhattan, case vide exclue) ; A* dans un espace d&#x27;états</td><td><span class="tuto-rien">aucune</span></td><td>un taquin de 2 lignes et 3 colonnes (360 configurations atteignables)</td></tr>
+    <tr id="chap-VIII-3"><td>VIII.3</td><td><strong><a href="tutoriel-8.html#chap-VIII-3">Le retour arrière</a></strong><br>essayer, échouer, défaire ; élaguer tôt ; compter les essais</td><td><span class="tuto-rien">aucune</span></td><td>colorier une carte de régions avec trois couleurs, et une carte impossible</td></tr>
+    <tr id="chap-VIII-4"><td>VIII.4</td><td><strong><a href="tutoriel-8.html#chap-VIII-4">Domaines et propagation</a></strong><br>variables, domaines et contraintes ; éliminer les valeurs impossibles ; recommencer jusqu&#x27;à ce que plus rien ne change (le point fixe)</td><td><span class="tuto-rien">aucune</span></td><td>un mini-Sudoku 4 × 4 résolu par propagation seule</td></tr>
+    <tr id="chap-VIII-5"><td>VIII.5</td><td><strong><a href="tutoriel-8.html#chap-VIII-5">La cohérence d&#x27;arc et ses limites</a></strong><br>la cohérence d&#x27;arc entre deux variables ; un problème cohérent par arcs mais impossible ; quand il faut encore chercher ; propagation et retour arrière ensemble</td><td><span class="tuto-rien">aucune</span></td><td>un mini-Sudoku qui exige un choix, trois variables qui doivent toutes différer avec deux valeurs</td></tr>
+    <tr id="chap-VIII-6"><td>VIII.6</td><td><strong><a href="tutoriel-8.html#chap-VIII-6">Placer et planifier</a></strong><br>combiner propagation et retour arrière ; ordonner les choix (la variable la plus contrainte d&#x27;abord) ; contraintes de temps et de ressources</td><td><span class="tuto-rien">aucune</span></td><td>placer quatre meubles dans une pièce quadrillée, planifier six tâches sur huit créneaux</td></tr>
+    <tr id="chap-VIII-7"><td>VIII.7</td><td><strong><a href="tutoriel-8.html#chap-VIII-7">Commander plusieurs mécanismes à la fois</a></strong><br>un état qui regroupe plusieurs positions ; le nombre d&#x27;états multiplié à chaque mécanisme ; précalculer les transitions ; une heuristique admissible par le maximum et non la somme</td><td><span class="tuto-rien">aucune</span></td><td>les trois puis cinq roues d&#x27;une vitrine, commandées par un même tableau de bord</td></tr>
+  </table>
+
+  <h3 id="partie-IX">Partie IX. <a href="tutoriel-9.html">Traiter des problèmes de très grande taille</a></h3>
+
+  <p>Partir de petits cas vérifiables à la main, voir la méthode naïve s&#x27;effondrer quand la taille grandit, et trouver la représentation qui permet d&#x27;aller plus loin.</p>
+
+  <table class="tuto">
+    <tr><th>Chapitre</th><th>On y apprend</th><th>Primitives</th><th>Exemples</th></tr>
+    <tr id="chap-IX-1"><td>IX.1</td><td><strong><a href="tutoriel-9.html#chap-IX-1">Trop grand pour être construit</a></strong><br>l&#x27;explosion combinatoire mesurée ; un texte défini à partir de lui-même ; calculer des longueurs plutôt que des textes ; descendre directement vers le caractère cherché</td><td><span class="tuto-rien">aucune</span></td><td>le millionième caractère d&#x27;un texte qui se recopie à l&#x27;envers à chaque étape</td></tr>
+    <tr id="chap-IX-2"><td>IX.2</td><td><strong><a href="tutoriel-9.html#chap-IX-2">Représenter des ensembles par des plages</a></strong><br>décrire [ 1 1000000 ] au lieu d&#x27;écrire un million de nombres ; plages d&#x27;entiers aux bornes incluses ; réunion, intersection, différence et taille, d&#x27;abord à la main ; convertir des créneaux horaires en plages</td><td><code>REUNIONPLAGES</code>, <code>INTERPLAGES</code>, <code>OTEPLAGES</code>, <code>TAILLEPLAGES</code></td><td>les places libres d&#x27;une salle de spectacle, les heures d&#x27;occupation de plusieurs salles</td></tr>
+    <tr id="chap-IX-3"><td>IX.3</td><td><strong><a href="tutoriel-9.html#chap-IX-3">Découper et transformer des plages</a></strong><br>appliquer une règle par seuils à des plages entières ; couper une plage là où la règle change ; compter et fusionner les morceaux</td><td><span class="tuto-rien">aucune</span></td><td>des numéros de colis aiguillés par une suite de règles de routage</td></tr>
+    <tr id="chap-IX-4"><td>IX.4</td><td><strong><a href="tutoriel-9.html#chap-IX-4">Le balayage d&#x27;événements</a></strong><br>transformer des plages en événements : +poids au début, -poids juste après la fin ; regrouper les événements d&#x27;une même position ; balayer de gauche à droite ; superposer des plages pondérées</td><td><code>SUPERPOSEPLAGES</code></td><td>le nombre maximal de salles occupées en même temps, la charge d&#x27;un réseau électrique</td></tr>
+    <tr id="chap-IX-5"><td>IX.5</td><td><strong><a href="tutoriel-9.html#chap-IX-5">La programmation dynamique : compter</a></strong><br>du calcul mémorisé au tableau rempli dans l&#x27;ordre ; sous-problèmes et ordre de calcul ; compter des combinaisons ou des suites selon l&#x27;ordre des boucles</td><td><span class="tuto-rien">aucune</span></td><td>le nombre de façons de payer une somme, les façons de monter un escalier de 100 marches</td></tr>
+    <tr id="chap-IX-6"><td>IX.6</td><td><strong><a href="tutoriel-9.html#chap-IX-6">La programmation dynamique : optimiser et reconstruire</a></strong><br>chercher le meilleur plutôt que compter ; garder d&#x27;où vient chaque valeur ; reconstruire la solution ; le nombre minimal d&#x27;insertions, suppressions et remplacements entre deux mots</td><td><code>DISTANCEEDITION</code></td><td>le rendu de monnaie optimal, comparer deux mots</td></tr>
+    <tr id="chap-IX-7"><td>IX.7</td><td><strong><a href="tutoriel-9.html#chap-IX-7">Compresser par les interfaces</a></strong><br>un grand réseau fait de modules identiques ; ne garder que les distances entre les ports d&#x27;entrée et de sortie de chaque module ; à quelles conditions c&#x27;est exact ; assembler les niveaux</td><td><span class="tuto-rien">aucune</span></td><td>les distances dans un réseau de quartiers répétés</td></tr>
+    <tr id="chap-IX-8"><td>IX.8</td><td><strong><a href="tutoriel-9.html#chap-IX-8">Cycles et stabilisation</a></strong><br>un système déterministe fini finit par repasser par un état ; avant-cycle et période ; calculer l&#x27;état après un très grand nombre d&#x27;étapes ; un point fixe est un cycle de longueur 1 ; une propriété qui se stabilise</td><td><span class="tuto-rien">aucune</span></td><td>un automate de 12 états, la position d&#x27;un mécanisme après mille milliards d&#x27;étapes</td></tr>
+  </table>
+
+  <h3 id="projets">Projets de synthèse</h3>
+
+  <p>Chaque projet présente la conception, les choix d'algorithmes, le programme complet,
+  des jeux de données, les tests et des pistes d'amélioration. Il commence toujours par
+  une version réduite que l'on peut vérifier à la main.</p>
+
+  <table class="tuto">
+    <tr><th>Projet</th><th>Contenu et critères de réussite</th><th>Après le chapitre</th></tr>
+    <tr id="projet-1"><td>P1</td><td><strong><a href="tutoriel-projet-1.html">Un jeu avec des personnages autonomes</a></strong><br>carte en grille de 15 × 15, deux poursuivants qui recalculent leur chemin quand le joueur change de case, le joueur au clavier ; mesurer séparément recherche et dessin</td><td><a href="tutoriel-2.html#chap-II-13">II.13</a>, <a href="tutoriel-6.html#chap-VI-8">VI.8</a></td></tr>
+    <tr id="projet-2"><td>P2</td><td><strong><a href="tutoriel-projet-2.html">Un outil graphique de recherche de chemins</a></strong><br>une carte fournie puis dessinée à la souris ; largeur, Dijkstra et A* programmés pour garder la trace de leurs visites, puis rejoués en couleur ; coût, longueur, états examinés</td><td><a href="tutoriel-2.html#chap-II-13">II.13</a>, <a href="tutoriel-6.html#chap-VI-8">VI.8</a></td></tr>
+    <tr id="projet-3"><td>P3</td><td><strong><a href="tutoriel-projet-3.html">Un solveur de contraintes</a></strong><br>un Sudoku 9 × 9 : propagation, cohérence d&#x27;arc, retour arrière avec la variable la plus contrainte ; compter les choix ; un budget de recherche distinct de « pas de solution »</td><td><a href="tutoriel-8.html#chap-VIII-6">VIII.6</a></td></tr>
+    <tr id="projet-4"><td>P4</td><td><strong><a href="tutoriel-projet-4.html">Un outil d&#x27;analyse de données</a></strong><br>un fichier de 365 mesures, puis 10000 ; nettoyer, regrouper par mois, moyennes mobiles, extrêmes ; tracer les courbes avec la tortue</td><td><a href="tutoriel-4.html#chap-IV-7">IV.7</a>, <a href="tutoriel-5.html#chap-V-8">V.8</a></td></tr>
+    <tr id="projet-5"><td>P5</td><td><strong><a href="tutoriel-projet-5.html">Un solveur de problèmes mathématiques</a></strong><br>une liste d&#x27;équations écrites en clair ; résolution exacte par Gauss-Jordan programmé et par RESOUSSYSTEME ; vérification par substitution ; tracé des droites en dimension 2</td><td><a href="tutoriel-7.html#chap-VII-7">VII.7</a></td></tr>
+    <tr id="projet-6"><td>P6</td><td><strong><a href="tutoriel-projet-6.html">Un grand problème par programmation dynamique hiérarchique</a></strong><br>un réseau de transport à plusieurs niveaux (entrepôts, villes, régions) généré de façon reproductible ; d&#x27;abord un niveau développé en entier pour vérifier, puis la version compressée à grande échelle</td><td><a href="tutoriel-9.html#chap-IX-7">IX.7</a>, <a href="tutoriel-9.html#chap-IX-8">IX.8</a></td></tr>
+  </table>
+
+  <h2 id="registre">Registre des primitives</h2>
+
+  <p>Chaque primitive y figure avec le chapitre qui la présente. Ce registre aide aussi à
+  vérifier la cohérence du manuel&nbsp;: un chapitre ne devrait utiliser que des
+  primitives déjà présentées, ou celles qu'il présente lui-même.</p>
+
+  <table class="tuto">
+    <tr><th>Primitive</th><th>Chapitre</th></tr>
+    <tr><td><code>ACCESSIBLES</code></td><td><a href="tutoriel-6.html#chap-VI-3">VI.3</a></td></tr>
+    <tr><td><code>ACTUALISE</code></td><td><a href="tutoriel-4.html#chap-IV-5">IV.5</a></td></tr>
+    <tr><td><code>AIDE</code></td><td><a href="tutoriel-1.html#chap-I-1">I.1</a></td></tr>
+    <tr><td><code>AJOUTEENSEMBLE</code></td><td><a href="tutoriel-3.html#chap-III-9">III.9</a></td></tr>
+    <tr><td><code>APPLIQUE</code></td><td><a href="tutoriel-4.html#chap-IV-1">IV.1</a></td></tr>
+    <tr><td><code>ARBRECOUVRANT</code></td><td><a href="tutoriel-6.html#chap-VI-9">VI.9</a></td></tr>
+    <tr><td><code>ARC</code></td><td><a href="tutoriel-1.html#chap-I-7">I.7</a></td></tr>
+    <tr><td><code>ARRONDI</code></td><td><a href="tutoriel-4.html#chap-IV-7">IV.7</a></td></tr>
+    <tr><td><code>ATTENDS</code></td><td><a href="tutoriel-2.html#chap-II-13">II.13</a></td></tr>
+    <tr><td><code>AVANCE</code></td><td><a href="tutoriel-1.html#chap-I-1">I.1</a></td></tr>
+    <tr><td><code>AVANT?</code></td><td><a href="tutoriel-5.html#chap-V-6">V.6</a></td></tr>
+    <tr><td><code>BC</code></td><td><a href="tutoriel-1.html#chap-I-4">I.4</a></td></tr>
+    <tr><td><code>CALCULEXACT</code></td><td><a href="tutoriel-7.html#chap-VII-1">VII.1</a></td></tr>
+    <tr><td><code>CALCULEXACT?</code></td><td><a href="tutoriel-7.html#chap-VII-1">VII.1</a></td></tr>
+    <tr><td><code>CAP</code></td><td><a href="tutoriel-1.html#chap-I-5">I.5</a></td></tr>
+    <tr><td><code>CERCLE</code></td><td><a href="tutoriel-1.html#chap-I-7">I.7</a></td></tr>
+    <tr><td><code>CHEMIN</code></td><td><a href="tutoriel-6.html#chap-VI-3">VI.3</a></td></tr>
+    <tr><td><code>CHEMINCOUT</code></td><td><a href="tutoriel-6.html#chap-VI-6">VI.6</a></td></tr>
+    <tr><td><code>CHEMINESTIME</code></td><td><a href="tutoriel-6.html#chap-VI-8">VI.8</a></td></tr>
+    <tr><td><code>CHOSE</code></td><td><a href="tutoriel-2.html#chap-II-9">II.9</a></td></tr>
+    <tr><td><code>CHRONOMETRE</code></td><td><a href="tutoriel-5.html#chap-V-3">V.3</a></td></tr>
+    <tr><td><code>COMPOSANTES</code></td><td><a href="tutoriel-6.html#chap-VI-4">VI.4</a></td></tr>
+    <tr><td><code>COMPTE</code></td><td><a href="tutoriel-3.html#chap-III-1">III.1</a></td></tr>
+    <tr><td><code>COMPTEUR</code></td><td><a href="tutoriel-1.html#chap-I-6">I.6</a></td></tr>
+    <tr><td><code>CONTENU</code></td><td><a href="tutoriel-2.html#chap-II-1">II.1</a></td></tr>
+    <tr><td><code>COPIETABLEAU</code></td><td><a href="tutoriel-3.html#chap-III-4">III.4</a></td></tr>
+    <tr><td><code>COS</code></td><td><a href="tutoriel-7.html#chap-VII-2">VII.2</a></td></tr>
+    <tr><td><code>CT</code></td><td><a href="tutoriel-1.html#chap-I-2">I.2</a></td></tr>
+    <tr><td><code>CUMULS</code></td><td><a href="tutoriel-5.html#chap-V-8">V.8</a></td></tr>
+    <tr><td><code>DANSENSEMBLE?</code></td><td><a href="tutoriel-3.html#chap-III-9">III.9</a></td></tr>
+    <tr><td><code>DECIMAL</code></td><td><a href="tutoriel-7.html#chap-VII-1">VII.1</a></td></tr>
+    <tr><td><code>DECOUPE</code></td><td><a href="tutoriel-3.html#chap-III-6">III.6</a></td></tr>
+    <tr><td><code>DEFILE</code></td><td><a href="tutoriel-3.html#chap-III-11">III.11</a></td></tr>
+    <tr><td><code>DEMANDE</code></td><td><a href="tutoriel-2.html#chap-II-13">II.13</a></td></tr>
+    <tr><td><code>DENOMINATEUR</code></td><td><a href="tutoriel-7.html#chap-VII-1">VII.1</a></td></tr>
+    <tr><td><code>DEPILE</code></td><td><a href="tutoriel-3.html#chap-III-11">III.11</a></td></tr>
+    <tr><td><code>DER</code></td><td><a href="tutoriel-3.html#chap-III-1">III.1</a></td></tr>
+    <tr><td><code>DEVELOPPE</code></td><td><a href="tutoriel-7.html#chap-VII-4">VII.4</a></td></tr>
+    <tr><td><code>DISTANCE</code></td><td><a href="tutoriel-6.html#chap-VI-7">VI.7</a></td></tr>
+    <tr><td><code>DISTANCEEDITION</code></td><td><a href="tutoriel-9.html#chap-IX-6">IX.6</a></td></tr>
+    <tr><td><code>DIV</code></td><td><a href="tutoriel-2.html#chap-II-2">II.2</a></td></tr>
+    <tr><td><code>DONNE</code></td><td><a href="tutoriel-2.html#chap-II-4">II.4</a></td></tr>
+    <tr><td><code>DONNEPROP</code></td><td><a href="tutoriel-3.html#chap-III-8">III.8</a></td></tr>
+    <tr><td><code>ECRIS</code></td><td><a href="tutoriel-1.html#chap-I-5">I.5</a></td></tr>
+    <tr><td><code>ED</code></td><td><a href="tutoriel-2.html#chap-II-1">II.1</a></td></tr>
+    <tr><td><code>EFPROP</code></td><td><a href="tutoriel-3.html#chap-III-8">III.8</a></td></tr>
+    <tr><td><code>EMPILE</code></td><td><a href="tutoriel-3.html#chap-III-11">III.11</a></td></tr>
+    <tr><td><code>ENFILE</code></td><td><a href="tutoriel-3.html#chap-III-11">III.11</a></td></tr>
+    <tr><td><code>ENSEMBLE</code></td><td><a href="tutoriel-3.html#chap-III-9">III.9</a></td></tr>
+    <tr><td><code>ENT</code></td><td><a href="tutoriel-2.html#chap-II-2">II.2</a></td></tr>
+    <tr><td><code>ENTIERS</code></td><td><a href="tutoriel-3.html#chap-III-6">III.6</a></td></tr>
+    <tr><td><code>ET</code></td><td><a href="tutoriel-2.html#chap-II-5">II.5</a></td></tr>
+    <tr><td><code>ETIQUETTE</code></td><td><a href="tutoriel-1.html#chap-I-7">I.7</a></td></tr>
+    <tr><td><code>EVALUE</code></td><td><a href="tutoriel-7.html#chap-VII-4">VII.4</a></td></tr>
+    <tr><td><code>EXPLORES</code></td><td><a href="tutoriel-5.html#chap-V-6">V.6</a></td></tr>
+    <tr><td><code>FACTORISE</code></td><td><a href="tutoriel-7.html#chap-VII-5">VII.5</a></td></tr>
+    <tr><td><code>FCAP</code></td><td><a href="tutoriel-1.html#chap-I-5">I.5</a></td></tr>
+    <tr><td><code>FCC</code></td><td><a href="tutoriel-1.html#chap-I-4">I.4</a></td></tr>
+    <tr><td><code>FCFG</code></td><td><a href="tutoriel-1.html#chap-I-4">I.4</a></td></tr>
+    <tr><td><code>FCR</code></td><td><a href="tutoriel-1.html#chap-I-4">I.4</a></td></tr>
+    <tr><td><code>FEN</code></td><td><a href="tutoriel-3.html#chap-III-9">III.9</a></td></tr>
+    <tr><td><code>FENETRES</code></td><td><a href="tutoriel-5.html#chap-V-8">V.8</a></td></tr>
+    <tr><td><code>FERME</code></td><td><a href="tutoriel-3.html#chap-III-7">III.7</a></td></tr>
+    <tr><td><code>FILTRE</code></td><td><a href="tutoriel-4.html#chap-IV-2">IV.2</a></td></tr>
+    <tr><td><code>FIN</code></td><td><a href="tutoriel-2.html#chap-II-1">II.1</a></td></tr>
+    <tr><td><code>FINFICHIER?</code></td><td><a href="tutoriel-3.html#chap-III-7">III.7</a></td></tr>
+    <tr><td><code>FIXEECRITURE</code></td><td><a href="tutoriel-3.html#chap-III-7">III.7</a></td></tr>
+    <tr><td><code>FIXEITEM</code></td><td><a href="tutoriel-3.html#chap-III-4">III.4</a></td></tr>
+    <tr><td><code>FIXEITEMMD</code></td><td><a href="tutoriel-3.html#chap-III-5">III.5</a></td></tr>
+    <tr><td><code>FIXELECTURE</code></td><td><a href="tutoriel-3.html#chap-III-7">III.7</a></td></tr>
+    <tr><td><code>FIXETAILLECRAYON</code></td><td><a href="tutoriel-1.html#chap-I-4">I.4</a></td></tr>
+    <tr><td><code>FIXETORTUE</code></td><td><a href="tutoriel-2.html#chap-II-13">II.13</a></td></tr>
+    <tr><td><code>FPOS</code></td><td><a href="tutoriel-1.html#chap-I-5">I.5</a></td></tr>
+    <tr><td><code>FRACTION</code></td><td><a href="tutoriel-7.html#chap-VII-1">VII.1</a></td></tr>
+    <tr><td><code>FREQUENCES</code></td><td><a href="tutoriel-3.html#chap-III-10">III.10</a></td></tr>
+    <tr><td><code>FXY</code></td><td><a href="tutoriel-1.html#chap-I-5">I.5</a></td></tr>
+    <tr><td><code>GROUPE</code></td><td><a href="tutoriel-6.html#chap-VI-5">VI.5</a></td></tr>
+    <tr><td><code>GROUPES</code></td><td><a href="tutoriel-6.html#chap-VI-5">VI.5</a></td></tr>
+    <tr><td><code>HASARD</code></td><td><a href="tutoriel-2.html#chap-II-4">II.4</a></td></tr>
+    <tr><td><code>INTERPLAGES</code></td><td><a href="tutoriel-9.html#chap-IX-2">IX.2</a></td></tr>
+    <tr><td><code>INTERVALLE</code></td><td><a href="tutoriel-4.html#chap-IV-4">IV.4</a></td></tr>
+    <tr><td><code>INVERSE</code></td><td><a href="tutoriel-3.html#chap-III-1">III.1</a></td></tr>
+    <tr><td><code>ITEM</code></td><td><a href="tutoriel-3.html#chap-III-1">III.1</a></td></tr>
+    <tr><td><code>ITEMMD</code></td><td><a href="tutoriel-3.html#chap-III-5">III.5</a></td></tr>
+    <tr><td><code>LANCE</code></td><td><a href="tutoriel-6.html#chap-VI-11">VI.11</a></td></tr>
+    <tr><td><code>LC</code></td><td><a href="tutoriel-1.html#chap-I-4">I.4</a></td></tr>
+    <tr><td><code>LISCAR</code></td><td><a href="tutoriel-2.html#chap-II-13">II.13</a></td></tr>
+    <tr><td><code>LISFICHIER</code></td><td><a href="tutoriel-3.html#chap-III-6">III.6</a></td></tr>
+    <tr><td><code>LISLIGNE</code></td><td><a href="tutoriel-3.html#chap-III-7">III.7</a></td></tr>
+    <tr><td><code>LISMOT</code></td><td><a href="tutoriel-2.html#chap-II-5">II.5</a></td></tr>
+    <tr><td><code>LISTE</code></td><td><a href="tutoriel-3.html#chap-III-2">III.2</a></td></tr>
+    <tr><td><code>LISTE?</code></td><td><a href="tutoriel-3.html#chap-III-2">III.2</a></td></tr>
+    <tr><td><code>LISTEPROP</code></td><td><a href="tutoriel-3.html#chap-III-8">III.8</a></td></tr>
+    <tr><td><code>LISTEVERSTABLEAU</code></td><td><a href="tutoriel-3.html#chap-III-4">III.4</a></td></tr>
+    <tr><td><code>LN</code></td><td><a href="tutoriel-5.html#chap-V-4">V.4</a></td></tr>
+    <tr><td><code>LOCAL</code></td><td><a href="tutoriel-2.html#chap-II-4">II.4</a></td></tr>
+    <tr><td><code>MAJUSCULE</code></td><td><a href="tutoriel-3.html#chap-III-1">III.1</a></td></tr>
+    <tr><td><code>MAXIMUM</code></td><td><a href="tutoriel-3.html#chap-III-3">III.3</a></td></tr>
+    <tr><td><code>MD</code></td><td><a href="tutoriel-3.html#chap-III-2">III.2</a></td></tr>
+    <tr><td><code>MEMBRE?</code></td><td><a href="tutoriel-3.html#chap-III-1">III.1</a></td></tr>
+    <tr><td><code>MEMEGROUPE?</code></td><td><a href="tutoriel-6.html#chap-VI-5">VI.5</a></td></tr>
+    <tr><td><code>MEMORISE</code></td><td><a href="tutoriel-5.html#chap-V-7">V.7</a></td></tr>
+    <tr><td><code>MILLISECONDES</code></td><td><a href="tutoriel-5.html#chap-V-3">V.3</a></td></tr>
+    <tr><td><code>MINIMUM</code></td><td><a href="tutoriel-3.html#chap-III-3">III.3</a></td></tr>
+    <tr><td><code>MINUSCULE</code></td><td><a href="tutoriel-3.html#chap-III-1">III.1</a></td></tr>
+    <tr><td><code>MODULO</code></td><td><a href="tutoriel-5.html#chap-V-9">V.9</a></td></tr>
+    <tr><td><code>MONTRE</code></td><td><a href="tutoriel-3.html#chap-III-2">III.2</a></td></tr>
+    <tr><td><code>MOT</code></td><td><a href="tutoriel-3.html#chap-III-1">III.1</a></td></tr>
+    <tr><td><code>MOT?</code></td><td><a href="tutoriel-3.html#chap-III-2">III.2</a></td></tr>
+    <tr><td><code>MP</code></td><td><a href="tutoriel-3.html#chap-III-2">III.2</a></td></tr>
+    <tr><td><code>MT</code></td><td><a href="tutoriel-1.html#chap-I-2">I.2</a></td></tr>
+    <tr><td><code>NBGROUPES</code></td><td><a href="tutoriel-6.html#chap-VI-5">VI.5</a></td></tr>
+    <tr><td><code>NETTOIE</code></td><td><a href="tutoriel-2.html#chap-II-13">II.13</a></td></tr>
+    <tr><td><code>NOMBRE?</code></td><td><a href="tutoriel-3.html#chap-III-2">III.2</a></td></tr>
+    <tr><td><code>NON</code></td><td><a href="tutoriel-2.html#chap-II-5">II.5</a></td></tr>
+    <tr><td><code>NOTECOUTS</code></td><td><a href="tutoriel-6.html#chap-VI-6">VI.6</a></td></tr>
+    <tr><td><code>NOTEDISTANCES</code></td><td><a href="tutoriel-6.html#chap-VI-3">VI.3</a></td></tr>
+    <tr><td><code>NUMERATEUR</code></td><td><a href="tutoriel-7.html#chap-VII-1">VII.1</a></td></tr>
+    <tr><td><code>ORDONNE</code></td><td><a href="tutoriel-3.html#chap-III-10">III.10</a></td></tr>
+    <tr><td><code>ORIGINE</code></td><td><a href="tutoriel-1.html#chap-I-4">I.4</a></td></tr>
+    <tr><td><code>OTEPLAGES</code></td><td><a href="tutoriel-9.html#chap-IX-2">IX.2</a></td></tr>
+    <tr><td><code>OU</code></td><td><a href="tutoriel-2.html#chap-II-5">II.5</a></td></tr>
+    <tr><td><code>OUVREECRITURE</code></td><td><a href="tutoriel-3.html#chap-III-7">III.7</a></td></tr>
+    <tr><td><code>OUVRELECTURE</code></td><td><a href="tutoriel-3.html#chap-III-7">III.7</a></td></tr>
+    <tr><td><code>PAIRES</code></td><td><a href="tutoriel-5.html#chap-V-5">V.5</a></td></tr>
+    <tr><td><code>PGCD</code></td><td><a href="tutoriel-2.html#chap-II-7">II.7</a></td></tr>
+    <tr><td><code>PHRASE</code></td><td><a href="tutoriel-3.html#chap-III-2">III.2</a></td></tr>
+    <tr><td><code>PIEGE</code></td><td><a href="tutoriel-6.html#chap-VI-11">VI.11</a></td></tr>
+    <tr><td><code>POS</code></td><td><a href="tutoriel-1.html#chap-I-5">I.5</a></td></tr>
+    <tr><td><code>POSITION</code></td><td><a href="tutoriel-3.html#chap-III-1">III.1</a></td></tr>
+    <tr><td><code>POSITIONS</code></td><td><a href="tutoriel-3.html#chap-III-5">III.5</a></td></tr>
+    <tr><td><code>POUR</code></td><td><a href="tutoriel-2.html#chap-II-1">II.1</a></td></tr>
+    <tr><td><code>POURCHAQUE</code></td><td><a href="tutoriel-3.html#chap-III-3">III.3</a></td></tr>
+    <tr><td><code>PPCM</code></td><td><a href="tutoriel-2.html#chap-II-8">II.8</a></td></tr>
+    <tr><td><code>PREM</code></td><td><a href="tutoriel-3.html#chap-III-1">III.1</a></td></tr>
+    <tr><td><code>PREMIERVRAI</code></td><td><a href="tutoriel-5.html#chap-V-6">V.6</a></td></tr>
+    <tr><td><code>PRODUITCARTESIEN</code></td><td><a href="tutoriel-5.html#chap-V-5">V.5</a></td></tr>
+    <tr><td><code>PROP</code></td><td><a href="tutoriel-3.html#chap-III-8">III.8</a></td></tr>
+    <tr><td><code>PUISSANCE</code></td><td><a href="tutoriel-2.html#chap-II-12">II.12</a></td></tr>
+    <tr><td><code>QUOT</code></td><td><a href="tutoriel-5.html#chap-V-9">V.9</a></td></tr>
+    <tr><td><code>RAMENE</code></td><td><a href="tutoriel-2.html#chap-II-1">II.1</a></td></tr>
+    <tr><td><code>RC</code></td><td><a href="tutoriel-2.html#chap-II-2">II.2</a></td></tr>
+    <tr><td><code>RECULE</code></td><td><a href="tutoriel-1.html#chap-I-1">I.1</a></td></tr>
+    <tr><td><code>REDUIS</code></td><td><a href="tutoriel-4.html#chap-IV-3">IV.3</a></td></tr>
+    <tr><td><code>REGROUPE</code></td><td><a href="tutoriel-4.html#chap-IV-5">IV.5</a></td></tr>
+    <tr><td><code>REMPLIS</code></td><td><a href="tutoriel-1.html#chap-I-4">I.4</a></td></tr>
+    <tr><td><code>RENDS</code></td><td><a href="tutoriel-2.html#chap-II-8">II.8</a></td></tr>
+    <tr><td><code>REPETE</code></td><td><a href="tutoriel-1.html#chap-I-3">I.3</a></td></tr>
+    <tr><td><code>REPETEPOUR</code></td><td><a href="tutoriel-2.html#chap-II-7">II.7</a></td></tr>
+    <tr><td><code>RESOUS</code></td><td><a href="tutoriel-7.html#chap-VII-5">VII.5</a></td></tr>
+    <tr><td><code>RESOUSSYSTEME</code></td><td><a href="tutoriel-7.html#chap-VII-7">VII.7</a></td></tr>
+    <tr><td><code>RESTE</code></td><td><a href="tutoriel-2.html#chap-II-2">II.2</a></td></tr>
+    <tr><td><code>REUNIONPLAGES</code></td><td><a href="tutoriel-9.html#chap-IX-2">IX.2</a></td></tr>
+    <tr><td><code>REUNIS</code></td><td><a href="tutoriel-6.html#chap-VI-5">VI.5</a></td></tr>
+    <tr><td><code>SANSDOUBLONS</code></td><td><a href="tutoriel-3.html#chap-III-9">III.9</a></td></tr>
+    <tr><td><code>SAUVE</code></td><td><a href="tutoriel-2.html#chap-II-1">II.1</a></td></tr>
+    <tr><td><code>SAUVEPNG</code></td><td><a href="tutoriel-1.html#chap-I-7">I.7</a></td></tr>
+    <tr><td><code>SCENE</code></td><td><a href="tutoriel-2.html#chap-II-13">II.13</a></td></tr>
+    <tr><td><code>SD</code></td><td><a href="tutoriel-3.html#chap-III-1">III.1</a></td></tr>
+    <tr><td><code>SI</code></td><td><a href="tutoriel-2.html#chap-II-5">II.5</a></td></tr>
+    <tr><td><code>SIN</code></td><td><a href="tutoriel-7.html#chap-VII-2">VII.2</a></td></tr>
+    <tr><td><code>SISINON</code></td><td><a href="tutoriel-2.html#chap-II-5">II.5</a></td></tr>
+    <tr><td><code>SOMME</code></td><td><a href="tutoriel-3.html#chap-III-3">III.3</a></td></tr>
+    <tr><td><code>SORS</code></td><td><a href="tutoriel-2.html#chap-II-6">II.6</a></td></tr>
+    <tr><td><code>SOURISPOS</code></td><td><a href="tutoriel-2.html#chap-II-13">II.13</a></td></tr>
+    <tr><td><code>SOURISPRESSEE</code></td><td><a href="tutoriel-2.html#chap-II-13">II.13</a></td></tr>
+    <tr><td><code>SP</code></td><td><a href="tutoriel-3.html#chap-III-1">III.1</a></td></tr>
+    <tr><td><code>STOP</code></td><td><a href="tutoriel-2.html#chap-II-8">II.8</a></td></tr>
+    <tr><td><code>SUIVANT</code></td><td><a href="tutoriel-2.html#chap-II-6">II.6</a></td></tr>
+    <tr><td><code>SUPERPOSEPLAGES</code></td><td><a href="tutoriel-9.html#chap-IX-4">IX.4</a></td></tr>
+    <tr><td><code>TABLEAU</code></td><td><a href="tutoriel-3.html#chap-III-4">III.4</a></td></tr>
+    <tr><td><code>TABLEAUMD</code></td><td><a href="tutoriel-3.html#chap-III-5">III.5</a></td></tr>
+    <tr><td><code>TABLEAUVERSLISTE</code></td><td><a href="tutoriel-3.html#chap-III-4">III.4</a></td></tr>
+    <tr><td><code>TAILLEENSEMBLE</code></td><td><a href="tutoriel-3.html#chap-III-9">III.9</a></td></tr>
+    <tr><td><code>TAILLEGROUPE</code></td><td><a href="tutoriel-6.html#chap-VI-5">VI.5</a></td></tr>
+    <tr><td><code>TAILLEPLAGES</code></td><td><a href="tutoriel-9.html#chap-IX-2">IX.2</a></td></tr>
+    <tr><td><code>TANTQUE</code></td><td><a href="tutoriel-2.html#chap-II-6">II.6</a></td></tr>
+    <tr><td><code>TORTUE</code></td><td><a href="tutoriel-2.html#chap-II-13">II.13</a></td></tr>
+    <tr><td><code>TOUCHE?</code></td><td><a href="tutoriel-2.html#chap-II-13">II.13</a></td></tr>
+    <tr><td><code>TOURNEDROITE</code></td><td><a href="tutoriel-1.html#chap-I-1">I.1</a></td></tr>
+    <tr><td><code>TOURNEGAUCHE</code></td><td><a href="tutoriel-1.html#chap-I-1">I.1</a></td></tr>
+    <tr><td><code>TOUTESDISTANCES</code></td><td><a href="tutoriel-6.html#chap-VI-10">VI.10</a></td></tr>
+    <tr><td><code>TRANCHE</code></td><td><a href="tutoriel-3.html#chap-III-3">III.3</a></td></tr>
+    <tr><td><code>TRIE</code></td><td><a href="tutoriel-3.html#chap-III-10">III.10</a></td></tr>
+    <tr><td><code>TRITOPOLOGIQUE</code></td><td><a href="tutoriel-6.html#chap-VI-11">VI.11</a></td></tr>
+    <tr><td><code>TROUVE</code></td><td><a href="tutoriel-4.html#chap-IV-4">IV.4</a></td></tr>
+    <tr><td><code>VALABS</code></td><td><a href="tutoriel-6.html#chap-VI-8">VI.8</a></td></tr>
+    <tr><td><code>VDIFF</code></td><td><a href="tutoriel-4.html#chap-IV-6">IV.6</a></td></tr>
+    <tr><td><code>VE</code></td><td><a href="tutoriel-1.html#chap-I-1">I.1</a></td></tr>
+    <tr><td><code>VERSCAP</code></td><td><a href="tutoriel-6.html#chap-VI-7">VI.7</a></td></tr>
+    <tr><td><code>VERSFRACTION</code></td><td><a href="tutoriel-7.html#chap-VII-1">VII.1</a></td></tr>
+    <tr><td><code>VFOIS</code></td><td><a href="tutoriel-4.html#chap-IV-6">IV.6</a></td></tr>
+    <tr><td><code>VIDE?</code></td><td><a href="tutoriel-3.html#chap-III-1">III.1</a></td></tr>
+    <tr><td><code>VIDEENSEMBLE</code></td><td><a href="tutoriel-3.html#chap-III-9">III.9</a></td></tr>
+    <tr><td><code>VIDEGROUPES</code></td><td><a href="tutoriel-6.html#chap-VI-5">VI.5</a></td></tr>
+    <tr><td><code>VIDEMEMO</code></td><td><a href="tutoriel-5.html#chap-V-7">V.7</a></td></tr>
+    <tr><td><code>VOISINS</code></td><td><a href="tutoriel-3.html#chap-III-5">III.5</a></td></tr>
+    <tr><td><code>VSOMME</code></td><td><a href="tutoriel-4.html#chap-IV-6">IV.6</a></td></tr>
+    <tr><td><code>XCOR</code></td><td><a href="tutoriel-1.html#chap-I-5">I.5</a></td></tr>
+    <tr><td><code>YCOR</code></td><td><a href="tutoriel-1.html#chap-I-5">I.5</a></td></tr>
+  </table>
+
+  <h2 id="formes">Registre des formes du langage</h2>
+
+  <p>Certaines notions ne sont pas des primitives mais des façons d'écrire&nbsp;:
+  guillemets, deux-points, crochets, opérateurs. Elles ont leur chapitre d'introduction,
+  elles aussi.</p>
+
+  <table class="tuto">
+    <tr><th>Forme</th><th>Chapitre</th></tr>
+    <tr><td><code>[ ] (bloc)</code></td><td><a href="tutoriel-1.html#chap-I-3">I.3</a></td></tr>
+    <tr><td><code>/ (division)</code></td><td><a href="tutoriel-1.html#chap-I-3">I.3</a></td></tr>
+    <tr><td><code>[ x y ] (position)</code></td><td><a href="tutoriel-1.html#chap-I-5">I.5</a></td></tr>
+    <tr><td><code>* (multiplication)</code></td><td><a href="tutoriel-1.html#chap-I-6">I.6</a></td></tr>
+    <tr><td><code>[ texte ] (texte fixe)</code></td><td><a href="tutoriel-1.html#chap-I-7">I.7</a></td></tr>
+    <tr><td><code>&quot;mot (mot cité)</code></td><td><a href="tutoriel-1.html#chap-I-7">I.7</a></td></tr>
+    <tr><td><code>; (commentaire)</code></td><td><a href="tutoriel-2.html#chap-II-1">II.1</a></td></tr>
+    <tr><td><code>+ - (addition, soustraction)</code></td><td><a href="tutoriel-2.html#chap-II-2">II.2</a></td></tr>
+    <tr><td><code>( ) (regroupement)</code></td><td><a href="tutoriel-2.html#chap-II-2">II.2</a></td></tr>
+    <tr><td><code>:nom (valeur)</code></td><td><a href="tutoriel-2.html#chap-II-3">II.3</a></td></tr>
+    <tr><td><code>( ... ) (entrées en nombre variable)</code></td><td><a href="tutoriel-2.html#chap-II-4">II.4</a></td></tr>
+    <tr><td><code>= &lt;&gt; &lt; &lt;= &gt; &gt;=</code></td><td><a href="tutoriel-2.html#chap-II-5">II.5</a></td></tr>
+    <tr><td><code>VRAI FAUX</code></td><td><a href="tutoriel-2.html#chap-II-5">II.5</a></td></tr>
+    <tr><td><code>[ ] (liste de données)</code></td><td><a href="tutoriel-3.html#chap-III-2">III.2</a></td></tr>
+    <tr><td><code>{ } (tableau)</code></td><td><a href="tutoriel-3.html#chap-III-4">III.4</a></td></tr>
+    <tr><td><code># (commentaire)</code></td><td><a href="tutoriel-3.html#chap-III-5">III.5</a></td></tr>
+    <tr><td><code>\ (caractère ordinaire)</code></td><td><a href="tutoriel-3.html#chap-III-11">III.11</a></td></tr>
+    <tr><td><code>:? (gabarit)</code></td><td><a href="tutoriel-4.html#chap-IV-1">IV.1</a></td></tr>
+    <tr><td><code>:?1 :?2</code></td><td><a href="tutoriel-4.html#chap-IV-3">IV.3</a></td></tr>
+  </table>
+
+</main>
+</body>
+</html>

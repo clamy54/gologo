@@ -46,7 +46,10 @@ const maxDataDepth = 10000
 // pour du source re-executable, voir source.go
 func (d Datum) String() string { return d.str(0) }
 
-func (d Datum) str(depth int) string {
+func (d Datum) str(depth int) string { return d.texte(depth, false) }
+
+// en : booleens ecrits TRUE/FALSE (affichage en anglais)
+func (d Datum) texte(depth int, en bool) string {
 	switch d.Kind {
 	case DNumber:
 		if d.Big != nil {
@@ -56,7 +59,9 @@ func (d Datum) str(depth int) string {
 			return d.Rat.RatString()
 		}
 		return formatNumber(d.Num)
-	case DWord, DSymbol, DOp, DBool:
+	case DBool:
+		return texteBool(d.Text == "VRAI", en)
+	case DWord, DSymbol, DOp:
 		return d.Text
 	case DVarRef:
 		return ":" + d.Text
@@ -66,20 +71,20 @@ func (d Datum) str(depth int) string {
 		}
 		parts := make([]string, len(d.List))
 		for i, e := range d.List {
-			parts[i] = e.str(depth + 1)
+			parts[i] = e.texte(depth+1, en)
 		}
 		// entre crochets, la forme standard d'une liste
 		return "[" + strings.Join(parts, " ") + "]"
 	case DArray:
 		if d.Arr != nil { // tableau deja construit (mis dans une liste a l'execution)
-			return d.Arr.str(depth)
+			return d.Arr.texte(depth, en)
 		}
 		if depth >= maxDataDepth {
 			return "{...}"
 		}
 		parts := make([]string, len(d.List))
 		for i, e := range d.List {
-			parts[i] = e.str(depth + 1)
+			parts[i] = e.texte(depth+1, en)
 		}
 		s := "{" + strings.Join(parts, " ") + "}"
 		if d.Origin != 1 {

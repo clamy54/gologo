@@ -467,7 +467,7 @@ func (i *Interp) arbreCouvrant(liste Value) (Value, error) {
 			return Value{}, ErrInterrompu
 		}
 		if d.Kind != DList || len(d.List) != 3 {
-			return Value{}, &badData{apercuDatum(d)}
+			return Value{}, &badData{obj: apercuDatum(d)}
 		}
 		var v [3]Value
 		for j := range v {
@@ -479,7 +479,7 @@ func (i *Interp) arbreCouvrant(liste Value) (Value, error) {
 		}
 		lu, ok := lisCout(v[2])
 		if !ok {
-			return Value{}, &badData{apercuDatum(d)}
+			return Value{}, &badData{obj: apercuDatum(d)}
 		}
 		na, err := id(v[0])
 		if err != nil {

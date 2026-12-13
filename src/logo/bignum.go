@@ -292,6 +292,21 @@ func twoInts(a []Value) (*big.Int, *big.Int, bool) {
 	return x, y, true
 }
 
+// division entiere qui tombe juste : le quotient reste un entier exact, meme
+// grand (10^20 / 4). ok faux si l'un n'est pas entier ou s'il y a un reste
+func divJuste(l, r Value) (Value, bool) {
+	x, ok1 := asIntOperand(l)
+	y, ok2 := asIntOperand(r)
+	if !ok1 || !ok2 || y.Sign() == 0 {
+		return Value{}, false
+	}
+	q, m := new(big.Int).QuoRem(x, y, new(big.Int))
+	if m.Sign() != 0 {
+		return Value{}, false
+	}
+	return intResult(q), true
+}
+
 // compare deux valeurs comme entiers exacts si elles en sont. rend (-1/0/1, true)
 // ou (_, false) si l'une n'est pas entiere.
 func intCmp(l, r Value) (int, bool) {

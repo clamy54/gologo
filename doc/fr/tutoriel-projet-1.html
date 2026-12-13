@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoLogo · De la tortue aux algorithmes · Projet 1. Un jeu avec des personnages autonomes</title>
+  <meta name="description" content="Projet de synthèse du manuel GoLogo : un jeu sur une grille de 15 × 15 où deux poursuivants recalculent leur chemin quand le joueur change de case.">
+  <link rel="alternate" hreflang="fr" href="https://gologo.be-root.com/fr/tutoriel-projet-1.html">
+  <link rel="alternate" hreflang="en" href="https://gologo.be-root.com/en/tutorial-project-1.html">
+  <link rel="icon" type="image/png" href="../images/gologo-logo.png">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .invite { color: #8fa8c8; }
+    .sortie { color: #e8e8e8; }
+    .frappe { color: #9fe39f; }
+    .tuto-fig { margin: 8px 0 22px; }
+    .tuto-fig img { display: block; max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--bordure); box-shadow: 0 2px 8px rgba(0,0,0,0.12); image-rendering: pixelated; }
+    .tuto-fig figcaption { font-size: 0.82rem; color: #667; font-style: italic; margin-top: 6px; max-width: 520px; }
+    .tuto-galerie { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+    .tuto-galerie .tuto-fig { flex: 0 1 auto; }
+    details.corrige { margin: 6px 0 20px; border: 1px solid var(--bordure); border-radius: 6px; padding: 8px 14px; background: #fbfcfe; }
+    details.corrige summary { cursor: pointer; font-weight: 600; color: var(--bleu-fond); }
+    details.corrige[open] summary { margin-bottom: 8px; }
+    .exo { font-weight: 600; }
+    table.pas td, table.pas th { font-size: 0.9rem; }
+    table.pas td:first-child { font-family: 'Consolas', 'Courier New', monospace; white-space: nowrap; }
+    .chap-nav { display: flex; justify-content: space-between; gap: 12px; margin: 40px 0 10px; padding-top: 14px; border-top: 1px solid var(--bordure); font-size: 0.95rem; }
+    pre.fichier { background: #fffdf5; color: #223; border: 1px solid var(--bordure); }
+    pre.fichier .fnom { display: block; font-size: 0.75rem; color: #8a5a12; border-bottom: 1px dashed var(--bordure); margin-bottom: 4px; }
+    pre.appels { background: #fbfcfe; color: #223; border: 1px solid var(--bordure); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">
+    <img src="../images/gologo-logo.png" alt="tortue GoLogo">
+    <span>GoLogo</span>
+  </a>
+  <ul>
+    <li class="section-title">Démarrer</li>
+    <li><a href="index.html">Présentation</a></li>
+    <li><a href="installation.html">Installation</a></li>
+    <li><a href="prise-en-main.html">Prise en main</a></li>
+    <li class="section-title">Apprendre</li>
+    <li><a href="parcours.html">Du carré au jeu vidéo</a></li>
+    <li><a href="tutoriel.html" class="active">De la tortue aux algorithmes</a></li>
+    <li><a href="langage.html">Le langage Logo</a></li>
+    <li><a href="exemples.html">Programmes exemples</a></li>
+    <li class="section-title">Référence</li>
+    <li><a href="interface.html">Interface &amp; raccourcis</a></li>
+    <li><a href="commandes.html">Toutes les commandes</a></li>
+    <li><a href="index-commandes.html">Index des commandes</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h1>Projet 1. Un jeu avec des personnages autonomes</h1>
+    <p><a href="tutoriel.html" style="color:inherit">De la tortue aux algorithmes</a> · un jeu où deux poursuivants cherchent leur chemin tout seuls.</p>
+  </div>
+
+  <p>Ce projet assemble ce que vous savez faire avec les tortues, le clavier et les
+  graphes. Le joueur se déplace au clavier dans une arène de 15 cases sur 15. Deux
+  poursuivants le cherchent&nbsp;: un renard qui fonce droit sur lui, et une chouette qui
+  fait sa ronde et ne se met en chasse que si le joueur passe près d'elle. Chacun trouve
+  son chemin tout seul, par un parcours en largeur, et ne le recalcule que lorsque c'est
+  nécessaire.</p>
+
+  <p>Il faut avoir lu l'<a href="tutoriel-2.html#chap-II-13">atelier II.13</a> (plusieurs
+  tortues, le clavier sans attendre, <code>SCENE</code>) et le
+  <a href="tutoriel-6.html#chap-VI-8">chapitre VI.8</a> (A* et la distance de Manhattan),
+  ainsi que les grilles de la <a href="tutoriel-3.html#chap-III-5">partie III</a> et les
+  carnets.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="but">Ce que l'on construit</h2>
+
+  <p>Une arène de 15 cases sur 15, avec des murs. Le joueur, un jeton bleu, se déplace d'une
+  case à la fois avec les touches Z (haut), S (bas), Q (gauche) et D (droite). Deux
+  poursuivants partent des coins du haut&nbsp;:</p>
+
+  <ul>
+    <li>le <strong>renard</strong>, orange, vise toujours la case du joueur&nbsp;;</li>
+    <li>la <strong>chouette</strong>, violette, fait une ronde entre deux cases du bord
+        droit. Elle se met en chasse quand le joueur passe à moins de 5 cases d'elle, et
+        reprend sa ronde quand il s'éloigne à plus de 8.</li>
+  </ul>
+
+  <p>Les poursuivants avancent d'une case tous les deux tours, le joueur à chaque tour&nbsp;:
+  il peut leur échapper, à condition de bien choisir son chemin. La partie s'arrête quand
+  un poursuivant atteint la case du joueur.</p>
+
+  <p>Le projet est réussi si&nbsp;:</p>
+
+  <ul>
+    <li>personne ne traverse jamais un mur, et les deux poursuivants ne se retrouvent jamais
+        sur la même case&nbsp;;</li>
+    <li>chaque poursuivant suit un plus court chemin vers sa cible&nbsp;;</li>
+    <li>un poursuivant ne relance une recherche que si sa cible a changé de case&nbsp;;</li>
+    <li>on sait dire, mesures à l'appui, combien de temps prennent la recherche et le
+        dessin, chacun de son côté.</li>
+  </ul>
+
+  <!-- ============================================================ -->
+  <h2 id="mini">Une petite arène, à la main</h2>
+
+  <p>Avant d'écrire le jeu, réglons la question centrale&nbsp;: comment un poursuivant
+  trouve-t-il son chemin&nbsp;? Une arène est une grille, comme au
+  <a href="tutoriel-3.html#chap-III-5">chapitre III.5</a>&nbsp;: <code>X</code> pour un mur,
+  <code>.</code> pour une case libre. Depuis une case, on peut aller sur ses quatre voisines,
+  si elles sont libres.</p>
+
+  <pre><code><span class="cmt">; l&#x27;arene est dans la variable ARENE : X pour un mur, . pour une case libre</span>
+<span class="kw">POUR</span> LIBRE? <span class="var">:P</span>
+  <span class="kw">RENDS</span> ( <span class="kw">ITEMMD</span> <span class="var">:P</span> <span class="var">:ARENE</span> ) = <span class="str">&quot;.</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; les cases libres voisines de :P</span>
+<span class="kw">POUR</span> PAS <span class="var">:P</span>
+  <span class="kw">RENDS</span> <span class="kw">FILTRE</span> <span class="kw">VOISINS</span> <span class="var">:P</span> <span class="var">:ARENE</span> [ LIBRE? <span class="var">:?</span> ]
+<span class="kw">FIN</span></code></pre>
+
+  <p><code>PAS</code> lit l'arène rangée dans la variable <code>ARENE</code>&nbsp;: il suffira
+  de changer cette variable pour changer d'arène. Voici une arène de 5 lignes et 7
+  colonnes, assez petite pour tout vérifier à la main.</p>
+
+  <pre><code><span class="cmt">; une petite arene pour tout verifier a la main</span>
+<span class="kw">DONNE</span> <span class="str">&quot;ARENE</span> {{X X X X X X X} {X . . . . . X} {X . X X X . X} {X . X . . . X} {X X X X X X X}}</code></pre>
+
+  <figure class="tuto-fig"><img src="../images/tuto/tprojet-1-p1-mini.png" alt="une petite arène de 5 lignes sur 7, avec dans chaque case libre sa distance au renard, de 0 en bas à gauche à 10 en bas au milieu" width="584" height="440"><figcaption>La petite arène. Le renard est en orange, sur la case 0&nbsp;; le joueur en bleu, sur la case 10. Chaque nombre est le nombre de pas depuis le renard.</figcaption></figure>
+
+  <p>Le renard est en <code>[4 2]</code>, le joueur en <code>[4 4]</code>. Ils ne sont
+  qu'à deux colonnes l'un de l'autre, mais un mur les sépare&nbsp;: il faut monter, longer le
+  haut, redescendre à droite et revenir, soit 10 pas. Les nombres de la figure se trouvent
+  en partant de 0 et en ajoutant 1 à chaque case voisine pas encore numérotée&nbsp;: c'est
+  le parcours en largeur de la partie VI. <code>CHEMIN</code> le fait pour vous&nbsp;:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MONTRE</span> <span class="kw">CHEMIN</span> [<span class="num">4</span> <span class="num">2</span>] [ PAS <span class="var">:?</span> ] [ <span class="var">:?</span> = [<span class="num">4</span> <span class="num">4</span>] ]
+<span class="sortie">[[4 2] [3 2] [2 2] [2 3] [2 4] [2 5] [2 6] [3 6] [4 6] [4 5] [4 4]]</span>
+<span class="invite">?</span> <span class="kw">ECRIS</span> <span class="kw">EXPLORES</span>
+<span class="sortie">11</span></code></pre>
+
+  <p>Onze cases, départ compris, donc 10 pas. <code>EXPLORES</code> dit que la recherche a
+  examiné 11 cases&nbsp;: toutes celles de l'arène, puisque le joueur est la case la plus
+  lointaine. Le pas suivant du renard est le deuxième élément de la liste,
+  <code>[3 2]</code>.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="conception">La conception</h2>
+
+  <p><strong>L'état du jeu.</strong> Il tient dans peu de choses&nbsp;: l'arène, la case du
+  joueur dans la variable <code>JOUEUR</code>, le numéro du tour, et un carnet par
+  poursuivant. Le carnet du renard porte sa case (<code>POS</code>), le chemin qu'il suit
+  (<code>ROUTE</code>) et la cible pour laquelle ce chemin a été calculé (<code>VU</code>).
+  Celui de la chouette ajoute son humeur (<code>MODE</code>, <code>GARDE</code> ou
+  <code>CHASSE</code>) et les deux bouts de sa ronde (<code>RONDE</code>). La liste
+  <code>PERSOS</code> donne les noms des poursuivants&nbsp;: pour en ajouter un, il faudra
+  lui donner un carnet, inscrire son nom dans cette liste et décider, dans
+  <code>CIBLE</code>, de la case qu'il vise.</p>
+
+  <p><strong>Le tour.</strong> Un tour se déroule toujours dans le même ordre&nbsp;: le joueur
+  bouge s'il a appuyé sur une touche, puis, un tour sur deux, chaque poursuivant fait un
+  pas. On regarde après chaque mouvement si quelqu'un est sur la case du joueur. Tout cela
+  se passe sans rien dessiner&nbsp;: le dessin vient après, et seulement s'il y a un écran.
+  Cette séparation permet de jouer des parties entières d'avance, avec une liste de touches,
+  pour les vérifier et les mesurer.</p>
+
+  <p><strong>Le cerveau d'un poursuivant.</strong> Il répond à deux questions. Quelle case
+  viser&nbsp;? C'est le travail de <code>CIBLE</code>. Comment y aller&nbsp;? C'est celui de la
+  recherche de chemin. Un chemin calculé reste bon tant que la cible n'a pas bougé&nbsp;: le
+  poursuivant le garde et avance dessus. Il ne relance une recherche que si la cible a
+  changé. Le joueur ne change de case qu'une fois par tour au plus, et souvent pas du
+  tout&nbsp;: la plupart des tours se passent sans aucune recherche.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="persos">Les personnages</h2>
+
+  <pre><code><span class="cmt">; reglages : garder le chemin tant que la cible ne bouge pas, methode de recherche</span>
+<span class="kw">DONNE</span> <span class="str">&quot;MEMOIRE</span> <span class="kw">VRAI</span>
+<span class="kw">DONNE</span> <span class="str">&quot;METHODE</span> <span class="str">&quot;LARGEUR</span>
+
+<span class="cmt">; lignes et colonnes a parcourir, sans tenir compte des murs</span>
+<span class="kw">POUR</span> MANHATTAN <span class="var">:P</span> <span class="var">:Q</span>
+  <span class="kw">RENDS</span> ( <span class="kw">VALABS</span> ( <span class="kw">PREM</span> <span class="var">:P</span> ) - <span class="kw">PREM</span> <span class="var">:Q</span> ) + <span class="kw">VALABS</span> ( <span class="kw">DER</span> <span class="var">:P</span> ) - <span class="kw">DER</span> <span class="var">:Q</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; remet tout en place ; chaque personnage a son carnet</span>
+<span class="kw">POUR</span> NOUVELLEPARTIE
+  <span class="kw">DONNE</span> <span class="str">&quot;JOUEUR</span> [<span class="num">11</span> <span class="num">8</span>]
+  <span class="kw">DONNE</span> <span class="str">&quot;TOUR</span> <span class="num">0</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;ATTRAPE</span> <span class="kw">FAUX</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;RECHERCHES</span> <span class="num">0</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;EXAMINES</span> <span class="num">0</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;PERSOS</span> [RENARD CHOUETTE]
+  <span class="kw">DONNEPROP</span> <span class="str">&quot;RENARD</span> <span class="str">&quot;POS</span> [<span class="num">2</span> <span class="num">2</span>]
+  <span class="kw">DONNEPROP</span> <span class="str">&quot;RENARD</span> <span class="str">&quot;VU</span> []
+  <span class="kw">DONNEPROP</span> <span class="str">&quot;RENARD</span> <span class="str">&quot;ROUTE</span> []
+  <span class="kw">DONNEPROP</span> <span class="str">&quot;CHOUETTE</span> <span class="str">&quot;POS</span> [<span class="num">2</span> <span class="num">14</span>]
+  <span class="kw">DONNEPROP</span> <span class="str">&quot;CHOUETTE</span> <span class="str">&quot;VU</span> []
+  <span class="kw">DONNEPROP</span> <span class="str">&quot;CHOUETTE</span> <span class="str">&quot;ROUTE</span> []
+  <span class="kw">DONNEPROP</span> <span class="str">&quot;CHOUETTE</span> <span class="str">&quot;MODE</span> <span class="str">&quot;GARDE</span>
+  <span class="kw">DONNEPROP</span> <span class="str">&quot;CHOUETTE</span> <span class="str">&quot;RONDE</span> [[<span class="num">13</span> <span class="num">14</span>] [<span class="num">2</span> <span class="num">14</span>]]
+<span class="kw">FIN</span>
+
+<span class="cmt">; la case que vise un personnage</span>
+<span class="kw">POUR</span> CIBLE <span class="var">:NOM</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;D</span>
+  <span class="kw">SI</span> <span class="var">:NOM</span> = <span class="str">&quot;RENARD</span> [ <span class="kw">RENDS</span> <span class="var">:JOUEUR</span> ]
+  <span class="cmt">; la chouette chasse de pres, et retourne a sa ronde quand le joueur s&#x27;eloigne</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;D</span> MANHATTAN <span class="kw">PROP</span> <span class="var">:NOM</span> <span class="str">&quot;POS</span> <span class="var">:JOUEUR</span>
+  <span class="kw">SI</span> <span class="var">:D</span> &lt;= <span class="num">4</span> [ <span class="kw">DONNEPROP</span> <span class="var">:NOM</span> <span class="str">&quot;MODE</span> <span class="str">&quot;CHASSE</span> ]
+  <span class="kw">SI</span> <span class="var">:D</span> &gt; <span class="num">8</span> [ <span class="kw">DONNEPROP</span> <span class="var">:NOM</span> <span class="str">&quot;MODE</span> <span class="str">&quot;GARDE</span> ]
+  <span class="kw">SI</span> ( <span class="kw">PROP</span> <span class="var">:NOM</span> <span class="str">&quot;MODE</span> ) = <span class="str">&quot;CHASSE</span> [ <span class="kw">RENDS</span> <span class="var">:JOUEUR</span> ]
+  <span class="cmt">; arrivee au bout de sa ronde, elle repart vers l&#x27;autre bout</span>
+  <span class="kw">SI</span> ( <span class="kw">PROP</span> <span class="var">:NOM</span> <span class="str">&quot;POS</span> ) = <span class="kw">PREM</span> <span class="kw">PROP</span> <span class="var">:NOM</span> <span class="str">&quot;RONDE</span> [ <span class="kw">DONNEPROP</span> <span class="var">:NOM</span> <span class="str">&quot;RONDE</span> <span class="kw">INVERSE</span> <span class="kw">PROP</span> <span class="var">:NOM</span> <span class="str">&quot;RONDE</span> ]
+  <span class="kw">RENDS</span> <span class="kw">PREM</span> <span class="kw">PROP</span> <span class="var">:NOM</span> <span class="str">&quot;RONDE</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; un pas d&#x27;un personnage ; nouveau chemin seulement si sa cible a change</span>
+<span class="kw">POUR</span> AGIT <span class="var">:NOM</span>
+  <span class="kw">LOCAL</span> [ C S ]
+  <span class="kw">DONNE</span> <span class="str">&quot;C</span> CIBLE <span class="var">:NOM</span>
+  <span class="kw">SI</span> <span class="kw">OU</span> <span class="kw">NON</span> <span class="var">:MEMOIRE</span> ( <span class="kw">PROP</span> <span class="var">:NOM</span> <span class="str">&quot;VU</span> ) &lt;&gt; <span class="var">:C</span> [
+    <span class="kw">DONNEPROP</span> <span class="var">:NOM</span> <span class="str">&quot;ROUTE</span> ROUTEVERS <span class="kw">PROP</span> <span class="var">:NOM</span> <span class="str">&quot;POS</span> <span class="var">:C</span>
+    <span class="kw">DONNEPROP</span> <span class="var">:NOM</span> <span class="str">&quot;VU</span> <span class="var">:C</span>
+    <span class="kw">DONNE</span> <span class="str">&quot;RECHERCHES</span> <span class="var">:RECHERCHES</span> + <span class="num">1</span>
+    <span class="kw">DONNE</span> <span class="str">&quot;EXAMINES</span> <span class="var">:EXAMINES</span> + <span class="kw">EXPLORES</span>
+  ]
+  <span class="kw">SI</span> ( <span class="kw">COMPTE</span> <span class="kw">PROP</span> <span class="var">:NOM</span> <span class="str">&quot;ROUTE</span> ) &lt; <span class="num">2</span> [ <span class="kw">STOP</span> ]
+  <span class="kw">DONNE</span> <span class="str">&quot;S</span> <span class="kw">ITEM</span> <span class="num">2</span> <span class="kw">PROP</span> <span class="var">:NOM</span> <span class="str">&quot;ROUTE</span>
+  <span class="cmt">; case prise par l&#x27;autre poursuivant : il attend son tour</span>
+  <span class="kw">SI</span> OCCUPEE? <span class="var">:S</span> <span class="var">:NOM</span> [ <span class="kw">STOP</span> ]
+  <span class="kw">DONNEPROP</span> <span class="var">:NOM</span> <span class="str">&quot;POS</span> <span class="var">:S</span>
+  <span class="kw">DONNEPROP</span> <span class="var">:NOM</span> <span class="str">&quot;ROUTE</span> <span class="kw">SP</span> <span class="kw">PROP</span> <span class="var">:NOM</span> <span class="str">&quot;ROUTE</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; plus court chemin, cases comprises : en largeur, ou A* avec la distance de Manhattan</span>
+<span class="kw">POUR</span> ROUTEVERS <span class="var">:DE</span> <span class="var">:VERS</span>
+  <span class="kw">SI</span> <span class="var">:METHODE</span> = <span class="str">&quot;ESTIME</span> [ <span class="kw">RENDS</span> <span class="kw">DER</span> <span class="kw">CHEMINESTIME</span> <span class="var">:DE</span> [ <span class="kw">APPLIQUE</span> PAS <span class="var">:?</span> [ <span class="kw">LISTE</span> <span class="var">:?</span> <span class="num">1</span> ] ] [ <span class="var">:?</span> = <span class="var">:VERS</span> ] [ MANHATTAN <span class="var">:?</span> <span class="var">:VERS</span> ] ]
+  <span class="kw">RENDS</span> <span class="kw">CHEMIN</span> <span class="var">:DE</span> [ PAS <span class="var">:?</span> ] [ <span class="var">:?</span> = <span class="var">:VERS</span> ]
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> OCCUPEE? <span class="var">:S</span> <span class="var">:NOM</span>
+  <span class="kw">RENDS</span> <span class="kw">MEMBRE?</span> <span class="var">:S</span> <span class="kw">APPLIQUE</span> <span class="kw">FILTRE</span> <span class="var">:PERSOS</span> [ <span class="var">:?</span> &lt;&gt; <span class="var">:NOM</span> ] [ <span class="kw">PROP</span> <span class="var">:?</span> <span class="str">&quot;POS</span> ]
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> PRIS?
+  <span class="kw">RENDS</span> <span class="kw">MEMBRE?</span> <span class="var">:JOUEUR</span> <span class="kw">APPLIQUE</span> <span class="var">:PERSOS</span> [ <span class="kw">PROP</span> <span class="var">:?</span> <span class="str">&quot;POS</span> ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; Z haut, S bas, Q gauche, D droite ; contre un mur, le joueur reste sur place</span>
+<span class="kw">POUR</span> DEPLACE <span class="var">:K</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;P</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;P</span> <span class="var">:JOUEUR</span>
+  <span class="kw">SI</span> <span class="var">:K</span> = <span class="str">&quot;Z</span> [ <span class="kw">DONNE</span> <span class="str">&quot;P</span> <span class="kw">LISTE</span> ( <span class="kw">PREM</span> <span class="var">:P</span> ) - <span class="num">1</span> <span class="kw">DER</span> <span class="var">:P</span> ]
+  <span class="kw">SI</span> <span class="var">:K</span> = <span class="str">&quot;S</span> [ <span class="kw">DONNE</span> <span class="str">&quot;P</span> <span class="kw">LISTE</span> ( <span class="kw">PREM</span> <span class="var">:P</span> ) + <span class="num">1</span> <span class="kw">DER</span> <span class="var">:P</span> ]
+  <span class="kw">SI</span> <span class="var">:K</span> = <span class="str">&quot;Q</span> [ <span class="kw">DONNE</span> <span class="str">&quot;P</span> <span class="kw">LISTE</span> <span class="kw">PREM</span> <span class="var">:P</span> ( <span class="kw">DER</span> <span class="var">:P</span> ) - <span class="num">1</span> ]
+  <span class="kw">SI</span> <span class="var">:K</span> = <span class="str">&quot;D</span> [ <span class="kw">DONNE</span> <span class="str">&quot;P</span> <span class="kw">LISTE</span> <span class="kw">PREM</span> <span class="var">:P</span> ( <span class="kw">DER</span> <span class="var">:P</span> ) + <span class="num">1</span> ]
+  <span class="kw">SI</span> LIBRE? <span class="var">:P</span> [ <span class="kw">DONNE</span> <span class="str">&quot;JOUEUR</span> <span class="var">:P</span> ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; un tour de jeu : le joueur bouge a chaque tour, les poursuivants un tour sur deux</span>
+<span class="kw">POUR</span> TOUR <span class="var">:K</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;TOUR</span> <span class="var">:TOUR</span> + <span class="num">1</span>
+  DEPLACE <span class="var">:K</span>
+  <span class="kw">SI</span> PRIS? [ <span class="kw">DONNE</span> <span class="str">&quot;ATTRAPE</span> <span class="kw">VRAI</span> <span class="kw">STOP</span> ]
+  <span class="kw">SI</span> ( <span class="kw">RESTE</span> <span class="var">:TOUR</span> <span class="num">2</span> ) = <span class="num">0</span> [ <span class="kw">POURCHAQUE</span> <span class="var">:PERSOS</span> [ AGIT <span class="var">:?</span> ] ]
+  <span class="kw">SI</span> PRIS? [ <span class="kw">DONNE</span> <span class="str">&quot;ATTRAPE</span> <span class="kw">VRAI</span> ]
+<span class="kw">FIN</span></code></pre>
+
+  <p>Quelques points à relire de près&nbsp;:</p>
+
+  <ul>
+    <li><code>CIBLE</code> est une petite <em>machine à états</em>. La chouette passe en
+        chasse à 4 cases ou moins, et ne revient en garde qu'au-delà de 8. Entre les deux,
+        elle garde son humeur. Avec un seul seuil, un joueur qui se tient juste à la limite
+        la ferait changer d'avis à chaque pas.</li>
+    <li>La distance de Manhattan ne voit pas les murs&nbsp;: la chouette «&nbsp;sent&nbsp;» le
+        joueur à travers une cloison. C'est voulu, et beaucoup moins coûteux qu'une recherche
+        de chemin à chaque tour pour savoir si elle le voit.</li>
+    <li>Dans <code>AGIT</code>, la recherche n'est faite que si la cible a changé, ou si l'on
+        a mis <code>MEMOIRE</code> à <code>FAUX</code> pour comparer.
+        <code>RECHERCHES</code> et <code>EXAMINES</code> comptent ce travail.</li>
+    <li><code>ROUTEVERS</code> rend le chemin case par case. En largeur, c'est
+        <code>CHEMIN</code>&nbsp;; avec A*, c'est le second élément de ce que rend
+        <code>CHEMINESTIME</code>, chaque pas coûtant 1.</li>
+    <li>Un poursuivant qui trouve l'autre sur sa route attend son tour au lieu de le
+        traverser. Il garde son chemin et réessaie à son prochain tour. Deux poursuivants
+        peuvent toutefois se bloquer face à face dans un couloir&nbsp;: c'est une limite
+        de cette règle simple.</li>
+  </ul>
+
+  <h3>Premier essai sur la petite arène</h3>
+
+  <p>Gardons seulement le renard, et laissons le joueur immobile en <code>[4 4]</code>. Le
+  renard a 10 pas à faire, un tous les deux tours&nbsp;: il doit arriver au tour 20, après
+  une seule recherche.</p>
+
+<pre class="repl"><code><span class="invite">?</span> NOUVELLEPARTIE
+<span class="invite">?</span> <span class="kw">DONNE</span> <span class="str">&quot;JOUEUR</span> [<span class="num">4</span> <span class="num">4</span>]
+<span class="invite">?</span> <span class="kw">DONNE</span> <span class="str">&quot;PERSOS</span> [RENARD]
+<span class="invite">?</span> <span class="kw">DONNEPROP</span> <span class="str">&quot;RENARD</span> <span class="str">&quot;POS</span> [<span class="num">4</span> <span class="num">2</span>]
+<span class="invite">?</span> <span class="kw">TANTQUE</span> [ <span class="kw">NON</span> <span class="var">:ATTRAPE</span> ] [ TOUR <span class="num">0</span> ]
+<span class="invite">?</span> ( <span class="kw">ECRIS</span> <span class="var">:TOUR</span> <span class="var">:RECHERCHES</span> )
+<span class="sortie">20 1</span></code></pre>
+
+  <p>Faisons maintenant bouger le joueur&nbsp;: deux pas à droite, deux tours sans toucher
+  au clavier, deux pas à gauche. Chaque ligne donne le tour, la case du joueur, celle du
+  renard et le nombre de recherches.</p>
+
+<pre class="repl"><code><span class="invite">?</span> NOUVELLEPARTIE
+<span class="invite">?</span> <span class="kw">DONNE</span> <span class="str">&quot;JOUEUR</span> [<span class="num">4</span> <span class="num">4</span>]
+<span class="invite">?</span> <span class="kw">DONNE</span> <span class="str">&quot;PERSOS</span> [RENARD]
+<span class="invite">?</span> <span class="kw">DONNEPROP</span> <span class="str">&quot;RENARD</span> <span class="str">&quot;POS</span> [<span class="num">4</span> <span class="num">2</span>]
+<span class="invite">?</span> <span class="kw">POURCHAQUE</span> [D D <span class="num">0</span> <span class="num">0</span> Q Q] [ TOUR <span class="var">:?</span> ( <span class="kw">MONTRE</span> <span class="var">:TOUR</span> <span class="var">:JOUEUR</span> <span class="kw">PROP</span> <span class="str">&quot;RENARD</span> <span class="str">&quot;POS</span> <span class="var">:RECHERCHES</span> ) ]
+<span class="sortie">1 [4 5] [4 2] 0</span>
+<span class="sortie">2 [4 6] [3 2] 1</span>
+<span class="sortie">3 [4 6] [3 2] 1</span>
+<span class="sortie">4 [4 6] [2 2] 1</span>
+<span class="sortie">5 [4 5] [2 2] 1</span>
+<span class="sortie">6 [4 4] [2 3] 2</span></code></pre>
+
+  <p>Vérifions ligne à ligne. Au tour 1, le joueur passe en <code>[4 5]</code>&nbsp;; le
+  renard ne joue que les tours pairs. Au tour 2, le joueur est en <code>[4 6]</code>&nbsp;: la
+  cible a changé, le renard cherche un chemin (1 recherche) et fait son premier pas. Au
+  tour 4, le joueur n'a pas bougé&nbsp;: le renard avance sur le chemin gardé, sans nouvelle
+  recherche. Au tour 6, le joueur est revenu en <code>[4 4]</code>&nbsp;: deuxième recherche.
+  Le joueur avait changé de case au tour 5 aussi, mais le renard ne joue pas les tours
+  impairs, et c'est la case du tour 6 qui compte.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="arene">La grande arène</h2>
+
+  <pre><code><span class="cmt">; l&#x27;arene : X pour un mur, . pour une case libre</span>
+<span class="kw">DONNE</span> <span class="str">&quot;ARENE</span> {{X X X X X X X X X X X X X X X} {X . . . . . . . . . . . . . X} {X . X X X . X X X . X X X . X} {X . X . . . . . . . . . X . X} {X . X . X X . X . X X . X . X} {X . . . . . X . X . . . . . X} {X X X . X . . . . . X . X X X} {X . . . X . X X X . X . . . X} {X . X . . . . . . . . . X . X} {X . X . X X X . X X X . X . X} {X . . . . . . . . . . . . . X} {X . X X . X . X . X . X X . X} {X . . . . X . . . X . . . . X} {X . X X . . . X . . . X X . X} {X X X X X X X X X X X X X X X}}</code></pre>
+
+  <p>Ses couloirs forment des boucles&nbsp;: le joueur peut tourner autour d'un bloc de murs
+  pour semer un poursuivant. Une partie jouée d'avance&nbsp;: trois pas à droite, deux vers
+  le haut (un mur les bloque tous les deux), deux vers le bas, deux à gauche (bloqués eux
+  aussi), puis le joueur ne touche plus à rien.</p>
+
+  <pre><code><span class="cmt">; une partie jouee d&#x27;avance : les touches, puis le joueur ne bouge plus</span>
+<span class="kw">POUR</span> PARTIE <span class="var">:TOUCHES</span>
+  NOUVELLEPARTIE
+  <span class="kw">POURCHAQUE</span> <span class="str">&quot;K</span> <span class="var">:TOUCHES</span> [ <span class="kw">SI</span> <span class="kw">NON</span> <span class="var">:ATTRAPE</span> [ TOUR <span class="var">:K</span> ] ]
+  <span class="kw">TANTQUE</span> [ <span class="kw">ET</span> <span class="kw">NON</span> <span class="var">:ATTRAPE</span> <span class="var">:TOUR</span> &lt; <span class="num">200</span> ] [ TOUR <span class="num">0</span> ]
+  ( <span class="kw">ECRIS</span> [ATTRAPE AU TOUR] <span class="var">:TOUR</span> [<span class="var">:</span>] <span class="var">:RECHERCHES</span> [RECHERCHES <span class="kw">ET</span>] <span class="var">:EXAMINES</span> [CASES EXAMINEES] )
+<span class="kw">FIN</span></code></pre>
+
+<pre class="repl"><code><span class="invite">?</span> PARTIE [D D D Z Z S S Q Q]
+<span class="sortie">ATTRAPE AU TOUR 36 : 6 RECHERCHES ET 478 CASES EXAMINEES</span></code></pre>
+
+  <figure class="tuto-fig"><img src="../images/tuto/tprojet-1-p1-ecran.png" alt="l&#x27;arène de 15 sur 15, murs gris foncé, sol clair, un jeton orange au milieu à gauche, un jeton violet à droite et un jeton bleu en bas" width="400" height="400"><figcaption>L'arène au tour 17 de cette partie. Le joueur est en bleu, le renard en orange, la chouette en violet sur sa ronde.</figcaption></figure>
+
+  <p>En 36 tours, 6 recherches seulement. Le renard en a fait une au tour 2, puis une à
+  chaque fois que le joueur avait changé de case depuis son dernier pas. La chouette en a
+  fait une pour partir vers le bas de sa ronde, et une au tour 30, quand le joueur, immobile
+  en <code>[13 11]</code>, s'est retrouvé à 3 cases d'elle&nbsp;: c'est elle qui l'attrape.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="dessin">Le dessin</h2>
+
+  <pre><code><span class="cmt">; centre de la case [ligne colonne], cases de 40 pas</span>
+<span class="kw">POUR</span> CENTRE <span class="var">:P</span>
+  <span class="kw">RENDS</span> <span class="kw">LISTE</span> ( <span class="kw">DER</span> <span class="var">:P</span> ) * <span class="num">40</span> - <span class="num">320</span> <span class="num">320</span> - ( <span class="kw">PREM</span> <span class="var">:P</span> ) * <span class="num">40</span>
+<span class="kw">FIN</span>
+
+<span class="cmt">; remplit l&#x27;interieur d&#x27;une case, trait par trait</span>
+<span class="kw">POUR</span> CASEPLEINE <span class="var">:P</span> <span class="var">:COUL</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;C</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;C</span> CENTRE <span class="var">:P</span>
+  <span class="kw">FCC</span> <span class="var">:COUL</span> <span class="kw">FIXETAILLECRAYON</span> <span class="num">2</span>
+  <span class="kw">REPETEPOUR</span> [ D <span class="num">-19</span> <span class="num">19</span> <span class="num">2</span> ] [
+    <span class="kw">LC</span> <span class="kw">FXY</span> ( <span class="kw">PREM</span> <span class="var">:C</span> ) - <span class="num">19</span> ( <span class="kw">DER</span> <span class="var">:C</span> ) + <span class="var">:D</span> <span class="kw">BC</span> <span class="kw">FXY</span> ( <span class="kw">PREM</span> <span class="var">:C</span> ) + <span class="num">19</span> ( <span class="kw">DER</span> <span class="var">:C</span> ) + <span class="var">:D</span>
+  ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; un disque plein au centre d&#x27;une case</span>
+<span class="kw">POUR</span> JETON <span class="var">:P</span> <span class="var">:COUL</span>
+  <span class="kw">LC</span> <span class="kw">FPOS</span> CENTRE <span class="var">:P</span> <span class="kw">FCC</span> <span class="var">:COUL</span> <span class="kw">FIXETAILLECRAYON</span> <span class="num">2</span> <span class="kw">BC</span>
+  <span class="kw">REPETEPOUR</span> [ R <span class="num">1</span> <span class="num">15</span> ] [ <span class="kw">CERCLE</span> <span class="var">:R</span> ]
+  <span class="kw">LC</span>
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> COULEURDE <span class="var">:NOM</span>
+  <span class="kw">SI</span> <span class="var">:NOM</span> = <span class="str">&quot;RENARD</span> [ <span class="kw">RENDS</span> [<span class="num">230</span> <span class="num">120</span> <span class="num">30</span>] ]
+  <span class="kw">RENDS</span> [<span class="num">150</span> <span class="num">70</span> <span class="num">170</span>]
+<span class="kw">FIN</span>
+
+<span class="cmt">; l&#x27;arene entiere : murs fonces, sol clair</span>
+<span class="kw">POUR</span> DESSINEARENE
+  <span class="kw">VE</span> <span class="kw">CT</span> <span class="kw">FCFG</span> <span class="num">7</span>
+  <span class="kw">POURCHAQUE</span> <span class="str">&quot;P</span> <span class="kw">PRODUITCARTESIEN</span> <span class="kw">INTERVALLE</span> <span class="num">1</span> <span class="num">15</span> <span class="kw">INTERVALLE</span> <span class="num">1</span> <span class="num">15</span> [
+    <span class="kw">SISINON</span> LIBRE? <span class="var">:P</span> [ CASEPLEINE <span class="var">:P</span> [<span class="num">235</span> <span class="num">235</span> <span class="num">220</span>] ] [ CASEPLEINE <span class="var">:P</span> [<span class="num">70</span> <span class="num">70</span> <span class="num">80</span>] ]
+  ]
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> DESSINEPERSOS
+  JETON <span class="var">:JOUEUR</span> [<span class="num">40</span> <span class="num">90</span> <span class="num">220</span>]
+  <span class="kw">POURCHAQUE</span> <span class="str">&quot;N</span> <span class="var">:PERSOS</span> [ JETON <span class="kw">PROP</span> <span class="var">:N</span> <span class="str">&quot;POS</span> COULEURDE <span class="var">:N</span> ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; avant un tour : les positions a effacer ensuite</span>
+<span class="kw">POUR</span> NOTEPOSITIONS
+  <span class="kw">DONNE</span> <span class="str">&quot;AVANT</span> <span class="kw">MP</span> <span class="var">:JOUEUR</span> <span class="kw">APPLIQUE</span> <span class="var">:PERSOS</span> [ <span class="kw">PROP</span> <span class="var">:?</span> <span class="str">&quot;POS</span> ]
+<span class="kw">FIN</span>
+
+<span class="cmt">; apres un tour : on efface les anciennes cases et on redessine les jetons</span>
+<span class="kw">POUR</span> REDESSINE
+  <span class="kw">POURCHAQUE</span> <span class="str">&quot;P</span> <span class="var">:AVANT</span> [ CASEPLEINE <span class="var">:P</span> [<span class="num">235</span> <span class="num">235</span> <span class="num">220</span>] ]
+  DESSINEPERSOS
+<span class="kw">FIN</span></code></pre>
+
+  <p>Une case de 40 pas se remplit par 20 traits horizontaux&nbsp;; un jeton est un disque
+  fait de cercles de rayon 1 à 15. Les murs ne bougent jamais&nbsp;: <code>DESSINEARENE</code>
+  les trace une fois au début. À chaque tour, <code>REDESSINE</code> repeint en couleur de
+  sol les cases qu'occupaient les jetons au début du tour, notées par
+  <code>NOTEPOSITIONS</code>, puis dessine les jetons à leur nouvelle place. Trois cases à
+  effacer et trois jetons à poser, au lieu de 225 cases&nbsp;: on verra plus bas ce que cela
+  change.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="complet">Le programme complet</h2>
+
+  <p>Il reste la boucle du jeu, qui suit le modèle du pilote de l'atelier II.13&nbsp;: on lit
+  une touche seulement si <code>TOUCHE?</code> dit qu'il y en a une, et le jeu continue
+  sinon.</p>
+
+  <pre><code><span class="cmt">; la boucle du jeu : une touche si elle attend, un tour, le dessin, une pause</span>
+<span class="cmt">; X arrete la partie</span>
+<span class="kw">POUR</span> POURSUITE
+  <span class="kw">LOCAL</span> <span class="str">&quot;K</span>
+  NOUVELLEPARTIE
+  DESSINEARENE
+  DESSINEPERSOS
+  <span class="kw">TANTQUE</span> [ <span class="kw">NON</span> <span class="var">:ATTRAPE</span> ] [
+    <span class="kw">DONNE</span> <span class="str">&quot;K</span> <span class="num">0</span>
+    <span class="kw">SI</span> <span class="kw">TOUCHE?</span> [ <span class="kw">DONNE</span> <span class="str">&quot;K</span> <span class="kw">LISCAR</span> ]
+    <span class="kw">SI</span> <span class="var">:K</span> = <span class="str">&quot;X</span> [ <span class="kw">SORS</span> ]
+    NOTEPOSITIONS
+    TOUR <span class="var">:K</span>
+    REDESSINE
+    <span class="kw">ATTENDS</span> <span class="num">6</span>
+  ]
+  ( <span class="kw">ECRIS</span> [<span class="kw">FIN</span> DE PARTIE AU TOUR] <span class="var">:TOUR</span> )
+<span class="kw">FIN</span></code></pre>
+
+  <p>Avec les définitions des sections précédentes, tapez <code>POURSUITE</code>. Ci-dessous,
+  les touches de la partie d'essai sont tapées pendant le jeu&nbsp;: on retrouve la fin au
+  tour 36, puisque le jeu et la partie jouée d'avance appellent le même
+  <code>TOUR</code>.</p>
+
+<pre class="repl"><code><span class="invite">?</span> POURSUITE
+<span class="frappe">D</span>
+<span class="frappe">D</span>
+<span class="frappe">D</span>
+<span class="frappe">Z</span>
+<span class="frappe">Z</span>
+<span class="frappe">S</span>
+<span class="frappe">S</span>
+<span class="frappe">Q</span>
+<span class="frappe">Q</span>
+<span class="sortie">FIN DE PARTIE AU TOUR 36</span></code></pre>
+
+  <p>Ici, les neuf touches sont lues aux neuf premiers tours, comme dans la partie jouée
+  d'avance. En vrai, vous tapez plus lentement que la boucle ne tourne&nbsp;: beaucoup de
+  tours se passent sans touche, et la fin de partie dépend aussi du moment où vous tapez.
+  Avec <code>ATTENDS 6</code>, un tour dure au moins un dixième de seconde, et les
+  poursuivants font au plus cinq pas par seconde.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="choix">Choisir les algorithmes</h2>
+
+  <p><strong>Pourquoi la largeur&nbsp;?</strong> Chaque pas coûte la même chose&nbsp;: un
+  plus court chemin est un chemin avec le moins de pas, et le parcours en largeur le trouve.
+  Dijkstra donnerait le même résultat, plus lentement&nbsp;; il ne servirait que si certaines
+  cases coûtaient plus que d'autres, comme les marécages du projet suivant.</p>
+
+  <p><strong>Pourquoi garder le chemin&nbsp;?</strong> Rejouons la même partie sans mémoire,
+  puis avec A*&nbsp;:</p>
+
+  <pre><code><span class="kw">DONNE</span> <span class="str">&quot;ESSAI</span> [D D D Z Z S S Q Q]
+PARTIE <span class="var">:ESSAI</span>
+<span class="kw">DONNE</span> <span class="str">&quot;MEMOIRE</span> <span class="kw">FAUX</span>
+PARTIE <span class="var">:ESSAI</span>
+<span class="kw">DONNE</span> <span class="str">&quot;MEMOIRE</span> <span class="kw">VRAI</span>
+<span class="kw">DONNE</span> <span class="str">&quot;METHODE</span> <span class="str">&quot;ESTIME</span>
+PARTIE <span class="var">:ESSAI</span>
+<span class="kw">DONNE</span> <span class="str">&quot;METHODE</span> <span class="str">&quot;LARGEUR</span></code></pre>
+
+  <pre class="repl"><code><span class="sortie">ATTRAPE AU TOUR 36 : 6 RECHERCHES ET 478 CASES EXAMINEES</span>
+<span class="sortie">ATTRAPE AU TOUR 36 : 36 RECHERCHES ET 2003 CASES EXAMINEES</span>
+<span class="sortie">ATTRAPE AU TOUR 36 : 6 RECHERCHES ET 142 CASES EXAMINEES</span></code></pre>
+
+  <p>Sans mémoire, chaque pas d'un poursuivant coûte une recherche&nbsp;: 36 au lieu de 6, et
+  quatre fois plus de cases examinées. La partie se termine pourtant au même tour, parce que
+  le chemin gardé reste un plus court chemin tant que la cible ne bouge pas. A* examine
+  encore trois fois moins de cases que la largeur avec mémoire.</p>
+
+  <p><strong>A* gagne-t-il toujours&nbsp;?</strong> Cela dépend de l'arène. Comparons, d'un
+  coin à l'autre, trois jeux de données&nbsp;: la grande arène, un champ presque vide et un
+  dédale sans boucle.</p>
+
+  <pre><code><span class="cmt">; deux autres arenes de 15 sur 15 : un champ presque vide, un dedale sans boucle</span>
+<span class="kw">DONNE</span> <span class="str">&quot;CHAMP</span> {{X X X X X X X X X X X X X X X} {X . . . . . . . . . . . . . X} {X . . . . . . . . . . . . . X} {X . . . . . . . . . . . . . X} {X . . . X X . . . . X . . . X} {X . . . X . . . . . . . . . X} {X . . . . . . . . . . . . . X} {X . . . . . . X . . . . . . X} {X . . . . . . . . . . . . . X} {X . . . . . . . . X X . . . X} {X . . . X . . . . X . . . . X} {X . . . . . . . . . . . . . X} {X . . . . . . . . . . . . . X} {X . . . . . . . . . . . . . X} {X X X X X X X X X X X X X X X}}
+<span class="kw">DONNE</span> <span class="str">&quot;DEDALE</span> {{X X X X X X X X X X X X X X X} {X . . . X . . . . . . . X . X} {X X X . X . X . X X X . X . X} {X . . . X . X . X . X . X . X} {X . X X X . X . X . X . X . X} {X . X . . . X . X . X . X . X} {X . X X X X X . X . X . X . X} {X . X . . . . . X . . . X . X} {X . X . X X X X X . X X X . X} {X . X . . . X . . . X . . . X} {X . X X X . X . X X X . X . X} {X . . . X . X . . . . . X . X} {X X X . X . X X X X X X X . X} {X . . . . . X . . . . . . . X} {X X X X X X X X X X X X X X X}}</code></pre>
+
+  <pre><code><span class="cmt">; du coin [2 2] au coin [14 14] : longueur, cases examinees en largeur, puis par A*</span>
+<span class="kw">POUR</span> COMPARE <span class="var">:NOM</span> <span class="var">:A</span>
+  <span class="kw">LOCAL</span> [ R L ]
+  <span class="kw">DONNE</span> <span class="str">&quot;ARENE</span> <span class="var">:A</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;R</span> <span class="kw">CHEMIN</span> [<span class="num">2</span> <span class="num">2</span>] [ PAS <span class="var">:?</span> ] [ <span class="var">:?</span> = [<span class="num">14</span> <span class="num">14</span>] ]
+  <span class="kw">DONNE</span> <span class="str">&quot;L</span> <span class="kw">EXPLORES</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;R</span> <span class="kw">CHEMINESTIME</span> [<span class="num">2</span> <span class="num">2</span>] [ <span class="kw">APPLIQUE</span> PAS <span class="var">:?</span> [ <span class="kw">LISTE</span> <span class="var">:?</span> <span class="num">1</span> ] ] [ <span class="var">:?</span> = [<span class="num">14</span> <span class="num">14</span>] ] [ MANHATTAN <span class="var">:?</span> [<span class="num">14</span> <span class="num">14</span>] ]
+  ( <span class="kw">ECRIS</span> <span class="var">:NOM</span> <span class="kw">PREM</span> <span class="var">:R</span> <span class="var">:L</span> <span class="kw">EXPLORES</span> )
+<span class="kw">FIN</span>
+
+<span class="kw">DONNE</span> <span class="str">&quot;COULOIRS</span> <span class="var">:ARENE</span>
+COMPARE <span class="str">&quot;COULOIRS</span> <span class="var">:COULOIRS</span>
+COMPARE <span class="str">&quot;CHAMP</span> <span class="var">:CHAMP</span>
+COMPARE <span class="str">&quot;DEDALE</span> <span class="var">:DEDALE</span>
+<span class="kw">DONNE</span> <span class="str">&quot;ARENE</span> <span class="var">:COULOIRS</span></code></pre>
+
+  <pre class="repl"><code><span class="sortie">VOUS VENEZ DE DEFINIR COMPARE</span>
+<span class="sortie">COULOIRS 24 114 34</span>
+<span class="sortie">CHAMP 24 160 25</span>
+<span class="sortie">DEDALE 68 87 82</span></code></pre>
+
+  <p>Chaque ligne donne le nombre de pas, puis les cases examinées en largeur et par A*. Dans
+  le champ, A* file vers le but&nbsp;: 25 cases au lieu de 160. Dans le dédale, il n'y a
+  qu'un chemin, qui part dans tous les sens&nbsp;: la distance de Manhattan ne renseigne
+  presque pas, et A* examine à peu près autant de cases que la largeur. Notre jeu garde la
+  largeur, plus simple&nbsp;; <code>METHODE</code> permet de changer d'avis.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="mesure">Mesurer la recherche et le dessin</h2>
+
+  <p>Pour savoir où passe le temps, on chronomètre séparément le tour de jeu, avec ses
+  recherches, et le dessin. Le joueur fait des allers-retours, pour que les poursuivants
+  doivent souvent recalculer&nbsp;; s'il est attrapé, une nouvelle partie repart aussitôt,
+  pour que les 40 tours mesurés soient de vrais tours de jeu. On mesure aussi ce que coûterait de tout redessiner à chaque tour,
+  dans une <code>SCENE</code>.</p>
+
+  <pre><code><span class="cmt">; :N tours ou le joueur fait des allers-retours, une nouvelle partie s&#x27;il est attrape</span>
+<span class="cmt">; temps du jeu, du dessin partiel, du dessin complet</span>
+<span class="kw">POUR</span> MESURE <span class="var">:N</span>
+  <span class="kw">LOCAL</span> [ TJ <span class="kw">TD</span> TS ]
+  NOUVELLEPARTIE
+  DESSINEARENE
+  <span class="kw">DONNE</span> <span class="str">&quot;TJ</span> <span class="num">0</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;TD</span> <span class="num">0</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;TS</span> <span class="num">0</span>
+  <span class="kw">REPETE</span> <span class="var">:N</span> [
+    <span class="kw">SI</span> <span class="var">:ATTRAPE</span> [ NOUVELLEPARTIE DESSINEARENE ]
+    NOTEPOSITIONS
+    <span class="kw">DONNE</span> <span class="str">&quot;TJ</span> <span class="var">:TJ</span> + <span class="kw">CHRONOMETRE</span> [ TOUR <span class="kw">ITEM</span> <span class="num">1</span> + <span class="kw">RESTE</span> <span class="var">:TOUR</span> <span class="num">4</span> [Q Z D S] ]
+    <span class="kw">DONNE</span> <span class="str">&quot;TD</span> <span class="var">:TD</span> + <span class="kw">CHRONOMETRE</span> [ REDESSINE ]
+    <span class="kw">DONNE</span> <span class="str">&quot;TS</span> <span class="var">:TS</span> + <span class="kw">CHRONOMETRE</span> [ <span class="kw">SCENE</span> [ DESSINEARENE DESSINEPERSOS ] ]
+  ]
+  ( <span class="kw">ECRIS</span> [JEU] <span class="var">:TJ</span> [DESSIN PARTIEL] <span class="var">:TD</span> [DESSIN COMPLET] <span class="var">:TS</span> )
+<span class="kw">FIN</span></code></pre>
+
+<pre class="repl"><code><span class="invite">?</span> MESURE <span class="num">40</span>
+<span class="sortie">JEU 6 DESSIN PARTIEL 74 DESSIN COMPLET 450</span>
+<span class="invite">?</span> <span class="kw">DONNE</span> <span class="str">&quot;MEMOIRE</span> <span class="kw">FAUX</span>
+<span class="invite">?</span> MESURE <span class="num">40</span>
+<span class="sortie">JEU 10 DESSIN PARTIEL 72 DESSIN COMPLET 445</span></code></pre>
+
+  <p>Les temps sont en millisecondes, pour 40 tours, et changent d'une machine à l'autre. Sur
+  cette mesure, dans une arène de 15 sur 15, la recherche ne coûte presque rien, même sans
+  mémoire&nbsp;: c'est le dessin qui compte. Redessiner les 225 cases coûte une
+  dizaine de millisecondes par tour, six fois plus que le dessin partiel&nbsp;: avec une
+  pause d'un dixième de seconde, le jeu le supporterait, mais une arène plus grande ou plus
+  de personnages pourraient ralentir le jeu. La mémoire des chemins devient importante quand
+  l'arène grandit&nbsp;: une recherche examine alors des milliers de cases.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="tests">Les tests</h2>
+
+  <p>Un test automatique joue plusieurs parties d'avance et contrôle, après chaque tour, les
+  critères de réussite&nbsp;: personne dans un mur, jamais deux poursuivants sur la même
+  case, et le chemin gardé par le renard toujours aussi court qu'un chemin recalculé.</p>
+
+  <pre><code><span class="cmt">; controles faits apres chaque tour</span>
+<span class="kw">POUR</span> VERIFIE
+  <span class="kw">LOCAL</span> <span class="str">&quot;R</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;VERIFIES</span> <span class="var">:VERIFIES</span> + <span class="num">1</span>
+  <span class="cmt">; personne dans un mur</span>
+  <span class="kw">POURCHAQUE</span> <span class="kw">MP</span> <span class="var">:JOUEUR</span> <span class="kw">APPLIQUE</span> <span class="var">:PERSOS</span> [ <span class="kw">PROP</span> <span class="var">:?</span> <span class="str">&quot;POS</span> ] [ <span class="kw">SI</span> <span class="kw">NON</span> LIBRE? <span class="var">:?</span> [ ECHEC <span class="str">&quot;MUR</span> ] ]
+  <span class="cmt">; jamais deux poursuivants sur une meme case</span>
+  <span class="kw">SI</span> ( <span class="kw">PROP</span> <span class="str">&quot;RENARD</span> <span class="str">&quot;POS</span> ) = <span class="kw">PROP</span> <span class="str">&quot;CHOUETTE</span> <span class="str">&quot;POS</span> [ ECHEC <span class="str">&quot;CASE</span> ]
+  <span class="cmt">; le chemin garde par le renard reste un plus court chemin vers sa cible</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;R</span> <span class="kw">PROP</span> <span class="str">&quot;RENARD</span> <span class="str">&quot;ROUTE</span>
+  <span class="kw">SI</span> <span class="kw">NON</span> <span class="kw">VIDE?</span> <span class="var">:R</span> [
+    <span class="kw">SI</span> ( <span class="kw">COMPTE</span> <span class="var">:R</span> ) &lt;&gt; <span class="kw">COMPTE</span> ROUTEVERS <span class="kw">PROP</span> <span class="str">&quot;RENARD</span> <span class="str">&quot;POS</span> <span class="kw">PROP</span> <span class="str">&quot;RENARD</span> <span class="str">&quot;VU</span> [ ECHEC <span class="str">&quot;ROUTE</span> ]
+  ]
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> ECHEC <span class="var">:QUOI</span>
+  <span class="kw">DONNE</span> <span class="str">&quot;ECHECS</span> <span class="kw">MD</span> <span class="var">:QUOI</span> <span class="var">:ECHECS</span>
+<span class="kw">FIN</span>
+
+<span class="kw">POUR</span> CONTROLE <span class="var">:TOUCHES</span>
+  NOUVELLEPARTIE
+  <span class="kw">POURCHAQUE</span> <span class="str">&quot;K</span> <span class="var">:TOUCHES</span> [ <span class="kw">SI</span> <span class="kw">NON</span> <span class="var">:ATTRAPE</span> [ TOUR <span class="var">:K</span> VERIFIE ] ]
+  <span class="kw">TANTQUE</span> [ <span class="kw">ET</span> <span class="kw">NON</span> <span class="var">:ATTRAPE</span> <span class="var">:TOUR</span> &lt; <span class="num">200</span> ] [ TOUR <span class="num">0</span> VERIFIE ]
+<span class="kw">FIN</span>
+
+<span class="kw">DONNE</span> <span class="str">&quot;VERIFIES</span> <span class="num">0</span>
+<span class="kw">DONNE</span> <span class="str">&quot;ECHECS</span> []
+CONTROLE [D D D Z Z S S Q Q]
+CONTROLE [Q Q Q Q Z Z Z Z Z Z D D D D D D S S S S]
+CONTROLE [D D D D S S Q Q Q Q Q Q Q Q Z Z Z Z Z Z Z Z D D D D D D]
+CONTROLE [Z Z Z Z Z Z Q Q Q Q Q Q Z Z D D D D D D D D D D D]
+( <span class="kw">ECRIS</span> <span class="var">:VERIFIES</span> [TOURS VERIFIES, ECHECS <span class="var">:</span>] <span class="kw">COMPTE</span> <span class="var">:ECHECS</span> )</code></pre>
+
+  <pre class="repl"><code><span class="sortie">VOUS VENEZ DE DEFINIR VERIFIE</span>
+<span class="sortie">VOUS VENEZ DE DEFINIR ECHEC</span>
+<span class="sortie">VOUS VENEZ DE DEFINIR CONTROLE</span>
+<span class="sortie">81 TOURS VERIFIES, ECHECS : 0</span></code></pre>
+
+  <p>Un échec ajouterait son nom (<code>MUR</code>, <code>CASE</code> ou <code>ROUTE</code>)
+  à la liste <code>ECHECS</code>&nbsp;: on saurait quoi chercher. Pour qu'un test serve, il
+  faut l'avoir vu échouer au moins une fois. Dans <code>DEPLACE</code>, remplacez la
+  dernière ligne par <code>DONNE "JOUEUR :P</code>, sans le test <code>LIBRE?</code>, et
+  relancez&nbsp;: le joueur entre dans les murs, et la liste se remplit de
+  <code>MUR</code>. Le test <code>CASE</code>, lui, ne se déclenche avec aucune de ces
+  quatre parties, même si l'on retire <code>OCCUPEE?</code>&nbsp;: les deux poursuivants
+  ne s'y croisent jamais. Pour qu'il serve, il faudrait une partie où ils se
+  rejoignent&nbsp;; c'est un bon exercice d'en construire une.</p>
+
+  <p>N'oubliez pas de remettre ensuite le test <code>LIBRE?</code> dans
+  <code>DEPLACE</code>.</p>
+
+  <p>Les seuils de la chouette se testent à part, sans jouer&nbsp;: on place le joueur à
+  diverses distances de la chouette, toujours en <code>[2 14]</code>, et on regarde son
+  humeur après chaque appel de <code>CIBLE</code>.</p>
+
+<pre class="repl"><code><span class="invite">?</span> NOUVELLEPARTIE
+<span class="invite">?</span> <span class="kw">POURCHAQUE</span> [[<span class="num">2</span> <span class="num">9</span>] [<span class="num">2</span> <span class="num">10</span>] [<span class="num">2</span> <span class="num">6</span>] [<span class="num">2</span> <span class="num">5</span>] [<span class="num">2</span> <span class="num">9</span>]] [ <span class="kw">DONNE</span> <span class="str">&quot;JOUEUR</span> <span class="var">:?</span> <span class="kw">DONNE</span> <span class="str">&quot;C</span> CIBLE <span class="str">&quot;CHOUETTE</span> ( <span class="kw">ECRIS</span> MANHATTAN <span class="var">:JOUEUR</span> [<span class="num">2</span> <span class="num">14</span>] <span class="kw">PROP</span> <span class="str">&quot;CHOUETTE</span> <span class="str">&quot;MODE</span> ) ]
+<span class="sortie">5 GARDE</span>
+<span class="sortie">4 CHASSE</span>
+<span class="sortie">8 CHASSE</span>
+<span class="sortie">9 GARDE</span>
+<span class="sortie">5 GARDE</span></code></pre>
+
+  <p>À 5 cases, elle reste en garde&nbsp;; à 4, elle chasse, et elle continue à 8&nbsp;; à 9,
+  elle revient à sa ronde, et un retour à 5 ne suffit pas à la relancer.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="pistes">Pistes d'amélioration</h2>
+
+  <ul>
+    <li><strong>Une seule recherche pour tous.</strong> Pour les poursuivants en chasse, au
+        lieu d'un chemin chacun, calculez une fois, depuis le joueur, la distance de chaque
+        case avec <code>NOTEDISTANCES</code>. Chacun avance alors vers une voisine plus
+        proche du joueur. Le coût de la recherche ne dépend plus du nombre de chasseurs. La
+        ronde de la chouette, elle, garde sa propre recherche.</li>
+    <li><strong>Un troisième personnage.</strong> Un hibou qui vise la case où le joueur
+        sera dans deux pas s'il continue tout droit, et vise la case actuelle du joueur si
+        cette case est un mur.</li>
+    <li><strong>La vue.</strong> Remplacez la distance de Manhattan de la chouette par une
+        vraie ligne de vue&nbsp;: elle ne voit le joueur que sur la même ligne ou la même
+        colonne, sans mur entre eux.</li>
+    <li><strong>Le terrain.</strong> Ajoutez des buissons où un poursuivant doit passer 3
+        tours avant d'en sortir. Deux choses à programmer&nbsp;: le coût, pour que la
+        recherche les évite (avec <code>CHEMINCOUT</code>, ou <code>CHEMINESTIME</code> avec
+        des coûts, comme au projet 2), et l'attente elle-même, dans <code>AGIT</code>.</li>
+    <li><strong>Le score.</strong> Comptez les tours tenus, et gardez le meilleur dans un
+        fichier.</li>
+  </ul>
+
+  <div class="chap-nav">
+    <a href="tutoriel.html#projets">← Sommaire du manuel</a>
+    <a href="tutoriel-projet-2.html">Projet 2. Un outil graphique de recherche de chemins →</a>
+  </div>
+
+</main>
+</body>
+</html>

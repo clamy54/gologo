@@ -22,7 +22,7 @@ func intervalle(a []Value) (Value, error) {
 			return Value{}, err
 		}
 		if pas == 0 {
-			return Value{}, &badData{"0"}
+			return Value{}, &badData{obj: "0"}
 		}
 	}
 	// nombre d'elements en non signe : fin - debut ne deborde pas

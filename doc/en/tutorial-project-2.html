@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoLogo · From the turtle to algorithms · Project 2. A graphical path-finding tool</title>
+  <meta name="description" content="A synthesis project of the GoLogo manual: program breadth-first search, Dijkstra and A* so that they keep a trace of their visits, then replay them in colour on a map drawn with the mouse.">
+  <link rel="alternate" hreflang="fr" href="https://gologo.be-root.com/fr/tutoriel-projet-2.html">
+  <link rel="alternate" hreflang="en" href="https://gologo.be-root.com/en/tutorial-project-2.html">
+  <link rel="icon" type="image/png" href="../images/gologo-logo.png">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .invite { color: #8fa8c8; }
+    .sortie { color: #e8e8e8; }
+    .frappe { color: #9fe39f; }
+    .tuto-fig { margin: 8px 0 22px; }
+    .tuto-fig img { display: block; max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--bordure); box-shadow: 0 2px 8px rgba(0,0,0,0.12); image-rendering: pixelated; }
+    .tuto-fig figcaption { font-size: 0.82rem; color: #667; font-style: italic; margin-top: 6px; max-width: 520px; }
+    .tuto-galerie { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+    .tuto-galerie .tuto-fig { flex: 0 1 auto; }
+    details.corrige { margin: 6px 0 20px; border: 1px solid var(--bordure); border-radius: 6px; padding: 8px 14px; background: #fbfcfe; }
+    details.corrige summary { cursor: pointer; font-weight: 600; color: var(--bleu-fond); }
+    details.corrige[open] summary { margin-bottom: 8px; }
+    .exo { font-weight: 600; }
+    table.pas td, table.pas th { font-size: 0.9rem; }
+    table.pas td:first-child { font-family: 'Consolas', 'Courier New', monospace; white-space: nowrap; }
+    .chap-nav { display: flex; justify-content: space-between; gap: 12px; margin: 40px 0 10px; padding-top: 14px; border-top: 1px solid var(--bordure); font-size: 0.95rem; }
+    pre.fichier { background: #fffdf5; color: #223; border: 1px solid var(--bordure); }
+    pre.fichier .fnom { display: block; font-size: 0.75rem; color: #8a5a12; border-bottom: 1px dashed var(--bordure); margin-bottom: 4px; }
+    pre.appels { background: #fbfcfe; color: #223; border: 1px solid var(--bordure); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">
+    <img src="../images/gologo-logo.png" alt="GoLogo turtle">
+    <span>GoLogo</span>
+  </a>
+  <ul>
+    <li class="section-title">Get started</li>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="installation.html">Installation</a></li>
+    <li><a href="getting-started.html">Getting started</a></li>
+    <li class="section-title">Learn</li>
+    <li><a href="journey.html">From the square to the arcade</a></li>
+    <li><a href="tutorial.html" class="active">From the turtle to algorithms</a></li>
+    <li><a href="language.html">The Logo language</a></li>
+    <li><a href="examples.html">Example programs</a></li>
+    <li class="section-title">Reference</li>
+    <li><a href="interface.html">Interface &amp; shortcuts</a></li>
+    <li><a href="commands.html">All commands</a></li>
+    <li><a href="index-commands.html">Command index</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h1>Project 2. A graphical path-finding tool</h1>
+    <p><a href="tutorial.html" style="color:inherit">From the turtle to algorithms</a> · watch three path-finding algorithms at work.</p>
+  </div>
+
+  <p>In part VI, the path searches gave you a result: a cost, a route, a number of cells
+  examined. This project opens the box. You will program breadth-first search, Dijkstra and
+  A* so that they keep, in order, every cell they examine, then replay that exploration in
+  colour on the map. The three methods become visible: the steady wave of breadth-first
+  search, Dijkstra leaving the marshes until late, A* stretching out towards the goal. And
+  you draw the map itself with the mouse.</p>
+
+  <p>You need to have read <a href="tutorial-2.html#chap-II-13">workshop II.13</a> (the
+  keyboard, the mouse, <code>WAIT</code>) and part VI up to
+  <a href="tutorial-6.html#chap-VI-8">chapter VI.8</a>: the queue of breadth-first search,
+  the heap of chapter 7, Dijkstra and A*.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="but">What we are building</h2>
+
+  <p>A map with 10 rows and 16 columns, made of three kinds of cells: <strong>plain</strong>, which
+  costs 1 to enter, <strong>marsh</strong>, which costs 3 to enter, and
+  <strong>rock</strong>, which you cannot cross. You start from cell <code>S</code> and want
+  to reach cell <code>G</code>, moving from a cell to one of its four neighbours.</p>
+
+  <p>The tool does three things:</p>
+
+  <ul>
+    <li>it looks for a path in three ways, breadth-first search, Dijkstra and A*, each one
+        programmed by hand and noting in order the cells it examines;</li>
+    <li>it replays that exploration in colour on the map, then draws the path it
+        found;</li>
+    <li>it lets you change the map with the mouse, so you can run the searches again
+        straight away.</li>
+  </ul>
+
+  <p>The project succeeds if:</p>
+
+  <ul>
+    <li>every path found really goes from <code>S</code> to <code>G</code>, step by step,
+        without crossing a rock;</li>
+    <li>breadth-first search finds as many steps as <code>PATH</code>, and Dijkstra and A*
+        the same cost as <code>CHEAPESTPATH</code>;</li>
+    <li>for each method, you know the cost of the path, its number of steps and the number
+        of cells examined;</li>
+    <li>a map drawn with the mouse can be kept and loaded again later.</li>
+  </ul>
+
+  <!-- ============================================================ -->
+  <h2 id="mini">A small map, by hand</h2>
+
+  <p>Let's start with a map with 3 rows and 4 columns, including two marsh cells in the middle. As in
+  <a href="tutorial-3.html#chap-III-5">chapter III.5</a>, it is a two-dimensional array:
+  <code>.</code> for plain, <code>~</code> for marsh, <code>R</code> for a rock.</p>
+
+  <pre><code><span class="cmt">; a map with 3 rows and 4 columns, including two marsh cells</span>
+<span class="kw">MAKE</span> <span class="str">&quot;WORLD</span> {{. . . .} {. ~ ~ .} {. . . .}}
+<span class="kw">MAKE</span> <span class="str">&quot;START</span> [<span class="num">2</span> <span class="num">1</span>]
+<span class="kw">MAKE</span> <span class="str">&quot;GOAL</span> [<span class="num">2</span> <span class="num">4</span>]</code></pre>
+
+  <p>Work it out yourself before writing a single line of program. The path with the fewest
+  steps goes straight across: <code>[2 2]</code>, <code>[2 3]</code>, then
+  <code>[2 4]</code>. Three steps, but you enter two marshes: it costs
+  3&nbsp;+&nbsp;3&nbsp;+&nbsp;1&nbsp;=&nbsp;7. Going along the top row, or the bottom one,
+  takes five steps on the plain: cost 5. The <em>shortest</em> path and the
+  <em>cheapest</em> path are not the same. That is the whole project: breadth-first search
+  finds the first one, Dijkstra and A* the second. The programs that follow will have to
+  find these numbers again.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="conception">The design</h2>
+
+  <p><strong>The data.</strong> The map is stored in the variable <code>WORLD</code>, the
+  start and the goal in <code>START</code> and <code>GOAL</code>. Each search notes, for
+  each cell it reaches, where it came from, in a property list <code>FROM</code>: following
+  that list back from the goal gives you the path. Dijkstra and A* also note, in a property
+  list <code>KNOWN</code>, the cost of the best path known so far to each cell.</p>
+
+  <p><strong>The trace.</strong> This is the central idea of the project. Each search adds
+  every cell it examines to the list <code>VISITS</code>, at the moment it examines it. It
+  draws nothing. The drawing comes afterwards: a procedure reads <code>VISITS</code> again
+  and colours the cells in the same order, at whatever speed you like. Keeping the search
+  apart from the drawing has three advantages: you can replay a search slowly without
+  slowing it down, count the cells examined with a simple <code>COUNT</code>, and test the
+  searches without a screen.</p>
+
+  <p><strong>Three pieces.</strong> So the program splits into three parts that hardly know
+  each other: the searches, which read <code>WORLD</code> and fill <code>VISITS</code>; the
+  drawing, which reads <code>WORLD</code> and <code>VISITS</code>; the editor, which changes
+  <code>WORLD</code> and calls the other two.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="terrain">The terrain</h2>
+
+  <pre><code><span class="cmt">; number of rows and columns of the map</span>
+<span class="kw">TO</span> NR
+  <span class="kw">OUTPUT</span> <span class="kw">COUNT</span> <span class="kw">ARRAYTOLIST</span> <span class="var">:WORLD</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> NC
+  <span class="kw">OUTPUT</span> <span class="kw">COUNT</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:WORLD</span>
+<span class="kw">END</span>
+
+<span class="cmt">; entering a plain cell costs 1, a marsh cell 3</span>
+<span class="kw">TO</span> CELLCOST <span class="var">:P</span>
+  <span class="kw">IF</span> ( <span class="kw">MDITEM</span> <span class="var">:P</span> <span class="var">:WORLD</span> ) = <span class="str">&quot;~</span> [ <span class="kw">OUTPUT</span> <span class="num">3</span> ]
+  <span class="kw">OUTPUT</span> <span class="num">1</span>
+<span class="kw">END</span>
+
+<span class="cmt">; the cells you can go to from :P</span>
+<span class="kw">TO</span> STEPS <span class="var">:P</span>
+  <span class="kw">OUTPUT</span> <span class="kw">FILTER</span> <span class="kw">NEIGHBORS</span> <span class="var">:P</span> <span class="var">:WORLD</span> [ ( <span class="kw">MDITEM</span> <span class="var">:?</span> <span class="var">:WORLD</span> ) &lt;&gt; <span class="str">&quot;R</span> ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> MANHATTAN <span class="var">:P</span> <span class="var">:Q</span>
+  <span class="kw">OUTPUT</span> ( <span class="kw">ABS</span> ( <span class="kw">FIRST</span> <span class="var">:P</span> ) - <span class="kw">FIRST</span> <span class="var">:Q</span> ) + <span class="kw">ABS</span> ( <span class="kw">LAST</span> <span class="var">:P</span> ) - <span class="kw">LAST</span> <span class="var">:Q</span>
+<span class="kw">END</span>
+
+<span class="cmt">; removes every property of a property list (part VI)</span>
+<span class="kw">TO</span> CLEARPLIST <span class="var">:C</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;P</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;P</span> <span class="kw">PLIST</span> <span class="var">:C</span>
+  <span class="kw">WHILE</span> [ <span class="kw">NOT</span> <span class="kw">EMPTY?</span> <span class="var">:P</span> ] [
+    <span class="kw">REMPROP</span> <span class="var">:C</span> <span class="kw">FIRST</span> <span class="var">:P</span>
+    <span class="kw">MAKE</span> <span class="str">&quot;P</span> <span class="kw">BUTFIRST</span> <span class="kw">BUTFIRST</span> <span class="var">:P</span>
+  ]
+<span class="kw">END</span>
+
+<span class="cmt">; goes back from :G to the start by following FROM</span>
+<span class="kw">TO</span> ROUTE <span class="var">:G</span>
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="kw">GPROP</span> <span class="str">&quot;FROM</span> <span class="var">:G</span> [ <span class="kw">OUTPUT</span> ( <span class="kw">LIST</span> <span class="var">:G</span> ) ]
+  <span class="kw">OUTPUT</span> <span class="kw">LPUT</span> <span class="var">:G</span> ROUTE <span class="kw">GPROP</span> <span class="str">&quot;FROM</span> <span class="var">:G</span>
+<span class="kw">END</span>
+
+<span class="cmt">; cost of a route: you pay for each cell you enter</span>
+<span class="kw">TO</span> COSTOF <span class="var">:T</span>
+  <span class="kw">OUTPUT</span> <span class="kw">SUM</span> <span class="kw">MAP</span> <span class="kw">BUTFIRST</span> <span class="var">:T</span> [ CELLCOST <span class="var">:?</span> ]
+<span class="kw">END</span></code></pre>
+
+  <p><code>NEIGHBORS</code> outputs the neighbours of a cell that lie inside the map, in the
+  order up, right, down, left; <code>STEPS</code> removes the rocks from them.
+  <code>COSTOF</code> adds up the costs of the cells you enter: the start cell does not
+  count, since you are already there. <code>NR</code> and <code>NC</code> give the size of
+  the map: <code>ARRAYTOLIST</code> outputs the list of rows, and each row is an array of
+  <code>NC</code> cells.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="largeur">Breadth-first search</h2>
+
+  <p>This is the one from <a href="tutorial-6.html#chap-VI-3">chapter VI.3</a>, with a
+  queue (<a href="tutorial-3.html#chap-III-11">chapter III.11</a>) and a set of the cells
+  already seen. One line is new: each cell that leaves the queue is noted in
+  <code>VISITS</code>.</p>
+
+  <pre><code><span class="cmt">; breadth-first search: VISITS keeps the cells in the order they leave the queue</span>
+<span class="kw">TO</span> BREADTH <span class="var">:S</span> <span class="var">:G</span>
+  <span class="kw">LOCAL</span> [ F X ]
+  CLEARPLIST <span class="str">&quot;FROM</span>
+  <span class="kw">CLEARSET</span> <span class="str">&quot;SEEN</span>
+  <span class="kw">SETADD</span> <span class="str">&quot;SEEN</span> <span class="var">:S</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;VISITS</span> []
+  <span class="kw">MAKE</span> <span class="str">&quot;F</span> []
+  <span class="kw">QUEUE</span> <span class="str">&quot;F</span> <span class="var">:S</span>
+  <span class="kw">WHILE</span> [ <span class="kw">NOT</span> <span class="kw">EMPTY?</span> <span class="var">:F</span> ] [
+    <span class="kw">MAKE</span> <span class="str">&quot;X</span> <span class="kw">DEQUEUE</span> <span class="str">&quot;F</span>
+    <span class="kw">MAKE</span> <span class="str">&quot;VISITS</span> <span class="kw">LPUT</span> <span class="var">:X</span> <span class="var">:VISITS</span>
+    <span class="kw">IF</span> <span class="var">:X</span> = <span class="var">:G</span> [ <span class="kw">OUTPUT</span> ROUTE <span class="var">:G</span> ]
+    <span class="kw">FOREACH</span> <span class="str">&quot;V</span> STEPS <span class="var">:X</span> [
+      <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">INSET?</span> <span class="str">&quot;SEEN</span> <span class="var">:V</span> [
+        <span class="kw">SETADD</span> <span class="str">&quot;SEEN</span> <span class="var">:V</span>
+        <span class="kw">PPROP</span> <span class="str">&quot;FROM</span> <span class="var">:V</span> <span class="var">:X</span>
+        <span class="kw">QUEUE</span> <span class="str">&quot;F</span> <span class="var">:V</span>
+      ]
+    ]
+  ]
+  <span class="kw">OUTPUT</span> []
+<span class="kw">END</span></code></pre>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> BREADTH <span class="var">:START</span> <span class="var">:GOAL</span>
+<span class="sortie">[[2 1] [2 2] [2 3] [2 4]]</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> COSTOF BREADTH <span class="var">:START</span> <span class="var">:GOAL</span>
+<span class="sortie">7</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="var">:VISITS</span>
+<span class="sortie">[[2 1] [1 1] [2 2] [3 1] [1 2] [2 3] [3 2] [1 3] [2 4]]</span></code></pre>
+
+  <p>Three steps, cost 7: that is the straight path. Follow the order of the visits on the
+  left-hand figure, further down. The start <code>[2 1]</code> is examined first, and puts
+  its neighbours into the queue in the order of <code>NEIGHBORS</code>: <code>[1 1]</code>
+  above, <code>[2 2]</code> to the right, <code>[3 1]</code> below. They are examined in
+  that order, and each one adds to the queue those of its neighbours that have never been
+  seen. The goal leaves the queue in ninth place: breadth-first search ignores costs, so
+  the marsh does not bother it.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="dijkstra">Dijkstra and A*</h2>
+
+  <p>Dijkstra always examines the cell with the smallest known cost. To find it quickly, we
+  bring back the heap from <a href="tutorial-6.html#chap-VI-7">workshop VI.7</a>: its
+  elements are pairs <code>[key cell]</code>, and <code>POPMIN</code> outputs the one with
+  the smallest key.</p>
+
+  <pre><code><span class="cmt">; the heap of chapter VI.7: array :T whose first :NT cells are in use</span>
+<span class="cmt">; each element is a pair [key cell]; the children of cell I are 2I and 2I+1</span>
+<span class="kw">TO</span> NEWHEAP <span class="var">:CAPACITY</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;T</span> <span class="kw">ARRAY</span> <span class="var">:CAPACITY</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;NT</span> <span class="num">0</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> KEYAT <span class="var">:I</span>
+  <span class="kw">OUTPUT</span> <span class="kw">FIRST</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:T</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> SWAP <span class="var">:I</span> <span class="var">:J</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;X</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;X</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:T</span>
+  <span class="kw">SETITEM</span> <span class="var">:I</span> <span class="var">:T</span> <span class="kw">ITEM</span> <span class="var">:J</span> <span class="var">:T</span>
+  <span class="kw">SETITEM</span> <span class="var">:J</span> <span class="var">:T</span> <span class="var">:X</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> HEAPPUSH <span class="var">:E</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;I</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;NT</span> <span class="var">:NT</span> + <span class="num">1</span>
+  <span class="kw">SETITEM</span> <span class="var">:NT</span> <span class="var">:T</span> <span class="var">:E</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;I</span> <span class="var">:NT</span>
+  <span class="kw">WHILE</span> [ <span class="var">:I</span> &gt; <span class="num">1</span> ] [
+    <span class="kw">IF</span> ( KEYAT <span class="kw">INTQUOTIENT</span> <span class="var">:I</span> <span class="num">2</span> ) &lt;= KEYAT <span class="var">:I</span> [ <span class="kw">BREAK</span> ]
+    SWAP <span class="var">:I</span> <span class="kw">INTQUOTIENT</span> <span class="var">:I</span> <span class="num">2</span>
+    <span class="kw">MAKE</span> <span class="str">&quot;I</span> <span class="kw">INTQUOTIENT</span> <span class="var">:I</span> <span class="num">2</span>
+  ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> POPMIN
+  <span class="kw">LOCAL</span> [ M I J ]
+  <span class="kw">MAKE</span> <span class="str">&quot;M</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:T</span>
+  <span class="kw">SETITEM</span> <span class="num">1</span> <span class="var">:T</span> <span class="kw">ITEM</span> <span class="var">:NT</span> <span class="var">:T</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;NT</span> <span class="var">:NT</span> - <span class="num">1</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;I</span> <span class="num">1</span>
+  <span class="kw">WHILE</span> [ <span class="num">2</span> * <span class="var">:I</span> &lt;= <span class="var">:NT</span> ] [
+    <span class="kw">MAKE</span> <span class="str">&quot;J</span> <span class="num">2</span> * <span class="var">:I</span>
+    <span class="kw">IF</span> <span class="var">:J</span> &lt; <span class="var">:NT</span> [ <span class="kw">IF</span> ( KEYAT <span class="var">:J</span> + <span class="num">1</span> ) &lt; KEYAT <span class="var">:J</span> [ <span class="kw">MAKE</span> <span class="str">&quot;J</span> <span class="var">:J</span> + <span class="num">1</span> ] ]
+    <span class="kw">IF</span> ( KEYAT <span class="var">:I</span> ) &lt;= KEYAT <span class="var">:J</span> [ <span class="kw">BREAK</span> ]
+    SWAP <span class="var">:I</span> <span class="var">:J</span>
+    <span class="kw">MAKE</span> <span class="str">&quot;I</span> <span class="var">:J</span>
+  ]
+  <span class="kw">OUTPUT</span> <span class="var">:M</span>
+<span class="kw">END</span></code></pre>
+
+  <p>A* differs from Dijkstra only in the key: to the known cost, it adds an estimate of
+  what is left to pay, here the Manhattan distance to the goal
+  (<a href="tutorial-6.html#chap-VI-8">chapter VI.8</a>). So a single procedure is enough
+  for both, with a parameter <code>:WEIGHT</code>: 0 for Dijkstra, 1 for A*. The key is
+  computed separately, in <code>KEYOF</code>, so that it is easy to change.</p>
+
+  <pre><code><span class="cmt">; Dijkstra (:WEIGHT = 0) or A* (:WEIGHT = 1) with a heap</span>
+<span class="cmt">; VISITS keeps the cells in the order their cost becomes final</span>
+<span class="kw">TO</span> BEST <span class="var">:S</span> <span class="var">:G</span> <span class="var">:WEIGHT</span>
+  <span class="kw">LOCAL</span> [ E X C ]
+  CLEARPLIST <span class="str">&quot;KNOWN</span>
+  CLEARPLIST <span class="str">&quot;FROM</span>
+  <span class="kw">CLEARSET</span> <span class="str">&quot;SETTLED</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;VISITS</span> []
+  NEWHEAP <span class="num">2000</span>
+  <span class="kw">PPROP</span> <span class="str">&quot;KNOWN</span> <span class="var">:S</span> <span class="num">0</span>
+  HEAPPUSH <span class="kw">LIST</span> KEYOF <span class="num">0</span> <span class="var">:S</span> <span class="var">:G</span> <span class="var">:WEIGHT</span> <span class="var">:S</span>
+  <span class="kw">WHILE</span> [ <span class="var">:NT</span> &gt; <span class="num">0</span> ] [
+    <span class="kw">MAKE</span> <span class="str">&quot;E</span> POPMIN
+    <span class="kw">MAKE</span> <span class="str">&quot;X</span> <span class="kw">LAST</span> <span class="var">:E</span>
+    <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">INSET?</span> <span class="str">&quot;SETTLED</span> <span class="var">:X</span> [
+      <span class="kw">SETADD</span> <span class="str">&quot;SETTLED</span> <span class="var">:X</span>
+      <span class="kw">MAKE</span> <span class="str">&quot;VISITS</span> <span class="kw">LPUT</span> <span class="var">:X</span> <span class="var">:VISITS</span>
+      <span class="kw">IF</span> <span class="var">:X</span> = <span class="var">:G</span> [ <span class="kw">OUTPUT</span> ROUTE <span class="var">:G</span> ]
+      <span class="kw">FOREACH</span> <span class="str">&quot;V</span> STEPS <span class="var">:X</span> [
+        <span class="kw">MAKE</span> <span class="str">&quot;C</span> ( <span class="kw">GPROP</span> <span class="str">&quot;KNOWN</span> <span class="var">:X</span> ) + CELLCOST <span class="var">:V</span>
+        <span class="kw">IF</span> BETTER? <span class="var">:V</span> <span class="var">:C</span> [
+          <span class="kw">PPROP</span> <span class="str">&quot;KNOWN</span> <span class="var">:V</span> <span class="var">:C</span>
+          <span class="kw">PPROP</span> <span class="str">&quot;FROM</span> <span class="var">:V</span> <span class="var">:X</span>
+          HEAPPUSH <span class="kw">LIST</span> KEYOF <span class="var">:C</span> <span class="var">:V</span> <span class="var">:G</span> <span class="var">:WEIGHT</span> <span class="var">:V</span>
+        ]
+      ]
+    ]
+  ]
+  <span class="kw">OUTPUT</span> []
+<span class="kw">END</span>
+
+<span class="kw">TO</span> BETTER? <span class="var">:V</span> <span class="var">:C</span>
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="kw">GPROP</span> <span class="str">&quot;KNOWN</span> <span class="var">:V</span> [ <span class="kw">OUTPUT</span> <span class="kw">TRUE</span> ]
+  <span class="kw">OUTPUT</span> <span class="var">:C</span> &lt; <span class="kw">GPROP</span> <span class="str">&quot;KNOWN</span> <span class="var">:V</span>
+<span class="kw">END</span>
+
+<span class="cmt">; the key of a cell: its known cost, plus :WEIGHT times its Manhattan distance to the goal</span>
+<span class="kw">TO</span> KEYOF <span class="var">:C</span> <span class="var">:V</span> <span class="var">:G</span> <span class="var">:WEIGHT</span>
+  <span class="kw">OUTPUT</span> <span class="var">:C</span> + <span class="var">:WEIGHT</span> * MANHATTAN <span class="var">:V</span> <span class="var">:G</span>
+<span class="kw">END</span></code></pre>
+
+  <p>The same cell can go into the heap several times, each time a cheaper path to it is
+  found. Only its first exit counts, the one with the smallest cost: the cell then goes into
+  the set <code>SETTLED</code>, and its other copies will be ignored when they come out. It
+  is at that moment, and only then, that it is noted in <code>VISITS</code>. For Dijkstra,
+  the first exit always carries the best cost. For A*, you need a <em>consistent</em>
+  estimate, as in chapter VI.8: we come back to this further down.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> BEST <span class="var">:START</span> <span class="var">:GOAL</span> <span class="num">0</span>
+<span class="sortie">[[2 1] [3 1] [3 2] [3 3] [3 4] [2 4]]</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">GPROP</span> <span class="str">&quot;KNOWN</span> <span class="var">:GOAL</span>
+<span class="sortie">5</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="var">:VISITS</span>
+<span class="sortie">[[2 1] [1 1] [3 1] [1 2] [3 2] [1 3] [3 3] [2 2] [3 4] [1 4] [2 4]]</span></code></pre>
+
+  <p>Five steps, cost 5, along the bottom row. The cells come out in order of increasing
+  cost: the start (0), <code>[1 1]</code> and <code>[3 1]</code> (1), <code>[1 2]</code>
+  and <code>[3 2]</code> (2), then <code>[1 3]</code>, <code>[3 3]</code> and the marsh
+  <code>[2 2]</code> (3, since you enter it from the start). Next come <code>[3 4]</code>
+  and <code>[1 4]</code> (4), and the goal (5). The second marsh, <code>[2 3]</code>, is
+  never examined: you cannot reach it for less than 6, and the goal leaves the heap first.
+  Between two cells of the same cost, the heap decides: another heap might have gone along
+  the top, for the same price.</p>
+
+  <div class="tuto-galerie"><figure class="tuto-fig"><img src="../images/tuto/en-tproject-2-p2-mini-l.png" alt="the small map after breadth-first search: cells numbered from 2 to 8, the two marshes in the middle framed in red between S and G" width="400" height="292"><figcaption>Breadth-first: the order of the visits, and the path framed in red, through the marsh.</figcaption></figure><figure class="tuto-fig"><img src="../images/tuto/en-tproject-2-p2-mini-d.png" alt="the small map after Dijkstra: cells numbered from 2 to 10, the bottom row framed in red, the right-hand marsh cell without a number" width="400" height="292"><figcaption>Dijkstra: the path goes along the bottom, and the right-hand marsh is never examined.</figcaption></figure></div>
+
+  <p>On such a small map, A* gains nothing: it examines the same 11 cells as Dijkstra.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">PRINT</span> COSTOF BEST <span class="var">:START</span> <span class="var">:GOAL</span> <span class="num">1</span>
+<span class="sortie">5</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="var">:VISITS</span>
+<span class="sortie">11</span></code></pre>
+
+  <!-- ============================================================ -->
+  <h2 id="carte">The big map</h2>
+
+  <p>Here is the project's map. A wide band of marsh separates the start from the goal, and
+  two walls of rock force you into detours. It is kept in <code>BIG</code>.
+  <code>BIGMAP</code> puts a working copy of it into <code>WORLD</code>, together with the
+  start and the goal: the editor can change the copy, and calling <code>BIGMAP</code> again
+  puts everything back.</p>
+
+  <pre><code><span class="cmt">; the map: . plain, ~ marsh, R impassable rock</span>
+<span class="kw">MAKE</span> <span class="str">&quot;BIG</span> {{. . . . . . . . . . . . . . . .} {. . . . . . ~ ~ ~ ~ . . . . . .} {. . R R . . ~ ~ ~ ~ . . R . . .} {. . . R . . ~ ~ ~ ~ . . R . . .} {. . . R . . ~ ~ ~ ~ . . R . . .} {. . . R . . ~ ~ ~ ~ . . R R . .} {. . . R . . ~ ~ ~ ~ . . . . . .} {. . . . . . ~ ~ ~ ~ . . . . . .} {. . . . . . . . ~ ~ . . . . . .} {. . . . . . . . . . . . . . . .}}
+
+<span class="cmt">; the working map is a copy: the editor may change it</span>
+<span class="kw">TO</span> BIGMAP
+  <span class="kw">MAKE</span> <span class="str">&quot;WORLD</span> <span class="kw">COPYARRAY</span> <span class="var">:BIG</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;START</span> [<span class="num">5</span> <span class="num">2</span>]
+  <span class="kw">MAKE</span> <span class="str">&quot;GOAL</span> [<span class="num">5</span> <span class="num">15</span>]
+<span class="kw">END</span>
+
+BIGMAP</code></pre>
+
+  <p>For each method, <code>REPORT</code> prints the cost of the path, its number of steps
+  and the number of cells examined. <code>ARCS</code> is for the primitives, which want, for
+  each cell, the list of its neighbours with their cost.</p>
+
+  <pre><code><span class="cmt">; for one method: cost, number of steps, cells examined</span>
+<span class="kw">TO</span> REPORT <span class="var">:TAG</span> <span class="var">:T</span>
+  ( <span class="kw">PRINT</span> <span class="var">:TAG</span> [COST] COSTOF <span class="var">:T</span> [STEPS] ( <span class="kw">COUNT</span> <span class="var">:T</span> ) - <span class="num">1</span> [EXAMINED] <span class="kw">COUNT</span> <span class="var">:VISITS</span> )
+<span class="kw">END</span>
+
+<span class="kw">TO</span> THREE
+  REPORT <span class="str">&quot;BREADTH</span> BREADTH <span class="var">:START</span> <span class="var">:GOAL</span>
+  REPORT <span class="str">&quot;DIJKSTRA</span> BEST <span class="var">:START</span> <span class="var">:GOAL</span> <span class="num">0</span>
+  REPORT <span class="str">&quot;A*</span> BEST <span class="var">:START</span> <span class="var">:GOAL</span> <span class="num">1</span>
+<span class="kw">END</span>
+
+<span class="cmt">; the neighbours of :P with their cost, for CHEAPESTPATH</span>
+<span class="kw">TO</span> ARCS <span class="var">:P</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> STEPS <span class="var">:P</span> [ <span class="kw">LIST</span> <span class="var">:?</span> CELLCOST <span class="var">:?</span> ]
+<span class="kw">END</span></code></pre>
+
+<pre class="repl"><code><span class="invite">?</span> THREE
+<span class="sortie">BREADTH COST 27 STEPS 19 EXAMINED 146</span>
+<span class="sortie">DIJKSTRA COST 21 STEPS 21 EXAMINED 143</span>
+<span class="sortie">A* COST 21 STEPS 21 EXAMINED 81</span></code></pre>
+
+  <p>Breadth-first search finds the shortest path, 19 steps, which crosses the marsh: cost
+  27. Dijkstra takes two more steps to go round it along the top, and pays 21. A* finds the
+  same cost while examining 81 cells instead of 143. Let's compare with the primitives of
+  part VI:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">PRINT</span> ( <span class="kw">COUNT</span> <span class="kw">PATH</span> <span class="var">:START</span> [ STEPS <span class="var">:?</span> ] [ <span class="var">:?</span> = <span class="var">:GOAL</span> ] ) - <span class="num">1</span>
+<span class="sortie">19</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">EXPLORED</span>
+<span class="sortie">146</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">FIRST</span> <span class="kw">CHEAPESTPATH</span> <span class="var">:START</span> [ ARCS <span class="var">:?</span> ] [ <span class="var">:?</span> = <span class="var">:GOAL</span> ]
+<span class="sortie">21</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">EXPLORED</span>
+<span class="sortie">143</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">FIRST</span> <span class="kw">ASTARPATH</span> <span class="var">:START</span> [ ARCS <span class="var">:?</span> ] [ <span class="var">:?</span> = <span class="var">:GOAL</span> ] [ MANHATTAN <span class="var">:?</span> <span class="var">:GOAL</span> ]
+<span class="sortie">21</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">EXPLORED</span>
+<span class="sortie">58</span></code></pre>
+
+  <p>Same lengths, same costs, and the same number of cells examined for breadth-first
+  search and Dijkstra. Only A* differs: 81 cells for ours, 58 for
+  <code>ASTARPATH</code>. We will see why further down.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="rejouer">Replaying in colour</h2>
+
+  <pre><code><span class="cmt">; 36-step cells, the map centred on the origin</span>
+<span class="kw">MAKE</span> <span class="str">&quot;SIDE</span> <span class="num">36</span>
+<span class="kw">MAKE</span> <span class="str">&quot;DELAY</span> <span class="num">0</span>
+
+<span class="kw">TO</span> CELLCENTER <span class="var">:P</span>
+  <span class="kw">OUTPUT</span> <span class="kw">LIST</span> ( ( <span class="kw">LAST</span> <span class="var">:P</span> ) - ( NC + <span class="num">1</span> ) / <span class="num">2</span> ) * <span class="var">:SIDE</span> ( ( NR + <span class="num">1</span> ) / <span class="num">2</span> - <span class="kw">FIRST</span> <span class="var">:P</span> ) * <span class="var">:SIDE</span>
+<span class="kw">END</span>
+
+<span class="cmt">; fills a cell line by line, leaving a thin border</span>
+<span class="kw">TO</span> TILE <span class="var">:P</span> <span class="var">:COLOUR</span>
+  <span class="kw">LOCAL</span> [ C H ]
+  <span class="kw">MAKE</span> <span class="str">&quot;C</span> CELLCENTER <span class="var">:P</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;H</span> <span class="var">:SIDE</span> / <span class="num">2</span> - <span class="num">3</span>
+  <span class="kw">SETPENCOLOR</span> <span class="var">:COLOUR</span> <span class="kw">SETPENSIZE</span> <span class="num">2</span>
+  <span class="kw">FOR</span> [ Y <span class="num">0</span> - <span class="var">:H</span> <span class="var">:H</span> <span class="num">1</span> ] [
+    <span class="kw">PENUP</span> <span class="kw">SETXY</span> ( <span class="kw">FIRST</span> <span class="var">:C</span> ) - <span class="var">:H</span> ( <span class="kw">LAST</span> <span class="var">:C</span> ) + <span class="var">:Y</span> <span class="kw">PENDOWN</span> <span class="kw">SETXY</span> ( <span class="kw">FIRST</span> <span class="var">:C</span> ) + <span class="var">:H</span> ( <span class="kw">LAST</span> <span class="var">:C</span> ) + <span class="var">:Y</span>
+  ]
+  <span class="kw">PENUP</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> SHADE <span class="var">:P</span>
+  <span class="kw">IF</span> ( <span class="kw">MDITEM</span> <span class="var">:P</span> <span class="var">:WORLD</span> ) = <span class="str">&quot;~</span> [ <span class="kw">OUTPUT</span> [<span class="num">120</span> <span class="num">170</span> <span class="num">140</span>] ]
+  <span class="kw">IF</span> ( <span class="kw">MDITEM</span> <span class="var">:P</span> <span class="var">:WORLD</span> ) = <span class="str">&quot;R</span> [ <span class="kw">OUTPUT</span> [<span class="num">70</span> <span class="num">70</span> <span class="num">80</span>] ]
+  <span class="kw">OUTPUT</span> [<span class="num">235</span> <span class="num">235</span> <span class="num">220</span>]
+<span class="kw">END</span>
+
+<span class="cmt">; a white letter in the middle of a red cell</span>
+<span class="kw">TO</span> MARK <span class="var">:P</span> <span class="var">:L</span>
+  TILE <span class="var">:P</span> [<span class="num">200</span> <span class="num">40</span> <span class="num">40</span>]
+  <span class="kw">SETPENCOLOR</span> <span class="num">7</span> <span class="kw">PENUP</span> <span class="kw">SETPOS</span> <span class="kw">VADD</span> CELLCENTER <span class="var">:P</span> [<span class="num">-11.3</span> <span class="num">15</span>]
+  <span class="kw">LABEL</span> <span class="var">:L</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> DRAWMAP
+  <span class="kw">CLEARSCREEN</span> <span class="kw">HIDETURTLE</span> <span class="kw">SETBACKGROUND</span> [<span class="num">40</span> <span class="num">40</span> <span class="num">40</span>]
+  <span class="kw">FOREACH</span> <span class="str">&quot;P</span> <span class="kw">CARTESIAN</span> <span class="kw">RANGE</span> <span class="num">1</span> NR <span class="kw">RANGE</span> <span class="num">1</span> NC [ TILE <span class="var">:P</span> SHADE <span class="var">:P</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; the colour of visit K out of N: from yellow to blue, darker in the marsh</span>
+<span class="kw">TO</span> GRADIENT <span class="var">:K</span> <span class="var">:N</span> <span class="var">:P</span>
+  <span class="kw">LOCAL</span> [ T C ]
+  <span class="kw">MAKE</span> <span class="str">&quot;T</span> ( <span class="var">:K</span> - <span class="num">1</span> ) / <span class="kw">MAXIMUM</span> <span class="kw">LIST</span> <span class="num">1</span> <span class="var">:N</span> - <span class="num">1</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;C</span> <span class="kw">VADD</span> <span class="kw">VMUL</span> <span class="num">1</span> - <span class="var">:T</span> [<span class="num">250</span> <span class="num">225</span> <span class="num">120</span>] <span class="kw">VMUL</span> <span class="var">:T</span> [<span class="num">90</span> <span class="num">130</span> <span class="num">230</span>]
+  <span class="kw">IF</span> ( <span class="kw">MDITEM</span> <span class="var">:P</span> <span class="var">:WORLD</span> ) = <span class="str">&quot;~</span> [ <span class="kw">MAKE</span> <span class="str">&quot;C</span> <span class="kw">VMUL</span> <span class="num">0.7</span> <span class="var">:C</span> ]
+  <span class="kw">OUTPUT</span> <span class="var">:C</span>
+<span class="kw">END</span>
+
+<span class="cmt">; replays the visits in order, then draws the path :T</span>
+<span class="kw">TO</span> REPLAY <span class="var">:T</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;K</span>
+  DRAWMAP
+  <span class="kw">MAKE</span> <span class="str">&quot;K</span> <span class="num">0</span>
+  <span class="kw">FOREACH</span> <span class="str">&quot;P</span> <span class="var">:VISITS</span> [
+    <span class="kw">MAKE</span> <span class="str">&quot;K</span> <span class="var">:K</span> + <span class="num">1</span>
+    TILE <span class="var">:P</span> GRADIENT <span class="var">:K</span> <span class="kw">COUNT</span> <span class="var">:VISITS</span> <span class="var">:P</span>
+    <span class="kw">WAIT</span> <span class="var">:DELAY</span>
+  ]
+  <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EMPTY?</span> <span class="var">:T</span> [
+    <span class="kw">SETPENCOLOR</span> [<span class="num">200</span> <span class="num">40</span> <span class="num">40</span>] <span class="kw">SETPENSIZE</span> <span class="num">5</span>
+    <span class="kw">PENUP</span> <span class="kw">SETPOS</span> CELLCENTER <span class="kw">FIRST</span> <span class="var">:T</span> <span class="kw">PENDOWN</span>
+    <span class="kw">FOREACH</span> <span class="str">&quot;P</span> <span class="kw">BUTFIRST</span> <span class="var">:T</span> [ <span class="kw">SETPOS</span> CELLCENTER <span class="var">:P</span> ]
+    <span class="kw">PENUP</span>
+  ]
+  MARK <span class="var">:START</span> <span class="str">&quot;S</span>
+  MARK <span class="var">:GOAL</span> <span class="str">&quot;G</span>
+<span class="kw">END</span></code></pre>
+
+  <ul>
+    <li><code>CELLCENTER</code> outputs the centre of a cell, with the map centred on the
+        origin. Cells are <code>SIDE</code> steps wide, here 36.</li>
+    <li><code>TILE</code> fills a cell line by line, leaving a thin border of background
+        all round: you can tell the cells apart, even when they share a colour.</li>
+    <li><code>MARK</code> writes a white letter in the middle of a red cell. A letter is
+        about 22 steps wide and 30 high, and <code>LABEL</code> writes it from its top left
+        corner: so you start from the centre, shifted 11 steps to the left and 15 up.</li>
+    <li><code>GRADIENT</code> goes from yellow for the first cell examined to blue for the
+        last one. A marsh cell is darkened, so that you can still recognise it.</li>
+    <li><code>REPLAY</code> starts again from a clean map, colours the cells of
+        <code>VISITS</code> in order, then draws the path in red and puts down the marks.
+        When the goal cannot be reached, the path is empty: you see the cells examined, and
+        no line.</li>
+  </ul>
+
+  <p>With <code>DELAY</code> at 0, the replay runs as fast as the drawing allows: that is
+  what was used for the figures. To watch the search move forward, give it a value in
+  sixtieths of a second:</p>
+
+<pre><code>MAKE "DELAY 2
+REPLAY BEST :START :GOAL 1</code></pre>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-tproject-2-p2-largeur.png" alt="the big map almost entirely coloured, from yellow on the left to blue on the right, with a red path that climbs, crosses the marsh on row 2 and comes back down to G" width="768" height="508"><figcaption>Breadth-first: the wave moves one step at a time in every direction, marsh included. The goal is reached when almost the whole map has been examined.</figcaption></figure>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-tproject-2-p2-dijkstra.png" alt="the big map almost entirely coloured; the red path climbs to row 1 to pass above the marsh" width="768" height="508"><figcaption>Dijkstra: the marsh is examined late, as you can see from its cells, bluer than the plain around them. The path goes above it.</figcaption></figure>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-tproject-2-p2-astar.png" alt="the big map coloured only around the start, along the top row and around the goal; the bottom right and most of the marsh are never visited" width="768" height="508"><figcaption>A*: the cells at the bottom right, which lead away from the goal, are never examined, and neither is most of the marsh. The path costs 21, as with Dijkstra.</figcaption></figure>
+
+  <p>The three pictures say the same thing as the numbers, but you can see
+  <em>why</em>. Breadth-first search does not care about costs. Dijkstra examines
+  everything that costs less than 21, in every direction. A* examines almost only the
+  cells that could lie on a path costing 21: around the start, it hesitates between the
+  top row and the marsh, then it races ahead.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="jeux">Test maps</h2>
+
+  <p>A single map is not enough to judge a method. Here are two more, of the same size: a
+  plain dotted with a few rocks, and a river of marsh with a single bridge, on row 9.</p>
+
+  <pre><code><span class="cmt">; two more maps with 10 rows and 16 columns</span>
+<span class="cmt">; a plain with a few rocks</span>
+<span class="kw">MAKE</span> <span class="str">&quot;PLAIN</span> {{. . . . . . . . . . . . . . . .} {. . . . . . . . . . . R . . . .} {. . . . R . . . . . . . . . . .} {. . . . R . . . . . . . . . . .} {. . . . . . . . . . . . . . . .} {. . . . . . R . . . . . . . . .} {. . . . . . . . . . R . . . . .} {. . . . . . . . . . R . . . . .} {. . . . . . . . . . . . . . . .} {. . . . . . . . . . . . . . . .}}
+<span class="cmt">; a river of marsh, with a bridge on row 9</span>
+<span class="kw">MAKE</span> <span class="str">&quot;RIVER</span> {{. . . . . . . ~ ~ . . . . . . .} {. . . . . . . ~ ~ . . . . . . .} {. . . . . . . ~ ~ . . . . . . .} {. . . . . . . ~ ~ . . . . . . .} {. . . . . . . ~ ~ . . . . . . .} {. . . . . . . ~ ~ . . . . . . .} {. . . . . . . ~ ~ . . . . . . .} {. . . . . . . ~ ~ . . . . . . .} {. . . . . . . . . . . . . . . .} {. . . . . . . ~ ~ . . . . . . .}}</code></pre>
+
+  <pre><code><span class="kw">TO</span> TRYMAP <span class="var">:TAG</span> <span class="var">:C</span> <span class="var">:S</span> <span class="var">:G</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;WORLD</span> <span class="var">:C</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;START</span> <span class="var">:S</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;GOAL</span> <span class="var">:G</span>
+  <span class="kw">PRINT</span> <span class="var">:TAG</span>
+  THREE
+<span class="kw">END</span>
+
+TRYMAP <span class="str">&quot;PLAIN</span> <span class="var">:PLAIN</span> [<span class="num">5</span> <span class="num">2</span>] [<span class="num">5</span> <span class="num">15</span>]
+TRYMAP <span class="str">&quot;RIVER</span> <span class="var">:RIVER</span> [<span class="num">2</span> <span class="num">2</span>] [<span class="num">2</span> <span class="num">15</span>]</code></pre>
+
+  <pre class="repl"><code><span class="sortie">TRYMAP DEFINED</span>
+<span class="sortie">PLAIN</span>
+<span class="sortie">BREADTH COST 13 STEPS 13 EXAMINED 114</span>
+<span class="sortie">DIJKSTRA COST 13 STEPS 13 EXAMINED 115</span>
+<span class="sortie">A* COST 13 STEPS 13 EXAMINED 14</span>
+<span class="sortie">RIVER</span>
+<span class="sortie">BREADTH COST 17 STEPS 13 EXAMINED 105</span>
+<span class="sortie">DIJKSTRA COST 17 STEPS 13 EXAMINED 123</span>
+<span class="sortie">A* COST 17 STEPS 13 EXAMINED 37</span></code></pre>
+
+  <p>On the plain, the three methods find the same 13-step path, but A* examines only 14
+  cells, against more than a hundred for the other two: the estimate is exact, so it heads
+  straight for the goal. On the river, the marsh is the right choice and all three methods
+  cross it. Dijkstra even examines more cells there than breadth-first search, because it
+  looks further out across the plain before it resigns itself to paying for the marsh.
+  Together with the big map, these maps cover the three cases: an estimate that guides
+  well, one that hesitates, and expensive ground that is still worth crossing.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="editeur">The mouse editor</h2>
+
+  <p>The editor follows the pattern of <a href="tutorial-2.html#chap-II-13">workshop
+  II.13</a>: a loop that reads a key only if <code>KEY?</code> says there is one, and looks
+  at the mouse on every pass. The keys <code>P</code>, <code>M</code> and <code>R</code>
+  choose what you paint: plain, marsh, rock. <code>S</code> and <code>G</code> move the
+  start or the goal. <code>1</code>, <code>2</code> and <code>3</code> run breadth-first
+  search, Dijkstra or A*. <code>X</code> quits.</p>
+
+  <pre><code><span class="cmt">; the cell under the point [x y], or [] outside the map</span>
+<span class="kw">TO</span> CELLAT <span class="var">:XY</span>
+  <span class="kw">LOCAL</span> [ L C ]
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:XY</span> [ <span class="kw">OUTPUT</span> [] ]
+  <span class="kw">MAKE</span> <span class="str">&quot;C</span> <span class="num">1</span> + <span class="kw">INT</span> ( <span class="kw">FIRST</span> <span class="var">:XY</span> ) / <span class="var">:SIDE</span> + NC / <span class="num">2</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;L</span> <span class="num">1</span> + <span class="kw">INT</span> NR / <span class="num">2</span> - ( <span class="kw">LAST</span> <span class="var">:XY</span> ) / <span class="var">:SIDE</span>
+  <span class="kw">IF</span> <span class="kw">OR</span> ( <span class="kw">OR</span> <span class="var">:L</span> &lt; <span class="num">1</span> <span class="var">:L</span> &gt; NR ) ( <span class="kw">OR</span> <span class="var">:C</span> &lt; <span class="num">1</span> <span class="var">:C</span> &gt; NC ) [ <span class="kw">OUTPUT</span> [] ]
+  <span class="kw">OUTPUT</span> <span class="kw">LIST</span> <span class="var">:L</span> <span class="var">:C</span>
+<span class="kw">END</span>
+
+<span class="cmt">; a map of plain with :L rows and :C columns, to be drawn afterwards</span>
+<span class="kw">TO</span> EMPTYMAP <span class="var">:L</span> <span class="var">:C</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;WORLD</span> <span class="kw">MDARRAY</span> <span class="kw">LIST</span> <span class="var">:L</span> <span class="var">:C</span>
+  <span class="kw">FOREACH</span> <span class="str">&quot;P</span> <span class="kw">CARTESIAN</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="var">:L</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="var">:C</span> [ <span class="kw">MDSETITEM</span> <span class="var">:P</span> <span class="var">:WORLD</span> <span class="str">&quot;.</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;START</span> [<span class="num">1</span> <span class="num">1</span>]
+  <span class="kw">MAKE</span> <span class="str">&quot;GOAL</span> <span class="kw">LIST</span> <span class="var">:L</span> <span class="var">:C</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> SYMBOL <span class="var">:K</span>
+  <span class="kw">IF</span> <span class="var">:K</span> = <span class="str">&quot;M</span> [ <span class="kw">OUTPUT</span> <span class="str">&quot;~</span> ]
+  <span class="kw">IF</span> <span class="var">:K</span> = <span class="str">&quot;R</span> [ <span class="kw">OUTPUT</span> <span class="str">&quot;R</span> ]
+  <span class="kw">OUTPUT</span> <span class="str">&quot;.</span>
+<span class="kw">END</span>
+
+<span class="cmt">; applies the tool :K to the cell :P, on the map and on screen</span>
+<span class="kw">TO</span> PAINT <span class="var">:P</span> <span class="var">:K</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;A</span>
+  <span class="kw">IF</span> <span class="kw">MEMBER?</span> <span class="var">:K</span> [S G] [
+    <span class="kw">IF</span> ( <span class="kw">MDITEM</span> <span class="var">:P</span> <span class="var">:WORLD</span> ) = <span class="str">&quot;R</span> [ <span class="kw">STOP</span> ]
+    <span class="kw">IFELSE</span> <span class="var">:K</span> = <span class="str">&quot;S</span> [ <span class="kw">MAKE</span> <span class="str">&quot;A</span> <span class="var">:START</span> <span class="kw">MAKE</span> <span class="str">&quot;START</span> <span class="var">:P</span> ] [ <span class="kw">MAKE</span> <span class="str">&quot;A</span> <span class="var">:GOAL</span> <span class="kw">MAKE</span> <span class="str">&quot;GOAL</span> <span class="var">:P</span> ]
+    TILE <span class="var">:A</span> SHADE <span class="var">:A</span>
+    MARK <span class="var">:START</span> <span class="str">&quot;S</span>
+    MARK <span class="var">:GOAL</span> <span class="str">&quot;G</span>
+    <span class="kw">STOP</span>
+  ]
+  <span class="kw">IF</span> <span class="kw">OR</span> <span class="var">:P</span> = <span class="var">:START</span> <span class="var">:P</span> = <span class="var">:GOAL</span> [ <span class="kw">STOP</span> ]
+  <span class="kw">MDSETITEM</span> <span class="var">:P</span> <span class="var">:WORLD</span> SYMBOL <span class="var">:K</span>
+  TILE <span class="var">:P</span> SHADE <span class="var">:P</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> RESETVIEW
+  DRAWMAP
+  MARK <span class="var">:START</span> <span class="str">&quot;S</span>
+  MARK <span class="var">:GOAL</span> <span class="str">&quot;G</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;DRAWN</span> <span class="kw">FALSE</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> SEARCH <span class="var">:TAG</span> <span class="var">:T</span>
+  REPLAY <span class="var">:T</span>
+  <span class="kw">IFELSE</span> <span class="kw">EMPTY?</span> <span class="var">:T</span> [ ( <span class="kw">PRINT</span> <span class="var">:TAG</span> [NO <span class="kw">PATH</span>, EXAMINED] <span class="kw">COUNT</span> <span class="var">:VISITS</span> ) ] [ REPORT <span class="var">:TAG</span> <span class="var">:T</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;DRAWN</span> <span class="kw">TRUE</span>
+<span class="kw">END</span>
+
+<span class="cmt">; P M R S G: choose the tool; 1 2 3: breadth-first, Dijkstra, A*; X: quit</span>
+<span class="kw">TO</span> EDITOR
+  <span class="kw">LOCAL</span> [ TOOL K C ]
+  RESETVIEW
+  <span class="kw">MAKE</span> <span class="str">&quot;TOOL</span> <span class="str">&quot;M</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;K</span> <span class="str">&quot;M</span>
+  <span class="kw">WHILE</span> [ <span class="var">:K</span> &lt;&gt; <span class="str">&quot;X</span> ] [
+    <span class="kw">IF</span> <span class="kw">KEY?</span> [
+      <span class="kw">MAKE</span> <span class="str">&quot;K</span> <span class="kw">UPPERCASE</span> <span class="kw">READCHAR</span>
+      <span class="kw">IF</span> <span class="kw">MEMBER?</span> <span class="var">:K</span> [P M R S G] [ <span class="kw">MAKE</span> <span class="str">&quot;TOOL</span> <span class="var">:K</span> ]
+      <span class="kw">IF</span> <span class="var">:K</span> = <span class="num">1</span> [ SEARCH <span class="str">&quot;BREADTH</span> BREADTH <span class="var">:START</span> <span class="var">:GOAL</span> ]
+      <span class="kw">IF</span> <span class="var">:K</span> = <span class="num">2</span> [ SEARCH <span class="str">&quot;DIJKSTRA</span> BEST <span class="var">:START</span> <span class="var">:GOAL</span> <span class="num">0</span> ]
+      <span class="kw">IF</span> <span class="var">:K</span> = <span class="num">3</span> [ SEARCH <span class="str">&quot;A*</span> BEST <span class="var">:START</span> <span class="var">:GOAL</span> <span class="num">1</span> ]
+    ]
+    <span class="kw">IF</span> <span class="kw">MOUSEDOWN?</span> [
+      <span class="kw">MAKE</span> <span class="str">&quot;C</span> CELLAT <span class="kw">MOUSEPOS</span>
+      <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EMPTY?</span> <span class="var">:C</span> [
+        <span class="kw">IF</span> <span class="var">:DRAWN</span> [ RESETVIEW ]
+        PAINT <span class="var">:C</span> <span class="var">:TOOL</span>
+      ]
+    ]
+    <span class="kw">WAIT</span> <span class="num">1</span>
+  ]
+<span class="kw">END</span></code></pre>
+
+  <p>The heart of the editor fits in two procedures, which you can check without a mouse.
+  <code>CELLAT</code> does the reverse of <code>CELLCENTER</code>: from a point on the
+  screen, it works out the cell that contains it.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> CELLAT CELLCENTER [<span class="num">3</span> <span class="num">4</span>]
+<span class="sortie">[3 4]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> CELLAT [<span class="num">0</span> <span class="num">0</span>]
+<span class="sortie">[6 9]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> CELLAT [<span class="num">-288</span> <span class="num">0</span>]
+<span class="sortie">[6 1]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> CELLAT [<span class="num">-289</span> <span class="num">0</span>]
+<span class="sortie">[]</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">INT</span> <span class="num">-0.03</span>
+<span class="sortie">-1</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> CELLAT []
+<span class="sortie">[]</span></code></pre>
+
+  <p>The map runs from -288 to 288 across: the point <code>[-288 0]</code> is on its left
+  edge, <code>[-289 0]</code> just outside. <code>INT</code> rounds down, so -0.03 gives
+  -1, hence column 0, which the test rejects. The point <code>[0 0]</code> is a corner
+  between four cells: it falls into the one to the right and below. Finally,
+  <code>MOUSEPOS</code> outputs <code>[]</code> when the pointer is outside the field, and
+  <code>CELLAT</code> passes it on.</p>
+
+  <p><code>PAINT</code> changes a cell of the map and draws it again. It refuses to paint
+  over the start or the goal, and to put either of them on a rock. Let's try it on the river
+  from the test maps, which has only one bridge, on row 9. <code>COPYARRAY</code> makes a
+  copy of it, so the original is left untouched:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MAKE</span> <span class="str">&quot;WORLD</span> <span class="kw">COPYARRAY</span> <span class="var">:RIVER</span>
+<span class="invite">?</span> <span class="kw">MAKE</span> <span class="str">&quot;START</span> [<span class="num">2</span> <span class="num">2</span>]
+<span class="invite">?</span> <span class="kw">MAKE</span> <span class="str">&quot;GOAL</span> [<span class="num">2</span> <span class="num">15</span>]
+<span class="invite">?</span> THREE
+<span class="sortie">BREADTH COST 17 STEPS 13 EXAMINED 105</span>
+<span class="sortie">DIJKSTRA COST 17 STEPS 13 EXAMINED 123</span>
+<span class="sortie">A* COST 17 STEPS 13 EXAMINED 37</span>
+<span class="invite">?</span> PAINT [<span class="num">3</span> <span class="num">8</span>] <span class="str">&quot;P</span>
+<span class="invite">?</span> PAINT [<span class="num">3</span> <span class="num">9</span>] <span class="str">&quot;P</span>
+<span class="invite">?</span> THREE
+<span class="sortie">BREADTH COST 17 STEPS 13 EXAMINED 105</span>
+<span class="sortie">DIJKSTRA COST 15 STEPS 15 EXAMINED 123</span>
+<span class="sortie">A* COST 15 STEPS 15 EXAMINED 34</span></code></pre>
+
+  <p>Without the new bridge, all three methods cross the marsh: going to the bridge on row 9
+  would take 14 more steps, whereas the two marsh cells cost only 4 more. With two plain
+  cells on row 3, the detour costs only 2 more: Dijkstra and A* take it, while breadth-first
+  search keeps going straight across.</p>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-tproject-2-p2-editeur.png" alt="the vertical river of marsh, cut by a bridge of plain on row 3; the red path leaves S, drops one row to cross the bridge and climbs back up to G" width="768" height="508"><figcaption>The river, with the bridge painted on row 3, after A*: 34 cells examined, almost all of them on the top three rows.</figcaption></figure>
+
+  <p>To use it for real, load the definitions on this page in order: the big map, the
+  terrain, breadth-first search, the heap, <code>BEST</code>, <code>REPORT</code>, the
+  drawing, the test maps and the editor. Then:</p>
+
+<pre><code>BIGMAP
+MAKE "DELAY 1
+EDITOR</code></pre>
+
+  <p>Press <code>R</code>, then paint rocks while holding the button down, press
+  <code>3</code> to watch A* search, and start again. The first brush stroke after a search
+  wipes out the colours of the exploration. You can also start from a blank map, with
+  <code>EMPTYMAP 10 16</code>, before <code>EDITOR</code>. When you like the map,
+  <code>SHOW</code> writes it in a form you can copy as it is after
+  <code>MAKE "WORLD</code>. Also note down <code>:START</code> and <code>:GOAL</code>,
+  which <code>SHOW :WORLD</code> does not give you:</p>
+
+<pre class="repl"><code><span class="invite">?</span> EMPTYMAP <span class="num">3</span> <span class="num">4</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="var">:WORLD</span>
+<span class="sortie">{{. . . .} {. . . .} {. . . .}}</span></code></pre>
+
+  <p>Even without a mouse, you can check the loop and its keys: on the big map,
+  <code>3</code> runs A* and <code>X</code> quits.</p>
+
+<pre class="repl"><code><span class="invite">?</span> BIGMAP
+<span class="invite">?</span> EDITOR
+<span class="frappe">3</span>
+<span class="sortie">A* COST 21 STEPS 21 EXAMINED 81</span>
+<span class="frappe">X</span></code></pre>
+
+  <!-- ============================================================ -->
+  <h2 id="choix">Choosing the algorithms</h2>
+
+  <p><strong>Breadth-first search</strong> is enough when every step costs the same, as in
+  project 1: it is the simplest, and a queue is cheaper than a heap. As soon as the costs
+  differ, it gives a short path but not necessarily a cheap one: 27 instead of 21 on the big
+  map.</p>
+
+  <p><strong>Dijkstra</strong> always finds the cheapest path, provided no cost is
+  negative. It examines everything that costs less than the path it is looking for.</p>
+
+  <p><strong>A*</strong> finds the same cost, on one condition. Our version settles a cell
+  for good the first time it leaves the heap: so it is not enough for the estimate never to
+  exceed the real remaining cost, it has to be <em>consistent</em>. For every step from a
+  cell P to a neighbour Q, the estimate at P is no more than the cost of the step plus the
+  estimate at Q. The Manhattan distance qualifies: from one cell to its neighbour, it
+  changes by at most 1, and every step costs at least 1. A* then examines fewer cells, and
+  the closer the estimate is to reality, the fewer.</p>
+
+  <p><strong>Ties.</strong> Why does our A* examine 81 cells and <code>ASTARPATH</code> 58?
+  On the big map, many cells share the same key: on a stretch of plain heading towards the
+  goal, each step adds 1 to the known cost and takes 1 off the Manhattan distance, so the
+  key does not move. Our heap breaks ties however its shape happens to fall.
+  <code>ASTARPATH</code>, on the other hand, lets the most advanced cell go first, the one
+  with the largest known cost: it is closer to the goal, and the search goes deep instead of
+  spreading out. Let's do the same by changing the key: we multiply the old one by 1000 and
+  subtract the known cost. Our keys are integers; as long as the known costs stay between 0
+  and 999, a smaller key stays smaller, and on a tie the largest known cost wins.</p>
+
+  <pre><code><span class="cmt">; on equal keys, the cell with the largest known cost goes first</span>
+<span class="kw">TO</span> KEYOF <span class="var">:C</span> <span class="var">:V</span> <span class="var">:G</span> <span class="var">:WEIGHT</span>
+  <span class="kw">OUTPUT</span> <span class="num">1000</span> * ( <span class="var">:C</span> + <span class="var">:WEIGHT</span> * MANHATTAN <span class="var">:V</span> <span class="var">:G</span> ) - <span class="var">:C</span>
+<span class="kw">END</span></code></pre>
+
+<pre class="repl"><code><span class="invite">?</span> BIGMAP
+<span class="invite">?</span> THREE
+<span class="sortie">BREADTH COST 27 STEPS 19 EXAMINED 146</span>
+<span class="sortie">DIJKSTRA COST 21 STEPS 21 EXAMINED 143</span>
+<span class="sortie">A* COST 21 STEPS 21 EXAMINED 55</span></code></pre>
+
+  <p>55 cells: slightly better even than the primitive, which then breaks the remaining ties
+  in order of arrival. The cost has not changed, and neither has Dijkstra's result. The
+  tie-breaking rule never changes the cost found, only the work done to find it.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="tests">The tests</h2>
+
+  <p>The automatic test runs the three methods on the three maps, from two starts, towards
+  each cell of the last column, and compares them with the primitives. On top of that comes
+  a map where the last column is shut in behind rocks: none of the three methods may find a
+  path there. Each start and goal pair is one case. For each search, the test checks
+  that:</p>
+
+  <ul>
+    <li>breadth-first search takes as many steps as <code>PATH</code>;</li>
+    <li>Dijkstra and A* find the cost given by <code>CHEAPESTPATH</code>, and that this cost
+        is both the one given by <code>COSTOF</code> and the one stored in
+        <code>KNOWN</code>;</li>
+    <li>every path goes from the start to the goal, and each of its steps leads to an
+        allowed neighbour.</li>
+  </ul>
+
+  <pre><code><span class="cmt">; :T goes from :S to :G, and each step leads to an allowed neighbour</span>
+<span class="kw">TO</span> VALID? <span class="var">:T</span> <span class="var">:S</span> <span class="var">:G</span>
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:T</span> [ <span class="kw">OUTPUT</span> <span class="kw">FALSE</span> ]
+  <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">AND</span> ( <span class="kw">FIRST</span> <span class="var">:T</span> ) = <span class="var">:S</span> ( <span class="kw">LAST</span> <span class="var">:T</span> ) = <span class="var">:G</span> [ <span class="kw">OUTPUT</span> <span class="kw">FALSE</span> ]
+  <span class="kw">FOR</span> [ I <span class="num">1</span> ( <span class="kw">COUNT</span> <span class="var">:T</span> ) - <span class="num">1</span> ] [
+    <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">MEMBER?</span> <span class="kw">ITEM</span> <span class="var">:I</span> + <span class="num">1</span> <span class="var">:T</span> STEPS <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:T</span> [ <span class="kw">OUTPUT</span> <span class="kw">FALSE</span> ]
+  ]
+  <span class="kw">OUTPUT</span> <span class="kw">TRUE</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> FAIL <span class="var">:WHAT</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;FAILURES</span> <span class="kw">LPUT</span> <span class="var">:WHAT</span> <span class="var">:FAILURES</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> CHECK <span class="var">:S</span> <span class="var">:G</span>
+  <span class="kw">LOCAL</span> [ R T ]
+  <span class="kw">MAKE</span> <span class="str">&quot;NV</span> <span class="var">:NV</span> + <span class="num">1</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;R</span> <span class="kw">PATH</span> <span class="var">:S</span> [ STEPS <span class="var">:?</span> ] [ <span class="var">:?</span> = <span class="var">:G</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;T</span> BREADTH <span class="var">:S</span> <span class="var">:G</span>
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:R</span> [
+    <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EMPTY?</span> <span class="var">:T</span> [ FAIL <span class="str">&quot;BREADTH</span> ]
+    <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EMPTY?</span> BEST <span class="var">:S</span> <span class="var">:G</span> <span class="num">0</span> [ FAIL <span class="str">&quot;DIJKSTRA</span> ]
+    <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EMPTY?</span> BEST <span class="var">:S</span> <span class="var">:G</span> <span class="num">1</span> [ FAIL <span class="str">&quot;A*</span> ]
+    <span class="kw">STOP</span>
+  ]
+  <span class="kw">IF</span> ( <span class="kw">COUNT</span> <span class="var">:T</span> ) &lt;&gt; <span class="kw">COUNT</span> <span class="var">:R</span> [ FAIL <span class="str">&quot;BREADTH</span> ]
+  <span class="kw">IF</span> <span class="kw">NOT</span> VALID? <span class="var">:T</span> <span class="var">:S</span> <span class="var">:G</span> [ FAIL <span class="str">&quot;ROUTE</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;R</span> <span class="kw">FIRST</span> <span class="kw">CHEAPESTPATH</span> <span class="var">:S</span> [ ARCS <span class="var">:?</span> ] [ <span class="var">:?</span> = <span class="var">:G</span> ]
+  <span class="kw">FOREACH</span> <span class="str">&quot;P</span> [<span class="num">0</span> <span class="num">1</span>] [
+    <span class="kw">MAKE</span> <span class="str">&quot;T</span> BEST <span class="var">:S</span> <span class="var">:G</span> <span class="var">:P</span>
+    <span class="kw">IF</span> ( COSTOF <span class="var">:T</span> ) &lt;&gt; <span class="var">:R</span> [ FAIL <span class="str">&quot;COST</span> ]
+    <span class="kw">IF</span> ( <span class="kw">GPROP</span> <span class="str">&quot;KNOWN</span> <span class="var">:G</span> ) &lt;&gt; <span class="var">:R</span> [ FAIL <span class="str">&quot;KNOWN</span> ]
+    <span class="kw">IF</span> <span class="kw">NOT</span> VALID? <span class="var">:T</span> <span class="var">:S</span> <span class="var">:G</span> [ FAIL <span class="str">&quot;ROUTE</span> ]
+  ]
+<span class="kw">END</span>
+
+<span class="cmt">; from two starts, to each cell of the last column</span>
+<span class="kw">TO</span> SERIES <span class="var">:C</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;WORLD</span> <span class="var">:C</span>
+  <span class="kw">FOREACH</span> <span class="str">&quot;S</span> [[<span class="num">1</span> <span class="num">1</span>] [<span class="num">5</span> <span class="num">2</span>]] [
+    <span class="kw">FOR</span> [ L <span class="num">1</span> NR ] [ CHECK <span class="var">:S</span> <span class="kw">LIST</span> <span class="var">:L</span> NC ]
+  ]
+<span class="kw">END</span>
+
+<span class="cmt">; all the series, then the summary</span>
+<span class="kw">TO</span> CHECKALL
+  <span class="kw">LOCAL</span> <span class="str">&quot;SAVED</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;SAVED</span> <span class="var">:WORLD</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;NV</span> <span class="num">0</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;FAILURES</span> []
+  SERIES <span class="var">:BIG</span>
+  SERIES <span class="var">:PLAIN</span>
+  SERIES <span class="var">:RIVER</span>
+  <span class="cmt">; a goal shut in by rocks</span>
+  SERIES {{. . R .} {. . R .} {. . R .} {. . R .} {. . R .}}
+  ( <span class="kw">PRINT</span> <span class="var">:NV</span> [CASES CHECKED, FAILURES<span class="var">:</span>] <span class="kw">COUNT</span> <span class="var">:FAILURES</span> )
+  <span class="kw">MAKE</span> <span class="str">&quot;WORLD</span> <span class="var">:SAVED</span>
+<span class="kw">END</span></code></pre>
+
+<pre class="repl"><code><span class="invite">?</span> CHECKALL
+<span class="sortie">70 CASES CHECKED, FAILURES: 0</span></code></pre>
+
+  <p>You have to see a test fail before you can trust it. Let's make A*'s estimate too
+  strong, by multiplying it by 3:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">TO</span> KEYOF <span class="var">:C</span> <span class="var">:V</span> <span class="var">:G</span> <span class="var">:WEIGHT</span>
+<span class="invite">&gt;</span>   <span class="kw">OUTPUT</span> <span class="var">:C</span> + <span class="num">3</span> * <span class="var">:WEIGHT</span> * MANHATTAN <span class="var">:V</span> <span class="var">:G</span>
+<span class="invite">&gt;</span> <span class="kw">END</span>
+<span class="sortie">KEYOF DEFINED</span>
+<span class="invite">?</span> CHECKALL
+<span class="sortie">70 CASES CHECKED, FAILURES: 24</span></code></pre>
+
+  <p>A* reaches the goal faster, but 12 of its paths cost too much: each one adds a
+  <code>COST</code> failure and a <code>KNOWN</code> failure. Dijkstra, with a weight of
+  zero, is not affected. Before going on, put the real key back by loading
+  <code>BEST</code> and its <code>KEYOF</code> again.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="pistes">Ideas for going further</h2>
+
+  <ul>
+    <li><strong>Show the frontier.</strong> During the replay, colour the cells waiting in
+        the queue or the heap in another shade. To do that, you need to note, besides
+        <code>VISITS</code>, the moment each cell goes in.</li>
+    <li><strong>Diagonals.</strong> Allow all eight neighbours. The primitives want whole
+        number costs: count 10 for a straight step and 14 for a diagonal one (30 and 42 in
+        the marsh). The cost then depends on where the step starts and ends, not only on
+        the cell you enter. The Manhattan distance, even multiplied by 10, can overestimate
+        the rest of the path: look for a case where the tests reveal it, then for a
+        consistent estimate.</li>
+    <li><strong>A* in a hurry.</strong> With a weight of 2, A* may examine fewer cells, but
+        it may also return a more expensive path. Measure, on the three maps, what you gain
+        and what you lose.</li>
+    <li><strong>Keep the maps in files.</strong> Write one line of text per row of the map
+        with <code>OPENWRITE</code>, and read it back with <code>READRAWLINE</code>
+        (<a href="tutorial-3.html#chap-III-7">chapter III.7</a>).</li>
+    <li><strong>Bigger.</strong> On a map with 50 rows and 80 columns, time each method with
+        <code>MILLISECONDS</code>, and compare with the time of the replay: as in project 1,
+        the drawing may well cost more than the search.</li>
+  </ul>
+
+  <div class="chap-nav">
+    <a href="tutorial-project-1.html">← Project 1. A game with autonomous characters</a>
+    <a href="tutorial.html#projets">Contents of the manual</a>
+    <a href="tutorial-project-3.html">Project 3. A constraint solver →</a>
+  </div>
+
+</main>
+</body>
+</html>

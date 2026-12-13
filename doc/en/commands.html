@@ -22,6 +22,7 @@
     <li><a href="getting-started.html">Getting started</a></li>
     <li class="section-title">Learn</li>
     <li><a href="journey.html">From the square to the arcade</a></li>
+    <li><a href="tutorial.html">From the turtle to algorithms</a></li>
     <li><a href="language.html">The Logo language</a></li>
     <li><a href="examples.html">Example programs</a></li>
     <li class="section-title">Reference</li>
@@ -754,7 +755,7 @@ PRINT COUNT FILTER PAIRS [ 1 5 3 7 ] [ ( SUM :? ) = 8 ]
     <div class="cmd-header"><span class="cmd-name">CARTESIAN</span> <span class="cmd-params">list n</span><span class="cmd-kind">operation</span></div>
     <div class="cmd-body">
       <div class="cmd-aliases">Extension (modern Logo)  ·  Aliases: PRODUITCARTESIEN</div>
-      <p>Outputs the list of all the tuples made of members of the list: CARTESIAN [ A B ] 2 gives [ [ A A ] [ A B ] [ B A ] [ B B ] ], all the 2-letter words written with A and B. With several lists in parentheses, each tuple takes one member of each list: ( CARTESIAN [ 1 2 ] [ X Y ] ) gives [ [ 1 X ] [ 1 Y ] [ 2 X ] [ 2 Y ] ]; without parentheses, two lists are enough. The tuples are in dictionary order, the last member changes fastest. With n = 0, the result is [ [ ] ]: one tuple, empty. Also accepts arrays. Handy to try all the combinations, as in the last example, which counts the throws of two dice whose sum is 7. At most one million tuples. gologo extension.</p>
+      <p>Outputs the list of all the tuples made of members of the list: CARTESIAN [ A B ] 2 gives [ [ A A ] [ A B ] [ B A ] [ B B ] ], all the 2-letter words written with A and B. With several lists in parentheses, each tuple takes one member of each list: ( CARTESIAN [ 1 2 ] [ X Y ] ) gives [ [ 1 X ] [ 1 Y ] [ 2 X ] [ 2 Y ] ]; without parentheses, two lists are enough. The tuples are in dictionary order, the last member changes fastest. With n = 0, the result is [ [ ] ]: one tuple, empty. Also accepts arrays. Handy to try all the combinations, as in the last example, which counts the throws of two dice whose sum is 7. At most one million tuples, and four million members in all: 500,000 tuples of 8 members, for example, but not a million of 8. gologo extension.</p>
       <div class="cmd-example"><pre><code>SHOW CARTESIAN [ A B ] 2
   -&gt; [[A A] [A B] [B A] [B B]]
 SHOW ( CARTESIAN [ 1 2 ] [ X Y ] )

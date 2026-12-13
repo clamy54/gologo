@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoLogo · From the turtle to algorithms · Project 4. A data analysis tool</title>
+  <meta name="description" content="GoLogo project: read a solar production log, clean it, sum it up by month and by year, compute moving averages and draw the curves with the turtle, for 12, 365 and 10000 readings.">
+  <link rel="alternate" hreflang="fr" href="https://gologo.be-root.com/fr/tutoriel-projet-4.html">
+  <link rel="alternate" hreflang="en" href="https://gologo.be-root.com/en/tutorial-project-4.html">
+  <link rel="icon" type="image/png" href="../images/gologo-logo.png">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .invite { color: #8fa8c8; }
+    .sortie { color: #e8e8e8; }
+    .frappe { color: #9fe39f; }
+    .tuto-fig { margin: 8px 0 22px; }
+    .tuto-fig img { display: block; max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--bordure); box-shadow: 0 2px 8px rgba(0,0,0,0.12); image-rendering: pixelated; }
+    .tuto-fig figcaption { font-size: 0.82rem; color: #667; font-style: italic; margin-top: 6px; max-width: 520px; }
+    .tuto-galerie { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+    .tuto-galerie .tuto-fig { flex: 0 1 auto; }
+    details.corrige { margin: 6px 0 20px; border: 1px solid var(--bordure); border-radius: 6px; padding: 8px 14px; background: #fbfcfe; }
+    details.corrige summary { cursor: pointer; font-weight: 600; color: var(--bleu-fond); }
+    details.corrige[open] summary { margin-bottom: 8px; }
+    .exo { font-weight: 600; }
+    table.pas td, table.pas th { font-size: 0.9rem; }
+    table.pas td:first-child { font-family: 'Consolas', 'Courier New', monospace; white-space: nowrap; }
+    .chap-nav { display: flex; justify-content: space-between; gap: 12px; margin: 40px 0 10px; padding-top: 14px; border-top: 1px solid var(--bordure); font-size: 0.95rem; }
+    pre.fichier { background: #fffdf5; color: #223; border: 1px solid var(--bordure); }
+    pre.fichier .fnom { display: block; font-size: 0.75rem; color: #8a5a12; border-bottom: 1px dashed var(--bordure); margin-bottom: 4px; }
+    pre.appels { background: #fbfcfe; color: #223; border: 1px solid var(--bordure); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">
+    <img src="../images/gologo-logo.png" alt="GoLogo turtle">
+    <span>GoLogo</span>
+  </a>
+  <ul>
+    <li class="section-title">Get started</li>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="installation.html">Installation</a></li>
+    <li><a href="getting-started.html">Getting started</a></li>
+    <li class="section-title">Learn</li>
+    <li><a href="journey.html">From the square to the arcade</a></li>
+    <li><a href="tutorial.html" class="active">From the turtle to algorithms</a></li>
+    <li><a href="language.html">The Logo language</a></li>
+    <li><a href="examples.html">Example programs</a></li>
+    <li class="section-title">Reference</li>
+    <li><a href="interface.html">Interface &amp; shortcuts</a></li>
+    <li><a href="commands.html">All commands</a></li>
+    <li><a href="index-commands.html">Command index</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h1>Project 4. A data analysis tool</h1>
+    <p><a href="tutorial.html" style="color:inherit">From the turtle to algorithms</a> · a solar production log, from 12 days to 10000.</p>
+  </div>
+
+  <p>This project brings Parts IV and V together into a small analysis tool. It reads a log
+  of readings from a file, sets aside the lines that can't be used, sums things up by month
+  and by year, computes moving averages and draws curves with the turtle. The same program
+  has to work for 12 readings, for 365 and for 10000.</p>
+
+  <p>You need to have read <a href="tutorial-4.html">Part IV</a> up to chapter 7
+  (transforming, filtering, grouping, combining) and chapter 8 of
+  <a href="tutorial-5.html#chap-V-8">Part V</a> (running sums and sliding windows).
+  Reading a file comes from chapter 6 of <a href="tutorial-3.html#chap-III-6">Part
+  III</a>. The project needs no new primitive.</p>
+  <!-- ============================================================ -->
+  <h2 id="probleme">The problem</h2>
+
+  <p>A small set of solar panels records, every day, the energy it has produced, in
+  watt-hours (Wh). The log is a text file with one line per day: the date, then the value.
+  Like any real log, it has flaws:</p>
+
+  <ul>
+    <li>on some days the sensor sent nothing, and the line carries a question mark instead of
+        the value;</li>
+    <li>on other days the value is absurd: negative, or equal to 65535, the largest number an
+        unsigned 16-bit integer can hold. In this log, that is the sign of a transmission
+        error.</li>
+  </ul>
+
+  <p>We want a tool that answers simple questions: how many readings can be used, how much
+  the panels produced in all, which were the best and the worst days, how production is
+  spread over the months, and whether it drops over the years. It must also draw the
+  production with the turtle, because a curve shows at a glance what a table of figures
+  hides.</p>
+
+  <h2 id="conception">Design</h2>
+
+  <ul>
+    <li><strong>A reading</strong> is the list <code>[year month day value]</code>. That is
+        exactly what <code>READFILE</code> gives in the <code>"NUMBERS</code> format for the
+        line <code>2025-06-01 5200</code>: the dashes separate the numbers of the date.</li>
+    <li><strong>A missing reading</strong> is a line where the value is a question mark.
+        <code>READFILE</code> keeps only the three numbers of the date, so you recognise it by
+        its length.</li>
+    <li><strong>A valid reading</strong> has a value between 0 and 10000&nbsp;Wh. These panels
+        cannot produce more than 10000&nbsp;Wh in a day: anything above is necessarily
+        wrong.</li>
+    <li><strong>The file is assumed to be well formed</strong>: every line carries a complete
+        date, followed by a number or a question mark. The tool does not check this
+        format.</li>
+    <li><strong>A log</strong> is the list of readings, in day order. Every procedure works on
+        this list; none of them reads the file again.</li>
+  </ul>
+
+  <p>The program is split into three files of procedures: reading and cleaning, summaries by
+  group, then a second moving average used as a reference. Here is the first one:</p>
+
+  <pre><code><span class="cmt">; a reading is [ year month day value ]; a line with ? gives only three numbers</span>
+<span class="kw">TO</span> READINGS <span class="var">:NAME</span>
+  <span class="kw">OUTPUT</span> <span class="kw">READFILE</span> <span class="var">:NAME</span> <span class="str">&quot;NUMBERS</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> MISSING? <span class="var">:M</span>
+  <span class="kw">OUTPUT</span> ( <span class="kw">COUNT</span> <span class="var">:M</span> ) = <span class="num">3</span>
+<span class="kw">END</span>
+
+<span class="cmt">; a value was read, between 0 and 10000 watt-hours</span>
+<span class="kw">TO</span> VALID? <span class="var">:M</span>
+  <span class="kw">IF</span> MISSING? <span class="var">:M</span> [ <span class="kw">OUTPUT</span> <span class="kw">FALSE</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">AND</span> ( <span class="kw">LAST</span> <span class="var">:M</span> ) &gt;= <span class="num">0</span> ( <span class="kw">LAST</span> <span class="var">:M</span> ) &lt;= <span class="num">10000</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> KEEPVALID <span class="var">:L</span>
+  <span class="kw">OUTPUT</span> <span class="kw">FILTER</span> <span class="var">:L</span> [ VALID? <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> VALUES <span class="var">:L</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="var">:L</span> [ <span class="kw">LAST</span> <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> MEAN <span class="var">:V</span>
+  <span class="kw">OUTPUT</span> <span class="kw">ROUND</span> ( <span class="kw">SUM</span> <span class="var">:V</span> ) / <span class="kw">COUNT</span> <span class="var">:V</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> TWODIGITS <span class="var">:X</span>
+  <span class="kw">IF</span> <span class="var">:X</span> &lt; <span class="num">10</span> [ <span class="kw">OUTPUT</span> <span class="kw">WORD</span> <span class="num">0</span> <span class="var">:X</span> ]
+  <span class="kw">OUTPUT</span> <span class="var">:X</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> DATEOF <span class="var">:M</span>
+  <span class="kw">OUTPUT</span> ( <span class="kw">WORD</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:M</span> <span class="str">&quot;-</span> TWODIGITS <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:M</span> <span class="str">&quot;-</span> TWODIGITS <span class="kw">ITEM</span> <span class="num">3</span> <span class="var">:M</span> )
+<span class="kw">END</span>
+
+<span class="cmt">; highest and lowest reading</span>
+<span class="kw">TO</span> BEST <span class="var">:B</span>
+  <span class="kw">OUTPUT</span> <span class="kw">LAST</span> ( <span class="kw">SORT</span> <span class="var">:B</span> [ <span class="kw">LAST</span> <span class="var">:?</span> ] )
+<span class="kw">END</span>
+
+<span class="kw">TO</span> WORST <span class="var">:B</span>
+  <span class="kw">OUTPUT</span> <span class="kw">FIRST</span> ( <span class="kw">SORT</span> <span class="var">:B</span> [ <span class="kw">LAST</span> <span class="var">:?</span> ] )
+<span class="kw">END</span>
+
+<span class="cmt">; means of :K consecutive values, using the running sums of part V</span>
+<span class="kw">TO</span> MOVINGAVERAGE <span class="var">:V</span> <span class="var">:K</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;C</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;C</span> ( <span class="kw">RUNNINGSUMS</span> <span class="var">:V</span> <span class="num">0</span> )
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="var">:K</span> <span class="kw">COUNT</span> <span class="var">:V</span> [ ( ( <span class="kw">ITEM</span> <span class="var">:?</span> + <span class="num">1</span> <span class="var">:C</span> ) - <span class="kw">ITEM</span> <span class="var">:?</span> + <span class="num">1</span> - <span class="var">:K</span> <span class="var">:C</span> ) / <span class="var">:K</span> ]
+<span class="kw">END</span></code></pre>
+
+  <p><code>BEST</code> and <code>WORST</code> sort the readings by value, with a template, as
+  in chapter 5 of Part IV. <code>DATEOF</code> writes the date again with two digits for the
+  month and the day. <code>MOVINGAVERAGE</code> is explained further down.</p>
+
+  <h2 id="reduite">A reduced version: twelve days</h2>
+
+  <p>Before running the tool on a whole year, try it on twelve days of June, few enough to
+  check everything by hand. The file has one missing reading and one absurd value:</p>
+
+  <pre class="fichier"><code><span class="fnom">JUNE.TXT</span>2025-06-01 5200
+2025-06-02 4800
+2025-06-03 ?
+2025-06-04 2100
+2025-06-05 5600
+2025-06-06 65535
+2025-06-07 5400
+2025-06-08 3900
+2025-06-09 5000
+2025-06-10 4400
+2025-06-11 1800
+2025-06-12 5300</code></pre>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">&quot;L</span> READINGS <span class="str">&quot;JUNE.TXT</span>
+<span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="var">:L</span>
+<span class="kw">SHOW</span> <span class="kw">ITEM</span> <span class="num">3</span> <span class="var">:L</span>
+<span class="kw">SHOW</span> <span class="kw">ITEM</span> <span class="num">6</span> <span class="var">:L</span>
+<span class="kw">MAKE</span> <span class="str">&quot;B</span> KEEPVALID <span class="var">:L</span>
+<span class="kw">MAKE</span> <span class="str">&quot;V</span> VALUES <span class="var">:B</span>
+<span class="kw">SHOW</span> <span class="var">:V</span>
+<span class="kw">PRINT</span> <span class="kw">SUM</span> <span class="var">:V</span>
+<span class="kw">PRINT</span> MEAN <span class="var">:V</span>
+<span class="kw">PRINT</span> DATEOF BEST <span class="var">:B</span>
+<span class="kw">PRINT</span> DATEOF WORST <span class="var">:B</span>
+<span class="kw">SHOW</span> <span class="kw">MAP</span> MOVINGAVERAGE <span class="var">:V</span> <span class="num">3</span> [ <span class="kw">ROUND</span> <span class="var">:?</span> ]</code></pre>
+
+  <pre class="repl"><code><span class="sortie">12</span>
+<span class="sortie">[2025 6 3]</span>
+<span class="sortie">[2025 6 6 65535]</span>
+<span class="sortie">[5200 4800 2100 5600 5400 3900 5000 4400 1800 5300]</span>
+<span class="sortie">43500</span>
+<span class="sortie">4350</span>
+<span class="sortie">2025-06-05</span>
+<span class="sortie">2025-06-11</span>
+<span class="sortie">[4033 4167 4367 4967 4767 4433 3733 3833]</span></code></pre>
+
+  <p>Let's check each line.</p>
+
+  <table class="pas">
+    <tr><th>Result</th><th>Computed by hand</th></tr>
+    <tr><td>12</td><td>the file has 12 lines, one per day</td></tr>
+    <tr><td>[2025 6 3]</td><td>the third line has no value: only three numbers</td></tr>
+    <tr><td>[2025 6 6 65535]</td><td>the sixth line has a value outside 0 to 10000</td></tr>
+    <tr><td>10 values</td><td>12 lines, minus the missing one and the absurd one</td></tr>
+    <tr><td>43500</td><td>5200 + 4800 + 2100 + 5600 + 5400 + 3900 + 5000 + 4400 + 1800 + 5300</td></tr>
+    <tr><td>4350</td><td>43500 / 10</td></tr>
+    <tr><td>2025-06-05</td><td>5600 is the largest valid value; 65535 has indeed been set aside</td></tr>
+    <tr><td>2025-06-11</td><td>1800 is the smallest</td></tr>
+    <tr><td>4033</td><td>(5200 + 4800 + 2100) / 3 = 4033.3</td></tr>
+    <tr><td>4167</td><td>(4800 + 2100 + 5600) / 3 = 4166.7</td></tr>
+    <tr><td>3833</td><td>(4400 + 1800 + 5300) / 3 = 3833.3</td></tr>
+  </table>
+
+  <p>Everything agrees. Notice one thing on the last line: the moving average works on three
+  consecutive <em>values</em>, not three <em>days</em>. The second average mixes 2, 4 and 5
+  June, because the 3rd is missing. Readings that were set aside shift the windows this way,
+  and the effect can matter where several are missing in a row; an improvement idea at the
+  end of the page fixes it.</p>
+
+  <h2 id="algorithmes">Choosing the algorithms</h2>
+
+  <p><strong>Cleaning.</strong> An invalid reading must not enter any calculation. So you
+  remove it once and for all, with <code>FILTER</code>, before anything else. You still keep
+  the full log: counting the readings that were set aside, and looking at which ones, is part
+  of the analysis.</p>
+
+  <p><strong>Grouping.</strong> For a summary by month, you could filter the log twelve times,
+  once per month. <code>GROUPBY</code>, seen in chapter 5 of Part IV, does the job in a single
+  pass: it puts each reading in the group of its key. The key is the month,
+  <code>ITEM 2</code>; for a summary by year, it will be <code>FIRST</code>. Each group is a
+  list <code>[key readings]</code>.</p>
+
+  <pre><code><span class="cmt">; one line per group: key, number of readings, total in kWh, mean in Wh per day</span>
+<span class="kw">TO</span> SUMMARYLINE <span class="var">:G</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;V</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;V</span> VALUES <span class="kw">LAST</span> <span class="var">:G</span>
+  <span class="kw">PRINT</span> ( <span class="kw">SENTENCE</span> <span class="kw">FIRST</span> <span class="var">:G</span> <span class="kw">COUNT</span> <span class="var">:V</span> <span class="kw">ROUND</span> ( <span class="kw">SUM</span> <span class="var">:V</span> ) / <span class="num">1000</span> MEAN <span class="var">:V</span> )
+<span class="kw">END</span>
+
+<span class="cmt">; readings grouped by month (key = month number)</span>
+<span class="kw">TO</span> BYMONTH <span class="var">:B</span>
+  <span class="kw">OUTPUT</span> ( <span class="kw">GROUPBY</span> <span class="var">:B</span> [ <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:?</span> ] )
+<span class="kw">END</span></code></pre>
+
+  <p><strong>The moving average.</strong> A day's production depends mostly on the clouds:
+  from one day to the next, it can be divided by four. To see the trend, you replace each
+  value by the mean of the last K. Recomputing each sum costs K additions per window.
+  Part V, in chapter 8, showed something better: with the running sums <code>C</code>, which
+  start at zero, the sum of the values from position A to B is <code>C(B + 1) - C(A)</code>.
+  For <code>[10 20 30 40]</code>, the running sums are <code>[0 10 30 60 100]</code>, and the
+  sum of values 3 and 4 is 100 - 30 = 70. Each window then costs one subtraction, whatever
+  its size. That is what <code>MOVINGAVERAGE</code> does: the window that ends at value
+  <code>:?</code> has the sum <code>ITEM :? + 1 :C</code> minus
+  <code>ITEM :? + 1 - :K :C</code>.</p>
+
+  <p>To check this calculation, keep the direct version next to it, slower but obvious:</p>
+
+  <pre><code><span class="cmt">; the same moving average, recomputing each sum</span>
+<span class="kw">TO</span> NAIVEAVERAGE <span class="var">:V</span> <span class="var">:K</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="var">:K</span> <span class="kw">COUNT</span> <span class="var">:V</span> [ ( <span class="kw">SUM</span> <span class="kw">SLICE</span> <span class="var">:V</span> <span class="var">:?</span> - <span class="var">:K</span> + <span class="num">1</span> <span class="var">:?</span> ) / <span class="var">:K</span> ]
+<span class="kw">END</span></code></pre>
+
+  <h2 id="annee">A year of readings</h2>
+
+  <p>The file <code>YEAR2025.TXT</code> covers the year 2025, from 1 January to
+  31&nbsp;December. It starts like this:</p>
+
+<pre class="fichier"><code><span class="fnom">YEAR2025.TXT (start)</span>2025-01-01 332
+2025-01-02 512
+2025-01-03 329
+2025-01-04 474
+2025-01-05 547</code></pre>
+
+  <p>The program goes over the whole year: counts, absurd readings, total, extremes, then a
+  summary by month.</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">&quot;L</span> READINGS <span class="str">&quot;YEAR2025.TXT</span>
+<span class="kw">MAKE</span> <span class="str">&quot;B</span> KEEPVALID <span class="var">:L</span>
+<span class="kw">PRINT</span> ( <span class="kw">SENTENCE</span> <span class="kw">COUNT</span> <span class="var">:L</span> [READINGS,] <span class="kw">COUNT</span> <span class="var">:B</span> [VALID,] <span class="kw">COUNT</span> <span class="kw">FILTER</span> <span class="var">:L</span> [ MISSING? <span class="var">:?</span> ] [MISSING] )
+<span class="kw">SHOW</span> <span class="kw">FILTER</span> <span class="var">:L</span> [ <span class="kw">AND</span> <span class="kw">NOT</span> MISSING? <span class="var">:?</span> <span class="kw">NOT</span> VALID? <span class="var">:?</span> ]
+<span class="kw">PRINT</span> ( <span class="kw">SENTENCE</span> [TOTAL] <span class="kw">ROUND</span> ( <span class="kw">SUM</span> VALUES <span class="var">:B</span> ) / <span class="num">1000</span> [KWH, MEAN] MEAN VALUES <span class="var">:B</span> [WH PER DAY] )
+<span class="kw">PRINT</span> <span class="kw">SENTENCE</span> DATEOF BEST <span class="var">:B</span> <span class="kw">LAST</span> BEST <span class="var">:B</span>
+<span class="kw">PRINT</span> <span class="kw">SENTENCE</span> DATEOF WORST <span class="var">:B</span> <span class="kw">LAST</span> WORST <span class="var">:B</span>
+<span class="kw">FOREACH</span> BYMONTH <span class="var">:B</span> [ SUMMARYLINE <span class="var">:?</span> ]</code></pre>
+
+  <pre class="repl"><code><span class="sortie">365 READINGS, 354 VALID, 9 MISSING</span>
+<span class="sortie">[[2025 2 14 -40] [2025 9 4 65535]]</span>
+<span class="sortie">TOTAL 695 KWH, MEAN 1963 WH PER DAY</span>
+<span class="sortie">2025-06-25 5077</span>
+<span class="sortie">2025-12-23 122</span>
+<span class="sortie">1 31 17 559</span>
+<span class="sortie">2 27 29 1079</span>
+<span class="sortie">3 31 55 1768</span>
+<span class="sortie">4 29 76 2617</span>
+<span class="sortie">5 29 89 3060</span>
+<span class="sortie">6 29 105 3629</span>
+<span class="sortie">7 29 99 3424</span>
+<span class="sortie">8 31 91 2922</span>
+<span class="sortie">9 28 57 2033</span>
+<span class="sortie">10 31 45 1465</span>
+<span class="sortie">11 28 20 700</span>
+<span class="sortie">12 31 12 389</span></code></pre>
+
+  <p>The three counts add up: 354 valid, 9 missing and 2 absurd make 365. The negative value
+  on 14&nbsp;February is the kind of error you don't spot by scrolling through the file:
+  <code>-40</code> looks like an ordinary number.</p>
+
+  <p>Each line of the summary gives the month, the number of valid readings, the total in kWh
+  and the mean in Wh per day. A month's total depends on the number of readings: June and
+  July have only 29, so each loses one or two days of production. The total is the production
+  that was measured and kept, not the whole production of the month. To compare months, look
+  at the mean instead: it goes from 389&nbsp;Wh in December to 3629&nbsp;Wh in June, more than
+  nine times as much.</p>
+
+  <p>The curve shows the same thing, day by day. Each day takes 2 steps in width, and
+  1000&nbsp;Wh make 60 steps in height:</p>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-tproject-4-m-courbe.png" alt="curve of each day&#x27;s production in 2025, in grey, very irregular, and its moving average in red, low in winter and high in summer" width="523" height="351"><figcaption>Each day's production in 2025 (in grey) and its mean over 30 values (in red).</figcaption></figure>
+
+  <pre><code><span class="cmt">; day number in 2025, from 1 January (1) to 31 December (365)</span>
+<span class="kw">TO</span> DAYOFYEAR <span class="var">:M</span>
+  <span class="kw">OUTPUT</span> ( <span class="kw">ITEM</span> <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:M</span> [<span class="num">0</span> <span class="num">31</span> <span class="num">59</span> <span class="num">90</span> <span class="num">120</span> <span class="num">151</span> <span class="num">181</span> <span class="num">212</span> <span class="num">243</span> <span class="num">273</span> <span class="num">304</span> <span class="num">334</span>] ) + <span class="kw">ITEM</span> <span class="num">3</span> <span class="var">:M</span>
+<span class="kw">END</span>
+
+<span class="cmt">; one day = 2 steps wide, 1000 Wh = 60 steps high</span>
+<span class="kw">TO</span> POINTOF <span class="var">:J</span> <span class="var">:V</span>
+  <span class="kw">OUTPUT</span> <span class="kw">LIST</span> <span class="num">-365</span> + <span class="num">2</span> * <span class="var">:J</span> <span class="num">-180</span> + <span class="var">:V</span> * <span class="num">0.06</span>
+<span class="kw">END</span>
+
+<span class="kw">MAKE</span> <span class="str">&quot;B</span> KEEPVALID READINGS <span class="str">&quot;YEAR2025.TXT</span>
+<span class="kw">MAKE</span> <span class="str">&quot;J</span> <span class="kw">MAP</span> <span class="var">:B</span> [ DAYOFYEAR <span class="var">:?</span> ]
+<span class="kw">MAKE</span> <span class="str">&quot;V</span> VALUES <span class="var">:B</span>
+<span class="kw">MAKE</span> <span class="str">&quot;MM</span> MOVINGAVERAGE <span class="var">:V</span> <span class="num">30</span>
+<span class="kw">CLEARSCREEN</span> <span class="kw">HIDETURTLE</span> <span class="kw">SETBACKGROUND</span> <span class="num">7</span>
+<span class="cmt">; axes and ticks in kWh</span>
+<span class="kw">SETPENCOLOR</span> <span class="num">0</span> <span class="kw">SETPENSIZE</span> <span class="num">2</span>
+<span class="kw">PENUP</span> <span class="kw">SETXY</span> <span class="num">-365</span> <span class="num">-180</span> <span class="kw">PENDOWN</span> <span class="kw">SETXY</span> <span class="num">365</span> <span class="num">-180</span>
+<span class="kw">PENUP</span> <span class="kw">SETXY</span> <span class="num">-365</span> <span class="num">-180</span> <span class="kw">PENDOWN</span> <span class="kw">SETXY</span> <span class="num">-365</span> <span class="num">250</span>
+<span class="kw">FOR</span> [ K <span class="num">0</span> <span class="num">6</span> ] [
+  <span class="kw">PENUP</span> <span class="kw">SETXY</span> <span class="num">-373</span> <span class="num">-180</span> + <span class="num">60</span> * <span class="var">:K</span> <span class="kw">PENDOWN</span> <span class="kw">SETXY</span> <span class="num">-365</span> <span class="num">-180</span> + <span class="num">60</span> * <span class="var">:K</span>
+  <span class="kw">PENUP</span> <span class="kw">SETXY</span> <span class="num">-403</span> <span class="num">-165</span> + <span class="num">60</span> * <span class="var">:K</span> <span class="kw">LABEL</span> <span class="var">:K</span>
+]
+<span class="kw">PENUP</span> <span class="kw">SETXY</span> <span class="num">-352</span> <span class="num">262</span> <span class="kw">LABEL</span> <span class="str">&quot;KWH</span>
+<span class="cmt">; months: one letter in the middle of each</span>
+<span class="kw">MAKE</span> <span class="str">&quot;STARTS</span> [<span class="num">1</span> <span class="num">32</span> <span class="num">60</span> <span class="num">91</span> <span class="num">121</span> <span class="num">152</span> <span class="num">182</span> <span class="num">213</span> <span class="num">244</span> <span class="num">274</span> <span class="num">305</span> <span class="num">335</span> <span class="num">366</span>]
+<span class="kw">FOR</span> [ K <span class="num">1</span> <span class="num">12</span> ] [
+  <span class="kw">SETPENCOLOR</span> [<span class="num">190</span> <span class="num">190</span> <span class="num">190</span>] <span class="kw">SETPENSIZE</span> <span class="num">1</span>
+  <span class="kw">PENUP</span> <span class="kw">SETPOS</span> POINTOF <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:STARTS</span> <span class="num">0</span> <span class="kw">PENDOWN</span> <span class="kw">SETXY</span> <span class="kw">XCOR</span> <span class="num">-188</span>
+  <span class="kw">SETPENCOLOR</span> <span class="num">0</span> <span class="kw">PENUP</span> <span class="kw">SETXY</span> ( <span class="num">-365</span> + ( <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:STARTS</span> ) + <span class="kw">ITEM</span> <span class="var">:K</span> + <span class="num">1</span> <span class="var">:STARTS</span> ) - <span class="num">11</span> <span class="num">-192</span>
+  <span class="kw">LABEL</span> <span class="kw">ITEM</span> <span class="var">:K</span> [J F M A M J J A S O N D]
+]
+<span class="cmt">; daily readings, then the mean of the last 30</span>
+<span class="kw">SETPENCOLOR</span> [<span class="num">150</span> <span class="num">150</span> <span class="num">150</span>] <span class="kw">SETPENSIZE</span> <span class="num">1</span>
+<span class="kw">PENUP</span> <span class="kw">SETPOS</span> POINTOF <span class="kw">FIRST</span> <span class="var">:J</span> <span class="kw">FIRST</span> <span class="var">:V</span> <span class="kw">PENDOWN</span>
+<span class="kw">FOR</span> [ K <span class="num">2</span> <span class="kw">COUNT</span> <span class="var">:V</span> ] [ <span class="kw">SETPOS</span> POINTOF <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:J</span> <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:V</span> ]
+<span class="kw">SETPENCOLOR</span> [<span class="num">210</span> <span class="num">40</span> <span class="num">40</span>] <span class="kw">SETPENSIZE</span> <span class="num">4</span>
+<span class="kw">PENUP</span> <span class="kw">SETPOS</span> POINTOF <span class="kw">ITEM</span> <span class="num">30</span> <span class="var">:J</span> <span class="kw">FIRST</span> <span class="var">:MM</span> <span class="kw">PENDOWN</span>
+<span class="kw">FOR</span> [ K <span class="num">2</span> <span class="kw">COUNT</span> <span class="var">:MM</span> ] [ <span class="kw">SETPOS</span> POINTOF <span class="kw">ITEM</span> <span class="var">:K</span> + <span class="num">29</span> <span class="var">:J</span> <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:MM</span> ]</code></pre>
+
+  <p><code>DAYOFYEAR</code> gives the number of the day in the year, from the numbers of the
+  first days of each month. The 30-value moving average starts at the 30th point: before
+  that, the window isn't full. Each month letter is centred between two grey lines by moving
+  back half its width: <code>LABEL</code> places text by its top left corner.</p>
+
+  <h2 id="longue">Ten thousand readings</h2>
+
+  <p>The file <code>LONGLOG.TXT</code> goes back to 1 January 1998: it has 10000 lines. The
+  same tool applies to it without any change. This time you make a summary by year and look
+  for a drop in production over the years.</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">&quot;L</span> READINGS <span class="str">&quot;LONGLOG.TXT</span>
+<span class="kw">MAKE</span> <span class="str">&quot;B</span> KEEPVALID <span class="var">:L</span>
+<span class="kw">PRINT</span> ( <span class="kw">SENTENCE</span> <span class="kw">COUNT</span> <span class="var">:L</span> [READINGS,] <span class="kw">COUNT</span> <span class="var">:B</span> [VALID] )
+<span class="kw">PRINT</span> <span class="kw">SENTENCE</span> DATEOF <span class="kw">FIRST</span> <span class="var">:L</span> DATEOF <span class="kw">LAST</span> <span class="var">:L</span>
+<span class="cmt">; one line per year: year, readings, total in kWh, mean in Wh per day</span>
+<span class="kw">MAKE</span> <span class="str">&quot;YEARS</span> ( <span class="kw">GROUPBY</span> <span class="var">:B</span> [ <span class="kw">FIRST</span> <span class="var">:?</span> ] )
+<span class="kw">FOREACH</span> <span class="kw">SLICE</span> <span class="var">:YEARS</span> <span class="num">1</span> <span class="num">3</span> [ SUMMARYLINE <span class="var">:?</span> ]
+<span class="kw">FOREACH</span> <span class="kw">SLICE</span> <span class="var">:YEARS</span> <span class="num">26</span> <span class="num">28</span> [ SUMMARYLINE <span class="var">:?</span> ]
+<span class="cmt">; the decline, between the first and last complete years</span>
+<span class="kw">MAKE</span> <span class="str">&quot;M98</span> MEAN VALUES <span class="kw">LAST</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:YEARS</span>
+<span class="kw">MAKE</span> <span class="str">&quot;M24</span> MEAN VALUES <span class="kw">LAST</span> <span class="kw">ITEM</span> <span class="num">27</span> <span class="var">:YEARS</span>
+<span class="kw">PRINT</span> <span class="kw">ROUND</span> <span class="num">1000</span> * <span class="var">:M24</span> / <span class="var">:M98</span></code></pre>
+
+  <pre class="repl"><code><span class="sortie">10000 READINGS, 9778 VALID</span>
+<span class="sortie">1998-01-01 2025-05-18</span>
+<span class="sortie">1998 354 836 2360</span>
+<span class="sortie">1999 358 807 2254</span>
+<span class="sortie">2000 357 802 2247</span>
+<span class="sortie">2023 360 726 2016</span>
+<span class="sortie">2024 355 718 2023</span>
+<span class="sortie">2025 137 246 1797</span>
+<span class="sortie">857</span></code></pre>
+
+  <p>The program prints only the first three and the last three years. The means, in Wh per
+  day, go down on the whole, with a few years going back up: 2360, 2254, 2247, then 2016,
+  2023 and finally 1797 for 2025. But the last line is a trap. The log stops on 18&nbsp;May
+  2025: the 137 readings of 2025 cover winter and spring, without the summer. Its mean can't
+  be compared with that of a full year. To measure the drop, compare two <em>complete</em>
+  years, the first and the last: 2024 produces 857 thousandths of 1998, that is 14&nbsp;%
+  less in 26 years. That amounts to losing about 0.6&nbsp;% a year if the drop were steady,
+  which it isn't from one year to the next. Two means don't tell you the cause of the gap:
+  ageing panels are a plausible explanation, but each year's weather plays a part too.</p>
+
+  <p>A drawing of the yearly means makes the drop visible, and the incomplete year is greyed
+  out so nobody is misled:</p>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-tproject-4-m-annees.png" alt="bar chart of the yearly means from 1998 to 2025, slowly dropping, the last bar in grey" width="527" height="278"><figcaption>The mean of each year, in kWh per day. 2025, in grey, only covers 1 January to 18 May.</figcaption></figure>
+
+  <pre><code><span class="cmt">; one bar per year: the mean in Wh per day, 1000 Wh = 100 steps</span>
+<span class="cmt">; bar :K spans x from -340 + 25 x ( K - 1 ) to 20 steps further</span>
+<span class="kw">TO</span> BAR <span class="var">:K</span> <span class="var">:M</span> <span class="var">:COLOUR</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;X</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;X</span> <span class="num">-340</span> + <span class="num">25</span> * ( <span class="var">:K</span> - <span class="num">1</span> )
+  <span class="kw">SETPENCOLOR</span> <span class="var">:COLOUR</span> <span class="kw">SETPENSIZE</span> <span class="num">1</span>
+  <span class="kw">FOR</span> [ D <span class="num">0</span> <span class="num">20</span> ] [ <span class="kw">PENUP</span> <span class="kw">SETXY</span> <span class="var">:X</span> + <span class="var">:D</span> <span class="num">-150</span> <span class="kw">PENDOWN</span> <span class="kw">SETXY</span> <span class="var">:X</span> + <span class="var">:D</span> <span class="num">-150</span> + <span class="var">:M</span> / <span class="num">10</span> ]
+<span class="kw">END</span>
+
+<span class="kw">MAKE</span> <span class="str">&quot;YEARS</span> ( <span class="kw">GROUPBY</span> KEEPVALID READINGS <span class="str">&quot;LONGLOG.TXT</span> [ <span class="kw">FIRST</span> <span class="var">:?</span> ] )
+<span class="kw">CLEARSCREEN</span> <span class="kw">HIDETURTLE</span> <span class="kw">SETBACKGROUND</span> <span class="num">7</span>
+<span class="kw">FOR</span> [ K <span class="num">1</span> <span class="num">27</span> ] [ BAR <span class="var">:K</span> MEAN VALUES <span class="kw">LAST</span> <span class="kw">ITEM</span> <span class="var">:K</span> <span class="var">:YEARS</span> [<span class="num">90</span> <span class="num">140</span> <span class="num">220</span>] ]
+BAR <span class="num">28</span> MEAN VALUES <span class="kw">LAST</span> <span class="kw">ITEM</span> <span class="num">28</span> <span class="var">:YEARS</span> [<span class="num">200</span> <span class="num">200</span> <span class="num">200</span>]
+<span class="cmt">; axes, ticks and a few years under their bar</span>
+<span class="kw">SETPENCOLOR</span> <span class="num">0</span> <span class="kw">SETPENSIZE</span> <span class="num">2</span>
+<span class="kw">PENUP</span> <span class="kw">SETXY</span> <span class="num">-350</span> <span class="num">-150</span> <span class="kw">PENDOWN</span> <span class="kw">SETXY</span> <span class="num">365</span> <span class="num">-150</span>
+<span class="kw">PENUP</span> <span class="kw">SETXY</span> <span class="num">-350</span> <span class="num">-150</span> <span class="kw">PENDOWN</span> <span class="kw">SETXY</span> <span class="num">-350</span> <span class="num">135</span>
+<span class="kw">FOR</span> [ K <span class="num">0</span> <span class="num">2</span> ] [
+  <span class="kw">PENUP</span> <span class="kw">SETXY</span> <span class="num">-358</span> <span class="num">-150</span> + <span class="num">100</span> * <span class="var">:K</span> <span class="kw">PENDOWN</span> <span class="kw">SETXY</span> <span class="num">-350</span> <span class="num">-150</span> + <span class="num">100</span> * <span class="var">:K</span>
+  <span class="kw">PENUP</span> <span class="kw">SETXY</span> <span class="num">-388</span> <span class="num">-135</span> + <span class="num">100</span> * <span class="var">:K</span> <span class="kw">LABEL</span> <span class="var">:K</span>
+]
+<span class="kw">PENUP</span> <span class="kw">SETXY</span> <span class="num">-338</span> <span class="num">160</span> <span class="kw">LABEL</span> [KWH PER DAY]
+<span class="kw">FOR</span> [ K <span class="num">1</span> <span class="num">3</span> ] [
+  <span class="kw">PENUP</span> <span class="kw">SETXY</span> ( <span class="num">-330</span> + <span class="num">250</span> * ( <span class="var">:K</span> - <span class="num">1</span> ) ) - <span class="num">45</span> <span class="num">-174</span>
+  <span class="kw">LABEL</span> <span class="num">1998</span> + <span class="num">10</span> * ( <span class="var">:K</span> - <span class="num">1</span> )
+]
+<span class="kw">PENUP</span> <span class="kw">SETXY</span> <span class="num">345</span> - <span class="num">45</span> <span class="num">-174</span> <span class="kw">LABEL</span> <span class="num">2025</span></code></pre>
+
+  <p>The bars are all 20 steps wide and 25 steps apart: bar number K starts at
+  -340 + 25&nbsp;×&nbsp;(K - 1). A year written with four digits is centred under its bar the
+  same way as the months under the curve.</p>
+
+  <h2 id="cout">The cost</h2>
+
+  <p>On the 10000 readings, you time each step. The moving average is computed over 365
+  values, about a year, in three ways: with running sums, with the direct version, and with
+  <code>WINDOWS</code>, also seen in chapter 8 of Part V.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">STOPWATCH</span> [ <span class="kw">MAKE</span> <span class="str">&quot;L</span> READINGS <span class="str">&quot;LONGLOG.TXT</span> ]
+<span class="sortie">6</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">STOPWATCH</span> [ <span class="kw">MAKE</span> <span class="str">&quot;B</span> KEEPVALID <span class="var">:L</span> ]
+<span class="sortie">25</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">STOPWATCH</span> [ <span class="kw">MAKE</span> <span class="str">&quot;A</span> ( <span class="kw">GROUPBY</span> <span class="var">:B</span> [ <span class="kw">FIRST</span> <span class="var">:?</span> ] ) ]
+<span class="sortie">5</span>
+<span class="invite">?</span> <span class="kw">MAKE</span> <span class="str">&quot;V</span> VALUES <span class="var">:B</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">STOPWATCH</span> [ <span class="kw">MAKE</span> <span class="str">&quot;M1</span> MOVINGAVERAGE <span class="var">:V</span> <span class="num">365</span> ]
+<span class="sortie">13</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">STOPWATCH</span> [ <span class="kw">MAKE</span> <span class="str">&quot;M2</span> NAIVEAVERAGE <span class="var">:V</span> <span class="num">365</span> ]
+<span class="sortie">198</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">STOPWATCH</span> [ <span class="kw">MAKE</span> <span class="str">&quot;M3</span> <span class="kw">MAP</span> <span class="kw">WINDOWS</span> <span class="var">:V</span> <span class="num">365</span> [ ( <span class="kw">SUM</span> <span class="var">:?</span> ) / <span class="num">365</span> ] ]
+<span class="sortie">290</span></code></pre>
+
+  <p>Times are in milliseconds and depend on the machine. The three methods do give the same
+  result, 9414 averages:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MAKE</span> <span class="str">&quot;V</span> VALUES KEEPVALID READINGS <span class="str">&quot;LONGLOG.TXT</span>
+<span class="invite">?</span> <span class="kw">MAKE</span> <span class="str">&quot;M1</span> MOVINGAVERAGE <span class="var">:V</span> <span class="num">365</span>
+<span class="invite">?</span> ( <span class="kw">PRINT</span> <span class="kw">COUNT</span> <span class="var">:M1</span> <span class="var">:M1</span> = NAIVEAVERAGE <span class="var">:V</span> <span class="num">365</span> <span class="var">:M1</span> = <span class="kw">MAP</span> <span class="kw">WINDOWS</span> <span class="var">:V</span> <span class="num">365</span> [ ( <span class="kw">SUM</span> <span class="var">:?</span> ) / <span class="num">365</span> ] )
+<span class="sortie">9414 TRUE TRUE</span></code></pre>
+
+  <p>Reading, cleaning and grouping cost little: each step goes once over each reading. The
+  direct version of the moving average does 365 additions per window, more than 3 million in
+  all, against one subtraction per window for the running sums. Yet it is only 15 times
+  slower, not 365 times: its additions are done inside <code>SUM</code>, in a single
+  instruction, whereas each window of the running sums needs several instructions (two
+  <code>ITEM</code>, a subtraction, a division). <code>WINDOWS</code> gains nothing: it builds
+  the 9414 lists of 365 values quickly, but then they all have to be added up.</p>
+
+  <p>The real difference shows when the window changes size. For N values, the running sums
+  need one pass to compute the sums, then one subtraction and one division per window: work
+  proportional to N, which doesn't depend on K. The other two versions copy and add K values
+  per window, that is work proportional to N&nbsp;×&nbsp;K. <code>WINDOWS</code> also keeps all
+  the windows in memory at the same time. Here are the times, in milliseconds, for three
+  widths:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">MAKE</span> <span class="str">&quot;V</span> VALUES KEEPVALID READINGS <span class="str">&quot;LONGLOG.TXT</span>
+<span class="invite">?</span> <span class="kw">FOREACH</span> [<span class="num">30</span> <span class="num">365</span> <span class="num">3000</span>] [ <span class="kw">PRINT</span> ( <span class="kw">LIST</span> <span class="var">:?</span> <span class="kw">STOPWATCH</span> [ <span class="kw">MAKE</span> <span class="str">&quot;A</span> MOVINGAVERAGE <span class="var">:V</span> <span class="var">:?</span> ] <span class="kw">STOPWATCH</span> [ <span class="kw">MAKE</span> <span class="str">&quot;B</span> NAIVEAVERAGE <span class="var">:V</span> <span class="var">:?</span> ] ) ]
+<span class="sortie">30 15 26</span>
+<span class="sortie">365 15 181</span>
+<span class="sortie">3000 10 999</span></code></pre>
+
+  <p>With a 3000-value window there are fewer windows, and the running sums even go a little
+  faster; the direct version, on the other hand, takes nearly 40 times as long as with
+  K = 30.</p>
+
+  <h2 id="tests">The tests</h2>
+
+  <p>A wrong result can look plausible: an index off by one gives numbers that look like the
+  right ones. So you check properties the results must have, whatever the data:</p>
+
+  <ul>
+    <li>the valid, missing and absurd readings together make up the whole log;</li>
+    <li>the monthly totals add up to the yearly total, and so do their numbers of days;</li>
+    <li>the two moving averages give the same result;</li>
+    <li>an average over 1 value gives back the values themselves, and an average over all the
+        values gives the overall mean;</li>
+    <li>the small file gives the mean computed by hand;</li>
+    <li>readings that are all unusable are all set aside, including those just beyond the
+        bounds, and the bounds 0 and 10000 themselves are kept.</li>
+  </ul>
+
+  <pre><code><span class="cmt">; each test prints its name and TRUE if it passes</span>
+<span class="kw">MAKE</span> <span class="str">&quot;L</span> READINGS <span class="str">&quot;YEAR2025.TXT</span>
+<span class="kw">MAKE</span> <span class="str">&quot;B</span> KEEPVALID <span class="var">:L</span>
+<span class="kw">MAKE</span> <span class="str">&quot;V</span> VALUES <span class="var">:B</span>
+<span class="kw">MAKE</span> <span class="str">&quot;N1</span> <span class="kw">COUNT</span> <span class="kw">FILTER</span> <span class="var">:L</span> [ MISSING? <span class="var">:?</span> ]
+<span class="kw">MAKE</span> <span class="str">&quot;N2</span> <span class="kw">COUNT</span> <span class="kw">FILTER</span> <span class="var">:L</span> [ <span class="kw">AND</span> <span class="kw">NOT</span> MISSING? <span class="var">:?</span> <span class="kw">NOT</span> VALID? <span class="var">:?</span> ]
+( <span class="kw">PRINT</span> <span class="str">&quot;COUNTS</span> ( <span class="kw">COUNT</span> <span class="var">:B</span> ) + <span class="var">:N1</span> + <span class="var">:N2</span> = <span class="kw">COUNT</span> <span class="var">:L</span> )
+( <span class="kw">PRINT</span> <span class="str">&quot;MONTHS</span> ( <span class="kw">SUM</span> <span class="kw">MAP</span> BYMONTH <span class="var">:B</span> [ <span class="kw">SUM</span> VALUES <span class="kw">LAST</span> <span class="var">:?</span> ] ) = <span class="kw">SUM</span> <span class="var">:V</span> )
+( <span class="kw">PRINT</span> <span class="str">&quot;DAYS</span> ( <span class="kw">SUM</span> <span class="kw">MAP</span> BYMONTH <span class="var">:B</span> [ <span class="kw">COUNT</span> <span class="kw">LAST</span> <span class="var">:?</span> ] ) = <span class="kw">COUNT</span> <span class="var">:B</span> )
+( <span class="kw">PRINT</span> <span class="str">&quot;MOVING</span> ( MOVINGAVERAGE <span class="var">:V</span> <span class="num">30</span> ) = NAIVEAVERAGE <span class="var">:V</span> <span class="num">30</span> )
+( <span class="kw">PRINT</span> <span class="str">&quot;ONEDAY</span> ( MOVINGAVERAGE <span class="var">:V</span> <span class="num">1</span> ) = <span class="var">:V</span> )
+( <span class="kw">PRINT</span> <span class="str">&quot;ALL</span> ( MOVINGAVERAGE <span class="var">:V</span> <span class="kw">COUNT</span> <span class="var">:V</span> ) = ( <span class="kw">LIST</span> ( <span class="kw">SUM</span> <span class="var">:V</span> ) / <span class="kw">COUNT</span> <span class="var">:V</span> ) )
+( <span class="kw">PRINT</span> <span class="str">&quot;SMALL</span> ( MEAN VALUES KEEPVALID READINGS <span class="str">&quot;JUNE.TXT</span> ) = <span class="num">4350</span> )
+( <span class="kw">PRINT</span> <span class="str">&quot;EMPTY</span> ( KEEPVALID [[<span class="num">2025</span> <span class="num">1</span> <span class="num">1</span>] [<span class="num">2025</span> <span class="num">1</span> <span class="num">2</span> <span class="num">-1</span>] [<span class="num">2025</span> <span class="num">1</span> <span class="num">3</span> <span class="num">10001</span>]] ) = [] )
+( <span class="kw">PRINT</span> <span class="str">&quot;BOUNDS</span> ( <span class="kw">COUNT</span> KEEPVALID [[<span class="num">2025</span> <span class="num">1</span> <span class="num">1</span> <span class="num">0</span>] [<span class="num">2025</span> <span class="num">1</span> <span class="num">2</span> <span class="num">10000</span>]] ) = <span class="num">2</span> )</code></pre>
+
+  <pre class="repl"><code><span class="sortie">COUNTS TRUE</span>
+<span class="sortie">MONTHS TRUE</span>
+<span class="sortie">DAYS TRUE</span>
+<span class="sortie">MOVING TRUE</span>
+<span class="sortie">ONEDAY TRUE</span>
+<span class="sortie">ALL TRUE</span>
+<span class="sortie">SMALL TRUE</span>
+<span class="sortie">EMPTY TRUE</span>
+<span class="sortie">BOUNDS TRUE</span></code></pre>
+
+  <p>To make sure these tests really catch an error, make one on purpose, then undo it
+  afterwards. Forget the shift caused by the zero at the start of the running sums: replace
+  <code>ITEM :? + 1 :C</code> by <code>ITEM :? :C</code> in <code>MOVINGAVERAGE</code>. The
+  tests <code>MOVING</code>, <code>ONEDAY</code> and <code>ALL</code> turn to
+  <code>FALSE</code>. Replace <code>&lt;= 10000</code> by <code>&lt; 65535</code> in
+  <code>VALID?</code>: <code>EMPTY</code> fails. Replace <code>&gt;= 0</code> by
+  <code>&gt; 0</code>: this time it's <code>BOUNDS</code>.</p>
+
+  <h2 id="pistes">Ideas for improvement</h2>
+
+  <ul>
+    <li><strong>Windows of days.</strong> The moving average works on values, not days.
+        Compute instead the mean of each 30-day window with the number of valid readings it
+        really contains, whether the lost reading is missing or absurd. Decide what a window
+        where almost everything is missing is worth.</li>
+    <li><strong>Comparable months.</strong> Add to the monthly summary an estimate of the total
+        over the whole month: the month's mean multiplied by its number of days. It is only an
+        estimate: it is right if the days with valid readings produced about as much as the
+        days that were lost.</li>
+    <li><strong>Incomplete years.</strong> Have the program report the years whose first or
+        last reading isn't on 1 January or 31&nbsp;December, and grey them out automatically in
+        the chart. Report separately the years with many readings set aside.</li>
+    <li><strong>The drop, year by year.</strong> For each complete year, compute the ratio to
+        the previous year, then the mean of these ratios. Compare with the result obtained from
+        the years 1998 and 2024 alone.</li>
+    <li><strong>Days that go missing.</strong> A broken sensor can also skip whole lines. Check
+        that each date follows the previous one by one day, and report the gaps. Watch out for
+        leap years: 2000, 2004 and the following ones have a 29&nbsp;February.</li>
+  </ul>
+
+  <div class="chap-nav">
+    <a href="tutorial-project-3.html">← Project 3. A constraint solver</a>
+    <a href="tutorial.html">Contents of the manual</a>
+    <a href="tutorial-project-5.html">Project 5. A solver for mathematical problems →</a>
+  </div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoLogo · From the turtle to algorithms · Project 6. A large problem by hierarchical dynamic programming</title>
+  <meta name="description" content="Project 6 of the GoLogo manual: a transport network on several levels, towns, regions and country, compressed with gate tables and cycle detection, checked against the expanded version.">
+  <link rel="alternate" hreflang="fr" href="https://gologo.be-root.com/fr/tutoriel-projet-6.html">
+  <link rel="alternate" hreflang="en" href="https://gologo.be-root.com/en/tutorial-project-6.html">
+  <link rel="icon" type="image/png" href="../images/gologo-logo.png">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .invite { color: #8fa8c8; }
+    .sortie { color: #e8e8e8; }
+    .frappe { color: #9fe39f; }
+    .tuto-fig { margin: 8px 0 22px; }
+    .tuto-fig img { display: block; max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--bordure); box-shadow: 0 2px 8px rgba(0,0,0,0.12); image-rendering: pixelated; }
+    .tuto-fig figcaption { font-size: 0.82rem; color: #667; font-style: italic; margin-top: 6px; max-width: 520px; }
+    .tuto-galerie { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+    .tuto-galerie .tuto-fig { flex: 0 1 auto; }
+    details.corrige { margin: 6px 0 20px; border: 1px solid var(--bordure); border-radius: 6px; padding: 8px 14px; background: #fbfcfe; }
+    details.corrige summary { cursor: pointer; font-weight: 600; color: var(--bleu-fond); }
+    details.corrige[open] summary { margin-bottom: 8px; }
+    .exo { font-weight: 600; }
+    table.pas td, table.pas th { font-size: 0.9rem; }
+    table.pas td:first-child { font-family: 'Consolas', 'Courier New', monospace; white-space: nowrap; }
+    .chap-nav { display: flex; justify-content: space-between; gap: 12px; margin: 40px 0 10px; padding-top: 14px; border-top: 1px solid var(--bordure); font-size: 0.95rem; }
+    pre.fichier { background: #fffdf5; color: #223; border: 1px solid var(--bordure); }
+    pre.fichier .fnom { display: block; font-size: 0.75rem; color: #8a5a12; border-bottom: 1px dashed var(--bordure); margin-bottom: 4px; }
+    pre.appels { background: #fbfcfe; color: #223; border: 1px solid var(--bordure); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">
+    <img src="../images/gologo-logo.png" alt="GoLogo turtle">
+    <span>GoLogo</span>
+  </a>
+  <ul>
+    <li class="section-title">Get started</li>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="installation.html">Installation</a></li>
+    <li><a href="getting-started.html">Getting started</a></li>
+    <li class="section-title">Learn</li>
+    <li><a href="journey.html">From the square to the arcade</a></li>
+    <li><a href="tutorial.html" class="active">From the turtle to algorithms</a></li>
+    <li><a href="language.html">The Logo language</a></li>
+    <li><a href="examples.html">Example programs</a></li>
+    <li class="section-title">Reference</li>
+    <li><a href="interface.html">Interface &amp; shortcuts</a></li>
+    <li><a href="commands.html">All commands</a></li>
+    <li><a href="index-commands.html">Command index</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h1>Project 6. A large problem by hierarchical dynamic programming</h1>
+    <p><a href="tutorial.html" style="color:inherit">From the turtle to algorithms</a> · a capstone project, after chapters 7 and 8 of Part IX.</p>
+  </div>
+
+  <p>This project works out the shortest trip across a huge country: more than twenty
+  trillion crossroads, if you wanted to build them all. The country is made of regions,
+  the regions of towns, the towns of a few roads between warehouses. Each level sees only a
+  small table of the level below, the table of distances between its gates, and that is
+  what makes the calculation possible.</p>
+
+  <p>It builds on <a href="tutorial-9.html">Part IX</a>: port tables and gluing from
+  <a href="tutorial-9.html#chap-IX-7">chapter 7</a>, cycle detection from
+  <a href="tutorial-9.html#chap-IX-8">chapter 8</a>. The shortest paths,
+  <code>ALLDISTANCES</code> and <code>RECORDCOSTS</code>, come from
+  <a href="tutorial-6.html">Part VI</a>.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="cahier">The specification</h2>
+
+  <p>A haulier crosses a country from west to east. The country is a long strip of regions
+  laid side by side, each region a strip of four towns, each town a small network of roads
+  between two warehouses and a hub. Each road is given by its travel time, in minutes;
+  we'll simply call it its length. The program must:</p>
+
+  <ul>
+    <li>build the network in a reproducible way, from a single number;</li>
+    <li>output the length of the shortest trip from a west gate of the country to an east
+        gate;</li>
+    <li>do it for a country of one trillion regions, in under a second;</li>
+    <li>show that it gets it right, by comparing with the network built in full wherever
+        that is still possible.</li>
+  </ul>
+
+  <p>The last point matters as much as the others. The fast program never builds the
+  country, so you can't check its answer by looking at the network. The method of this
+  project is to expand one level in full, check that the compressed version gives the same
+  result, and only then move on to the large scale.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="main">A small version, by hand</h2>
+
+  <p>Let's start with a single town. It has four gates at its corners, NW, SW, NE and SE,
+  two warehouses A and B, a hub C, and nine two-way roads. The west gates are shared with
+  the neighbouring town to the west, the east gates with the neighbour to the east.</p>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-tproject-6-p6-ville.png" alt="a town: four gates at the corners, two warehouses A and B, a hub C, nine roads with their lengths" width="434" height="266"><figcaption>A town of type 7 and the lengths of its roads, in minutes.</figcaption></figure>
+
+  <p>To go from NW to NE, there are two sensible paths: straight through A,
+  2&nbsp;+&nbsp;6&nbsp;=&nbsp;8, or through A then C, 2&nbsp;+&nbsp;8&nbsp;+&nbsp;2&nbsp;=&nbsp;12. The distance
+  is 8. In the same way you fill in the sixteen cells of the <strong>gate table</strong>,
+  the distances between the four gates:</p>
+
+  <table class="pas">
+    <tr><th>from \ to</th><th>NW</th><th>SW</th><th>NE</th><th>SE</th></tr>
+    <tr><th>NW</th><td>0</td><td>12 (A, B)</td><td>8 (A)</td><td>14 (A, C)</td></tr>
+    <tr><th>SW</th><td>12</td><td>0</td><td>16 (B, A or B, C)</td><td>12 (B)</td></tr>
+    <tr><th>NE</th><td>8</td><td>16</td><td>0</td><td>6 (C)</td></tr>
+    <tr><th>SE</th><td>14</td><td>12</td><td>6</td><td>0</td></tr>
+  </table>
+
+  <p>This table is all the rest of the country needs to know about the town: a trip that
+  crosses it comes in through one gate and leaves through another, and only the time
+  between the two counts. The program has to find exactly these sixteen numbers.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">9</span> [ LENGTH <span class="num">7</span> <span class="var">:?</span> ]
+<span class="sortie">[2 4 6 8 10 2 4 6 8]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> TOWNTABLE <span class="num">7</span>
+<span class="sortie">[[0 12 8 14] [12 0 16 12] [8 16 0 6] [14 12 6 0]]</span></code></pre>
+
+  <p>A second check by hand: two towns side by side, of types 2 and 0. Their tables come
+  from <code>TOWNTABLE</code>. From the NW gate of the first to the NE gate of the second,
+  you have to go through a shared gate, N1 or S1: through N1, 3&nbsp;+&nbsp;11&nbsp;=&nbsp;14,
+  through S1, 9&nbsp;+&nbsp;16&nbsp;=&nbsp;25. The distance is 14, and it's the cell in row N0,
+  column N2, of the glued table, whose gates are N0, S0, N2 and S2.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> TOWNTABLE <span class="num">2</span>
+<span class="sortie">[[0 17 3 9] [17 0 16 17] [3 16 0 8] [9 17 8 0]]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> TOWNTABLE <span class="num">0</span>
+<span class="sortie">[[0 9 11 15] [9 0 16 13] [11 16 0 15] [15 13 15 0]]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> GLUE TOWNTABLE <span class="num">2</span> TOWNTABLE <span class="num">0</span>
+<span class="sortie">[[0 17 14 18] [17 0 27 30] [14 27 0 15] [18 30 15 0]]</span></code></pre>
+
+  <!-- ============================================================ -->
+  <h2 id="conception">Design</h2>
+
+  <p>The network has three levels above the roads:</p>
+
+  <ol>
+    <li><strong>The town.</strong> The nine roads are always the same, only their lengths
+        change. A town has a <em>type</em>, a digit D from 0 to 9, and road number J is
+        1&nbsp;+&nbsp;(3DJ&nbsp;+&nbsp;D²&nbsp;+&nbsp;J) modulo 10 minutes long. The ten types give
+        ten different tables.</li>
+    <li><strong>The region.</strong> Four towns in a row. Its <em>plan</em> is a
+        four-digit number, one town type per digit: region 2026 strings together towns of
+        types 2, 0, 2 and 6.</li>
+    <li><strong>The country.</strong> N regions in a row. The plan of the first one is
+        given, and the plan of each next one is worked out from the previous one: square
+        it and keep the four middle digits, from the hundreds to the hundred thousands. The
+        square is read on eight digits, padded with zeros on the left, and a plan is always
+        read on four digits: 941 is plan 0941, towns of types 0, 9, 4 and 1.</li>
+  </ol>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-tproject-6-p6-region.png" alt="four towns in a row, of types 2, 0, 2 and 6, and their shared gates N0 to N4 and S0 to S4" width="594" height="220"><figcaption>Region 2026: each inner gate is shared by two towns.</figcaption></figure>
+
+  <p>So a single number, the starting plan, describes the whole country. The sequence of
+  plans is a job for chapter IX.8: each plan fully determines the next one, the sequence
+  takes only ten thousand values, so it is bound to come back to a plan it has already
+  seen, and from then on it goes round in circles.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> DIGITS <span class="num">2026</span>
+<span class="sortie">[2 0 2 6]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> CYCLE <span class="num">2026</span> [ MIDSQUARE <span class="var">:?</span> ]
+<span class="sortie">[93 4]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">0</span> <span class="num">6</span> [ <span class="kw">GPROP</span> <span class="str">&quot;HIST</span> <span class="var">:?</span> ]
+<span class="sortie">[2026 1046 941 8854 3933 4684 9398]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">MAP</span> <span class="kw">RANGE</span> <span class="num">92</span> <span class="num">97</span> [ <span class="kw">GPROP</span> <span class="str">&quot;HIST</span> <span class="var">:?</span> ]
+<span class="sortie">[2900 4100 8100 6100 2100 []]</span></code></pre>
+
+  <p>Steps are numbered from 0. After 93 regions that are all different, at steps 0 to 92,
+  the country repeats the pattern of four regions 4100, 8100, 6100, 2100 forever. Step 97
+  is empty in <code>HIST</code>: that's where <code>CYCLE</code> recognised 4100 and
+  stopped.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="algorithmes">Choosing the algorithms</h2>
+
+  <ul>
+    <li><strong>Floyd inside each town, once per type.</strong> A town has only seven
+        places: <code>ALLDISTANCES</code> gives all the distances in one go. There are only
+        ten types, and each table is stored in a plist the first time it is computed: the
+        memoization of chapter V.7.</li>
+    <li><strong>The gluing of chapter IX.7 to go up one level.</strong> The gate table is
+        the port table of that chapter. The table of two neighbouring pieces can be worked
+        out from their two tables alone: a small network of six ports, from which the two
+        middle ports are then removed. A region is three gluings, and each region plan is
+        computed only once too.</li>
+    <li><strong>The cycle detection of chapter IX.8 for the country.</strong> The first 93
+        regions are glued one by one. The pattern of 4 regions is glued into one table,
+        then repeated by <code>BLOCK</code>, which doubles at each step: Q repetitions cost
+        around log Q gluings. A piece of the pattern finishes the country.</li>
+    <li><strong>Dijkstra on the whole network to check.</strong> The expanded version builds
+        every road in a plist and runs <code>RECORDCOSTS</code> from the two west gates. It
+        uses the same construction of towns and the same sequence of plans, but computes
+        the distances without glued tables or repeating the pattern: if the two agree, a
+        mistake in the gluing or in the cycle is very unlikely.</li>
+  </ul>
+
+  <p>So the country of one trillion regions takes 92 gluings for the first 93 regions, a
+  few dozen for the repetitions of the pattern, and a handful to glue the three pieces
+  together, not counting the three gluings that build each of the 97 region tables.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="programme">The complete program</h2>
+
+  <h3>The tools from chapter IX.7</h3>
+
+  <pre><code><span class="cmt">; tools from IX.7: street plists, port tables, gluing, blocks</span>
+<span class="cmt">; clear a plist (part IV)</span>
+<span class="kw">TO</span> CLEARPLIST <span class="var">:NAME</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;L</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;L</span> <span class="kw">PLIST</span> <span class="var">:NAME</span>
+  <span class="kw">FOR</span> [ I <span class="num">1</span> <span class="kw">COUNT</span> <span class="var">:L</span> <span class="num">2</span> ] [ <span class="kw">REMPROP</span> <span class="var">:NAME</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:L</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; one-way street from :A to :B</span>
+<span class="kw">TO</span> LINK <span class="var">:C</span> <span class="var">:A</span> <span class="var">:B</span> <span class="var">:COST</span>
+  <span class="kw">PPROP</span> <span class="var">:C</span> <span class="var">:A</span> <span class="kw">LPUT</span> ( <span class="kw">LIST</span> <span class="var">:B</span> <span class="var">:COST</span> ) <span class="kw">GPROP</span> <span class="var">:C</span> <span class="var">:A</span>
+<span class="kw">END</span>
+
+<span class="cmt">; two-way street</span>
+<span class="kw">TO</span> STREET <span class="var">:C</span> <span class="var">:A</span> <span class="var">:B</span> <span class="var">:COST</span>
+  LINK <span class="var">:C</span> <span class="var">:A</span> <span class="var">:B</span> <span class="var">:COST</span>
+  LINK <span class="var">:C</span> <span class="var">:B</span> <span class="var">:A</span> <span class="var">:COST</span>
+<span class="kw">END</span>
+
+<span class="cmt">; distances from :I to each place of :G, read from plist D</span>
+<span class="kw">TO</span> ROW <span class="var">:I</span> <span class="var">:G</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="var">:G</span> [ <span class="kw">GPROP</span> <span class="str">&quot;D</span> <span class="kw">LIST</span> <span class="var">:I</span> <span class="var">:?</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; distance table between the ports of a module stored in plist :C</span>
+<span class="kw">TO</span> TABLEOF <span class="var">:C</span> <span class="var">:PLACES</span> <span class="var">:PORTS</span>
+  CLEARPLIST <span class="str">&quot;D</span>
+  <span class="kw">ALLDISTANCES</span> <span class="str">&quot;D</span> <span class="var">:PLACES</span> [ <span class="kw">GPROP</span> <span class="var">:C</span> <span class="var">:?</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="var">:PORTS</span> [ ROW <span class="var">:?</span> <span class="var">:PORTS</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; table of :A then :B, east of :A being west of :B</span>
+<span class="kw">TO</span> GLUE <span class="var">:A</span> <span class="var">:B</span>
+  <span class="kw">LOCAL</span> [ K KEPT ]
+  <span class="kw">MAKE</span> <span class="str">&quot;K</span> <span class="kw">INTQUOTIENT</span> <span class="kw">COUNT</span> <span class="var">:A</span> <span class="num">2</span>
+  CLEARPLIST <span class="str">&quot;PORTS</span>
+  <span class="kw">FOR</span> [ I <span class="num">1</span> <span class="num">2</span> * <span class="var">:K</span> ] [ <span class="kw">FOR</span> [ J <span class="num">1</span> <span class="num">2</span> * <span class="var">:K</span> ] [ LINKPORTS <span class="var">:A</span> <span class="var">:B</span> <span class="var">:K</span> <span class="var">:I</span> <span class="var">:J</span> ] ]
+  CLEARPLIST <span class="str">&quot;D</span>
+  <span class="kw">ALLDISTANCES</span> <span class="str">&quot;D</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">3</span> * <span class="var">:K</span> [ <span class="kw">GPROP</span> <span class="str">&quot;PORTS</span> <span class="var">:?</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;KEPT</span> <span class="kw">SENTENCE</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="var">:K</span> <span class="kw">RANGE</span> <span class="num">2</span> * <span class="var">:K</span> + <span class="num">1</span> <span class="num">3</span> * <span class="var">:K</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="var">:KEPT</span> [ ROW <span class="var">:?</span> <span class="var">:KEPT</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; ports 1 to 2K for :A, K+1 to 3K for :B</span>
+<span class="kw">TO</span> LINKPORTS <span class="var">:A</span> <span class="var">:B</span> <span class="var">:K</span> <span class="var">:I</span> <span class="var">:J</span>
+  <span class="kw">IF</span> <span class="var">:I</span> = <span class="var">:J</span> [ <span class="kw">STOP</span> ]
+  LINK <span class="str">&quot;PORTS</span> <span class="var">:I</span> <span class="var">:J</span> <span class="kw">ITEM</span> <span class="var">:J</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:A</span>
+  LINK <span class="str">&quot;PORTS</span> <span class="var">:I</span> + <span class="var">:K</span> <span class="var">:J</span> + <span class="var">:K</span> <span class="kw">ITEM</span> <span class="var">:J</span> <span class="kw">ITEM</span> <span class="var">:I</span> <span class="var">:B</span>
+<span class="kw">END</span>
+
+<span class="cmt">; table of a block of :N modules :T in a row</span>
+<span class="kw">TO</span> BLOCK <span class="var">:T</span> <span class="var">:N</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;HALF</span>
+  <span class="kw">IF</span> <span class="var">:N</span> = <span class="num">1</span> [ <span class="kw">OUTPUT</span> <span class="var">:T</span> ]
+  <span class="kw">IF</span> ( <span class="kw">REMAINDER</span> <span class="var">:N</span> <span class="num">2</span> ) = <span class="num">1</span> [ <span class="kw">OUTPUT</span> GLUE <span class="var">:T</span> BLOCK <span class="var">:T</span> <span class="var">:N</span> - <span class="num">1</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;HALF</span> BLOCK <span class="var">:T</span> <span class="kw">INTQUOTIENT</span> <span class="var">:N</span> <span class="num">2</span>
+  <span class="kw">OUTPUT</span> GLUE <span class="var">:HALF</span> <span class="var">:HALF</span>
+<span class="kw">END</span></code></pre>
+
+  <p>These are the procedures from chapter IX.7, unchanged. <code>TABLEOF</code> computes
+  the port table of a module stored in a plist, <code>GLUE</code> glues two tables,
+  <code>BLOCK</code> repeats a table by doubling.</p>
+
+  <pre><code><span class="cmt">; cycle detection from IX.8</span>
+<span class="cmt">; next state: in the rule, :? is the state</span>
+<span class="kw">TO</span> NEXTSTATE <span class="var">:ST</span> <span class="var">:RULE</span>
+  <span class="kw">OUTPUT</span> <span class="kw">FIRST</span> <span class="kw">MAP</span> ( <span class="kw">LIST</span> <span class="var">:ST</span> ) <span class="var">:RULE</span>
+<span class="kw">END</span>
+
+<span class="cmt">; step until a state comes back, output [ tail period ]</span>
+<span class="cmt">; SEEN: step of each state, HIST: state of each step</span>
+<span class="kw">TO</span> CYCLE <span class="var">:ST</span> <span class="var">:RULE</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;K</span>
+  CLEARPLIST <span class="str">&quot;SEEN</span>
+  CLEARPLIST <span class="str">&quot;HIST</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;K</span> <span class="num">0</span>
+  <span class="kw">WHILE</span> [ <span class="kw">EMPTY?</span> <span class="kw">GPROP</span> <span class="str">&quot;SEEN</span> <span class="var">:ST</span> ] [
+    <span class="kw">PPROP</span> <span class="str">&quot;SEEN</span> <span class="var">:ST</span> <span class="var">:K</span>
+    <span class="kw">PPROP</span> <span class="str">&quot;HIST</span> <span class="var">:K</span> <span class="var">:ST</span>
+    <span class="kw">MAKE</span> <span class="str">&quot;ST</span> NEXTSTATE <span class="var">:ST</span> <span class="var">:RULE</span>
+    <span class="kw">MAKE</span> <span class="str">&quot;K</span> <span class="var">:K</span> + <span class="num">1</span>
+  ]
+  <span class="kw">OUTPUT</span> <span class="kw">LIST</span> <span class="kw">GPROP</span> <span class="str">&quot;SEEN</span> <span class="var">:ST</span> <span class="var">:K</span> - <span class="kw">GPROP</span> <span class="str">&quot;SEEN</span> <span class="var">:ST</span>
+<span class="kw">END</span></code></pre>
+
+  <p>And here is <code>CYCLE</code>, from chapter IX.8. It outputs the length of the tail
+  before the cycle and the period, and leaves the state of each step in the plist
+  <code>HIST</code>.</p>
+
+  <h3>Towns and regions</h3>
+
+  <pre><code><span class="cmt">; the nine roads of a town: 1 NW, 2 SW, 3 NE, 4 SE are the gates,</span>
+<span class="cmt">; 5 and 6 two warehouses, 7 the central hub</span>
+<span class="kw">MAKE</span> <span class="str">&quot;ROADS</span> [[<span class="num">1</span> <span class="num">5</span>] [<span class="num">2</span> <span class="num">6</span>] [<span class="num">5</span> <span class="num">6</span>] [<span class="num">5</span> <span class="num">7</span>] [<span class="num">6</span> <span class="num">7</span>] [<span class="num">7</span> <span class="num">3</span>] [<span class="num">7</span> <span class="num">4</span>] [<span class="num">5</span> <span class="num">3</span>] [<span class="num">6</span> <span class="num">4</span>]]
+
+<span class="cmt">; length in minutes of road :J in a town of type :D (0 to 9)</span>
+<span class="kw">TO</span> LENGTH <span class="var">:D</span> <span class="var">:J</span>
+  <span class="kw">OUTPUT</span> <span class="num">1</span> + <span class="kw">REMAINDER</span> <span class="num">3</span> * <span class="var">:D</span> * <span class="var">:J</span> + <span class="var">:D</span> * <span class="var">:D</span> + <span class="var">:J</span> <span class="num">10</span>
+<span class="kw">END</span>
+
+<span class="cmt">; write into plist :C a town of type :D whose seven places are :NAMES</span>
+<span class="kw">TO</span> TOWN <span class="var">:C</span> <span class="var">:D</span> <span class="var">:NAMES</span>
+  <span class="kw">FOR</span> [ J <span class="num">1</span> <span class="num">9</span> ] [ STREET <span class="var">:C</span> <span class="kw">ITEM</span> <span class="kw">FIRST</span> <span class="kw">ITEM</span> <span class="var">:J</span> <span class="var">:ROADS</span> <span class="var">:NAMES</span> <span class="kw">ITEM</span> <span class="kw">LAST</span> <span class="kw">ITEM</span> <span class="var">:J</span> <span class="var">:ROADS</span> <span class="var">:NAMES</span> LENGTH <span class="var">:D</span> <span class="var">:J</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; gate table of a town of type :D, computed only once per type</span>
+<span class="kw">TO</span> TOWNTABLE <span class="var">:D</span>
+  <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EMPTY?</span> <span class="kw">GPROP</span> <span class="str">&quot;TOWNS</span> <span class="var">:D</span> [ <span class="kw">OUTPUT</span> <span class="kw">GPROP</span> <span class="str">&quot;TOWNS</span> <span class="var">:D</span> ]
+  CLEARPLIST <span class="str">&quot;ALONE</span>
+  TOWN <span class="str">&quot;ALONE</span> <span class="var">:D</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span> <span class="num">6</span> <span class="num">7</span>]
+  <span class="kw">PPROP</span> <span class="str">&quot;TOWNS</span> <span class="var">:D</span> TABLEOF <span class="str">&quot;ALONE</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span> <span class="num">5</span> <span class="num">6</span> <span class="num">7</span>] [<span class="num">1</span> <span class="num">2</span> <span class="num">3</span> <span class="num">4</span>]
+  <span class="kw">OUTPUT</span> <span class="kw">GPROP</span> <span class="str">&quot;TOWNS</span> <span class="var">:D</span>
+<span class="kw">END</span>
+
+<span class="cmt">; the plan of a region is a 4-digit number, one town type per digit</span>
+<span class="kw">TO</span> DIGITS <span class="var">:X</span>
+  <span class="kw">OUTPUT</span> ( <span class="kw">LIST</span> <span class="kw">INTQUOTIENT</span> <span class="var">:X</span> <span class="num">1000</span> <span class="kw">REMAINDER</span> <span class="kw">INTQUOTIENT</span> <span class="var">:X</span> <span class="num">100</span> <span class="num">10</span> <span class="kw">REMAINDER</span> <span class="kw">INTQUOTIENT</span> <span class="var">:X</span> <span class="num">10</span> <span class="num">10</span> <span class="kw">REMAINDER</span> <span class="var">:X</span> <span class="num">10</span> )
+<span class="kw">END</span>
+
+<span class="cmt">; gate table of a region: its four towns glued from west to east</span>
+<span class="kw">TO</span> REGIONTABLE <span class="var">:X</span>
+  <span class="kw">LOCAL</span> [ T C ]
+  <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EMPTY?</span> <span class="kw">GPROP</span> <span class="str">&quot;REGIONS</span> <span class="var">:X</span> [ <span class="kw">OUTPUT</span> <span class="kw">GPROP</span> <span class="str">&quot;REGIONS</span> <span class="var">:X</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;C</span> DIGITS <span class="var">:X</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;T</span> TOWNTABLE <span class="kw">FIRST</span> <span class="var">:C</span>
+  <span class="kw">FOREACH</span> <span class="kw">BUTFIRST</span> <span class="var">:C</span> [ <span class="kw">MAKE</span> <span class="str">&quot;T</span> GLUE <span class="var">:T</span> TOWNTABLE <span class="var">:?</span> ]
+  <span class="kw">PPROP</span> <span class="str">&quot;REGIONS</span> <span class="var">:X</span> <span class="var">:T</span>
+  <span class="kw">OUTPUT</span> <span class="var">:T</span>
+<span class="kw">END</span>
+
+<span class="cmt">; plan of the next region: the 4 middle digits of the square</span>
+<span class="kw">TO</span> MIDSQUARE <span class="var">:X</span>
+  <span class="kw">OUTPUT</span> <span class="kw">REMAINDER</span> <span class="kw">INTQUOTIENT</span> <span class="var">:X</span> * <span class="var">:X</span> <span class="num">100</span> <span class="num">10000</span>
+<span class="kw">END</span>
+
+<span class="cmt">; the best trip from a west gate to an east gate</span>
+<span class="kw">TO</span> CROSSING <span class="var">:T</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MINIMUM</span> ( <span class="kw">LIST</span> <span class="kw">ITEM</span> <span class="num">3</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:T</span> <span class="kw">ITEM</span> <span class="num">4</span> <span class="kw">ITEM</span> <span class="num">1</span> <span class="var">:T</span> <span class="kw">ITEM</span> <span class="num">3</span> <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:T</span> <span class="kw">ITEM</span> <span class="num">4</span> <span class="kw">ITEM</span> <span class="num">2</span> <span class="var">:T</span> )
+<span class="kw">END</span></code></pre>
+
+  <p><code>ROADS</code> describes the nine roads by the numbers of their two ends: 1 to 4
+  for the gates NW, SW, NE, SE, 5 and 6 for the warehouses, 7 for the hub.
+  <code>TOWN</code> writes the roads of a town into a plist, giving the seven places the
+  names you pass it. <code>TOWNTABLE</code> and <code>REGIONTABLE</code> start by checking
+  whether the table is already in their plist. <code>CROSSING</code> reads from a table the
+  shortest of the four times from a west gate to an east gate.</p>
+
+  <h3>The compressed country</h3>
+
+  <pre><code><span class="cmt">; table of the regions of steps :FROM to :UPTO, read from HIST; [] if there are none</span>
+<span class="kw">TO</span> CHAIN <span class="var">:FROM</span> <span class="var">:UPTO</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;T</span>
+  <span class="kw">IF</span> <span class="var">:UPTO</span> &lt; <span class="var">:FROM</span> [ <span class="kw">OUTPUT</span> [] ]
+  <span class="kw">MAKE</span> <span class="str">&quot;T</span> REGIONTABLE <span class="kw">GPROP</span> <span class="str">&quot;HIST</span> <span class="var">:FROM</span>
+  <span class="kw">IF</span> <span class="var">:UPTO</span> &gt; <span class="var">:FROM</span> [ <span class="kw">FOR</span> [ K <span class="var">:FROM</span> + <span class="num">1</span> <span class="var">:UPTO</span> ] [ <span class="kw">MAKE</span> <span class="str">&quot;T</span> GLUE <span class="var">:T</span> REGIONTABLE <span class="kw">GPROP</span> <span class="str">&quot;HIST</span> <span class="var">:K</span> ] ]
+  <span class="kw">OUTPUT</span> <span class="var">:T</span>
+<span class="kw">END</span>
+
+<span class="cmt">; gluing that accepts an empty piece</span>
+<span class="kw">TO</span> STITCH <span class="var">:A</span> <span class="var">:B</span>
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:A</span> [ <span class="kw">OUTPUT</span> <span class="var">:B</span> ]
+  <span class="kw">IF</span> <span class="kw">EMPTY?</span> <span class="var">:B</span> [ <span class="kw">OUTPUT</span> <span class="var">:A</span> ]
+  <span class="kw">OUTPUT</span> GLUE <span class="var">:A</span> <span class="var">:B</span>
+<span class="kw">END</span>
+
+<span class="cmt">; table of a country of :N regions, the first one with plan :X</span>
+<span class="kw">TO</span> COUNTRYTABLE <span class="var">:X</span> <span class="var">:N</span>
+  <span class="kw">LOCAL</span> [ C MU LAMBDA Q R ]
+  <span class="kw">MAKE</span> <span class="str">&quot;C</span> CYCLE <span class="var">:X</span> [ MIDSQUARE <span class="var">:?</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;MU</span> <span class="kw">FIRST</span> <span class="var">:C</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;LAMBDA</span> <span class="kw">LAST</span> <span class="var">:C</span>
+  <span class="kw">IF</span> <span class="var">:N</span> &lt;= <span class="var">:MU</span> + <span class="var">:LAMBDA</span> [ <span class="kw">OUTPUT</span> CHAIN <span class="num">0</span> <span class="var">:N</span> - <span class="num">1</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;Q</span> <span class="kw">INTQUOTIENT</span> <span class="var">:N</span> - <span class="var">:MU</span> <span class="var">:LAMBDA</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;R</span> <span class="kw">REMAINDER</span> <span class="var">:N</span> - <span class="var">:MU</span> <span class="var">:LAMBDA</span>
+  <span class="kw">OUTPUT</span> STITCH STITCH CHAIN <span class="num">0</span> <span class="var">:MU</span> - <span class="num">1</span> BLOCK CHAIN <span class="var">:MU</span> <span class="var">:MU</span> + <span class="var">:LAMBDA</span> - <span class="num">1</span> <span class="var">:Q</span> CHAIN <span class="var">:MU</span> <span class="var">:MU</span> + <span class="var">:R</span> - <span class="num">1</span>
+<span class="kw">END</span></code></pre>
+
+  <p><code>CHAIN</code> glues the regions of steps FROM to UPTO, in order, reading their
+  plans from <code>HIST</code>. The country splits into three pieces: the MU regions before
+  the cycle, Q times the full pattern of LAMBDA regions, then the first R regions of the
+  pattern. The first and the last piece can be empty, hence <code>STITCH</code>. A country
+  short enough to end before the end of the first lap is simply chained, which avoids
+  calling <code>BLOCK</code> with zero repetitions. For 10<sup>12</sup> regions,
+  MU&nbsp;=&nbsp;93, Q&nbsp;=&nbsp;249&nbsp;999&nbsp;999&nbsp;976 and R&nbsp;=&nbsp;3. The starting plan is a
+  number from 0 to 9999, and N is at least 1.</p>
+
+  <h3>The expanded country</h3>
+
+  <pre><code><span class="cmt">; the whole country in plist COUNTRY: town G has gates N(G-1) S(G-1) NG SG</span>
+<span class="kw">TO</span> BUILDCOUNTRY <span class="var">:X</span> <span class="var">:N</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;G</span>
+  CLEARPLIST <span class="str">&quot;COUNTRY</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;G</span> <span class="num">0</span>
+  <span class="kw">REPEAT</span> <span class="var">:N</span> [
+    <span class="kw">FOREACH</span> DIGITS <span class="var">:X</span> [
+      <span class="kw">MAKE</span> <span class="str">&quot;G</span> <span class="var">:G</span> + <span class="num">1</span>
+      TOWN <span class="str">&quot;COUNTRY</span> <span class="var">:?</span> ( <span class="kw">LIST</span> <span class="kw">WORD</span> <span class="str">&quot;N</span> <span class="var">:G</span> - <span class="num">1</span> <span class="kw">WORD</span> <span class="str">&quot;S</span> <span class="var">:G</span> - <span class="num">1</span> <span class="kw">WORD</span> <span class="str">&quot;N</span> <span class="var">:G</span> <span class="kw">WORD</span> <span class="str">&quot;S</span> <span class="var">:G</span> ( <span class="kw">WORD</span> <span class="str">&quot;P</span> <span class="var">:G</span> <span class="str">&quot;A</span> ) ( <span class="kw">WORD</span> <span class="str">&quot;P</span> <span class="var">:G</span> <span class="str">&quot;B</span> ) ( <span class="kw">WORD</span> <span class="str">&quot;P</span> <span class="var">:G</span> <span class="str">&quot;C</span> ) )
+    ]
+    <span class="kw">MAKE</span> <span class="str">&quot;X</span> MIDSQUARE <span class="var">:X</span>
+  ]
+<span class="kw">END</span>
+
+<span class="cmt">; Dijkstra from the two west gates, towards the two east gates</span>
+<span class="kw">TO</span> NAIVECROSSING <span class="var">:X</span> <span class="var">:N</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;LASTG</span>
+  BUILDCOUNTRY <span class="var">:X</span> <span class="var">:N</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;LASTG</span> <span class="num">4</span> * <span class="var">:N</span>
+  CLEARPLIST <span class="str">&quot;CN</span>
+  <span class="kw">RECORDCOSTS</span> <span class="str">&quot;CN</span> <span class="str">&quot;N0</span> [ <span class="kw">GPROP</span> <span class="str">&quot;COUNTRY</span> <span class="var">:?</span> ]
+  CLEARPLIST <span class="str">&quot;CS</span>
+  <span class="kw">RECORDCOSTS</span> <span class="str">&quot;CS</span> <span class="str">&quot;S0</span> [ <span class="kw">GPROP</span> <span class="str">&quot;COUNTRY</span> <span class="var">:?</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">MINIMUM</span> ( <span class="kw">LIST</span> <span class="kw">GPROP</span> <span class="str">&quot;CN</span> <span class="kw">WORD</span> <span class="str">&quot;N</span> <span class="var">:LASTG</span> <span class="kw">GPROP</span> <span class="str">&quot;CN</span> <span class="kw">WORD</span> <span class="str">&quot;S</span> <span class="var">:LASTG</span> <span class="kw">GPROP</span> <span class="str">&quot;CS</span> <span class="kw">WORD</span> <span class="str">&quot;N</span> <span class="var">:LASTG</span> <span class="kw">GPROP</span> <span class="str">&quot;CS</span> <span class="kw">WORD</span> <span class="str">&quot;S</span> <span class="var">:LASTG</span> )
+<span class="kw">END</span>
+
+<span class="cmt">; the table of a region, worked out again on the region built in full</span>
+<span class="kw">TO</span> EXPANDEDTABLE <span class="var">:X</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;GATES</span>
+  BUILDCOUNTRY <span class="var">:X</span> <span class="num">1</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;GATES</span> [N0 S0 N4 S4]
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="var">:GATES</span> [ DISTANCESFROM <span class="var">:?</span> <span class="var">:GATES</span> ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> DISTANCESFROM <span class="var">:P</span> <span class="var">:GATES</span>
+  CLEARPLIST <span class="str">&quot;CD</span>
+  <span class="kw">RECORDCOSTS</span> <span class="str">&quot;CD</span> <span class="var">:P</span> [ <span class="kw">GPROP</span> <span class="str">&quot;COUNTRY</span> <span class="var">:?</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">MAP</span> <span class="var">:GATES</span> [ <span class="kw">GPROP</span> <span class="str">&quot;CD</span> <span class="var">:?</span> ]
+<span class="kw">END</span></code></pre>
+
+  <p><code>BUILDCOUNTRY</code> writes every road of every town into the plist
+  <code>COUNTRY</code>. Gates are numbered from west to east: town number G has gates
+  N(G−1), S(G−1), NG and SG, and its other places are called PGA, PGB and PGC. That way two
+  neighbouring towns share their gates, with nothing to glue back together.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="verifier">Checking an expanded level</h2>
+
+  <p>The first check is on a single region. <code>REGIONTABLE</code> computes it by
+  gluing, <code>EXPANDEDTABLE</code> by Dijkstra on its twenty-two places built in full.
+  The west gates of the region are N0 and S0, the east gates N4 and S4.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> REGIONTABLE <span class="num">2026</span>
+<span class="sortie">[[0 17 27 35] [17 0 40 48] [27 40 0 11] [35 48 11 0]]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> EXPANDEDTABLE <span class="num">2026</span>
+<span class="sortie">[[0 17 27 35] [17 0 40 48] [27 40 0 11] [35 48 11 0]]</span>
+<span class="invite">?</span> <span class="kw">MAKE</span> <span class="str">&quot;C</span> CYCLE <span class="num">2026</span> [ MIDSQUARE <span class="var">:?</span> ]
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">COUNT</span> <span class="kw">FILTER</span> <span class="kw">RANGE</span> <span class="num">0</span> <span class="num">96</span> [ <span class="kw">NOT</span> ( REGIONTABLE <span class="kw">GPROP</span> <span class="str">&quot;HIST</span> <span class="var">:?</span> ) = EXPANDEDTABLE <span class="kw">GPROP</span> <span class="str">&quot;HIST</span> <span class="var">:?</span> ]
+<span class="sortie">0</span></code></pre>
+
+  <p>The two tables are identical, and not just for 2026: the last line compares the two
+  calculations for the 97 region plans the country will use, and finds no difference. On
+  its own that isn't a proof, but it confirms on every useful case the argument of chapter
+  IX.7: every trip goes from one gate to the next, each piece between two gates takes at least
+  the time in the table, and each time in the table is that of a real trip.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="pays">The country, expanded then compressed</h2>
+
+  <p>Now compare the crossings of the whole country, for lengths chosen around the tricky
+  spots: before the cycle (1, 2, 5, 20), right at the start of the cycle (93, 94), at the
+  end of the first lap (97), and after (100).</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">MAP</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">5</span> <span class="num">20</span> <span class="num">93</span> <span class="num">94</span> <span class="num">97</span> <span class="num">100</span>] [ CROSSING COUNTRYTABLE <span class="num">2026</span> <span class="var">:?</span> ]
+<span class="sortie">[27 67 237 950 4087 4130 4254 4386]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">MAP</span> [<span class="num">1</span> <span class="num">2</span> <span class="num">5</span> <span class="num">20</span> <span class="num">93</span> <span class="num">94</span> <span class="num">97</span> <span class="num">100</span>] [ NAIVECROSSING <span class="num">2026</span> <span class="var">:?</span> ]
+<span class="sortie">[27 67 237 950 4087 4130 4254 4386]</span></code></pre>
+
+  <p>The eight values are the same. For one region, the crossing is 27, the minimum of the
+  table of 2026 between its west and east gates. Between 93 and 97 regions, one full lap of
+  the pattern, it goes up by 167 minutes.</p>
+
+  <h3>The large scale</h3>
+
+  <p>The expanded version won't go much further: it builds about twenty places per region,
+  exactly 20N&nbsp;+&nbsp;2 for N regions, and its time is proportional to N. The compressed
+  version, on the other hand, hardly depends on N at all.</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> COUNTRYTABLE <span class="num">2026</span> <span class="num">1000000000000</span>
+<span class="sortie">[[0 17 41750000000211 41750000000215] [17 0 41750000000224 41750000000228] [41750000000211 41750000000224 0 15] [41750000000215 41750000000228 15 0]]</span>
+<span class="invite">?</span> <span class="kw">SHOW</span> CROSSING COUNTRYTABLE <span class="num">2026</span> <span class="num">1000000000000</span>
+<span class="sortie">41750000000211</span></code></pre>
+
+  <p>One trillion regions, twenty trillion places, and an exact answer:
+  41&nbsp;750&nbsp;000&nbsp;000&nbsp;211 minutes. A quick sanity check in your head: if each lap of
+  four regions adds 167 minutes, as between 93 and 97, start from 4386 for 100 regions and
+  add (10<sup>12</sup>&nbsp;−&nbsp;100)&nbsp;/&nbsp;4 laps:
+  4386&nbsp;+&nbsp;167&nbsp;×&nbsp;249&nbsp;999&nbsp;999&nbsp;975&nbsp;=&nbsp;41&nbsp;750&nbsp;000&nbsp;000&nbsp;211. The program
+  itself assumed nothing of the kind.</p>
+
+  <p>Times measured on one machine, in milliseconds, each one in a fresh GoLogo session that
+  has just loaded the procedures; they will vary from one machine to another:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">FOREACH</span> [ <span class="num">100</span> <span class="num">1000</span> <span class="num">10000</span> ] [ ( <span class="kw">PRINT</span> <span class="var">:?</span> <span class="kw">STOPWATCH</span> [ <span class="kw">MAKE</span> <span class="str">&quot;R</span> NAIVECROSSING <span class="num">2026</span> <span class="var">:?</span> ] <span class="var">:R</span> ) ]
+<span class="sortie">100 37 4386</span>
+<span class="sortie">1000 392 41961</span>
+<span class="sortie">10000 4042 417711</span>
+<span class="invite">?</span> <span class="kw">FOREACH</span> [ <span class="num">1000</span> <span class="num">1000000</span> <span class="num">1000000000000</span> ] [ ( <span class="kw">PRINT</span> <span class="var">:?</span> <span class="kw">STOPWATCH</span> [ <span class="kw">MAKE</span> <span class="str">&quot;R</span> CROSSING COUNTRYTABLE <span class="num">2026</span> <span class="var">:?</span> ] <span class="var">:R</span> ) ]
+<span class="sortie">1000 19 41961</span>
+<span class="sortie">1000000 21 41750211</span>
+<span class="sortie">1000000000000 39 41750000000211</span></code></pre>
+
+  <p>Both versions give 41&nbsp;961 for a thousand regions. The time of the expanded version
+  is multiplied by ten when N is: extrapolating, it would need nearly thirteen years for a
+  trillion regions, provided it had the memory. The compressed version goes from a
+  thousand regions to a trillion while barely doubling its time: the start of the country
+  and the search for the cycle stay the same size, only the number of doublings in
+  <code>BLOCK</code> grows.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="pistes">Ideas for improvement</h2>
+
+  <ul>
+    <li><strong>Starting from a warehouse.</strong> For a trip from a warehouse in town G
+        to another one very far away, you have to keep the warehouse as an extra gate of its
+        town until the final calculation. <code>GLUE</code> expects two groups of ports of
+        the same size: so you need to generalise the list of kept ports, then glue the
+        country on the left, the town, and the country on the right.</li>
+    <li><strong>Other starting plans.</strong> With 1234, <code>CYCLE</code> outputs
+        <code>[56 1]</code>: the sequence lands on a plan that reproduces itself, and the
+        pattern has only one region. Nothing to change in the program, but it's worth trying
+        several plans and checking an expanded region each time.</li>
+    <li><strong>Another generator.</strong> With the rule "next plan = 21&nbsp;×&nbsp;plan
+        +&nbsp;1, modulo 10&nbsp;000", two plans never have the same next plan: the sequence
+        comes back to its starting point, with no tail, after all ten thousand plans. The
+        first piece of <code>COUNTRYTABLE</code> is then empty, a case
+        <code>STITCH</code> already handles, but you have to compute ten thousand region
+        tables.</li>
+    <li><strong>A grid of regions.</strong> If the regions form a grid rather than a strip,
+        each region has gates on all four sides: the tables grow, and gluing has to work
+        towards the south as well as towards the east.</li>
+    <li><strong>A town with roadworks.</strong> If a single town, at a given position, has
+        one road that gets longer, it no longer has the table of its type. Compute its table
+        separately, then the table of its region, and glue three pieces: the country before
+        that region, the modified region, the country after. The plists <code>TOWNS</code>
+        and <code>REGIONS</code>, indexed by type and by plan, remain valid for all the
+        rest.</li>
+  </ul>
+
+
+  <div class="chap-nav">
+    <a href="tutorial-project-5.html">← Project 5. A solver for mathematical problems</a>
+    <a href="tutorial.html#projets">Contents of the manual</a>
+    <span></span>
+  </div>
+
+</main>
+</body>
+</html>

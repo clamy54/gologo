@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoLogo · From the turtle to algorithms · Project 1. A game with autonomous characters</title>
+  <meta name="description" content="A synthesis project of the GoLogo manual: a game on a 15 × 15 grid where two chasers recompute their path whenever the player changes cell.">
+  <link rel="alternate" hreflang="fr" href="https://gologo.be-root.com/fr/tutoriel-projet-1.html">
+  <link rel="alternate" hreflang="en" href="https://gologo.be-root.com/en/tutorial-project-1.html">
+  <link rel="icon" type="image/png" href="../images/gologo-logo.png">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .invite { color: #8fa8c8; }
+    .sortie { color: #e8e8e8; }
+    .frappe { color: #9fe39f; }
+    .tuto-fig { margin: 8px 0 22px; }
+    .tuto-fig img { display: block; max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--bordure); box-shadow: 0 2px 8px rgba(0,0,0,0.12); image-rendering: pixelated; }
+    .tuto-fig figcaption { font-size: 0.82rem; color: #667; font-style: italic; margin-top: 6px; max-width: 520px; }
+    .tuto-galerie { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+    .tuto-galerie .tuto-fig { flex: 0 1 auto; }
+    details.corrige { margin: 6px 0 20px; border: 1px solid var(--bordure); border-radius: 6px; padding: 8px 14px; background: #fbfcfe; }
+    details.corrige summary { cursor: pointer; font-weight: 600; color: var(--bleu-fond); }
+    details.corrige[open] summary { margin-bottom: 8px; }
+    .exo { font-weight: 600; }
+    table.pas td, table.pas th { font-size: 0.9rem; }
+    table.pas td:first-child { font-family: 'Consolas', 'Courier New', monospace; white-space: nowrap; }
+    .chap-nav { display: flex; justify-content: space-between; gap: 12px; margin: 40px 0 10px; padding-top: 14px; border-top: 1px solid var(--bordure); font-size: 0.95rem; }
+    pre.fichier { background: #fffdf5; color: #223; border: 1px solid var(--bordure); }
+    pre.fichier .fnom { display: block; font-size: 0.75rem; color: #8a5a12; border-bottom: 1px dashed var(--bordure); margin-bottom: 4px; }
+    pre.appels { background: #fbfcfe; color: #223; border: 1px solid var(--bordure); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">
+    <img src="../images/gologo-logo.png" alt="GoLogo turtle">
+    <span>GoLogo</span>
+  </a>
+  <ul>
+    <li class="section-title">Get started</li>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="installation.html">Installation</a></li>
+    <li><a href="getting-started.html">Getting started</a></li>
+    <li class="section-title">Learn</li>
+    <li><a href="journey.html">From the square to the arcade</a></li>
+    <li><a href="tutorial.html" class="active">From the turtle to algorithms</a></li>
+    <li><a href="language.html">The Logo language</a></li>
+    <li><a href="examples.html">Example programs</a></li>
+    <li class="section-title">Reference</li>
+    <li><a href="interface.html">Interface &amp; shortcuts</a></li>
+    <li><a href="commands.html">All commands</a></li>
+    <li><a href="index-commands.html">Command index</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h1>Project 1. A game with autonomous characters</h1>
+    <p><a href="tutorial.html" style="color:inherit">From the turtle to algorithms</a> · a game where two chasers find their way on their own.</p>
+  </div>
+
+  <p>This project brings together what you can do with turtles, the keyboard and graphs.
+  The player moves with the keyboard in an arena of 15 by 15 cells. Two chasers are after
+  them: a fox that heads straight for the player, and an owl that patrols and only starts
+  hunting if the player comes close. Each finds its own way, with a breadth-first search,
+  and only computes a new path when it needs to.</p>
+
+  <p>You should have read <a href="tutorial-2.html#chap-II-13">workshop II.13</a> (several
+  turtles, reading the keyboard without waiting, <code>SCENE</code>) and
+  <a href="tutorial-6.html#chap-VI-8">chapter VI.8</a> (A* and the Manhattan distance), as
+  well as the grids of <a href="tutorial-3.html#chap-III-5">Part III</a> and property
+  lists.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="but">What we are building</h2>
+
+  <p>An arena of 15 by 15 cells, with walls. The player, a blue token, moves one cell at a
+  time with the keys W (up), S (down), A (left) and D (right). Two chasers start from the
+  top corners:</p>
+
+  <ul>
+    <li>the <strong>fox</strong>, orange, always heads for the player's cell;</li>
+    <li>the <strong>owl</strong>, purple, patrols between two cells on the right-hand edge. It
+        starts hunting when the player comes within 4 cells of it, and goes back to its
+        patrol when the player moves more than 8 cells away.</li>
+  </ul>
+
+  <p>The chasers move one cell every other turn, the player every turn: the player can get
+  away, provided they pick their path well. The game ends when a chaser reaches the
+  player's cell.</p>
+
+  <p>The project succeeds if:</p>
+
+  <ul>
+    <li>nobody ever goes through a wall, and the two chasers never end up on the same
+        cell;</li>
+    <li>each chaser follows a shortest path to its target;</li>
+    <li>a chaser only starts a new search if its target has changed cell;</li>
+    <li>you can say, with measurements to back it up, how long the search and the drawing
+        take, each on its own.</li>
+  </ul>
+
+  <!-- ============================================================ -->
+  <h2 id="mini">A small arena, by hand</h2>
+
+  <p>Before writing the game, let's settle the central question: how does a chaser find its
+  way? An arena is a grid, as in <a href="tutorial-3.html#chap-III-5">chapter III.5</a>:
+  <code>X</code> for a wall, <code>.</code> for a free cell. From a cell, you can go to its
+  four neighbours, if they are free.</p>
+
+  <pre><code><span class="cmt">; the arena is in the variable ARENA: X for a wall, . for a free cell</span>
+<span class="kw">TO</span> FREE? <span class="var">:P</span>
+  <span class="kw">OUTPUT</span> ( <span class="kw">MDITEM</span> <span class="var">:P</span> <span class="var">:ARENA</span> ) = <span class="str">&quot;.</span>
+<span class="kw">END</span>
+
+<span class="cmt">; the free cells next to :P</span>
+<span class="kw">TO</span> STEPS <span class="var">:P</span>
+  <span class="kw">OUTPUT</span> <span class="kw">FILTER</span> <span class="kw">NEIGHBORS</span> <span class="var">:P</span> <span class="var">:ARENA</span> [ FREE? <span class="var">:?</span> ]
+<span class="kw">END</span></code></pre>
+
+  <p><code>STEPS</code> reads the arena stored in the variable <code>ARENA</code>: to change
+  arenas, you only change that variable. Here is an arena of 5 rows and 7 columns, small
+  enough to check everything by hand.</p>
+
+  <pre><code><span class="cmt">; a small arena to check everything by hand</span>
+<span class="kw">MAKE</span> <span class="str">&quot;ARENA</span> {{X X X X X X X} {X . . . . . X} {X . X X X . X} {X . X . . . X} {X X X X X X X}}</code></pre>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-tproject-1-p1-mini.png" alt="a small arena of 5 rows by 7 columns, with in each free cell its distance from the fox, from 0 at the bottom left to 10 at the bottom middle" width="584" height="440"><figcaption>The small arena. The fox is in orange, on cell 0; the player in blue, on cell 10. Each number is the number of steps from the fox.</figcaption></figure>
+
+  <p>The fox is at <code>[4 2]</code>, the player at <code>[4 4]</code>. They are only two
+  columns apart, but a wall stands between them: you have to go up, along the top, down on
+  the right and back again, which makes 10 steps. You find the numbers in the figure by
+  starting from 0 and adding 1 to each neighbouring cell that has no number yet: that is
+  the breadth-first search of Part VI. <code>PATH</code> does it for you:</p>
+
+<pre class="repl"><code><span class="invite">?</span> <span class="kw">SHOW</span> <span class="kw">PATH</span> [<span class="num">4</span> <span class="num">2</span>] [ STEPS <span class="var">:?</span> ] [ <span class="var">:?</span> = [<span class="num">4</span> <span class="num">4</span>] ]
+<span class="sortie">[[4 2] [3 2] [2 2] [2 3] [2 4] [2 5] [2 6] [3 6] [4 6] [4 5] [4 4]]</span>
+<span class="invite">?</span> <span class="kw">PRINT</span> <span class="kw">EXPLORED</span>
+<span class="sortie">11</span></code></pre>
+
+  <p>Eleven cells, the start included, so 10 steps. <code>EXPLORED</code> says the search
+  examined 11 cells: all those of the arena, since the player is the farthest cell. The
+  fox's next step is the second item of the list, <code>[3 2]</code>.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="conception">The design</h2>
+
+  <p><strong>The game state.</strong> You only need a few pieces of state: the arena, the player's cell
+  in the variable <code>PLAYER</code>, the turn number, and one property list per chaser.
+  The fox's list holds its cell (<code>POS</code>), the path it follows
+  (<code>ROUTE</code>) and the target that path was computed for (<code>SEEN</code>). The
+  owl's adds its mood (<code>MODE</code>, <code>GUARD</code> or <code>HUNT</code>) and the
+  two ends of its patrol (<code>PATROL</code>). The list <code>CHASERS</code> gives the
+  names of the chasers: to add one, you give it a property list, write its name in that
+  list and decide, in <code>TARGET</code>, which cell it heads for.</p>
+
+  <p><strong>The turn.</strong> A turn always runs in the same order: the player moves if a
+  key was pressed, then, every other turn, each chaser takes a step. We check for a capture
+  after the player's move and again once the chasers have moved. All this happens without drawing anything:
+  the drawing comes afterwards, and only if there is a screen. This separation lets you
+  play scripted games, driven by a list of keys, to check them and measure them.</p>
+
+  <p><strong>A chaser's brain.</strong> It answers two questions. Which cell to aim for?
+  That is the job of <code>TARGET</code>. How to get there? That is the job of the path
+  search. A computed path stays good as long as the target has not moved: the chaser keeps
+  it and moves along it. It only starts a new search if the target has changed. The player
+  changes cell at most once per turn, and often not at all: most turns go by without a
+  single search.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="persos">The characters</h2>
+
+  <pre><code><span class="cmt">; settings: keep the path while the target stays put, search method</span>
+<span class="kw">MAKE</span> <span class="str">&quot;MEMORY</span> <span class="kw">TRUE</span>
+<span class="kw">MAKE</span> <span class="str">&quot;METHOD</span> <span class="str">&quot;BREADTH</span>
+
+<span class="cmt">; rows and columns to cover, ignoring walls</span>
+<span class="kw">TO</span> MANHATTAN <span class="var">:P</span> <span class="var">:Q</span>
+  <span class="kw">OUTPUT</span> ( <span class="kw">ABS</span> ( <span class="kw">FIRST</span> <span class="var">:P</span> ) - <span class="kw">FIRST</span> <span class="var">:Q</span> ) + <span class="kw">ABS</span> ( <span class="kw">LAST</span> <span class="var">:P</span> ) - <span class="kw">LAST</span> <span class="var">:Q</span>
+<span class="kw">END</span>
+
+<span class="cmt">; resets everything; each character has its own property list</span>
+<span class="kw">TO</span> NEWGAME
+  <span class="kw">MAKE</span> <span class="str">&quot;PLAYER</span> [<span class="num">11</span> <span class="num">8</span>]
+  <span class="kw">MAKE</span> <span class="str">&quot;TURN</span> <span class="num">0</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;CAUGHT</span> <span class="kw">FALSE</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;SEARCHES</span> <span class="num">0</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;EXAMINED</span> <span class="num">0</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;CHASERS</span> [FOX OWL]
+  <span class="kw">PPROP</span> <span class="str">&quot;FOX</span> <span class="str">&quot;POS</span> [<span class="num">2</span> <span class="num">2</span>]
+  <span class="kw">PPROP</span> <span class="str">&quot;FOX</span> <span class="str">&quot;SEEN</span> []
+  <span class="kw">PPROP</span> <span class="str">&quot;FOX</span> <span class="str">&quot;ROUTE</span> []
+  <span class="kw">PPROP</span> <span class="str">&quot;OWL</span> <span class="str">&quot;POS</span> [<span class="num">2</span> <span class="num">14</span>]
+  <span class="kw">PPROP</span> <span class="str">&quot;OWL</span> <span class="str">&quot;SEEN</span> []
+  <span class="kw">PPROP</span> <span class="str">&quot;OWL</span> <span class="str">&quot;ROUTE</span> []
+  <span class="kw">PPROP</span> <span class="str">&quot;OWL</span> <span class="str">&quot;MODE</span> <span class="str">&quot;GUARD</span>
+  <span class="kw">PPROP</span> <span class="str">&quot;OWL</span> <span class="str">&quot;PATROL</span> [[<span class="num">13</span> <span class="num">14</span>] [<span class="num">2</span> <span class="num">14</span>]]
+<span class="kw">END</span>
+
+<span class="cmt">; the cell a character is heading for</span>
+<span class="kw">TO</span> TARGET <span class="var">:WHO</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;D</span>
+  <span class="kw">IF</span> <span class="var">:WHO</span> = <span class="str">&quot;FOX</span> [ <span class="kw">OUTPUT</span> <span class="var">:PLAYER</span> ]
+  <span class="cmt">; the owl hunts at close range, and goes back to its patrol when the player moves away</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;D</span> MANHATTAN <span class="kw">GPROP</span> <span class="var">:WHO</span> <span class="str">&quot;POS</span> <span class="var">:PLAYER</span>
+  <span class="kw">IF</span> <span class="var">:D</span> &lt;= <span class="num">4</span> [ <span class="kw">PPROP</span> <span class="var">:WHO</span> <span class="str">&quot;MODE</span> <span class="str">&quot;HUNT</span> ]
+  <span class="kw">IF</span> <span class="var">:D</span> &gt; <span class="num">8</span> [ <span class="kw">PPROP</span> <span class="var">:WHO</span> <span class="str">&quot;MODE</span> <span class="str">&quot;GUARD</span> ]
+  <span class="kw">IF</span> ( <span class="kw">GPROP</span> <span class="var">:WHO</span> <span class="str">&quot;MODE</span> ) = <span class="str">&quot;HUNT</span> [ <span class="kw">OUTPUT</span> <span class="var">:PLAYER</span> ]
+  <span class="cmt">; at one end of its patrol, it heads back to the other end</span>
+  <span class="kw">IF</span> ( <span class="kw">GPROP</span> <span class="var">:WHO</span> <span class="str">&quot;POS</span> ) = <span class="kw">FIRST</span> <span class="kw">GPROP</span> <span class="var">:WHO</span> <span class="str">&quot;PATROL</span> [ <span class="kw">PPROP</span> <span class="var">:WHO</span> <span class="str">&quot;PATROL</span> <span class="kw">REVERSE</span> <span class="kw">GPROP</span> <span class="var">:WHO</span> <span class="str">&quot;PATROL</span> ]
+  <span class="kw">OUTPUT</span> <span class="kw">FIRST</span> <span class="kw">GPROP</span> <span class="var">:WHO</span> <span class="str">&quot;PATROL</span>
+<span class="kw">END</span>
+
+<span class="cmt">; one step of a character; a new path only if its target has changed</span>
+<span class="kw">TO</span> ACT <span class="var">:WHO</span>
+  <span class="kw">LOCAL</span> [ C S ]
+  <span class="kw">MAKE</span> <span class="str">&quot;C</span> TARGET <span class="var">:WHO</span>
+  <span class="kw">IF</span> <span class="kw">OR</span> <span class="kw">NOT</span> <span class="var">:MEMORY</span> ( <span class="kw">GPROP</span> <span class="var">:WHO</span> <span class="str">&quot;SEEN</span> ) &lt;&gt; <span class="var">:C</span> [
+    <span class="kw">PPROP</span> <span class="var">:WHO</span> <span class="str">&quot;ROUTE</span> ROUTETO <span class="kw">GPROP</span> <span class="var">:WHO</span> <span class="str">&quot;POS</span> <span class="var">:C</span>
+    <span class="kw">PPROP</span> <span class="var">:WHO</span> <span class="str">&quot;SEEN</span> <span class="var">:C</span>
+    <span class="kw">MAKE</span> <span class="str">&quot;SEARCHES</span> <span class="var">:SEARCHES</span> + <span class="num">1</span>
+    <span class="kw">MAKE</span> <span class="str">&quot;EXAMINED</span> <span class="var">:EXAMINED</span> + <span class="kw">EXPLORED</span>
+  ]
+  <span class="kw">IF</span> ( <span class="kw">COUNT</span> <span class="kw">GPROP</span> <span class="var">:WHO</span> <span class="str">&quot;ROUTE</span> ) &lt; <span class="num">2</span> [ <span class="kw">STOP</span> ]
+  <span class="kw">MAKE</span> <span class="str">&quot;S</span> <span class="kw">ITEM</span> <span class="num">2</span> <span class="kw">GPROP</span> <span class="var">:WHO</span> <span class="str">&quot;ROUTE</span>
+  <span class="cmt">; cell taken by the other chaser: wait for the next turn</span>
+  <span class="kw">IF</span> TAKEN? <span class="var">:S</span> <span class="var">:WHO</span> [ <span class="kw">STOP</span> ]
+  <span class="kw">PPROP</span> <span class="var">:WHO</span> <span class="str">&quot;POS</span> <span class="var">:S</span>
+  <span class="kw">PPROP</span> <span class="var">:WHO</span> <span class="str">&quot;ROUTE</span> <span class="kw">BUTFIRST</span> <span class="kw">GPROP</span> <span class="var">:WHO</span> <span class="str">&quot;ROUTE</span>
+<span class="kw">END</span>
+
+<span class="cmt">; shortest path, cells included: breadth-first, or A* with the Manhattan distance</span>
+<span class="kw">TO</span> ROUTETO <span class="var">:FROMCELL</span> <span class="var">:TOCELL</span>
+  <span class="kw">IF</span> <span class="var">:METHOD</span> = <span class="str">&quot;ESTIMATE</span> [ <span class="kw">OUTPUT</span> <span class="kw">LAST</span> <span class="kw">ASTARPATH</span> <span class="var">:FROMCELL</span> [ <span class="kw">MAP</span> STEPS <span class="var">:?</span> [ <span class="kw">LIST</span> <span class="var">:?</span> <span class="num">1</span> ] ] [ <span class="var">:?</span> = <span class="var">:TOCELL</span> ] [ MANHATTAN <span class="var">:?</span> <span class="var">:TOCELL</span> ] ]
+  <span class="kw">OUTPUT</span> <span class="kw">PATH</span> <span class="var">:FROMCELL</span> [ STEPS <span class="var">:?</span> ] [ <span class="var">:?</span> = <span class="var">:TOCELL</span> ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> TAKEN? <span class="var">:S</span> <span class="var">:WHO</span>
+  <span class="kw">OUTPUT</span> <span class="kw">MEMBER?</span> <span class="var">:S</span> <span class="kw">MAP</span> <span class="kw">FILTER</span> <span class="var">:CHASERS</span> [ <span class="var">:?</span> &lt;&gt; <span class="var">:WHO</span> ] [ <span class="kw">GPROP</span> <span class="var">:?</span> <span class="str">&quot;POS</span> ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> REACHED?
+  <span class="kw">OUTPUT</span> <span class="kw">MEMBER?</span> <span class="var">:PLAYER</span> <span class="kw">MAP</span> <span class="var">:CHASERS</span> [ <span class="kw">GPROP</span> <span class="var">:?</span> <span class="str">&quot;POS</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; W up, S down, A left, D right; against a wall, the player stays put</span>
+<span class="kw">TO</span> MOVEPLAYER <span class="var">:K</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;P</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;P</span> <span class="var">:PLAYER</span>
+  <span class="kw">IF</span> <span class="var">:K</span> = <span class="str">&quot;W</span> [ <span class="kw">MAKE</span> <span class="str">&quot;P</span> <span class="kw">LIST</span> ( <span class="kw">FIRST</span> <span class="var">:P</span> ) - <span class="num">1</span> <span class="kw">LAST</span> <span class="var">:P</span> ]
+  <span class="kw">IF</span> <span class="var">:K</span> = <span class="str">&quot;S</span> [ <span class="kw">MAKE</span> <span class="str">&quot;P</span> <span class="kw">LIST</span> ( <span class="kw">FIRST</span> <span class="var">:P</span> ) + <span class="num">1</span> <span class="kw">LAST</span> <span class="var">:P</span> ]
+  <span class="kw">IF</span> <span class="var">:K</span> = <span class="str">&quot;A</span> [ <span class="kw">MAKE</span> <span class="str">&quot;P</span> <span class="kw">LIST</span> <span class="kw">FIRST</span> <span class="var">:P</span> ( <span class="kw">LAST</span> <span class="var">:P</span> ) - <span class="num">1</span> ]
+  <span class="kw">IF</span> <span class="var">:K</span> = <span class="str">&quot;D</span> [ <span class="kw">MAKE</span> <span class="str">&quot;P</span> <span class="kw">LIST</span> <span class="kw">FIRST</span> <span class="var">:P</span> ( <span class="kw">LAST</span> <span class="var">:P</span> ) + <span class="num">1</span> ]
+  <span class="kw">IF</span> FREE? <span class="var">:P</span> [ <span class="kw">MAKE</span> <span class="str">&quot;PLAYER</span> <span class="var">:P</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; one game turn: the player moves every turn, the chasers every other turn</span>
+<span class="kw">TO</span> TURN <span class="var">:K</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;TURN</span> <span class="var">:TURN</span> + <span class="num">1</span>
+  MOVEPLAYER <span class="var">:K</span>
+  <span class="kw">IF</span> REACHED? [ <span class="kw">MAKE</span> <span class="str">&quot;CAUGHT</span> <span class="kw">TRUE</span> <span class="kw">STOP</span> ]
+  <span class="kw">IF</span> ( <span class="kw">REMAINDER</span> <span class="var">:TURN</span> <span class="num">2</span> ) = <span class="num">0</span> [ <span class="kw">FOREACH</span> <span class="var">:CHASERS</span> [ ACT <span class="var">:?</span> ] ]
+  <span class="kw">IF</span> REACHED? [ <span class="kw">MAKE</span> <span class="str">&quot;CAUGHT</span> <span class="kw">TRUE</span> ]
+<span class="kw">END</span></code></pre>
+
+  <p>A few points worth reading closely:</p>
+
+  <ul>
+    <li><code>TARGET</code> is a small <em>state machine</em>. The owl starts hunting at 4
+        cells or less, and only goes back on guard beyond 8. In between, it keeps its
+        mood. With a single threshold, a player standing right at the limit would make it
+        change its mind at every step.</li>
+    <li>The Manhattan distance does not see walls: the owl "senses" the player through a
+        partition. That is on purpose, and much cheaper than a path search at every turn to
+        find out whether it can see the player.</li>
+    <li>In <code>ACT</code>, the search only happens if the target has changed, or if
+        <code>MEMORY</code> was set to <code>FALSE</code> for a comparison.
+        <code>SEARCHES</code> and <code>EXAMINED</code> count that work.</li>
+    <li><code>ROUTETO</code> returns the path cell by cell. Breadth-first, that is
+        <code>PATH</code>; with A*, it is the second item of what
+        <code>ASTARPATH</code> returns, each step costing 1.</li>
+    <li>A chaser that finds the other one in its way waits for its turn instead of going
+        through. It keeps its path and tries again on its next turn. Two chasers can still
+        block each other face to face in a corridor: that is a limit of this simple
+        rule.</li>
+  </ul>
+
+  <h3>A first try on the small arena</h3>
+
+  <p>Keep only the fox, and leave the player still at <code>[4 4]</code>. The fox has 10
+  steps to take, one every other turn: it should arrive on turn 20, after a single
+  search.</p>
+
+<pre class="repl"><code><span class="invite">?</span> NEWGAME
+<span class="invite">?</span> <span class="kw">MAKE</span> <span class="str">&quot;PLAYER</span> [<span class="num">4</span> <span class="num">4</span>]
+<span class="invite">?</span> <span class="kw">MAKE</span> <span class="str">&quot;CHASERS</span> [FOX]
+<span class="invite">?</span> <span class="kw">PPROP</span> <span class="str">&quot;FOX</span> <span class="str">&quot;POS</span> [<span class="num">4</span> <span class="num">2</span>]
+<span class="invite">?</span> <span class="kw">WHILE</span> [ <span class="kw">NOT</span> <span class="var">:CAUGHT</span> ] [ TURN <span class="num">0</span> ]
+<span class="invite">?</span> ( <span class="kw">PRINT</span> <span class="var">:TURN</span> <span class="var">:SEARCHES</span> )
+<span class="sortie">20 1</span></code></pre>
+
+  <p>Now let the player move: two steps to the right, two turns without touching the
+  keyboard, two steps to the left. Each line gives the turn, the player's cell, the fox's
+  cell and the number of searches.</p>
+
+<pre class="repl"><code><span class="invite">?</span> NEWGAME
+<span class="invite">?</span> <span class="kw">MAKE</span> <span class="str">&quot;PLAYER</span> [<span class="num">4</span> <span class="num">4</span>]
+<span class="invite">?</span> <span class="kw">MAKE</span> <span class="str">&quot;CHASERS</span> [FOX]
+<span class="invite">?</span> <span class="kw">PPROP</span> <span class="str">&quot;FOX</span> <span class="str">&quot;POS</span> [<span class="num">4</span> <span class="num">2</span>]
+<span class="invite">?</span> <span class="kw">FOREACH</span> [D D <span class="num">0</span> <span class="num">0</span> A A] [ TURN <span class="var">:?</span> ( <span class="kw">SHOW</span> <span class="var">:TURN</span> <span class="var">:PLAYER</span> <span class="kw">GPROP</span> <span class="str">&quot;FOX</span> <span class="str">&quot;POS</span> <span class="var">:SEARCHES</span> ) ]
+<span class="sortie">1 [4 5] [4 2] 0</span>
+<span class="sortie">2 [4 6] [3 2] 1</span>
+<span class="sortie">3 [4 6] [3 2] 1</span>
+<span class="sortie">4 [4 6] [2 2] 1</span>
+<span class="sortie">5 [4 5] [2 2] 1</span>
+<span class="sortie">6 [4 4] [2 3] 2</span></code></pre>
+
+  <p>Let's check it line by line. On turn 1, the player moves to <code>[4 5]</code>; the
+  fox only plays on even turns. On turn 2, the player is at <code>[4 6]</code>: the target
+  has changed, the fox searches for a path (1 search) and takes its first step. On turn 4,
+  the player has not moved: the fox moves along the path it kept, without a new search. On
+  turn 6, the player is back at <code>[4 4]</code>: second search. The player had changed
+  cell on turn 5 too, but the fox does not play on odd turns, and it is the cell of turn 6
+  that counts.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="arene">The big arena</h2>
+
+  <pre><code><span class="cmt">; the arena: X for a wall, . for a free cell</span>
+<span class="kw">MAKE</span> <span class="str">&quot;ARENA</span> {{X X X X X X X X X X X X X X X} {X . . . . . . . . . . . . . X} {X . X X X . X X X . X X X . X} {X . X . . . . . . . . . X . X} {X . X . X X . X . X X . X . X} {X . . . . . X . X . . . . . X} {X X X . X . . . . . X . X X X} {X . . . X . X X X . X . . . X} {X . X . . . . . . . . . X . X} {X . X . X X X . X X X . X . X} {X . . . . . . . . . . . . . X} {X . X X . X . X . X . X X . X} {X . . . . X . . . X . . . . X} {X . X X . . . X . . . X X . X} {X X X X X X X X X X X X X X X}}</code></pre>
+
+  <p>Its corridors form loops: the player can circle around a block of walls to shake off a
+  chaser. Here is a scripted game: three steps to the right, two up (a wall blocks
+  both), two down, two to the left (blocked as well), then the player stops touching the
+  keys.</p>
+
+  <pre><code><span class="cmt">; a scripted game: the keys, then the player stops moving</span>
+<span class="kw">TO</span> PLAYGAME <span class="var">:KEYS</span>
+  NEWGAME
+  <span class="kw">FOREACH</span> <span class="str">&quot;K</span> <span class="var">:KEYS</span> [ <span class="kw">IF</span> <span class="kw">NOT</span> <span class="var">:CAUGHT</span> [ TURN <span class="var">:K</span> ] ]
+  <span class="kw">WHILE</span> [ <span class="kw">AND</span> <span class="kw">NOT</span> <span class="var">:CAUGHT</span> <span class="var">:TURN</span> &lt; <span class="num">200</span> ] [ TURN <span class="num">0</span> ]
+  ( <span class="kw">PRINT</span> [CAUGHT ON TURN] <span class="var">:TURN</span> [WITH] <span class="var">:SEARCHES</span> [SEARCHES <span class="kw">AND</span>] <span class="var">:EXAMINED</span> [CELLS EXAMINED] )
+<span class="kw">END</span></code></pre>
+
+<pre class="repl"><code><span class="invite">?</span> PLAYGAME [D D D W W S S A A]
+<span class="sortie">CAUGHT ON TURN 36 WITH 6 SEARCHES AND 478 CELLS EXAMINED</span></code></pre>
+
+  <figure class="tuto-fig"><img src="../images/tuto/en-tproject-1-p1-ecran.png" alt="the 15 by 15 arena, dark grey walls, light floor, an orange token in the middle on the left, a purple token on the right and a blue token at the bottom" width="400" height="400"><figcaption>The arena on turn 17 of this game. The player is in blue, the fox in orange, the owl in purple on its patrol.</figcaption></figure>
+
+  <p>In 36 turns, only 6 searches. The fox made one on turn 2, then one each time the
+  player had changed cell since its last step. The owl made one to set off towards the
+  bottom of its patrol, and one on turn 30, when the player, standing still at
+  <code>[13 11]</code>, found themselves 3 cells away from it: the owl is the one that
+  catches them.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="dessin">The drawing</h2>
+
+  <pre><code><span class="cmt">; centre of the cell [row column], 40-step cells</span>
+<span class="kw">TO</span> CELLCENTER <span class="var">:P</span>
+  <span class="kw">OUTPUT</span> <span class="kw">LIST</span> ( <span class="kw">LAST</span> <span class="var">:P</span> ) * <span class="num">40</span> - <span class="num">320</span> <span class="num">320</span> - ( <span class="kw">FIRST</span> <span class="var">:P</span> ) * <span class="num">40</span>
+<span class="kw">END</span>
+
+<span class="cmt">; fills the inside of a cell, line by line</span>
+<span class="kw">TO</span> FILLCELL <span class="var">:P</span> <span class="var">:COLOUR</span>
+  <span class="kw">LOCAL</span> <span class="str">&quot;C</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;C</span> CELLCENTER <span class="var">:P</span>
+  <span class="kw">SETPENCOLOR</span> <span class="var">:COLOUR</span> <span class="kw">SETPENSIZE</span> <span class="num">2</span>
+  <span class="kw">FOR</span> [ D <span class="num">-19</span> <span class="num">19</span> <span class="num">2</span> ] [
+    <span class="kw">PENUP</span> <span class="kw">SETXY</span> ( <span class="kw">FIRST</span> <span class="var">:C</span> ) - <span class="num">19</span> ( <span class="kw">LAST</span> <span class="var">:C</span> ) + <span class="var">:D</span> <span class="kw">PENDOWN</span> <span class="kw">SETXY</span> ( <span class="kw">FIRST</span> <span class="var">:C</span> ) + <span class="num">19</span> ( <span class="kw">LAST</span> <span class="var">:C</span> ) + <span class="var">:D</span>
+  ]
+<span class="kw">END</span>
+
+<span class="cmt">; a solid disc at the centre of a cell</span>
+<span class="kw">TO</span> TOKEN <span class="var">:P</span> <span class="var">:COLOUR</span>
+  <span class="kw">PENUP</span> <span class="kw">SETPOS</span> CELLCENTER <span class="var">:P</span> <span class="kw">SETPENCOLOR</span> <span class="var">:COLOUR</span> <span class="kw">SETPENSIZE</span> <span class="num">2</span> <span class="kw">PENDOWN</span>
+  <span class="kw">FOR</span> [ R <span class="num">1</span> <span class="num">15</span> ] [ <span class="kw">CIRCLE</span> <span class="var">:R</span> ]
+  <span class="kw">PENUP</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> COLOUROF <span class="var">:WHO</span>
+  <span class="kw">IF</span> <span class="var">:WHO</span> = <span class="str">&quot;FOX</span> [ <span class="kw">OUTPUT</span> [<span class="num">230</span> <span class="num">120</span> <span class="num">30</span>] ]
+  <span class="kw">OUTPUT</span> [<span class="num">150</span> <span class="num">70</span> <span class="num">170</span>]
+<span class="kw">END</span>
+
+<span class="cmt">; the whole arena: dark walls, light floor</span>
+<span class="kw">TO</span> DRAWARENA
+  <span class="kw">CLEARSCREEN</span> <span class="kw">HIDETURTLE</span> <span class="kw">SETBACKGROUND</span> <span class="num">7</span>
+  <span class="kw">FOREACH</span> <span class="str">&quot;P</span> <span class="kw">CARTESIAN</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">15</span> <span class="kw">RANGE</span> <span class="num">1</span> <span class="num">15</span> [
+    <span class="kw">IFELSE</span> FREE? <span class="var">:P</span> [ FILLCELL <span class="var">:P</span> [<span class="num">235</span> <span class="num">235</span> <span class="num">220</span>] ] [ FILLCELL <span class="var">:P</span> [<span class="num">70</span> <span class="num">70</span> <span class="num">80</span>] ]
+  ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> DRAWTOKENS
+  TOKEN <span class="var">:PLAYER</span> [<span class="num">40</span> <span class="num">90</span> <span class="num">220</span>]
+  <span class="kw">FOREACH</span> <span class="str">&quot;N</span> <span class="var">:CHASERS</span> [ TOKEN <span class="kw">GPROP</span> <span class="var">:N</span> <span class="str">&quot;POS</span> COLOUROF <span class="var">:N</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; before a turn: the positions to erase afterwards</span>
+<span class="kw">TO</span> NOTEPOSITIONS
+  <span class="kw">MAKE</span> <span class="str">&quot;OLDCELLS</span> <span class="kw">FPUT</span> <span class="var">:PLAYER</span> <span class="kw">MAP</span> <span class="var">:CHASERS</span> [ <span class="kw">GPROP</span> <span class="var">:?</span> <span class="str">&quot;POS</span> ]
+<span class="kw">END</span>
+
+<span class="cmt">; after a turn: erase the old cells and redraw the tokens</span>
+<span class="kw">TO</span> REDRAW
+  <span class="kw">FOREACH</span> <span class="str">&quot;P</span> <span class="var">:OLDCELLS</span> [ FILLCELL <span class="var">:P</span> [<span class="num">235</span> <span class="num">235</span> <span class="num">220</span>] ]
+  DRAWTOKENS
+<span class="kw">END</span></code></pre>
+
+  <p>A 40-step cell is filled with 20 horizontal lines; a token is a disc made of circles
+  of radius 1 to 15. The walls never move: <code>DRAWARENA</code> draws them once at the
+  start. At each turn, <code>REDRAW</code> repaints in floor colour the cells the tokens
+  occupied at the start of the turn, noted by <code>NOTEPOSITIONS</code>, then draws the
+  tokens in their new place. Three cells to erase and three tokens to place, instead of 225
+  cells: we will see below what difference that makes.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="complet">The complete program</h2>
+
+  <p>What remains is the game loop, which follows the model of the driver in workshop
+  II.13: a key is read only if <code>KEY?</code> says one is waiting, and the game goes on
+  otherwise.</p>
+
+  <pre><code><span class="cmt">; the game loop: a key if one is waiting, a turn, the drawing, a pause</span>
+<span class="cmt">; X ends the game</span>
+<span class="kw">TO</span> CHASE
+  <span class="kw">LOCAL</span> <span class="str">&quot;K</span>
+  NEWGAME
+  DRAWARENA
+  DRAWTOKENS
+  <span class="kw">WHILE</span> [ <span class="kw">NOT</span> <span class="var">:CAUGHT</span> ] [
+    <span class="kw">MAKE</span> <span class="str">&quot;K</span> <span class="num">0</span>
+    <span class="kw">IF</span> <span class="kw">KEY?</span> [ <span class="kw">MAKE</span> <span class="str">&quot;K</span> <span class="kw">READCHAR</span> ]
+    <span class="kw">IF</span> <span class="var">:K</span> = <span class="str">&quot;X</span> [ <span class="kw">BREAK</span> ]
+    NOTEPOSITIONS
+    TURN <span class="var">:K</span>
+    REDRAW
+    <span class="kw">WAIT</span> <span class="num">6</span>
+  ]
+  ( <span class="kw">PRINT</span> [GAME OVER ON TURN] <span class="var">:TURN</span> )
+<span class="kw">END</span></code></pre>
+
+  <p>With the definitions of the previous sections loaded, type <code>CHASE</code>. Below,
+  the keys of the trial game are typed during play: the game ends on turn 36 again, since
+  interactive play and the scripted game call the same <code>TURN</code>.</p>
+
+<pre class="repl"><code><span class="invite">?</span> CHASE
+<span class="frappe">D</span>
+<span class="frappe">D</span>
+<span class="frappe">D</span>
+<span class="frappe">W</span>
+<span class="frappe">W</span>
+<span class="frappe">S</span>
+<span class="frappe">S</span>
+<span class="frappe">A</span>
+<span class="frappe">A</span>
+<span class="sortie">GAME OVER ON TURN 36</span></code></pre>
+
+  <p>Here, the nine keys are read on the first nine turns, as in the scripted
+  game. In real play, you type more slowly than the loop runs: many turns go by without
+  a key, and the end of the game also depends on when you type. With <code>WAIT 6</code>,
+  a turn lasts at least a tenth of a second, and the chasers take at most five steps per
+  second.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="choix">Choosing the algorithms</h2>
+
+  <p><strong>Why breadth-first?</strong> Every step costs the same: a shortest path is a
+  path with the fewest steps, and breadth-first search finds it. Dijkstra would give the
+  same result, more slowly; it would only help if some cells cost more than others, like
+  the marshes of the next project.</p>
+
+  <p><strong>Why keep the path?</strong> Let's replay the same game without memory, then
+  with A*:</p>
+
+  <pre><code><span class="kw">MAKE</span> <span class="str">&quot;TRIAL</span> [D D D W W S S A A]
+PLAYGAME <span class="var">:TRIAL</span>
+<span class="kw">MAKE</span> <span class="str">&quot;MEMORY</span> <span class="kw">FALSE</span>
+PLAYGAME <span class="var">:TRIAL</span>
+<span class="kw">MAKE</span> <span class="str">&quot;MEMORY</span> <span class="kw">TRUE</span>
+<span class="kw">MAKE</span> <span class="str">&quot;METHOD</span> <span class="str">&quot;ESTIMATE</span>
+PLAYGAME <span class="var">:TRIAL</span>
+<span class="kw">MAKE</span> <span class="str">&quot;METHOD</span> <span class="str">&quot;BREADTH</span></code></pre>
+
+  <pre class="repl"><code><span class="sortie">CAUGHT ON TURN 36 WITH 6 SEARCHES AND 478 CELLS EXAMINED</span>
+<span class="sortie">CAUGHT ON TURN 36 WITH 36 SEARCHES AND 2003 CELLS EXAMINED</span>
+<span class="sortie">CAUGHT ON TURN 36 WITH 6 SEARCHES AND 142 CELLS EXAMINED</span></code></pre>
+
+  <p>Without memory, every step of a chaser costs a search: 36 instead of 6, and four times
+  as many cells examined. Yet the game ends on the same turn, because the kept path remains
+  a shortest path as long as the target does not move. A* examines about a third as many cells
+  as breadth-first search with memory.</p>
+
+  <p><strong>Does A* always win?</strong> It depends on the arena. Let's compare, from one
+  corner to the other, three data sets: the big arena, an almost empty field and a maze
+  without loops.</p>
+
+  <pre><code><span class="cmt">; two more 15 by 15 arenas: an almost empty field, a maze without loops</span>
+<span class="kw">MAKE</span> <span class="str">&quot;FIELD</span> {{X X X X X X X X X X X X X X X} {X . . . . . . . . . . . . . X} {X . . . . . . . . . . . . . X} {X . . . . . . . . . . . . . X} {X . . . X X . . . . X . . . X} {X . . . X . . . . . . . . . X} {X . . . . . . . . . . . . . X} {X . . . . . . X . . . . . . X} {X . . . . . . . . . . . . . X} {X . . . . . . . . X X . . . X} {X . . . X . . . . X . . . . X} {X . . . . . . . . . . . . . X} {X . . . . . . . . . . . . . X} {X . . . . . . . . . . . . . X} {X X X X X X X X X X X X X X X}}
+<span class="kw">MAKE</span> <span class="str">&quot;MAZE</span> {{X X X X X X X X X X X X X X X} {X . . . X . . . . . . . X . X} {X X X . X . X . X X X . X . X} {X . . . X . X . X . X . X . X} {X . X X X . X . X . X . X . X} {X . X . . . X . X . X . X . X} {X . X X X X X . X . X . X . X} {X . X . . . . . X . . . X . X} {X . X . X X X X X . X X X . X} {X . X . . . X . . . X . . . X} {X . X X X . X . X X X . X . X} {X . . . X . X . . . . . X . X} {X X X . X . X X X X X X X . X} {X . . . . . X . . . . . . . X} {X X X X X X X X X X X X X X X}}</code></pre>
+
+  <pre><code><span class="cmt">; from corner [2 2] to corner [14 14]: length, cells examined breadth-first, then by A*</span>
+<span class="kw">TO</span> COMPARE <span class="var">:WHO</span> <span class="var">:A</span>
+  <span class="kw">LOCAL</span> [ R L ]
+  <span class="kw">MAKE</span> <span class="str">&quot;ARENA</span> <span class="var">:A</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;R</span> <span class="kw">PATH</span> [<span class="num">2</span> <span class="num">2</span>] [ STEPS <span class="var">:?</span> ] [ <span class="var">:?</span> = [<span class="num">14</span> <span class="num">14</span>] ]
+  <span class="kw">MAKE</span> <span class="str">&quot;L</span> <span class="kw">EXPLORED</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;R</span> <span class="kw">ASTARPATH</span> [<span class="num">2</span> <span class="num">2</span>] [ <span class="kw">MAP</span> STEPS <span class="var">:?</span> [ <span class="kw">LIST</span> <span class="var">:?</span> <span class="num">1</span> ] ] [ <span class="var">:?</span> = [<span class="num">14</span> <span class="num">14</span>] ] [ MANHATTAN <span class="var">:?</span> [<span class="num">14</span> <span class="num">14</span>] ]
+  ( <span class="kw">PRINT</span> <span class="var">:WHO</span> <span class="kw">FIRST</span> <span class="var">:R</span> <span class="var">:L</span> <span class="kw">EXPLORED</span> )
+<span class="kw">END</span>
+
+<span class="kw">MAKE</span> <span class="str">&quot;CORRIDORS</span> <span class="var">:ARENA</span>
+COMPARE <span class="str">&quot;CORRIDORS</span> <span class="var">:CORRIDORS</span>
+COMPARE <span class="str">&quot;FIELD</span> <span class="var">:FIELD</span>
+COMPARE <span class="str">&quot;MAZE</span> <span class="var">:MAZE</span>
+<span class="kw">MAKE</span> <span class="str">&quot;ARENA</span> <span class="var">:CORRIDORS</span></code></pre>
+
+  <pre class="repl"><code><span class="sortie">COMPARE DEFINED</span>
+<span class="sortie">CORRIDORS 24 114 34</span>
+<span class="sortie">FIELD 24 160 25</span>
+<span class="sortie">MAZE 68 87 82</span></code></pre>
+
+  <p>Each line gives the number of steps, then the cells examined breadth-first and by A*.
+  In the field, A* races towards the goal: 25 cells instead of 160. In the maze, there is
+  only one path, which winds in every direction: the Manhattan distance tells almost
+  nothing, and A* examines about as many cells as breadth-first search. Our game keeps
+  breadth-first, which is simpler; <code>METHOD</code> lets you change your mind.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="mesure">Measuring the search and the drawing</h2>
+
+  <p>To find out where the time goes, time the game turn, with its searches, separately
+  from the drawing. The player goes back and forth, so that the chasers often have to
+  recompute; if the player is caught, a new game starts at once, so that the 40 turns
+  measured are real game turns. We also measure what it would cost to redraw everything
+  at every turn, in a <code>SCENE</code>.</p>
+
+  <pre><code><span class="cmt">; :N turns where the player goes back and forth, a new game if caught</span>
+<span class="cmt">; time of the game, of the partial drawing, of the full drawing</span>
+<span class="kw">TO</span> MEASURE <span class="var">:N</span>
+  <span class="kw">LOCAL</span> [ TJ TD TS ]
+  NEWGAME
+  DRAWARENA
+  <span class="kw">MAKE</span> <span class="str">&quot;TJ</span> <span class="num">0</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;TD</span> <span class="num">0</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;TS</span> <span class="num">0</span>
+  <span class="kw">REPEAT</span> <span class="var">:N</span> [
+    <span class="kw">IF</span> <span class="var">:CAUGHT</span> [ NEWGAME DRAWARENA ]
+    NOTEPOSITIONS
+    <span class="kw">MAKE</span> <span class="str">&quot;TJ</span> <span class="var">:TJ</span> + <span class="kw">STOPWATCH</span> [ TURN <span class="kw">ITEM</span> <span class="num">1</span> + <span class="kw">REMAINDER</span> <span class="var">:TURN</span> <span class="num">4</span> [A W D S] ]
+    <span class="kw">MAKE</span> <span class="str">&quot;TD</span> <span class="var">:TD</span> + <span class="kw">STOPWATCH</span> [ REDRAW ]
+    <span class="kw">MAKE</span> <span class="str">&quot;TS</span> <span class="var">:TS</span> + <span class="kw">STOPWATCH</span> [ <span class="kw">SCENE</span> [ DRAWARENA DRAWTOKENS ] ]
+  ]
+  ( <span class="kw">PRINT</span> [GAME] <span class="var">:TJ</span> [PARTIAL DRAWING] <span class="var">:TD</span> [FULL DRAWING] <span class="var">:TS</span> )
+<span class="kw">END</span></code></pre>
+
+<pre class="repl"><code><span class="invite">?</span> MEASURE <span class="num">40</span>
+<span class="sortie">GAME 6 PARTIAL DRAWING 74 FULL DRAWING 450</span>
+<span class="invite">?</span> <span class="kw">MAKE</span> <span class="str">&quot;MEMORY</span> <span class="kw">FALSE</span>
+<span class="invite">?</span> MEASURE <span class="num">40</span>
+<span class="sortie">GAME 10 PARTIAL DRAWING 72 FULL DRAWING 445</span></code></pre>
+
+  <p>The times are in milliseconds, for 40 turns, and vary from one machine to another. In
+  this measurement, in a 15 by 15 arena, the search costs almost nothing, even without
+  memory: the drawing is what counts. Redrawing all 225 cells costs about ten milliseconds
+  per turn, six times more than the partial drawing: with a pause of a tenth of a second,
+  the game could take it, but a bigger arena or more characters could slow it down. The
+  memory of paths becomes important when the arena grows: a search then examines
+  thousands of cells.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="tests">The tests</h2>
+
+  <p>An automatic test plays several scripted games and checks the success criteria
+  after every turn: nobody inside a wall, never two chasers on the same cell, and the path
+  kept by the fox always as short as a freshly computed one.</p>
+
+  <pre><code><span class="cmt">; checks made after each turn</span>
+<span class="kw">TO</span> CHECKTURN
+  <span class="kw">LOCAL</span> <span class="str">&quot;R</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;CHECKED</span> <span class="var">:CHECKED</span> + <span class="num">1</span>
+  <span class="cmt">; nobody inside a wall</span>
+  <span class="kw">FOREACH</span> <span class="kw">FPUT</span> <span class="var">:PLAYER</span> <span class="kw">MAP</span> <span class="var">:CHASERS</span> [ <span class="kw">GPROP</span> <span class="var">:?</span> <span class="str">&quot;POS</span> ] [ <span class="kw">IF</span> <span class="kw">NOT</span> FREE? <span class="var">:?</span> [ FAIL <span class="str">&quot;WALL</span> ] ]
+  <span class="cmt">; never two chasers on the same cell</span>
+  <span class="kw">IF</span> ( <span class="kw">GPROP</span> <span class="str">&quot;FOX</span> <span class="str">&quot;POS</span> ) = <span class="kw">GPROP</span> <span class="str">&quot;OWL</span> <span class="str">&quot;POS</span> [ FAIL <span class="str">&quot;SHARED</span> ]
+  <span class="cmt">; the path kept by the fox is still a shortest path to its target</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;R</span> <span class="kw">GPROP</span> <span class="str">&quot;FOX</span> <span class="str">&quot;ROUTE</span>
+  <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EMPTY?</span> <span class="var">:R</span> [
+    <span class="kw">IF</span> ( <span class="kw">COUNT</span> <span class="var">:R</span> ) &lt;&gt; <span class="kw">COUNT</span> ROUTETO <span class="kw">GPROP</span> <span class="str">&quot;FOX</span> <span class="str">&quot;POS</span> <span class="kw">GPROP</span> <span class="str">&quot;FOX</span> <span class="str">&quot;SEEN</span> [ FAIL <span class="str">&quot;ROUTE</span> ]
+  ]
+<span class="kw">END</span>
+
+<span class="kw">TO</span> FAIL <span class="var">:WHAT</span>
+  <span class="kw">MAKE</span> <span class="str">&quot;FAILURES</span> <span class="kw">LPUT</span> <span class="var">:WHAT</span> <span class="var">:FAILURES</span>
+<span class="kw">END</span>
+
+<span class="kw">TO</span> CHECKGAME <span class="var">:KEYS</span>
+  NEWGAME
+  <span class="kw">FOREACH</span> <span class="str">&quot;K</span> <span class="var">:KEYS</span> [ <span class="kw">IF</span> <span class="kw">NOT</span> <span class="var">:CAUGHT</span> [ TURN <span class="var">:K</span> CHECKTURN ] ]
+  <span class="kw">WHILE</span> [ <span class="kw">AND</span> <span class="kw">NOT</span> <span class="var">:CAUGHT</span> <span class="var">:TURN</span> &lt; <span class="num">200</span> ] [ TURN <span class="num">0</span> CHECKTURN ]
+<span class="kw">END</span>
+
+<span class="kw">MAKE</span> <span class="str">&quot;CHECKED</span> <span class="num">0</span>
+<span class="kw">MAKE</span> <span class="str">&quot;FAILURES</span> []
+CHECKGAME [D D D W W S S A A]
+CHECKGAME [A A A A W W W W W W D D D D D D S S S S]
+CHECKGAME [D D D D S S A A A A A A A A W W W W W W W W D D D D D D]
+CHECKGAME [W W W W W W A A A A A A W W D D D D D D D D D D D]
+( <span class="kw">PRINT</span> <span class="var">:CHECKED</span> [TURNS CHECKED, FAILURES<span class="var">:</span>] <span class="kw">COUNT</span> <span class="var">:FAILURES</span> )</code></pre>
+
+  <pre class="repl"><code><span class="sortie">CHECKTURN DEFINED</span>
+<span class="sortie">FAIL DEFINED</span>
+<span class="sortie">CHECKGAME DEFINED</span>
+<span class="sortie">81 TURNS CHECKED, FAILURES: 0</span></code></pre>
+
+  <p>A failure would add its name (<code>WALL</code>, <code>SHARED</code> or
+  <code>ROUTE</code>) to the list <code>FAILURES</code>: you would know what to look for.
+  For a test to be worth anything, you must have seen it fail at least once. In
+  <code>MOVEPLAYER</code>, replace the last line with <code>MAKE "PLAYER :P</code>, without
+  the <code>FREE?</code> test, and run it again: the player walks into the walls, and the
+  list fills up with <code>WALL</code>. The <code>SHARED</code> test, on the other hand,
+  never fires with any of these four games, even if you remove <code>TAKEN?</code>: the
+  two chasers never meet in them. For it to be useful, you would need a game where they
+  meet; building one is a good exercise.</p>
+
+  <p>Don't forget to put the <code>FREE?</code> test back in <code>MOVEPLAYER</code>
+  afterwards.</p>
+
+  <p>The owl's thresholds are tested on their own, without playing: put the player at
+  various distances from the owl, which stays at <code>[2 14]</code>, and look at its mood
+  after each call of <code>TARGET</code>.</p>
+
+<pre class="repl"><code><span class="invite">?</span> NEWGAME
+<span class="invite">?</span> <span class="kw">FOREACH</span> [[<span class="num">2</span> <span class="num">9</span>] [<span class="num">2</span> <span class="num">10</span>] [<span class="num">2</span> <span class="num">6</span>] [<span class="num">2</span> <span class="num">5</span>] [<span class="num">2</span> <span class="num">9</span>]] [ <span class="kw">MAKE</span> <span class="str">&quot;PLAYER</span> <span class="var">:?</span> <span class="kw">MAKE</span> <span class="str">&quot;C</span> TARGET <span class="str">&quot;OWL</span> ( <span class="kw">PRINT</span> MANHATTAN <span class="var">:PLAYER</span> [<span class="num">2</span> <span class="num">14</span>] <span class="kw">GPROP</span> <span class="str">&quot;OWL</span> <span class="str">&quot;MODE</span> ) ]
+<span class="sortie">5 GUARD</span>
+<span class="sortie">4 HUNT</span>
+<span class="sortie">8 HUNT</span>
+<span class="sortie">9 GUARD</span>
+<span class="sortie">5 GUARD</span></code></pre>
+
+  <p>At 5 cells, it stays on guard; at 4, it hunts, and it keeps hunting at 8; at 9, it
+  goes back to its patrol, and coming back to 5 is not enough to set it off again.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="pistes">Ideas for improvement</h2>
+
+  <ul>
+    <li><strong>One search for everyone.</strong> For the chasers that are hunting, instead
+        of one path each, compute once, from the player, the distance of every cell with
+        <code>RECORDDISTANCES</code>. Each chaser then moves to a neighbour closer to the
+        player. The cost of the search no longer depends on the number of hunters. The
+        owl's patrol keeps its own search.</li>
+    <li><strong>A third character.</strong> A second owl that aims for the cell where the
+        player will be in two steps if they keep going straight, and aims for the player's
+        current cell if that cell is a wall.</li>
+    <li><strong>Sight.</strong> Replace the owl's Manhattan distance with a real line of
+        sight: it only sees the player on the same row or the same column, with no wall
+        between them.</li>
+    <li><strong>The terrain.</strong> Add bushes where a chaser must spend 3 turns before
+        getting out. Two things to program: the cost, so that the search avoids them (with
+        <code>CHEAPESTPATH</code>, or <code>ASTARPATH</code> with costs, as in project
+        2), and the waiting itself, in <code>ACT</code>.</li>
+    <li><strong>The score.</strong> Count the turns survived, and keep the best in a
+        file.</li>
+  </ul>
+
+  <div class="chap-nav">
+    <a href="tutorial.html#projets">← Contents of the manual</a>
+    <a href="tutorial-project-2.html">Project 2. A graphical path-finding tool →</a>
+  </div>
+
+</main>
+</body>
+</html>

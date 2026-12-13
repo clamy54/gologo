@@ -76,12 +76,30 @@ func roundSig(x float64) float64 {
 	if x == math.Trunc(x) && math.Abs(x) <= maxExactIntFloat64 {
 		return x
 	}
-	mag := math.Floor(math.Log10(math.Abs(x)))
-	factor := math.Pow(10, float64(sigDigits-1)-mag)
-	if factor == 0 || math.IsInf(factor, 0) { // garde-fou pour les valeurs extremes
-		return x
+	mag := int(math.Floor(math.Log10(math.Abs(x))))
+	e := sigDigits - 1 - mag
+	// chemin rapide : 10^0 a 10^22 sont exacts en float64, et y = x*10^e n'est
+	// faux que d'un demi-ulp. il ne decide mal que si y tombe tout pres d'un
+	// demi-entier : on laisse alors l'ecriture decimale trancher
+	if e >= -22 && e <= 22 {
+		p := math.Pow10(absInt(e))
+		y := x * p
+		if e < 0 {
+			y = x / p
+		}
+		fr := math.Abs(y - math.Trunc(y))
+		if math.Abs(fr-0.5) > 4*(math.Nextafter(math.Abs(y), math.Inf(1))-math.Abs(y)) {
+			if e < 0 {
+				return math.Round(y) * p
+			}
+			return math.Round(y) / p
+		}
 	}
-	return math.Round(x*factor) / factor
+	r, err := strconv.ParseFloat(strconv.FormatFloat(x, 'g', sigDigits, 64), 64)
+	if err != nil || math.IsInf(r, 0) {
+		return x // pres du plus grand float64, l'arrondi deborderait : valeur gardee telle quelle
+	}
+	return r
 }
 
 // valeur nombre issue d'un calcul, arrondie (cf sigDigits/roundSig)
@@ -123,7 +141,11 @@ func (v Value) asBool() (b, ok bool) {
 }
 
 // la valeur telle que Logo l'afficherait (ECRIS)
-func (v Value) String() string {
+func (v Value) String() string { return v.texte(false) }
+
+// ecriture d'une valeur ; en : booleens en TRUE/FALSE (affichage en anglais).
+// sans en, l'ecriture canonique VRAI/FAUX, qui sert aux comparaisons et aux cles
+func (v Value) texte(en bool) string {
 	switch v.Kind {
 	case KNumber:
 		return formatNumber(v.Num)
@@ -134,26 +156,37 @@ func (v Value) String() string {
 	case KWord:
 		return v.Word
 	case KBool:
-		if v.Bool {
-			return "VRAI"
-		}
-		return "FAUX"
+		return texteBool(v.Bool, en)
 	case KList:
 		parts := make([]string, len(v.List))
 		for i, d := range v.List {
-			parts[i] = d.str(1)
+			parts[i] = d.texte(1, en)
 		}
 		return strings.Join(parts, " ")
 	case KArray:
-		return v.Arr.str(0)
+		return v.Arr.texte(0, en)
 	}
 	return ""
+}
+
+func texteBool(b, en bool) string {
+	switch {
+	case b && en:
+		return "TRUE"
+	case b:
+		return "VRAI"
+	case en:
+		return "FALSE"
+	}
+	return "FAUX"
 }
 
 // un tableau facon FMSLogo : { a b c }, avec @origine si elle n'est pas 1
 func (a *Array) String() string { return a.str(0) }
 
-func (a *Array) str(depth int) string {
+func (a *Array) str(depth int) string { return a.texte(depth, false) }
+
+func (a *Array) texte(depth int, en bool) string {
 	if depth >= maxDataDepth {
 		return "{...}"
 	}
@@ -161,15 +194,15 @@ func (a *Array) str(depth int) string {
 	for i, e := range a.Items {
 		switch e.Kind {
 		case KArray:
-			parts[i] = e.Arr.str(depth + 1)
+			parts[i] = e.Arr.texte(depth+1, en)
 		case KList:
 			sub := make([]string, len(e.List))
 			for k, d := range e.List {
-				sub[k] = d.str(depth + 2)
+				sub[k] = d.texte(depth+2, en)
 			}
 			parts[i] = strings.Join(sub, " ")
 		default:
-			parts[i] = e.String()
+			parts[i] = e.texte(en)
 		}
 	}
 	s := "{" + strings.Join(parts, " ") + "}"
@@ -200,4 +233,11 @@ func formatNumber(n float64) string {
 		return strconv.FormatInt(i, 10)
 	}
 	return strconv.FormatFloat(n, 'g', -1, 64)
+}
+
+func absInt(n int) int {
+	if n < 0 {
+		return -n
+	}
+	return n
 }

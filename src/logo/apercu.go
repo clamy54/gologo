@@ -18,6 +18,7 @@ type apercuW struct {
 	b     strings.Builder
 	reste int
 	coupe bool
+	en    bool // booleens en TRUE/FALSE
 }
 
 func (w *apercuW) ecris(s string) bool {
@@ -39,8 +40,11 @@ func (w *apercuW) ecris(s string) bool {
 	return true
 }
 
-func apercu(v Value) string {
-	w := &apercuW{reste: maxApercu}
+func apercu(v Value) string { return apercuLangue(v, false) }
+
+// apercu avec les booleens dans la langue de l'interpreteur (en : anglais)
+func apercuLangue(v Value, en bool) string {
+	w := &apercuW{reste: maxApercu, en: en}
 	switch v.Kind {
 	case KWord:
 		if v.Word == "" {
@@ -56,7 +60,7 @@ func apercu(v Value) string {
 	case KRat:
 		w.ecris(texteEntier(v.Rat.Num()) + "/" + texteEntier(v.Rat.Denom()))
 	default:
-		w.ecris(v.String())
+		w.ecris(v.texte(w.en))
 	}
 	return w.b.String()
 }
@@ -103,7 +107,7 @@ func (w *apercuW) datum(d Datum, depth int) {
 			w.ecris(texteEntier(d.Rat.Num()) + "/" + texteEntier(d.Rat.Denom()))
 			return
 		}
-		w.ecris(d.str(depth))
+		w.ecris(d.texte(depth, w.en))
 	}
 }
 
@@ -138,7 +142,7 @@ func (w *apercuW) tableau(a *Array, depth int) {
 		case KRat:
 			w.ecris(texteEntier(e.Rat.Num()) + "/" + texteEntier(e.Rat.Denom()))
 		default:
-			w.ecris(e.String())
+			w.ecris(e.texte(w.en))
 		}
 		if w.coupe {
 			return
@@ -159,7 +163,7 @@ func apercuDatum(d Datum) string {
 }
 
 // "N'AIME PAS" avec l'apercu de la valeur
-func nAimePas(v Value) *badData { return &badData{apercu(v)} }
+func nAimePas(v Value) *badData { return &badData{obj: apercu(v), val: &v} }
 
 // au-dela, ecrire l'entier en decimal coute trop pour un apercu : on ne garde
 // que ses derniers chiffres, exacts et rapides a obtenir

@@ -219,7 +219,7 @@ func (i *Interp) registerBuiltins() {
 			return err
 		}
 		if name == "" { // une variable sans nom ne se relit ni ne se sauve
-			return &badData{`""`}
+			return &badData{obj: `""`}
 		}
 		in.setVar(name, a[1]) // ecrit la locale si elle existe, sinon la globale
 		return nil
@@ -277,13 +277,7 @@ func (i *Interp) registerBuiltins() {
 // texte affiche d'un objet. un booleen s'ecrit dans la langue courante (VRAI/FAUX,
 // TRUE/FALSE) ; les deux ecritures sont comprises partout, cf Value.IsTrue
 func (i *Interp) display(v Value) string {
-	if v.Kind == KBool && i.Lang() == "EN" {
-		if v.Bool {
-			return "TRUE"
-		}
-		return "FALSE"
-	}
-	return v.String()
+	return v.texte(i.Lang() == "EN")
 }
 
 // colle les objets en une chaine, separes par une espace (ECRIS/TAPE variadiques)
@@ -298,7 +292,7 @@ func (i *Interp) joinValues(a []Value) string {
 // objet avec les crochets autour d'une liste (pour MONTRE)
 func (i *Interp) showValue(v Value) string {
 	if v.Kind == KList {
-		return "[" + v.String() + "]"
+		return "[" + i.display(v) + "]"
 	}
 	return i.display(v)
 }
@@ -612,6 +606,9 @@ func applyOpMode(op string, l, r Value, exact bool) (Value, error) {
 	case "/":
 		if v, ok, err := ratDiv(l, r, exact); ok {
 			return v, err
+		}
+		if v, ok := divJuste(l, r); ok {
+			return v, nil
 		}
 	}
 	ln, err := toNumber(l)
